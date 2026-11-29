@@ -48,7 +48,8 @@ make lint / lint-fix       # ruff sur backend/ (règles : backend/ruff.toml), li
 make lint-front             # ESLint frontend (rules-of-hooks, exhaustive-deps, variables inutilisées) ; baseline frontend/eslint-baseline.json vide : zéro avertissement toléré
 make typecheck             # mypy strict (toutes les options de --strict) sur backend/app et backend/scripts (backend/mypy.ini), zéro erreur tolérée
 make check-size            # plafonds de taille (fichier/fonction), baseline à cliquet scripts/quality/baselines/code_size_baseline.json
-make validate              # lint + lint-front + typecheck + check-size + coverage (tests backend et frontend avec seuils) + build frontend
+make check-bundle          # après le build : taille gzip de chaque chunk sous son budget (scripts/quality/baselines/bundle_size_budget.json, à cliquet)
+make validate              # lint + lint-front + typecheck + check-size + coverage (tests backend et frontend avec seuils) + build frontend + check-bundle
 make backend-seed-demo     # données de démo (backend/data/demo.db, jamais la vraie base)
 make demo / demo-down      # instance de démo publique (infra/docker-compose.demo.yml, port 8090, demo/demo)
 make test-e2e              # E2E Playwright (parcours utilisateur sur base de démo jetable + profil `security` sur base non démo : 2FA, passkeys, jetons MCP, sauvegarde, notifications ; ~5 min) ; frontend/e2e/README.md

@@ -102,6 +102,8 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - name: Budget de bundle (gzip, scripts/quality/baselines/bundle_size_budget.json)
+        run: python3 scripts/quality/check_bundle_size.py --report
 
   e2e:
     name: E2E (Playwright)
