@@ -56,7 +56,7 @@ Besoin d'une variante ? Paramétrer la fonction existante, ne pas la copier. Une
 
 ## Cliquets (baselines)
 
-`scripts/quality/baselines/code_size_baseline.json` (les règles d'import n'ont plus de baseline : zéro violation) ne font que **diminuer**. Une violation nouvelle se corrige dans le code (découper, déplacer), jamais en régénérant la baseline. Régénérer n'est permis que pour retirer une entrée disparue ou renommer une clé lors d'un déplacement à l'identique.
+`scripts/quality/baselines/code_size_baseline.json` (les règles d'import n'ont plus de baseline : zéro violation) ne font que **diminuer**. Une violation nouvelle se corrige dans le code (découper, déplacer), jamais en régénérant la baseline. Régénérer n'est permis que pour retirer une entrée disparue ou renommer une clé lors d'un déplacement à l'identique. Le check CI « Cliquets » (`scripts/quality/check_ratchets.py`, `make ratchets`) refuse aussi de relâcher les réglages des outils (règle Ruff, option mypy, `LIMITS` de `check_code_size.py`, règle ESLint, `chunkSizeWarningLimit`) et de supprimer un de ces fichiers.
 
 ## Rationalisations
 

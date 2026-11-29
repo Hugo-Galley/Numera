@@ -5,7 +5,7 @@ COMPOSE_FILE=infra/docker-compose.yml
 # Surchargeable : make test PYTHON=...
 PYTHON ?= $(shell for p in $(CURDIR)/backend/.venv/bin/python $(CURDIR)/backend/venv/bin/python; do if [ -x $$p ]; then echo $$p; exit; fi; done; command -v python3.12 || command -v python3.11)
 
-.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size check-bundle validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
+.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size ratchets check-bundle validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
 
 setup:
 	chmod +x setup.sh
@@ -90,6 +90,12 @@ check-bundle:
 check-size:
 	python3 scripts/quality/check_code_size.py
 
+# Cliquets (scripts/quality/check_ratchets.py) : aucune baseline relevée, aucun seuil baissé, aucun réglage d'outil
+# relâché, aucun de ces fichiers supprimé par rapport à origin/main (BASE=... pour une autre référence)
+BASE ?= origin/main
+ratchets:
+	python3 scripts/quality/check_ratchets.py --base $(BASE)
+
 # Garde-fous locaux avant commit / push (.pre-commit-config.yaml) ; `pre-commit` s'installe avec `brew install pre-commit` ou `uv tool install pre-commit`
 hooks:
 	pre-commit install
@@ -110,7 +116,7 @@ dead-code:
 knip:
 	cd frontend && npm run knip
 
-validate: lint lint-front knip typecheck check-size dead-code test-mcp coverage frontend-build check-bundle
+validate: lint lint-front knip typecheck check-size ratchets dead-code test-mcp coverage frontend-build check-bundle
 	@echo "Validation complete: Backend and Frontend tests passed, Frontend builds successfully."
 
 backup-now:
