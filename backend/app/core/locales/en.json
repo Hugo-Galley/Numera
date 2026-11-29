@@ -335,6 +335,7 @@
   "import.row_zero_amount": "Zero amount",
   "import.row_date_range": "Date outside the 1900-2200 range “{value}”",
   "import.row_initial_exists": "An initial balance already exists for this account ({value})",
+  "import.row_before_initial": "Row dated on or before the account's initial balance ({value})",
   "auth.mcp_read_only": "Read-only MCP access",
   "auth.web_only": "Action reserved for the web interface",
   "validation.pattern_empty": "pattern cannot be empty (it would match every transaction)",

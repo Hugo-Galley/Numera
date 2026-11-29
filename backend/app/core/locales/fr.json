@@ -335,6 +335,7 @@
   "import.row_zero_amount": "Montant nul",
   "import.row_date_range": "Date hors de la plage 1900-2200 « {value} »",
   "import.row_initial_exists": "Un Solde Initial existe déjà pour ce compte ({value})",
+  "import.row_before_initial": "Ligne antérieure ou égale au Solde Initial du compte ({value})",
   "auth.mcp_read_only": "Accès MCP en lecture seule",
   "auth.web_only": "Action réservée à l'interface web",
   "validation.pattern_empty": "pattern ne peut pas être vide (il correspondrait à toutes les transactions)",
