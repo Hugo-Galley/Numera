@@ -368,5 +368,7 @@
   "reports.sankey.other_income": "Other income",
   "reports.sankey.dividends": "Dividends",
   "reports.uncategorized": "Uncategorized",
-  "projections.event_default": "Event"
+  "projections.event_default": "Event",
+  "security.global_lockout.title": "Numera: sign-in blocked",
+  "security.global_lockout.body": "Too many failed sign-in attempts within an hour, from all addresses. Password sign-in is suspended for {minutes} min; passkeys still work. Check the sign-in log in Settings → Security."
 }

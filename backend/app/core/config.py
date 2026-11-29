@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     LOGIN_MAX_ATTEMPTS: int = 5
     LOGIN_WINDOW_SECONDS: int = 900
     LOGIN_LOCKOUT_SECONDS: int = 900
+    # Plafond global des échecs (toutes IP et identifiants) : borne une attaque distribuée
+    LOGIN_GLOBAL_MAX_FAILURES: int = 50
+    LOGIN_GLOBAL_WINDOW_SECONDS: int = 3600
     # Instance de démonstration publique : données fictives régénérées chaque jour, réglages sensibles
     # bloqués, aucun appel aux données de marché (cf. services/demo/)
     DEMO_MODE: bool = False

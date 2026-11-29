@@ -39,6 +39,7 @@ from app.db.system_settings import get_setting, set_setting
 from app.schemas.auth import LoginVerifyBody, ReauthBody, RegisterVerifyBody
 from app.services.systeme import admin as admin_service
 from app.services.systeme.login_events import record_login
+from app.services.systeme.login_guard import record_global_failure
 
 logger = get_logger(__name__)
 
@@ -206,6 +207,7 @@ def login_verify(db: Session, body: LoginVerifyBody, request: RequestInfo) -> di
     stored = next((c for c in credentials if c["id"] == body.credential.get("id")), None)
     if stored is None:
         login_rate_limiter.record_failure(key)
+        record_global_failure(db)
         record_login(db, request, "passkey", False, "invalid_passkey")
         raise AuthenticationError(tr("errors.passkey_unknown"))
     try:
@@ -220,6 +222,7 @@ def login_verify(db: Session, body: LoginVerifyBody, request: RequestInfo) -> di
         )
     except InvalidAuthenticationResponse as exc:
         login_rate_limiter.record_failure(key)
+        record_global_failure(db)
         logger.warning("Passkey login refused: %s", exc)
         record_login(db, request, "passkey", False, "invalid_passkey")
         raise AuthenticationError(tr("errors.passkey_login_refused")) from exc

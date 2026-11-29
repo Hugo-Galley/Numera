@@ -18,6 +18,7 @@ from app.core.totp import create_mfa_token
 from app.core.totp import is_enabled as totp_enabled
 from app.db.system_settings import get_setting
 from app.services.systeme.login_events import record_login
+from app.services.systeme.login_guard import ensure_global_allowed, record_global_failure
 
 logger = get_logger(__name__)
 
@@ -29,6 +30,7 @@ def login(db: Session, request: RequestInfo, username: str, password: str) -> di
         logger.warning("Login temporarily blocked due to repeated failed attempts")
         record_login(db, request, "password", False, "rate_limited")
         raise RateLimitedError(tr("errors.too_many_attempts"), settings.LOGIN_LOCKOUT_SECONDS)
+    ensure_global_allowed(db, request, "password")
 
     # Try to get admin credentials from database
     db_username = get_setting(db, "admin_username", settings.ADMIN_USERNAME)
@@ -42,6 +44,7 @@ def login(db: Session, request: RequestInfo, username: str, password: str) -> di
 
     if not username_valid or not password_valid:
         login_rate_limiter.record_failure(key)
+        record_global_failure(db)
         logger.warning("Failed login attempt: invalid credentials")
         record_login(db, request, "password", False, "invalid_password")
         raise AuthenticationError(tr("errors.bad_credentials"), www_authenticate=True)

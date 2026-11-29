@@ -5,6 +5,7 @@ Mono-utilisateur : le secret, le dernier pas de temps utilisé (anti-rejeu) et l
 de secours sont stockés dans `system_settings`. Entre le mot de passe et le code, le client détient un
 jeton signé à courte durée (`purpose=totp`, sans `sub` : `get_current_user` le refuse).
 """
+import hashlib
 import json
 from datetime import timedelta
 
@@ -31,6 +32,7 @@ from app.schemas.auth import (
     TotpStatus,
 )
 from app.services.systeme.login_events import record_login
+from app.services.systeme.login_guard import ensure_global_allowed, record_global_failure
 
 logger = get_logger(__name__)
 
@@ -126,20 +128,24 @@ def regenerate_recovery_codes(db: Session, body: CodeBody) -> RecoveryCodes:
 def login(db: Session, body: TotpLoginBody, request: RequestInfo) -> AccessToken:
     """Seconde étape de la connexion : échange le jeton intermédiaire et le code contre une session."""
     client_host = request.client.host if request.client else "unknown"
-    key = f"{client_host}:totp"
-    if not totp_rate_limiter.is_allowed(key):
+    # Deux compteurs : par IP, et par jeton d'étape (un mfa_token volé essayé depuis plusieurs IP)
+    keys = (f"{client_host}:totp", "mfa:" + hashlib.sha256(body.mfa_token.encode()).hexdigest())
+    if not all(totp_rate_limiter.is_allowed(key) for key in keys):
         record_login(db, request, "password_totp", False, "rate_limited")
         raise RateLimitedError(tr("errors.too_many_attempts"), settings.LOGIN_LOCKOUT_SECONDS)
+    ensure_global_allowed(db, request, "password_totp")
     username = _read_mfa_token(db, body.mfa_token)
     if username != get_setting(db, "admin_username", settings.ADMIN_USERNAME):
         raise AuthenticationError(tr("errors.login_step_invalid"))
     if not check_second_factor(db, body.code):
-        totp_rate_limiter.record_failure(key)
+        for key in keys:
+            totp_rate_limiter.record_failure(key)
+        record_global_failure(db)
         logger.warning("Failed login attempt: invalid TOTP code")
         record_login(db, request, "password_totp", False, "invalid_totp")
         raise AuthenticationError(tr("errors.code_wrong"))
     db.commit()  # pas de rejeu : l'étape TOTP consommée est enregistrée
-    totp_rate_limiter.reset(key)
+    totp_rate_limiter.reset(keys[0])
     logger.info("Successful login (password + TOTP)")
     record_login(db, request, "password_totp", True)
     token = security.create_access_token(username, expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))

@@ -34,7 +34,8 @@ class LoginRateLimiter:
         for key in [k for k, until in self._locked_until.items() if until <= now]:
             self._locked_until.pop(key, None)
 
-    def record_failure(self, key: str) -> None:
+    def record_failure(self, key: str) -> bool:
+        """Compte un échec ; vrai si cet échec déclenche le blocage."""
         now = monotonic()
         with self._lock:
             self._purge(now)
@@ -45,6 +46,8 @@ class LoginRateLimiter:
             if len(attempts) >= self.max_attempts:
                 self._locked_until[key] = now + self.lockout_seconds
                 attempts.clear()
+                return True
+            return False
 
     def reset(self, key: str) -> None:
         with self._lock:
@@ -72,5 +75,16 @@ login_rate_limiter = LoginRateLimiter(
 totp_rate_limiter = LoginRateLimiter(
     max_attempts=settings.LOGIN_MAX_ATTEMPTS,
     window_seconds=settings.LOGIN_WINDOW_SECONDS,
+    lockout_seconds=settings.LOGIN_LOCKOUT_SECONDS,
+)
+
+# Plafond global : tous les échecs (mot de passe, code TOTP, passkey) partagent la clé GLOBAL_KEY,
+# quelles que soient l'IP et l'identifiant. Une réussite ne le remet pas à zéro (sinon un attaquant
+# n'aurait qu'à attendre une connexion légitime). Coût : pendant le blocage, la connexion par mot de
+# passe est refusée à tous ; la passkey (impossible à deviner) reste ouverte.
+GLOBAL_KEY = "global"
+global_failure_limiter = LoginRateLimiter(
+    max_attempts=settings.LOGIN_GLOBAL_MAX_FAILURES,
+    window_seconds=settings.LOGIN_GLOBAL_WINDOW_SECONDS,
     lockout_seconds=settings.LOGIN_LOCKOUT_SECONDS,
 )

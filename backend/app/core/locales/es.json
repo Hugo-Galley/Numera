@@ -368,5 +368,7 @@
   "reports.sankey.other_income": "Otros ingresos",
   "reports.sankey.dividends": "Dividendos",
   "reports.uncategorized": "Sin categoría",
-  "projections.event_default": "Evento"
+  "projections.event_default": "Evento",
+  "security.global_lockout.title": "Numera: inicios de sesión bloqueados",
+  "security.global_lockout.body": "Demasiados intentos fallidos de inicio de sesión en una hora, desde todas las direcciones. El inicio con contraseña queda suspendido {minutes} min; la passkey sigue disponible. Consulta el registro de conexiones en Ajustes → Seguridad."
 }
