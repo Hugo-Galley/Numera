@@ -40,7 +40,7 @@ Créer `services/audit/rules/<nom>.py` avec `detect(ctx)`, l'ajouter à `RULES` 
 
 ## Tâche de fond
 
-`recurring_transactions_task` dans `app/main.py` (toutes les heures). Y ajouter du travail périodique plutôt que de créer une nouvelle boucle ; ouvrir/fermer sa propre `SessionLocal()`.
+`recurring_transactions_task` dans `app/main.py` (toutes les heures). Y ajouter du travail périodique plutôt que de créer une nouvelle boucle ; la session est ouverte par `_background_cycle`, qui tourne dans un thread (`run_background_cycle` via `asyncio.to_thread`) : une étape peut être `def` ou `async def`, jamais lancée sur la boucle de l'API.
 
 ## À ne pas faire
 
