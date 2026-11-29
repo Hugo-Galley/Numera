@@ -102,3 +102,62 @@ def test_token_cannot_read_notification_settings(client: TestClient):
     _as_real_auth()
     headers = {"Authorization": f"Bearer {token}"}
     assert client.get("/notifications/settings", headers=headers).status_code == 403
+
+
+def test_token_expires_after_90_days_by_default(client: TestClient, db_session: Session):
+    from datetime import timedelta
+
+    from app.core.time import utcnow_naive
+
+    created = _create_token(client)
+    record = db_session.get(McpToken, created["id"])
+    assert record.expires_at is not None
+    assert abs(record.expires_at - (utcnow_naive() + timedelta(days=90))) < timedelta(minutes=1)
+    assert created["expires_at"] is not None
+
+
+def test_token_lifetime_is_chosen_at_creation(client: TestClient, db_session: Session):
+    from datetime import timedelta
+
+    from app.core.time import utcnow_naive
+
+    response = client.post(
+        "/admin/mcp-tokens", json={"name": "Court", "current_password": "admin", "expires_in_days": 7}
+    )
+    assert response.status_code == 201
+    record = db_session.get(McpToken, response.json()["id"])
+    assert abs(record.expires_at - (utcnow_naive() + timedelta(days=7))) < timedelta(minutes=1)
+
+    never = client.post(
+        "/admin/mcp-tokens", json={"name": "Permanent", "current_password": "admin", "expires_in_days": None}
+    )
+    assert never.status_code == 201
+    assert never.json()["expires_at"] is None
+
+    too_long = client.post(
+        "/admin/mcp-tokens", json={"name": "x", "current_password": "admin", "expires_in_days": 5000}
+    )
+    assert too_long.status_code == 422
+
+
+def test_expired_token_is_rejected_with_401(client: TestClient, db_session: Session):
+    from datetime import timedelta
+
+    from app.core.time import utcnow_naive
+
+    created = _create_token(client)
+    record = db_session.get(McpToken, created["id"])
+    record.expires_at = utcnow_naive() - timedelta(seconds=1)
+    db_session.commit()
+
+    _as_real_auth()
+    response = client.get("/accounts", headers={"Authorization": f"Bearer {created['token']}"})
+    assert response.status_code == 401
+
+
+def test_token_cannot_download_exports(client: TestClient):
+    """Un export CSV complet n'a rien à faire dans le contexte d'un agent : refusé aux tokens MCP."""
+    token = _create_token(client)["token"]
+    _as_real_auth()
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/export/transactions.csv", headers=headers).status_code == 403

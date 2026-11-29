@@ -9808,6 +9808,20 @@
       ],
       "title": "Current Password"
      },
+     "expires_in_days": {
+      "anyOf": [
+       {
+        "maximum": 3650.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": 90,
+      "title": "Expires In Days"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -9827,6 +9841,18 @@
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
      },
      "id": {
       "title": "Id",
@@ -9873,6 +9899,18 @@
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
      },
      "id": {
       "title": "Id",

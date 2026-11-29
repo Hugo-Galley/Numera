@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.mcp_tokens import generate_token, hash_token
 from app.core.migrations import run_migrations
+from app.core.time import utcnow_naive
 from app.core.totp import check_second_factor, is_enabled
 from app.db.session import SessionLocal, engine
 from app.db.system_settings import get_setting, set_setting
@@ -111,7 +113,10 @@ def list_mcp_tokens(db: Session) -> list[McpToken]:
 def create_mcp_token(db: Session, payload: McpTokenCreate) -> McpTokenCreated:
     require_current_password(db, payload.current_password)
     token = generate_token()
-    record = McpToken(name=payload.name.strip(), token_hash=hash_token(token), token_prefix=token[:8])
+    expires_at = None if payload.expires_in_days is None else utcnow_naive() + timedelta(days=payload.expires_in_days)
+    record = McpToken(
+        name=payload.name.strip(), token_hash=hash_token(token), token_prefix=token[:8], expires_at=expires_at
+    )
     db.add(record)
     db.commit()
     db.refresh(record)
