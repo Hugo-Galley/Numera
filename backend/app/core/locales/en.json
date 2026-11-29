@@ -347,5 +347,13 @@
   "benchmark.warn_no_reference": "No ETF held and no reference chosen: stock picking cannot be compared.",
   "benchmark.warn_distributes": "{ticker} pays dividends: the shadow portfolio ignores them (reference assumed accumulating), which understates it.",
   "benchmark.warn_no_quote": "No current price for the reference {ticker}: comparison unavailable.",
-  "benchmark.warn_incomplete": "Missing price or amount for {tickers}: lines left out of the totals."
+  "benchmark.warn_incomplete": "Missing price or amount for {tickers}: lines left out of the totals.",
+  "reports.sankey.budget": "Budget",
+  "reports.sankey.investments": "Investments",
+  "reports.sankey.savings": "Savings",
+  "reports.sankey.deficit": "Deficit / Cash",
+  "reports.sankey.adjustment": "Remainder / Adjustment",
+  "reports.sankey.other_income": "Other income",
+  "reports.sankey.dividends": "Dividends",
+  "reports.uncategorized": "Uncategorized"
 }

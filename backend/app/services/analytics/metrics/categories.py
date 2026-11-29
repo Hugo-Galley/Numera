@@ -4,15 +4,19 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.i18n import tr
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import budget as budget_repo
 from app.repositories.analytics import metrics as repo
 from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.services.budget.budget_period import period_bounds
 
-UNCATEGORIZED = SimpleNamespace(
-    id=None, name="Sans catégorie", icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None
-)
+
+def uncategorized() -> SimpleNamespace:
+    """Bloc des dépenses sans catégorie, nommé dans la langue de la requête."""
+    return SimpleNamespace(
+        id=None, name=tr("reports.uncategorized"), icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None
+    )
 
 
 async def compute_expenses_by_category(db: Session, month: int, year: int, account_id: int | None = None) -> dict[str, Any]:
@@ -23,7 +27,7 @@ async def compute_expenses_by_category(db: Session, month: int, year: int, accou
     # Agrégat par catégorie après conversion ; les dépenses sans catégorie forment un bloc à part
     category_totals: dict[int | None, dict[str, Any]] = {}
     for row in repo.category_expense_rows(db, start, end, account_id, tr_accounts):
-        category = row.Category or UNCATEGORIZED
+        category = row.Category or uncategorized()
         if category.id not in category_totals:
             category_totals[category.id] = {"category": category, "total_eur": 0.0}
         category_totals[category.id]["total_eur"] += row.total / rates.get(row.currency, 1.0)

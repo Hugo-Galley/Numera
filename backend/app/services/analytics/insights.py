@@ -12,7 +12,7 @@ from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.schemas.insight import Insight, IntelligentInsights
 from app.services.analytics.budget import compute_budget, compute_resilience
 from app.services.analytics.metrics import compute_expenses_by_category
-from app.services.analytics.metrics.categories import UNCATEGORIZED
+from app.services.analytics.metrics.categories import uncategorized
 from app.services.analytics.subscriptions import get_subscription_total_for_period
 from app.services.budget.budget_period import period_bounds
 
@@ -117,7 +117,7 @@ async def _category_anomalies(db: Session, month: int, year: int, account_id: in
     insights = []
     for cat_id, current_total, avg in category_anomalies(current_totals, histories):
         # « Sans catégorie » a un id None : pas de ligne en base
-        cat_obj = repo.get_category(db, cat_id) if cat_id is not None else UNCATEGORIZED
+        cat_obj = repo.get_category(db, cat_id) if cat_id is not None else uncategorized()
         if cat_obj is None:
             continue
         insights.append(Insight(
