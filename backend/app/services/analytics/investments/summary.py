@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import now_local
+from app.domain.currency import to_eur
 from app.domain.portfolio import uses_positions
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
@@ -91,7 +92,7 @@ async def _positions_item(db: Session, account: Account, totals: dict[str, Any])
 def _snapshot_item(account: Account, flows: dict[str, Any], raw_current_value: float | None, value_date: datetime | None,
                    start_date: datetime | None, rates: dict[str, Any], totals: dict[str, Any]) -> dict[str, Any]:
     net_invested_eur = flows["net_invested_target"]
-    current_value_eur = raw_current_value / rates.get(account.currency, 1.0) if raw_current_value is not None else 0.0
+    current_value_eur = to_eur(raw_current_value, account.currency, rates) if raw_current_value is not None else 0.0
     # Sur un mois, le gain n'a de sens que si la valeur est postérieure au dernier flux de la période :
     # un relevé plus ancien que le versement ferait passer ce versement pour une perte.
     last_flow = flows.get("last_flow_date")

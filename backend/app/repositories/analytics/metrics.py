@@ -142,6 +142,11 @@ def accounts_by_ids(db: Session, ids: list[int]) -> dict[int, Account]:
     return {acc.id: acc for acc in db.query(Account).filter(Account.id.in_(ids)).all()} if ids else {}
 
 
+def account_currencies(db: Session) -> set[str]:
+    """Devises de tous les comptes (une requête)."""
+    return {(currency or "EUR").upper() for (currency,) in db.query(Account.currency).distinct()}
+
+
 def earliest_transaction_date(db: Session, account_id: int | None) -> datetime | None:
     query = db.query(func.min(Transaction.date))
     if account_id:

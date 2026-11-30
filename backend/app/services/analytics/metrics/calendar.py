@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import end_of_today, now_local
+from app.domain.currency import convert
 from app.domain.finance import get_recurring_occurrences, month_label_from_date
 from app.domain.metrics import daily_balances
 from app.domain.recurring import transfer_credit_date
@@ -97,7 +98,7 @@ def _projected_events(db: Session, start: datetime, end: datetime, account_id: i
 
 def _incoming_transfer_event(rd: RecurringTransaction, when: datetime, amount: float, name: str, dest: Account, rates: dict[str, Any]) -> dict[str, Any]:
     """Entrée projetée d'un virement récurrent sur le compte de destination, dans sa devise."""
-    converted = amount / rates.get(rd.currency, 1.0) * rates.get(dest.currency, 1.0)
+    converted = convert(amount, rd.currency, dest.currency, rates)
     return {
         "id": f"proj_{rd.id}_{when.isoformat()}",
         "date": when.isoformat(),

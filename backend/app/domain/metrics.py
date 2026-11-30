@@ -2,6 +2,8 @@
 from datetime import datetime, timedelta
 from typing import Any
 
+from app.domain.currency import to_eur
+
 POSITIVE_TYPES = ["Entree", "Interets", "Solde Initial", "versement", "dividende"]
 NEGATIVE_TYPES = ["Sortie", "retrait"]
 
@@ -12,7 +14,7 @@ def tag_totals(rows: list[Any], rates: dict[str, float]) -> list[dict[str, Any]]
     for row in rows:
         if row.id not in totals:
             totals[row.id] = {"id": row.id, "name": row.name, "color": row.color, "total_eur": 0.0}
-        totals[row.id]["total_eur"] += row.total / rates.get(row.currency, 1.0)
+        totals[row.id]["total_eur"] += to_eur(row.total, row.currency, rates)
     results = sorted(totals.values(), key=lambda x: x["total_eur"], reverse=True)
     for r in results:
         r["total_eur"] = round(r["total_eur"], 2)
@@ -40,7 +42,7 @@ def savings_at(events_by_account: dict[int, list[Any]], end: datetime, accounts:
         if matching:
             val = matching[-1]
             acc = accounts.get(acc_id)
-            total += val / rates.get(acc.currency, 1.0) if acc else val
+            total += to_eur(val, acc.currency, rates) if acc else val
     return total
 
 
@@ -109,7 +111,7 @@ def daily_balances(events: list[dict[str, Any]], balances: dict[int, float], cur
         else:
             current = 0.0
             for a_id, bal in balances.items():
-                current += bal / rates.get(currencies.get(a_id, "EUR"), 1.0)
+                current += to_eur(bal, currencies.get(a_id, "EUR"), rates)
         if day >= start_month:
             result.append({"date": day.date().isoformat(), "balance": round(current, 2)})
         day += timedelta(days=1)

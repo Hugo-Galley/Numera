@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFoundError
 from app.core.i18n import tr
 from app.core.time import end_of_today, now_local
+from app.domain.currency import convert, to_eur
 from app.domain.finance import get_recurring_occurrences, is_lapsed
 from app.domain.recurring import transfer_credit_date
 from app.domain.reports import flag_possible_duplicates, simulate_cashflow
@@ -74,7 +75,7 @@ def _scheduled_events(db: Session, account_id: int | None, rates: dict[str, Any]
     entered: set[tuple[int, date]] = set()
     for tx in repo.upcoming_transactions(db, account_id, tr_accounts, end_of_today(), end_date):
         # Vue globale : montant converti en EUR (le montant stocké est dans la devise du compte)
-        amount = float(tx.amount) if account_id else float(tx.amount) / rates.get(currencies.get(tx.account_id, "EUR"), 1.0)
+        amount = float(tx.amount) if account_id else to_eur(float(tx.amount), currencies.get(tx.account_id, "EUR"), rates)
         events.append(ProjectionEvent(date=tx.date.isoformat(), name=tx.merchant, amount=amount, type="scheduled",
                                       is_income=tx.type in INCOME_TYPES, transaction_id=tx.id))
         if tx.recurring_transaction_id is not None:
@@ -101,9 +102,9 @@ def _projected_events(db: Session, account_id: int | None, counted_ids: set[int]
                 continue
             amount_target = float(_projected_amount(db, rd, occ))
             if incoming and dest is not None:  # entrée dans la devise du compte de destination
-                amount_target = amount_target / rates.get(rd.currency, 1.0) * rates.get(dest.currency, 1.0)
+                amount_target = convert(amount_target, rd.currency, dest.currency, rates)
             elif not account_id and rd.currency != "EUR":  # vue globale : montant converti en EUR
-                amount_target = amount_target / rates.get(rd.currency, 1.0)
+                amount_target = to_eur(amount_target, rd.currency, rates)
             events.append(ProjectionEvent(
                 date=when.isoformat(),
                 name=rd.name,

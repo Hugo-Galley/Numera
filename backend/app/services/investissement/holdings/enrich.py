@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.domain.currency import eur_or_none
 from app.domain.dividends import HoldingDividends, summarize_by_holding
 from app.domain.holdings import holding_profile, holding_returns, is_etf_holding, isin_missing
 from app.integrations.currency import get_exchange_rates
@@ -21,8 +22,8 @@ def enrich_holding(holding: PortfolioHolding, quotes: dict[str, Any], rates: dic
     price = quote.get("price", 0.0) or 0.0
     price_eur = quote.get("price_eur", 0.0) or 0.0
     divs = divs or HoldingDividends()
-    figures = holding_returns(holding.quantity, price_eur, holding.cost_basis_eur, holding.buy_price_avg,
-                              rates.get((holding.currency or "EUR").upper()), divs.total_eur)
+    pru_eur = eur_or_none(holding.buy_price_avg, holding.currency, rates) if holding.buy_price_avg else None
+    figures = holding_returns(holding.quantity, price_eur, holding.cost_basis_eur, pru_eur, divs.total_eur)
     value_eur, invested_eur = figures["value_eur"], figures["invested_eur"]
 
     return PortfolioHoldingRead(
