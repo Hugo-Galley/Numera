@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { dateLocale, monthName } from "@/i18n/locale"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useEffectEvent, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { format, parseISO } from "date-fns"
 import { ArrowRight, ListFilter, Split } from "lucide-react"
@@ -51,9 +51,10 @@ export function DrilldownSheet() {
 
   const key = filters ? JSON.stringify(filters) : ""
 
-  useEffect(() => {
+  // Rechargé quand la sélection (`key`) ou le bouton « Réessayer » (`reload`) change : `filters` est lu au moment de
+  // l'appel, sans être une dépendance (objet recréé à chaque lecture de l'URL)
+  const fetchDrilldown = useEffectEvent((isCancelled: () => boolean) => {
     if (!filters) return
-    let cancelled = false
     setRows([])
     setSummary(null)
     setLoading(true)
@@ -80,17 +81,21 @@ export function DrilldownSheet() {
       getAccounts<AccountOption[]>(),
     ])
       .then(([txs, totals, accs]) => {
-        if (cancelled) return
+        if (isCancelled()) return
         setRows(txs)
         setSummary(totals)
         setAccounts(Object.fromEntries(accs.map((a) => [a.id, a])))
       })
-      .catch(() => !cancelled && setFailed(true))
-      .finally(() => !cancelled && setLoading(false))
+      .catch(() => !isCancelled() && setFailed(true))
+      .finally(() => !isCancelled() && setLoading(false))
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    fetchDrilldown(() => cancelled)
     return () => {
       cancelled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, reload])
 
   // Part affichée sur chaque ligne : la part de la catégorie filtrée pour une dépense découpée, nette des remboursements
