@@ -68,7 +68,8 @@ export function AllocationTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
                   {/* Simple weight slider */}
                   <div className="pt-1">
-                    <input 
+                    <input
+                      aria-label={t("allocationTab.weightOf", { name: item.name })}
                       type="range" min="0" max="100" step="1" value={item.pct}
                       onChange={(e) => updateAsset(item.id, { pct: Number(e.target.value) })}
                       className="w-full accent-indigo-650 h-1.5 bg-slate-200 rounded-lg cursor-pointer"

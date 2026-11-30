@@ -61,7 +61,8 @@
     "abonnements": "Suscripciones",
     "nouveaux": "Nuevas",
     "aucun": "Ninguna",
-    "arretes": "Canceladas"
+    "arretes": "Canceladas",
+    "annee": "Año"
   },
   "format": {
     "ofWork": "≈ {{duration}} de trabajo",

@@ -22,7 +22,8 @@
     "supprimerCetActif": "Eliminar este activo",
     "ajouterUneClasseDActifs": "Añadir una clase de activos",
     "ponderationTotale": "Ponderación total:",
-    "activezLeCommutateurCiDessus": "Activa el interruptor de arriba para usar una asignación de activos personalizable."
+    "activezLeCommutateurCiDessus": "Activa el interruptor de arriba para usar una asignación de activos personalizable.",
+    "weightOf": "Peso de {{name}}"
   },
   "assetDialog": {
     "modifierLActif": "Editar el activo",
@@ -217,7 +218,8 @@
     "tauxGlobalRetenu": "Tipo global aplicado:",
     "parAnLesComptesLes": "al año (las cuentas más grandes pesan más).",
     "ensuiteMoisApresMois": "Después, mes a mes",
-    "onPartDuPointDe": "Partimos del punto de partida, añadimos lo que ha rendido tu dinero y después lo que apartas"
+    "onPartDuPointDe": "Partimos del punto de partida, añadimos lo que ha rendido tu dinero y después lo que apartas",
+    "rateFor": "Tasa anual ({{name}})"
   },
   "forecastSummaryCard": {
     "tuParsDe": "Partes de",

@@ -21,8 +21,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2 space-y-1">
-              <Label className="text-[10px]">{t("eventsTab.libelle")}</Label>
-              <Input
+              <Label htmlFor="events-tab-1" className="text-[10px]">{t("eventsTab.libelle")}</Label>
+              <Input id="events-tab-1"
                 placeholder={t("eventsTab.achatVoitureAchatRp")}
                 value={newEvent.label}
                 onChange={(e) => setNewEvent({ ...newEvent, label: e.target.value })}
@@ -30,8 +30,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px]">{t("eventsTab.annee")}</Label>
-              <Input
+              <Label htmlFor="events-tab-2" className="text-[10px]">{t("eventsTab.annee")}</Label>
+              <Input id="events-tab-2"
                 type="number" inputMode="decimal"
                 min={1}
                 max={params.years}
@@ -44,8 +44,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="flex gap-2 items-end justify-between">
             <div className="space-y-1 flex-1">
-              <Label className="text-[10px]">{t("eventsTab.montantNegatifDepense")}</Label>
-              <Input
+              <Label htmlFor="events-tab-3" className="text-[10px]">{t("eventsTab.montantNegatifDepense")}</Label>
+              <Input id="events-tab-3"
                 type="number" inputMode="decimal"
                 placeholder={t("eventsTab.ex25000")}
                 value={newEvent.amount}

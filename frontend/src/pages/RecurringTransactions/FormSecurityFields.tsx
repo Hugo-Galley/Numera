@@ -199,7 +199,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
           <div className="grid gap-2">
             <Label htmlFor="azone" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.zoneGeoPays")}</Label>
             <Select value={formData.geographic_zone} onValueChange={(v) => setFormData({ ...formData, geographic_zone: v })}>
-              <SelectTrigger className="bg-white border-slate-200">
+              <SelectTrigger id="azone" className="bg-white border-slate-200">
                 <SelectValue placeholder={t("formSecurityFields.selectionnerUnPays")} />
               </SelectTrigger>
               <SelectContent>

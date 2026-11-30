@@ -16,7 +16,7 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
       <div className="lg:col-span-3 space-y-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
+          <Input aria-label={t("merchantsList.rechercherUnMarchandOuUn")} 
             placeholder={t("merchantsList.rechercherUnMarchandOuUn")} 
             className="pl-10 bg-white border-slate-200 h-12 rounded-xl"
             type="search"

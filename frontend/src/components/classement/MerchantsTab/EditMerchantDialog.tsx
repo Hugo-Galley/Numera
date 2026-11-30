@@ -33,9 +33,9 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.categorieParDefaut")}</Label>
+                <Label htmlFor="edit-merchant-dialog-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.categorieParDefaut")}</Label>
                 <Select value={editCategoryId} onValueChange={setEditCategoryId}>
-                  <SelectTrigger className="bg-slate-50 border-slate-200">
+                  <SelectTrigger id="edit-merchant-dialog-1" className="bg-slate-50 border-slate-200">
                     <SelectValue placeholder={t("editMerchantDialog.aucune")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -47,9 +47,9 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.couleur")}</Label>
+                <Label htmlFor="edit-merchant-dialog-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.couleur")}</Label>
                 <Select value={editColor} onValueChange={setEditColor}>
-                  <SelectTrigger className="bg-slate-50 border-slate-200">
+                  <SelectTrigger id="edit-merchant-dialog-2" className="bg-slate-50 border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -86,7 +86,7 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
               </div>
 
               <div className="flex gap-2">
-                <Input 
+                <Input aria-label={t("editMerchantDialog.nouvelleVariante")} 
                   placeholder={t("editMerchantDialog.nouvelleVariante")} 
                   className="bg-white h-11 sm:h-9"
                   value={newAliasLabel}

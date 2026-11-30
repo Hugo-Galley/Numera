@@ -24,7 +24,7 @@ export function Omnibox() {
           <DialogTitle className="sr-only">{t("ui.title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("ui.description")}</DialogDescription>
           <Search className="h-5 w-5 text-slate-400 shrink-0" />
-          <Input
+          <Input aria-label={t("ui.placeholder")}
             placeholder={t("ui.placeholder")}
             className="border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 text-lg p-0 h-11 sm:h-10"
             inputMode="search"

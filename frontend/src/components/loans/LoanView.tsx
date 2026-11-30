@@ -234,9 +234,9 @@ export function LoanView({ accountId }: { accountId: number }) {
               <Input id="sim-date" type="date" value={simDate} onChange={(e) => { setSimDate(e.target.value); setSimulation(null) }} />
             </div>
             <div className="grid gap-2">
-              <Label>{t("loanView.effet")}</Label>
+              <Label htmlFor="loan-view-1">{t("loanView.effet")}</Label>
               <Select value={simMode} onValueChange={(v) => { setSimMode(v as PrepaymentMode); setSimulation(null) }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="loan-view-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {PREPAYMENT_MODES.map((mode) => (
                     <SelectItem key={mode} value={mode}>{prepaymentModeLabel(mode)}</SelectItem>

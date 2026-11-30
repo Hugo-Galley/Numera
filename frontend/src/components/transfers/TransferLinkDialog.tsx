@@ -118,7 +118,7 @@ export function TransferLinkDialog({ open, onOpenChange, transaction, accounts, 
             {isSortie ? t("transferLinkDialog.entrees") : t("transferLinkDialog.sorties")} proches (±15 jours, ±5 % du montant) sur tes autres comptes.
           </p>
           <Select value={filterAccount} onValueChange={setFilterAccount}>
-            <SelectTrigger className="h-11 w-full sm:h-10 sm:w-48">
+            <SelectTrigger aria-label={t("transferLinkDialog.filterAccount")} className="h-11 w-full sm:h-10 sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -165,7 +165,7 @@ export function TransferLinkDialog({ open, onOpenChange, transaction, accounts, 
             <div className="flex-1">
               <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{t("transferLinkDialog.creerLaContrepartieSur")}</p>
               <Select value={counterpartAccount} onValueChange={setCounterpartAccount}>
-                <SelectTrigger className="h-11 sm:h-10">
+                <SelectTrigger aria-label={t("transferLinkDialog.creerLaContrepartieSur")} className="h-11 sm:h-10">
                   <SelectValue placeholder={t("transferLinkDialog.choisirUnCompte")} />
                 </SelectTrigger>
                 <SelectContent>

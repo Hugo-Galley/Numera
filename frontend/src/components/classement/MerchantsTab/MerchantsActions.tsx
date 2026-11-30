@@ -45,9 +45,9 @@ export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.categorieParDefaut")}</Label>
+                  <Label htmlFor="merchants-actions-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.categorieParDefaut")}</Label>
                   <Select value={newCategoryId} onValueChange={setNewCategoryId}>
-                    <SelectTrigger className="bg-slate-50 border-slate-200">
+                    <SelectTrigger id="merchants-actions-1" className="bg-slate-50 border-slate-200">
                       <SelectValue placeholder={t("merchantsActions.aucune")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -59,9 +59,9 @@ export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.couleur")}</Label>
+                  <Label htmlFor="merchants-actions-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.couleur")}</Label>
                   <Select value={newColor} onValueChange={setNewColor}>
-                    <SelectTrigger className="bg-slate-50 border-slate-200">
+                    <SelectTrigger id="merchants-actions-2" className="bg-slate-50 border-slate-200">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

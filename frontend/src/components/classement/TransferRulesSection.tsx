@@ -164,7 +164,7 @@ export function TransferRulesSection() {
 
   const accountSelect = (value: string, onChange: (v: string) => void, exclude?: string) => (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger>
+      <SelectTrigger aria-label={t("transferRulesSection.choisirUnCompte")}>
         <SelectValue placeholder={t("transferRulesSection.choisirUnCompte")} />
       </SelectTrigger>
       <SelectContent>

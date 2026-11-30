@@ -132,7 +132,7 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
           {rows.map((row, index) => (
             <div key={index} className="flex items-center gap-2">
               <Select value={row.categoryId} onValueChange={(v) => update(index, { categoryId: v })}>
-                <SelectTrigger className="flex-1">
+                <SelectTrigger aria-label={t("splitTransactionDialog.categorie")} className="flex-1">
                   <SelectValue placeholder={t("splitTransactionDialog.categorie")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,6 +142,7 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
                 </SelectContent>
               </Select>
               <Input
+                aria-label={t("splitTransactionDialog.montant")}
                 inputMode="decimal"
                 className="w-28 text-right"
                 value={row.amount}

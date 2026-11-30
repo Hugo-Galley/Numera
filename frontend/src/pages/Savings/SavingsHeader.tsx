@@ -18,7 +18,7 @@ export function SavingsHeader({ ctx }: { ctx: SavingsCtx }) {
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white p-1.5 rounded-xl border shadow-xs">
           <Select value={period} onValueChange={(v) => setPeriod(v as "monthly" | "all-time")}>
-            <SelectTrigger className="w-full sm:w-[140px] border-none shadow-none focus:ring-0 font-medium">
+            <SelectTrigger aria-label={t("savingsHeader.periode")} className="w-full sm:w-[140px] border-none shadow-none font-medium">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -31,7 +31,7 @@ export function SavingsHeader({ ctx }: { ctx: SavingsCtx }) {
             <>
               <Separator orientation="vertical" className="hidden sm:block h-6" />
               <Select value={month} onValueChange={setMonth}>
-                <SelectTrigger className="flex-1 sm:w-[130px] border-none shadow-none focus:ring-0">
+                <SelectTrigger aria-label={t("savingsHeader.mois")} className="flex-1 sm:w-[130px] border-none shadow-none focus:ring-0">
                   <SelectValue placeholder={t("savingsHeader.mois")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -42,7 +42,7 @@ export function SavingsHeader({ ctx }: { ctx: SavingsCtx }) {
               </Select>
               <Separator orientation="vertical" className="hidden sm:block h-6" />
               <Select value={year} onValueChange={setYear}>
-                <SelectTrigger className="flex-1 sm:w-[100px] border-none shadow-none focus:ring-0">
+                <SelectTrigger aria-label={t("savingsHeader.annee")} className="flex-1 sm:w-[100px] border-none shadow-none focus:ring-0">
                   <SelectValue placeholder={t("savingsHeader.annee")} />
                 </SelectTrigger>
                 <SelectContent>

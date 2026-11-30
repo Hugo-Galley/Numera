@@ -96,7 +96,7 @@ export function DashboardHeader({
         )}
       >
         <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
-          <SelectTrigger className="col-span-2 w-full sm:w-[160px] md:w-[180px] border-slate-200 sm:border-none shadow-none focus:ring-0 font-medium h-11 md:h-10 text-base md:text-sm">
+          <SelectTrigger aria-label={t("placeholders.account")} className="col-span-2 w-full sm:w-[160px] md:w-[180px] border-slate-200 sm:border-none shadow-none focus:ring-0 font-medium h-11 md:h-10 text-base md:text-sm">
             <SelectValue placeholder={t("placeholders.account")} />
           </SelectTrigger>
           <SelectContent>
@@ -110,7 +110,7 @@ export function DashboardHeader({
         </Select>
         <Separator orientation="vertical" className="h-6 hidden md:block" />
         <Select value={String(month)} onValueChange={(v: string) => setMonth(Number(v))}>
-          <SelectTrigger className="w-full sm:w-[120px] md:w-[130px] border-slate-200 sm:border-none shadow-none focus:ring-0 h-11 md:h-10 text-base md:text-sm">
+          <SelectTrigger aria-label={t("placeholders.month")} className="w-full sm:w-[120px] md:w-[130px] border-slate-200 sm:border-none shadow-none focus:ring-0 h-11 md:h-10 text-base md:text-sm">
             <SelectValue placeholder={t("placeholders.month")} />
           </SelectTrigger>
           <SelectContent>
@@ -121,7 +121,7 @@ export function DashboardHeader({
         </Select>
         <Separator orientation="vertical" className="h-6 hidden md:block" />
         <Select value={String(year)} onValueChange={(v: string) => setYear(Number(v))}>
-          <SelectTrigger className="w-[96px] sm:w-[90px] md:w-[100px] border-slate-200 sm:border-none shadow-none focus:ring-0 h-11 md:h-10 text-base md:text-sm">
+          <SelectTrigger aria-label={t("placeholders.year")} className="w-[96px] sm:w-[90px] md:w-[100px] border-slate-200 sm:border-none shadow-none focus:ring-0 h-11 md:h-10 text-base md:text-sm">
             <SelectValue placeholder={t("placeholders.year")} />
           </SelectTrigger>
           <SelectContent>
