@@ -128,7 +128,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                         ) : (
                           <button type="button" onClick={() => startEditCost(h)} className="-my-2 inline-flex min-h-10 items-center gap-1.5 text-left">
                             {h.buy_price_avg ? (
-                              <span className="whitespace-nowrap text-slate-700">{h.buy_price_avg.toFixed(2)} {h.currency}</span>
+                              <span className="whitespace-nowrap text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                             ) : (
                               <span className="text-xs italic text-amber-600">{t("holdingsMobileList.aRenseigner")}</span>
                             )}

@@ -312,7 +312,9 @@
     "lateBy": "{{count}} d overdue",
     "today": "today",
     "inDays": "in {{count}} d",
-    "onDay": " · on day {{day}}"
+    "onDay": " · on day {{day}}",
+    "unitsApprox": "~ {{value}} units",
+    "estimateAtPrice": "Estimate at current price ({{price}}):"
   },
   "essentials": {
     "essential": "Essential",

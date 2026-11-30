@@ -120,7 +120,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         title={t("holdingsDesktopTable.modifierLePru")}
                       >
                         {h.buy_price_avg ? (
-                          <span className="text-slate-700">{h.buy_price_avg.toFixed(2)} {h.currency}</span>
+                          <span className="text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                         ) : (
                           <span className="text-amber-600 italic text-xs">{t("holdingsDesktopTable.aRenseigner")}</span>
                         )}
@@ -137,7 +137,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         </span>
                         {h.currency && h.currency !== "EUR" && (
                           <span className="text-[11px] text-slate-400 font-normal">
-                            ({h.current_price.toFixed(2)} {h.quote_currency || h.currency})
+                            ({formatCurrency(h.current_price, h.quote_currency || h.currency)})
                           </span>
                         )}
                         {h.price_date && (

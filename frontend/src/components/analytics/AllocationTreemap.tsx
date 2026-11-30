@@ -1,6 +1,6 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { formatCurrency } from "@/lib/utils"
 import i18n from "i18next"
-import { appLocale } from "@/i18n/locale"
 import React from 'react';
 import { Treemap, Tooltip } from 'recharts';
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip";
@@ -92,7 +92,7 @@ export const TreemapCell = (props: Partial<CellProps>) => {
           fontWeight="bold"
           className="pointer-events-none select-none"
         >
-          {new Intl.NumberFormat(appLocale(), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value)}
+          {formatCurrency(value, "EUR", { maximumFractionDigits: 0 })}
         </text>
       )}
       {caption && height > 50 && (
