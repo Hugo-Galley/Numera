@@ -18,7 +18,7 @@ function wealthRowCount({ groupBy, groupedItems, institutionData, mixedItems, fl
 /** Détail du patrimoine selon le regroupement choisi. */
 export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
   const { t } = useTranslation("dashboard")
-  const { CATEGORY_COLORS, CATEGORY_LABELS, flatItems, groupBy, groupedItems, institutionData, mixedItems, patrimoineAllocation } = ctx
+  const { CATEGORY_COLORS, CATEGORY_LABELS, flatItems, groupBy, groupedItems, institutionData, mixedItems } = ctx
   const rowCount = wealthRowCount(ctx)
   return (
     <>
@@ -36,8 +36,6 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
             if (group.items.length === 0) return null;
             const catLabel = CATEGORY_LABELS[type] || type;
             const catColor = CATEGORY_COLORS[type] || "#64748b";
-            const totalPatrimoine = patrimoineAllocation?.total_patrimoine || 1;
-            const catPercentage = ((group.total_eur / totalPatrimoine) * 100).toFixed(1);
 
             return (
               <div key={type} className="space-y-2">
@@ -51,7 +49,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                       {formatCurrency(group.total_eur, "EUR")}
                     </span>
                     <span className="text-[10px] text-slate-400 font-semibold ml-2">
-                      {formatRate(Number(catPercentage), 1)}
+                      {formatRate(group.percentage, 1)}
                     </span>
                   </div>
                 </div>
@@ -85,7 +83,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                           {formatCurrency(item.balance_eur, "EUR")}
                         </span>
                         <span className="text-[10px] font-medium text-slate-400">
-                          {formatRate((item.balance_eur / totalPatrimoine) * 100, 1)}
+                          {formatRate(item.percentage, 1)}
                         </span>
                       </div>
                     </div>
@@ -96,7 +94,6 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
           })
         ) : groupBy === "institution" ? (
           institutionData.map((group) => {
-            const totalPatrimoine = patrimoineAllocation?.total_patrimoine || 1;
             return (
               <div key={group.name} className="space-y-2">
                 {/* Group Header */}
@@ -143,7 +140,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                           {formatCurrency(item.balance_eur, "EUR")}
                         </span>
                         <span className="text-[10px] font-medium text-slate-400">
-                          {formatRate((item.balance_eur / totalPatrimoine) * 100, 1)}
+                          {formatRate(item.percentage, 1)}
                         </span>
                       </div>
                     </div>

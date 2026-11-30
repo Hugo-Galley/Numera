@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.time import end_of_today, now_local
+from app.domain.investments import life_insurance_split
 from app.domain.portfolio import regular_flow_direction, uses_positions
 from app.models.account import Account
 from app.repositories.analytics import investments as repo
@@ -49,6 +50,10 @@ async def compute_investment_account(db: Session, account_id: int) -> dict[str, 
 
     gain = current_value - net_invested
     performance_pct = (gain / net_invested * 100.0) if net_invested > 0 else 0.0
+    split = (
+        life_insurance_split(current_value, account.fonds_euros_pct, account.fonds_investis_pct)
+        if account.type == "assurance_vie" else None
+    )
     return {
         "account_id": account.id,
         "account_name": account.name,
@@ -66,6 +71,8 @@ async def compute_investment_account(db: Session, account_id: int) -> dict[str, 
             "performance_pct": round(performance_pct, 2),
             "value_source": value_source,
             "snapshot_value": round(snapshot_value, 2) if snapshot_value is not None else None,
+            "euro_fund_value": round(split[0], 2) if split else None,
+            "uc_value": round(split[1], 2) if split else None,
         },
         "transactions": await _account_movements(db, account, baseline_date),
         "value_series": [

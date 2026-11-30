@@ -7838,6 +7838,17 @@
       "title": "Current Value",
       "type": "number"
      },
+     "euro_fund_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Euro Fund Value"
+     },
      "gain_eur": {
       "title": "Gain Eur",
       "type": "number"
@@ -7868,6 +7879,17 @@
      "total_verse": {
       "title": "Total Verse",
       "type": "number"
+     },
+     "uc_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Uc Value"
      },
      "value_source": {
       "title": "Value Source",
@@ -10618,6 +10640,20 @@
    },
    "PatrimoineAllocation": {
     "properties": {
+     "by_institution": {
+      "items": {
+       "$ref": "#/components/schemas/PatrimoineInstitutionTotal"
+      },
+      "title": "By Institution",
+      "type": "array"
+     },
+     "by_type": {
+      "items": {
+       "$ref": "#/components/schemas/PatrimoineTypeTotal"
+      },
+      "title": "By Type",
+      "type": "array"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/PatrimoineItem"
@@ -10642,9 +10678,41 @@
      "total_patrimoine",
      "total_debts_eur",
      "net_patrimoine_eur",
-     "items"
+     "items",
+     "by_type",
+     "by_institution"
     ],
     "title": "PatrimoineAllocation",
+    "type": "object"
+   },
+   "PatrimoineInstitutionTotal": {
+    "properties": {
+     "institution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Institution"
+     },
+     "percentage": {
+      "title": "Percentage",
+      "type": "number"
+     },
+     "total_eur": {
+      "title": "Total Eur",
+      "type": "number"
+     }
+    },
+    "required": [
+     "institution",
+     "total_eur",
+     "percentage"
+    ],
+    "title": "PatrimoineInstitutionTotal",
     "type": "object"
    },
    "PatrimoineItem": {
@@ -10712,6 +10780,29 @@
      "logo"
     ],
     "title": "PatrimoineItem",
+    "type": "object"
+   },
+   "PatrimoineTypeTotal": {
+    "properties": {
+     "percentage": {
+      "title": "Percentage",
+      "type": "number"
+     },
+     "total_eur": {
+      "title": "Total Eur",
+      "type": "number"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "total_eur",
+     "percentage"
+    ],
+    "title": "PatrimoineTypeTotal",
     "type": "object"
    },
    "PerformanceHistory": {

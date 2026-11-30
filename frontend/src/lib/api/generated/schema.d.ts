@@ -5748,6 +5748,8 @@ export interface components {
         InvestmentTotals: {
             /** Current Value */
             current_value: number;
+            /** Euro Fund Value */
+            euro_fund_value?: number | null;
             /** Gain Eur */
             gain_eur: number;
             /** Net Invested */
@@ -5760,6 +5762,8 @@ export interface components {
             total_retire: number;
             /** Total Verse */
             total_verse: number;
+            /** Uc Value */
+            uc_value?: number | null;
             /** Value Source */
             value_source: string;
         };
@@ -6608,6 +6612,10 @@ export interface components {
         };
         /** PatrimoineAllocation */
         PatrimoineAllocation: {
+            /** By Institution */
+            by_institution: components["schemas"]["PatrimoineInstitutionTotal"][];
+            /** By Type */
+            by_type: components["schemas"]["PatrimoineTypeTotal"][];
             /** Items */
             items: components["schemas"]["PatrimoineItem"][];
             /** Net Patrimoine Eur */
@@ -6616,6 +6624,15 @@ export interface components {
             total_debts_eur: number;
             /** Total Patrimoine */
             total_patrimoine: number;
+        };
+        /** PatrimoineInstitutionTotal */
+        PatrimoineInstitutionTotal: {
+            /** Institution */
+            institution: string | null;
+            /** Percentage */
+            percentage: number;
+            /** Total Eur */
+            total_eur: number;
         };
         /** PatrimoineItem */
         PatrimoineItem: {
@@ -6635,6 +6652,15 @@ export interface components {
             logo: string | null;
             /** Percentage */
             percentage: number;
+            /** Type */
+            type: string;
+        };
+        /** PatrimoineTypeTotal */
+        PatrimoineTypeTotal: {
+            /** Percentage */
+            percentage: number;
+            /** Total Eur */
+            total_eur: number;
             /** Type */
             type: string;
         };

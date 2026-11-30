@@ -51,6 +51,9 @@ class InvestmentTotals(BaseModel):
     performance_pct: float
     value_source: str
     snapshot_value: float | None
+    # Assurance-vie : part fonds euros et part UC de `current_value` (devise du compte) ; None pour un autre compte
+    euro_fund_value: float | None = None
+    uc_value: float | None = None
 
 
 class InvestmentMovement(BaseModel):
@@ -164,11 +167,25 @@ class PatrimoineItem(BaseModel):
     logo: str | None
 
 
+class PatrimoineTypeTotal(BaseModel):
+    type: str
+    total_eur: float
+    percentage: float
+
+
+class PatrimoineInstitutionTotal(BaseModel):
+    institution: str | None  # None : comptes sans établissement
+    total_eur: float
+    percentage: float
+
+
 class PatrimoineAllocation(BaseModel):
     total_patrimoine: float
     total_debts_eur: float
     net_patrimoine_eur: float
     items: list[PatrimoineItem]
+    by_type: list[PatrimoineTypeTotal]
+    by_institution: list[PatrimoineInstitutionTotal]
 
 
 class AllocationSuggestions(BaseModel):
