@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.time import end_of_today
+from app.domain.currency import convert, to_eur
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.repositories.comptes import balances as repo
@@ -52,15 +53,14 @@ async def account_values(
 
     values: dict[int, AccountValue] = {}
     for acc in accounts:
-        rate = rates.get(acc.currency, 1.0) or 1.0
         if acc.type == "credit":
             remaining = loan_remaining(db, acc.id, (at - timedelta(microseconds=1)).date())
             if remaining is not None:
-                values[acc.id] = AccountValue(-remaining, -remaining / rate, "loan")
+                values[acc.id] = AccountValue(-remaining, to_eur(-remaining, acc.currency, rates), "loan")
                 continue
         if acc.id in positions:
             eur = positions[acc.id]
-            values[acc.id] = AccountValue(eur * rate, eur, "positions")
+            values[acc.id] = AccountValue(convert(eur, "EUR", acc.currency, rates), eur, "positions")
             continue
 
         snap, tx = snapshots.get(acc.id), balances.get(acc.id)
@@ -69,10 +69,10 @@ async def account_values(
 
         if snap is not None and use_snapshot:
             value = float(snap.current_value or 0.0)
-            values[acc.id] = AccountValue(value, value / rate, "snapshot", snap.date)
+            values[acc.id] = AccountValue(value, to_eur(value, acc.currency, rates), "snapshot", snap.date)
         elif tx is not None:
             value = float(tx.running_balance or 0.0)
-            values[acc.id] = AccountValue(value, value / rate, "balance", tx.date)
+            values[acc.id] = AccountValue(value, to_eur(value, acc.currency, rates), "balance", tx.date)
         else:
             values[acc.id] = AccountValue(0.0, 0.0, "none")
     return values

@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.domain.currency import to_eur
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import budget as budget_repo
 from app.repositories.analytics import metrics as repo
@@ -26,7 +27,7 @@ async def compute_expenses_by_category(db: Session, month: int, year: int, accou
         category = row.Category or UNCATEGORIZED
         if category.id not in category_totals:
             category_totals[category.id] = {"category": category, "total_eur": 0.0}
-        category_totals[category.id]["total_eur"] += row.total / rates.get(row.currency, 1.0)
+        category_totals[category.id]["total_eur"] += to_eur(row.total, row.currency, rates)
     total_amount_eur = sum(item["total_eur"] for item in category_totals.values())
 
     # Versements : catégorie virtuelle « Investissement »
@@ -37,7 +38,7 @@ async def compute_expenses_by_category(db: Session, month: int, year: int, accou
             if inv_cat.id not in category_totals:
                 category_totals[inv_cat.id] = {"category": inv_cat, "total_eur": 0.0}
             for row in itx_rows:
-                category_totals[inv_cat.id]["total_eur"] += row.total / rates.get(row.currency, 1.0)
+                category_totals[inv_cat.id]["total_eur"] += to_eur(row.total, row.currency, rates)
             total_amount_eur = sum(item["total_eur"] for item in category_totals.values())
 
     return {
@@ -77,7 +78,7 @@ async def compute_top_merchants(db: Session, month: int, year: int, limit: int =
     for row in repo.merchant_expense_rows(db, start, end, account_id, tr_accounts):
         if row.merchant not in merchant_totals:
             merchant_totals[row.merchant] = 0.0
-        merchant_totals[row.merchant] += row.total / rates.get(row.currency, 1.0)
+        merchant_totals[row.merchant] += to_eur(row.total, row.currency, rates)
 
     sorted_merchants = sorted(merchant_totals.items(), key=lambda x: x[1], reverse=True)[:limit]
     items = [{"merchant": name, "total": round(float(total), 2)} for name, total in sorted_merchants]

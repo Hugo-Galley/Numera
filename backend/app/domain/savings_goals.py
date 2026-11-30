@@ -1,6 +1,8 @@
 """Progression d'un objectif d'épargne : calculs purs."""
 from datetime import date
 
+from app.domain.currency import to_eur
+
 DAYS_PER_MONTH = 30.44
 CREDIT_TYPES = ("Entree", "Interets", "Solde Initial")
 
@@ -9,7 +11,7 @@ def signed_total_eur(rows: list[tuple[str, float, str]], rates: dict[str, float]
     """Somme en EUR de (type, montant, devise) : les entrées ajoutent, le reste retranche."""
     total = 0.0
     for type_, amount, currency in rows:
-        value = amount / rates.get(currency, 1.0)
+        value = to_eur(amount, currency, rates)
         total += value if type_ in CREDIT_TYPES else -value
     return total
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from app.domain.currency import eur_or_none
 from app.domain.etf_profiles import match_profile
 
 if TYPE_CHECKING:
@@ -146,20 +147,20 @@ def holding_price_eur(quote_eur: float, buy_price_avg: float | None, currency: s
     """Cours en EUR d'une position ; aucun cours connu : repli sur le PRU, converti de la devise de la position."""
     if quote_eur > 0 or not buy_price_avg:
         return quote_eur
-    fx = fx_rates.get((currency or "EUR").upper())
-    return buy_price_avg / fx if fx else 0.0
+    return eur_or_none(buy_price_avg, currency, fx_rates) or 0.0
 
 
-def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | None, buy_price_avg: float | None,
-                    fx: float | None, dividends_total_eur: float) -> dict[str, Any]:
+def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | None, pru_eur: float | None,
+                    dividends_total_eur: float) -> dict[str, Any]:
     """Valeur, coût de revient, plus-value et rendement total (dividendes compris) d'une position, en EUR.
 
-    Coût de revient : aux taux historiques des achats si connu, sinon PRU converti au taux du jour (`fx`).
+    Coût de revient : aux taux historiques des achats si connu, sinon PRU converti au taux du jour (`pru_eur`,
+    par `domain/currency.py::eur_or_none`).
     """
     value_eur = quantity * price_eur if price_eur > 0 else 0.0
     invested_eur = cost_basis_eur
-    if invested_eur is None and buy_price_avg and buy_price_avg > 0 and fx:
-        invested_eur = quantity * buy_price_avg / fx
+    if invested_eur is None and pru_eur and pru_eur > 0:
+        invested_eur = quantity * pru_eur
 
     gain_eur = gain_pct = None
     if invested_eur is not None and invested_eur > 0 and value_eur > 0:
