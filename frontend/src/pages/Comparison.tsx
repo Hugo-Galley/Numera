@@ -267,8 +267,8 @@ export default function Comparison() {
         </CardHeader>
         <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
           <ul className="divide-y divide-slate-100 md:hidden">
-            {comparisonRows.map((row, idx) => (
-              <li key={idx} className="space-y-1.5 py-3">
+            {comparisonRows.map((row) => (
+              <li key={row.name} className="space-y-1.5 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2 font-medium">
                     <div className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: row.color || "#cbd5e1" }} />
@@ -310,8 +310,8 @@ export default function Comparison() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {comparisonRows.map((row, idx) => (
-                  <TableRow key={idx}>
+                {comparisonRows.map((row) => (
+                  <TableRow key={row.name}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full" style={{ backgroundColor: row.color || "#cbd5e1" }} />
