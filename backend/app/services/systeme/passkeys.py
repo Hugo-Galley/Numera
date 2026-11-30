@@ -35,6 +35,7 @@ from app.core.logging import get_logger
 from app.core.login_rate_limit import client_key, login_rate_limiter
 from app.core.request_info import RequestInfo
 from app.core.time import utcnow_aware
+from app.core.used_once import UsedOnce
 from app.db.system_settings import get_setting, set_setting
 from app.schemas.auth import LoginVerifyBody, ReauthBody, RegisterVerifyBody
 from app.services.systeme import admin as admin_service
@@ -46,6 +47,8 @@ logger = get_logger(__name__)
 SETTING_KEY = "webauthn_credentials"
 CHALLENGE_TTL_SECONDS = 300
 RP_NAME = "Numera"
+# Challenges déjà présentés : refusés jusqu'à leur expiration (un état signé ne sert qu'une fois)
+used_challenges = UsedOnce(CHALLENGE_TTL_SECONDS)
 
 
 def _load(db: Session) -> list[dict[str, Any]]:
@@ -100,6 +103,8 @@ def _read_challenge(state: str, purpose: str) -> bytes:
     if payload.get("purpose") != purpose:
         raise InvalidOperationError(tr("errors.passkey_challenge_invalid"))
     if not payload.get("ch"):
+        raise InvalidOperationError(tr("errors.passkey_challenge_invalid"))
+    if not used_challenges.consume(f"{purpose}:{payload['ch']}"):
         raise InvalidOperationError(tr("errors.passkey_challenge_invalid"))
     return base64url_to_bytes(payload["ch"])
 

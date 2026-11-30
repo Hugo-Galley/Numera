@@ -51,10 +51,10 @@ def test_mfa_token_is_limited_whatever_the_address(db_session, monkeypatch):
     monkeypatch.setattr(global_failure_limiter, "max_attempts", 1000)
     totp.setup(db_session, TotpSetupBody(current_password="admin"), "admin")
     from app.core import totp as core_totp
-    from app.db.system_settings import get_setting
+    from app.db.system_settings import get_secret_setting
     from app.schemas.auth import CodeBody
 
-    totp.enable(db_session, CodeBody(code=core_totp.code_for(get_setting(db_session, totp.PENDING_KEY_SETTING))))
+    totp.enable(db_session, CodeBody(code=core_totp.code_for(get_secret_setting(db_session, totp.PENDING_KEY_SETTING))))
     mfa_token = auth.login(db_session, _request("10.0.2.1"), "admin", "admin")["mfa_token"]
     for index in range(totp_rate_limiter.max_attempts):
         with pytest.raises(AuthenticationError):
