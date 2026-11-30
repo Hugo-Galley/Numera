@@ -140,7 +140,8 @@
     "depensesAn": "Spending / year (€)",
     "epargneMois": "Savings / month (€)",
     "rendement": "Return (%)",
-    "inflation": "Inflation (%)"
+    "inflation": "Inflation (%)",
+    "chartLabel": "Wealth projection to financial independence"
   },
   "monthSummaryPanel": {
     "resumeDuMois": "Month summary",

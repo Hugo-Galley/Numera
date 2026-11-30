@@ -1,6 +1,7 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Cell, Pie, PieChart, Tooltip } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { formatAmountWithShare, formatCurrency, formatRate } from "@/lib/utils"
 import { categoryColor } from "@/lib/chartPalette"
@@ -26,7 +27,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
             <div className="grid grid-cols-1 items-center gap-6 md:gap-8 lg:grid-cols-12">
               {/* Donut Chart */}
               <div className="min-w-0 lg:col-span-5 h-[240px] md:h-[300px] flex items-center justify-center relative">
-                <ResponsiveContainer width="100%" height="100%">
+                <ChartContainer label={t("accountsAllocation.detailsDeLAllocation")} width="100%" height="100%">
                   <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                     <Pie
                       data={chartData}
@@ -49,7 +50,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                       contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
                     />
                   </PieChart>
-                </ResponsiveContainer>
+                </ChartContainer>
                 {/* Center Text (Total) */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{t("accountsAllocation.total2")}</span>

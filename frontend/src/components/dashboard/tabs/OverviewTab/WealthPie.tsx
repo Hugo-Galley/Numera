@@ -1,5 +1,6 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Cell, Pie, PieChart, Tooltip } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { formatAmountWithShare, formatCurrency } from "@/lib/utils"
 import type { OverviewTabCtx } from "./useOverviewTab"
@@ -12,7 +13,7 @@ export function WealthPie({ ctx }: { ctx: OverviewTabCtx }) {
     <>
       {/* Camembert (PieChart) */}
       <div className="lg:col-span-5 h-[240px] md:h-[300px] flex items-center justify-center relative">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer label={t("overview.wealthTitle")} width="100%" height="100%">
           <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
             <Pie
               data={chartData}
@@ -33,7 +34,7 @@ export function WealthPie({ ctx }: { ctx: OverviewTabCtx }) {
               formatter={numberFormatter((v: number) => formatAmountWithShare(v, chartData.reduce((s, i) => s + (Number(i[chartDataKey as keyof typeof i]) || 0), 0), "EUR"))} 
             />
           </PieChart>
-        </ResponsiveContainer>
+        </ChartContainer>
         {/* Center Text (Total) */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{t("overview.wealthCenter")}</span>

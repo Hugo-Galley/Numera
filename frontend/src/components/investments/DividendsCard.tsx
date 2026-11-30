@@ -1,9 +1,10 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { Trans } from "react-i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useState } from "react"
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Coins, Link2 } from "lucide-react"
 import { toast } from "sonner"
@@ -156,7 +157,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
               </div>
 
               <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+                <ChartContainer label={t("dividendsCard.dividendes")} width="100%" height="100%">
                   <BarChart data={data.by_month} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11 }} interval="preserveStartEnd" />
@@ -168,7 +169,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
                     />
                     <Bar dataKey="net_eur" fill="#10b981" radius={[4, 4, 0, 0]} />
                   </BarChart>
-                </ResponsiveContainer>
+                </ChartContainer>
               </div>
 
               {/* Mobile : une carte par titre */}

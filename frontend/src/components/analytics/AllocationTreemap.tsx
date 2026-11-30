@@ -1,7 +1,8 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { appLocale } from "@/i18n/locale"
 import React from 'react';
-import { Treemap, ResponsiveContainer, Tooltip } from 'recharts';
+import { Treemap, Tooltip } from 'recharts';
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip";
 import { formatAmountWithShare, formatRate } from '@/lib/utils';
 import { categoryColor } from "@/lib/chartPalette";
@@ -122,7 +123,7 @@ export const AllocationTreemap: React.FC<AllocationTreemapProps> = ({ data, onIt
 
   return (
     <div className="theme-island w-full h-[300px] md:h-[400px] bg-slate-900 rounded-xl overflow-hidden">
-      <ResponsiveContainer width="100%" height="100%">
+      <ChartContainer label={i18n.t("allocationTreemap.chartLabel", { ns: "settings" })} width="100%" height="100%">
         <Treemap
           data={[{ name: 'root', children: data }]}
           dataKey="value"
@@ -141,7 +142,7 @@ export const AllocationTreemap: React.FC<AllocationTreemapProps> = ({ data, onIt
             contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
           />
         </Treemap>
-      </ResponsiveContainer>
+      </ChartContainer>
     </div>
   );
 };
