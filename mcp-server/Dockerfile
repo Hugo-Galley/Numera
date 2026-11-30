@@ -27,9 +27,10 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
 
-# zlib1g : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844, CVE-2026-85091) ;
+# zlib1g, libzstd1 : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844,
+# CVE-2026-85091, CVE-2026-124851) ;
 # la mise à niveau ciblée est sans effet une fois le digest de base à jour.
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Utilisateur non-root pour la sécurité
