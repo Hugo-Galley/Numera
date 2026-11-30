@@ -4,18 +4,47 @@ Seuls appels sortants de ce module : le serveur ntfy configuré et `api.telegram
 """
 from __future__ import annotations
 
+import asyncio
+import socket
 from collections.abc import Awaitable
 from typing import Any, Protocol
 
 import httpx
 
 from app.core.logging import get_logger
+from app.core.url_safety import allowed_hosts, host_of, is_public_ip, is_static_destination_allowed
 
 logger = get_logger(__name__)
 
 DEFAULT_NTFY_SERVER = "https://ntfy.sh"
 HTTP_TIMEOUT_S = 10.0
 NTFY_PRIORITY = {"low": 2, "default": 3, "medium": 3, "high": 4}
+
+
+class UnsafeDestinationError(Exception):
+    """Le serveur ntfy vise une adresse interne (bouclage, privée, link-local, service Docker)."""
+
+
+async def resolve_host(host: str) -> list[str]:
+    infos = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    return [str(info[4][0]) for info in infos]
+
+
+async def ensure_public_destination(url: str) -> None:
+    """Refuse une URL interne, y compris un nom public qui se résout vers le réseau interne.
+
+    Limite connue : entre cette résolution et celle de httpx, un DNS hostile peut changer de réponse
+    (rebinding) ; le contrôle borne le cas courant, la règle d'or reste de ne pas exposer de service
+    interne sans authentification.
+    """
+    host = host_of(url)
+    if host in allowed_hosts():
+        return
+    if not is_static_destination_allowed(url):
+        raise UnsafeDestinationError(host)
+    addresses = await resolve_host(host)
+    if not addresses or not all(is_public_ip(address) for address in addresses):
+        raise UnsafeDestinationError(host)
 
 
 class Channel(Protocol):
@@ -40,6 +69,7 @@ class NtfyChannel:
         if url:
             payload["click"] = url
         headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
+        await ensure_public_destination(self.server)
         async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_S, transport=self.transport) as client:
             response = await client.post(self.server, json=payload, headers=headers)
             response.raise_for_status()

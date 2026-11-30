@@ -36,6 +36,13 @@ def block_network(monkeypatch):
     """Un appel externe non remplacé échoue au lieu de dépendre de la connexion (httpx.MockTransport reste permis)."""
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _network_forbidden)
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _network_forbidden)
+    # Pas de vraie résolution DNS pour le contrôle SSRF de ntfy : adresse publique de documentation
+    from app.integrations import notifications
+
+    async def _public_resolution(host: str) -> list[str]:
+        return ["93.184.216.34"]
+
+    monkeypatch.setattr(notifications, "resolve_host", _public_resolution)
 
 
 @pytest.fixture(autouse=True)

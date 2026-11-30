@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # Plafond global des échecs (toutes IP et identifiants) : borne une attaque distribuée
     LOGIN_GLOBAL_MAX_FAILURES: int = 50
     LOGIN_GLOBAL_WINDOW_SECONDS: int = 3600
+    # Serveurs ntfy autorisés malgré une adresse interne (auto-hébergé sur le réseau local), séparés par des virgules
+    NTFY_ALLOWED_HOSTS: str = ""
     # Instance de démonstration publique : données fictives régénérées chaque jour, réglages sensibles
     # bloqués, aucun appel aux données de marché (cf. services/demo/)
     DEMO_MODE: bool = False
