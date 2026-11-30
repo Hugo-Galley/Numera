@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.controllers.deps import get_db
 from app.core.config import settings
+from app.core.i18n import tr
 from app.core.sync_bridge import run_async
 from app.schemas.imports import ImportLogRead, ImportPreview, ImportResult
 from app.services.budget import imports as service
@@ -26,7 +27,8 @@ async def _read_upload(file: UploadFile) -> bytes:
     while chunk := await file.read(1024 * 1024):
         total += len(chunk)
         if total > limit:
-            raise HTTPException(status_code=413, detail=f"Fichier trop volumineux ({limit // 1024} Ko maximum)" if settings.DEMO_MODE else "Fichier trop volumineux (10 Mo maximum)")
+            raise HTTPException(status_code=413, detail=tr("errors.file_too_large_kb", kb=limit // 1024) if settings.DEMO_MODE
+                                else tr("errors.file_too_large_mb", mb=limit // (1024 * 1024)))
         chunks.append(chunk)
     return b"".join(chunks)
 

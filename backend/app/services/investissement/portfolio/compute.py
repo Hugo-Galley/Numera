@@ -35,7 +35,7 @@ def _account_rate(rates: dict[str, float], currency: str) -> float:
         return 1.0
     rate = rates.get(currency)
     if not rate:
-        raise CurrencyConversionError(f"No exchange rate available for {currency}")
+        raise CurrencyConversionError(currency, "EUR")
     return rate
 
 

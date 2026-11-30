@@ -347,5 +347,15 @@
   "benchmark.warn_no_reference": "Aucun ETF détenu ni référence choisie : impossible de comparer le stock picking.",
   "benchmark.warn_distributes": "{ticker} verse des dividendes : le portefeuille fantôme les ignore (référence supposée capitalisante), ce qui le désavantage.",
   "benchmark.warn_no_quote": "Aucun cours actuel pour la référence {ticker} : comparaison impossible.",
-  "benchmark.warn_incomplete": "Cours ou montant manquant pour {tickers} : lignes exclues des totaux."
+  "benchmark.warn_incomplete": "Cours ou montant manquant pour {tickers} : lignes exclues des totaux.",
+  "errors.integrity": "Données invalides ou référence inexistante",
+  "errors.numeric_overflow": "Valeur numérique hors limites",
+  "errors.demo_disabled": "Action désactivée sur l'instance de démonstration",
+  "errors.demo_write_quota": "Trop d'écritures sur l'instance de démonstration, réessayez dans une minute",
+  "errors.server_error": "Erreur interne du serveur",
+  "errors.file_too_large_mb": "Fichier trop volumineux ({mb} Mo maximum)",
+  "errors.file_too_large_kb": "Fichier trop volumineux ({kb} Ko maximum)",
+  "errors.no_exchange_rate": "Aucun taux de change disponible pour {source} → {target}",
+  "errors.logo_unreachable": "Service de logos injoignable",
+  "errors.backup_failed": "Échec de la sauvegarde"
 }

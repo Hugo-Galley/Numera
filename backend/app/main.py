@@ -52,7 +52,7 @@ from app.controllers.systeme.passkeys import router as passkeys_router
 from app.controllers.systeme.totp import router as totp_router
 from app.core.config import settings
 from app.core.errors import DomainError
-from app.core.i18n import LanguageMiddleware
+from app.core.i18n import LanguageMiddleware, tr
 from app.core.logging import get_logger, setup_logging
 from app.core.migrations import run_migrations
 from app.core.request_info import client_ip
@@ -188,7 +188,7 @@ def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
 @app.exception_handler(CurrencyConversionError)
 def currency_conversion_error_handler(_: Request, exc: CurrencyConversionError) -> JSONResponse:
     # Mieux vaut refuser l'opération qu'enregistrer un montant converti au taux 1:1
-    return JSONResponse(status_code=422, content={"detail": str(exc)})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.no_exchange_rate", source=exc.source, target=exc.target)})
 
 
 @app.exception_handler(RequestValidationError)
@@ -202,21 +202,21 @@ def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONRes
 def integrity_error_handler(_: Request, exc: IntegrityError) -> JSONResponse:
     # FK inexistante, NOT NULL, unicité : une entrée invalide, pas une panne serveur (audit R6/B7)
     logger.warning("IntegrityError: %s", exc.orig)
-    return JSONResponse(status_code=422, content={"detail": "Données invalides ou référence inexistante"})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.integrity")})
 
 
 @app.exception_handler(OverflowError)
 def overflow_error_handler(_: Request, exc: OverflowError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": "Valeur numérique hors limites"})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.numeric_overflow")})
 
 
 @app.middleware("http")
 async def demo_guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     if settings.DEMO_MODE and is_blocked_in_demo(request.method, request.url.path):
         # 403 avec un détail métier : le client n'y voit pas une session expirée (cf. lib/api.ts)
-        return JSONResponse(status_code=403, content={"detail": "Action désactivée sur l'instance de démonstration"})
+        return JSONResponse(status_code=403, content={"detail": tr("errors.demo_disabled")})
     if settings.DEMO_MODE and not demo_write_allowed(request.method, client_ip(request) or "unknown"):
-        return JSONResponse(status_code=429, content={"detail": "Trop d'écritures sur l'instance de démonstration, réessayez dans une minute"})
+        return JSONResponse(status_code=429, content={"detail": tr("errors.demo_write_quota")})
     return await call_next(request)
 
 
@@ -245,7 +245,7 @@ async def log_requests(request: Request, call_next: Callable[[Request], Awaitabl
         )
         # Réponse JSON ici (sous CORSMiddleware) : un 500 laissé à Starlette n'aurait pas
         # d'en-têtes CORS et le navigateur le présenterait comme une erreur réseau (audit R5).
-        return JSONResponse(status_code=500, content={"detail": "Erreur interne du serveur"})
+        return JSONResponse(status_code=500, content={"detail": tr("errors.server_error")})
 
 app.add_middleware(
     CORSMiddleware,
