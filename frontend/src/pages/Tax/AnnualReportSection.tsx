@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { AlertTriangle, FileText } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatRate } from "@/lib/utils"
@@ -12,7 +13,7 @@ import type { TaxCtx } from "./useTax"
 /** Récapitulatif fiscal annuel par compte. */
 export function AnnualReportSection({ ctx }: { ctx: TaxCtx }) {
   const { t } = useTranslation("tax")
-  const { loadingReport, report, setYear, year, years } = ctx
+  const { loadingReport, reportFailed, retryReport, report, setYear, year, years } = ctx
   return (
     <>
       <section className="space-y-4">
@@ -26,7 +27,9 @@ export function AnnualReportSection({ ctx }: { ctx: TaxCtx }) {
           </Select>
         </div>
 
-        {loadingReport || !report ? (
+        {reportFailed ? (
+          <ErrorState message={t("useTaxData.impossibleDeChargerLeRecapitulatif")} onRetry={retryReport} />
+        ) : loadingReport || !report ? (
           <Skeleton className="h-40" />
         ) : report.accounts.length === 0 ? (
           <Card>

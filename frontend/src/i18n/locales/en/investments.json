@@ -250,8 +250,7 @@
     "effectiveBets_other": "{{bets}} independent bets across {{count}} lines"
   },
   "useInvestmentsData": {
-    "impossibleDActualiserLesCompositions": "Couldn't refresh the compositions",
-    "erreurLorsDuChargementDe": "Error loading the allocation"
+    "impossibleDActualiserLesCompositions": "Couldn't refresh the compositions"
   },
   "misc": {
     "groupShare": "{{pct}} of the group",

@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { useEffect, useMemo, useState } from "react"
 import { useSubmit } from "@/hooks/useSubmit"
+import { resetApiCache } from "@/lib/apiCache"
 import { Category } from "./types"
 import { sankeyGroups } from "./SankeyGroupSelect"
 import { deleteCategoriesById, getCategories, patchCategoriesById, postCategories } from "@/lib/api/classement"
@@ -12,6 +13,7 @@ export function useCategoriesData() {
   const confirm = useConfirm()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   // -- New Category Form --
   const [newOpen, setNewOpen] = useState(false)
@@ -38,11 +40,19 @@ export function useCategoriesData() {
     try {
       const data = await getCategories<Category[]>()
       setCategories(data)
+      setLoadFailed(false)
     } catch {
-      toast.error(i18n.t("useCategoriesData.erreurChargementCategories", { ns: "classement" }))
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
+  }
+
+  /** « Réessayer » : relit sans resservir la réponse en cache. */
+  const retryLoad = () => {
+    resetApiCache()
+    setLoading(true)
+    void loadCategories()
   }
 
   useEffect(() => {
@@ -133,5 +143,5 @@ export function useCategoriesData() {
     }
   }
 
-  return { confirm, categories, sankeyGroupOptions, setCategories, loading, setLoading, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
+  return { confirm, categories, sankeyGroupOptions, setCategories, loading, setLoading, loadFailed, retryLoad, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
 }

@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/layout/ErrorState"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -9,7 +10,7 @@ import type { MerchantsTabCtx } from "./useMerchantsTab"
 /** Recherche et liste des marchands. */
 export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
   const { t } = useTranslation("classement")
-  const { filteredMerchants, handleDeleteMerchant, handleEditClick, loading, search, setSearch } = ctx
+  const { filteredMerchants, handleDeleteMerchant, handleEditClick, loading, loadFailed, retryLoad, search, setSearch } = ctx
   return (
     <>
       <div className="lg:col-span-3 space-y-4">
@@ -25,7 +26,9 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
           />
         </div>
 
-        {loading ? (
+        {loadFailed ? (
+          <ErrorState message={t("useMerchantsData.erreurChargementDonnees")} onRetry={retryLoad} />
+        ) : loading ? (
           <div className="text-center py-20 text-slate-400">{t("merchantsList.chargement")}</div>
         ) : (
           <div className="grid gap-4">

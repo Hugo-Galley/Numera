@@ -273,3 +273,22 @@ describe("page Comptes : modification", () => {
     expect(await screen.findByText("Erreur lors de la mise à jour")).toBeInTheDocument()
   })
 })
+
+describe("Comptes : échec de chargement", () => {
+  it("liste en échec : état d'erreur et Réessayer, pas « aucun compte »", async () => {
+    let calls = 0
+    server.use(
+      http.get(apiUrl("/analytics/asset-allocation/suggestions"), () => HttpResponse.json({ asset_classes: [], sectors: [], geographic_zones: [] })),
+      http.get(apiUrl("/accounts"), () => {
+        calls += 1
+        return calls === 1 ? HttpResponse.json({ detail: "boom" }, { status: 500 }) : HttpResponse.json([row({ id: 1, name: "Compte joint" })])
+      }),
+    )
+    const { user } = renderWithProviders(<Accounts />, { route: "/accounts", auth: true })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur lors du chargement des comptes")
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    expect((await screen.findAllByText("Compte joint")).length).toBeGreaterThan(0)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+})

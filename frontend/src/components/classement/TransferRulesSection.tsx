@@ -1,3 +1,5 @@
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { useCallback, useEffect, useState } from "react"
@@ -34,6 +36,7 @@ export function TransferRulesSection() {
   const [rules, setRules] = useState<TransferRule[]>([])
   const [accounts, setAccounts] = useState<AccountLite[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -49,13 +52,13 @@ export function TransferRulesSection() {
       ])
       setRules(r)
       setAccounts(accs)
-    } catch (error) {
-      console.error("Failed to load transfer rules", error)
-      toast.error(t("transferRulesSection.erreurLorsDuChargementDes"))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [])
 
   useEffect(() => {
     loadData()
@@ -156,6 +159,7 @@ export function TransferRulesSection() {
     }
   }
 
+  if (loadFailed) return <ErrorState message={t("transferRulesSection.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void loadData() }} />
   if (loading) return <div className="p-8 text-center text-slate-500">{t("transferRulesSection.chargement")}</div>
 
   const accountSelect = (value: string, onChange: (v: string) => void, exclude?: string) => (

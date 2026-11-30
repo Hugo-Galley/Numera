@@ -1,3 +1,5 @@
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { dateLocale } from "@/i18n/locale"
@@ -52,6 +54,7 @@ export function TransferReview() {
   const [linked, setLinked] = useState<LinkedTransfer[]>([])
   const [accounts, setAccounts] = useState<AccountLite[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const [search, setSearch] = useState(DEFAULT_SEARCH)
   const appliedSearch = useRef(DEFAULT_SEARCH)
@@ -68,13 +71,13 @@ export function TransferReview() {
       setPotentials(p)
       setLinked(l)
       setAccounts(accs)
-    } catch (error) {
-      console.error("Failed to load transfers", error)
-      toast.error(t("transferReview.erreurLorsDuChargementDes"))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [])
 
   useEffect(() => {
     loadData()
@@ -125,6 +128,7 @@ export function TransferReview() {
     }
   }
 
+  if (loadFailed) return <ErrorState message={t("transferReview.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void loadData() }} />
   if (loading) return <div className="p-8 text-center text-slate-500">{t("transferReview.chargement")}</div>
 
   return (

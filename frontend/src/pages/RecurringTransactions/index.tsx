@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { CalendarDays, CreditCard, Repeat, Wallet } from "lucide-react"
 import { IncomeTab } from "@/components/recurring/IncomeTab"
 import { InvestmentFlowDialog } from "@/components/recurring/InvestmentFlowDialog"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { PageLoader } from "@/components/layout/PageLoader"
 import { Suspense, lazy } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -46,9 +47,16 @@ export default function RecurringTransactions() {
         </TabsList>
         </div>
 
-        <RecurringListTab ctx={ctx} />
-
-        <SubscriptionsTab ctx={ctx} />
+        {ctx.loadFailed ? (
+          <TabsContent value={activeTab === "calendar" || activeTab === "salary" ? "__none" : activeTab}>
+            <ErrorState message={t("useRecurringActions.erreurLorsDuChargementDes")} onRetry={ctx.retryLoad} />
+          </TabsContent>
+        ) : (
+          <>
+            <RecurringListTab ctx={ctx} />
+            <SubscriptionsTab ctx={ctx} />
+          </>
+        )}
         <TabsContent value="calendar" className="space-y-6">
           {/* Ex-page /calendar : chargée seulement quand l'onglet est ouvert */}
           <Suspense fallback={<PageLoader />}>

@@ -21,6 +21,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { getAnalyticsDividends } from "@/lib/api/analytics"
 import { postInvestmentTransactionsLinkDividends } from "@/lib/api/investments"
@@ -75,18 +77,20 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
   const { t } = useTranslation("investments")
   const [data, setData] = useState<DividendSummary | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [preview, setPreview] = useState<LinkPreview | null>(null)
   const [applying, setApplying] = useState(false)
 
   const load = useCallback(async () => {
     try {
       setData(await getAnalyticsDividends<DividendSummary>(`?account_id=${accountId}`))
+      setLoadFailed(false)
     } catch {
-      toast.error(t("dividendsCard.impossibleDeChargerLesDividendes"))
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [accountId, t])
+  }, [accountId])
 
   useEffect(() => {
     load()
@@ -116,6 +120,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
   }
 
   if (loading) return <Skeleton className="h-64 w-full rounded-xl" />
+  if (loadFailed) return <ErrorState message={t("dividendsCard.impossibleDeChargerLesDividendes")} onRetry={() => { resetApiCache(); void load() }} />
   if (!data) return null
 
   const { totals, unlinked } = data
