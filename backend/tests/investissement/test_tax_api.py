@@ -7,7 +7,9 @@ import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.domain.tax_rules import rules_for
+from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
+from app.models.system_setting import SystemSetting
 
 
 def _account(client, name="PEA", type_="investissement", **extra) -> dict:
@@ -16,7 +18,7 @@ def _account(client, name="PEA", type_="investissement", **extra) -> dict:
     return resp.json()
 
 
-def test_account_keeps_tax_wrapper_and_opening_date(client):
+def test_account_keeps_tax_wrapper_and_opening_date(client, fresh_db):
     created = _account(client, tax_wrapper="pea", opened_at="2019-03-15")
     assert created["tax_wrapper"] == "pea"
     assert created["opened_at"] == "2019-03-15"
@@ -29,11 +31,16 @@ def test_account_keeps_tax_wrapper_and_opening_date(client):
     cleared = client.patch(f"/accounts/{created['id']}", json={"tax_wrapper": None})
     assert cleared.json()["tax_wrapper"] is None
     assert cleared.json()["opened_at"] == "2020-01-02"
+    with fresh_db() as s:
+        stored = s.get(Account, created["id"])
+        assert (stored.tax_wrapper, stored.opened_at.isoformat()) == (None, "2020-01-02")
 
 
-def test_account_rejects_unknown_wrapper(client):
+def test_account_rejects_unknown_wrapper(client, fresh_db):
     resp = client.post("/accounts", json={"name": "X", "type": "investissement", "currency": "EUR", "tax_wrapper": "pel"})
     assert resp.status_code == 422
+    with fresh_db() as s:
+        assert s.query(Account).count() == 0
 
 
 def _versement(client, account_id, amount, *, date_iso, type_="versement"):
@@ -41,15 +48,19 @@ def _versement(client, account_id, amount, *, date_iso, type_="versement"):
     assert resp.status_code == 201, resp.text
 
 
-def test_settings_have_defaults_then_persist(client):
+def test_settings_have_defaults_then_persist(client, fresh_db):
     assert client.get("/tax/settings").json() == {"tmi_pct": 30.0, "prior_year_pro_income": 0.0, "household": "single", "gross_annual_salary": 0.0}
     resp = client.patch("/tax/settings", json={"tmi_pct": 41, "prior_year_pro_income": 52000, "household": "couple", "gross_annual_salary": 61000})
     assert resp.status_code == 200
     assert client.get("/tax/settings").json() == {"tmi_pct": 41.0, "prior_year_pro_income": 52000.0, "household": "couple", "gross_annual_salary": 61000.0}
+    with fresh_db() as s:
+        assert s.get(SystemSetting, "tax_tmi_pct").value == "41.0"
 
 
-def test_settings_reject_invalid_tmi(client):
+def test_settings_reject_invalid_tmi(client, fresh_db):
     assert client.patch("/tax/settings", json={"tmi_pct": 80}).status_code == 422
+    with fresh_db() as s:
+        assert s.get(SystemSetting, "tax_tmi_pct") is None
 
 
 def test_overview_empty_without_wrapper(client):
@@ -85,7 +96,7 @@ def test_overview_livret_a_uses_account_balance(client):
     resp = client.post("/transactions", json={
         "account_id": la["id"], "date": "2026-01-01T00:00:00", "type": "Solde Initial", "merchant": "Solde initial", "amount": 12_000.0,
     })
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     card = next(w for w in client.get("/tax/overview").json()["wrappers"] if w["kind"] == "livret_a")
     assert card["current"] == 12_000.0
     assert card["remaining"] == pytest.approx(22_950.0 - 12_000.0)
@@ -105,7 +116,7 @@ def test_tax_routes_require_authentication(db_session):
 
     app.dependency_overrides.clear()
     with TestClient(app) as anonymous:
-        assert anonymous.get("/tax/overview").status_code in (401, 403)
+        assert anonymous.get("/tax/overview").status_code == 401
 
 
 @pytest.fixture()
@@ -295,7 +306,7 @@ def test_overview_livret_jeune_uses_balance_and_its_own_ceiling(client):
     resp = client.post("/transactions", json={
         "account_id": lj["id"], "date": "2026-01-01T00:00:00", "type": "Solde Initial", "merchant": "Solde initial", "amount": 900.0,
     })
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     card = next(w for w in client.get("/tax/overview").json()["wrappers"] if w["kind"] == "livret_jeune")
     assert card["current"] == 900.0
     assert card["ceiling"] == 1_600.0

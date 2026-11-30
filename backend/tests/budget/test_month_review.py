@@ -175,9 +175,11 @@ def test_close_twice_keeps_one_row(client, october, db_session):
     assert rows[0].highlight == "b"
 
 
-def test_reopen_deletes_closure_and_is_idempotent(client, october):
+def test_reopen_deletes_closure_and_is_idempotent(client, october, fresh_db):
     _close(client)
     assert client.delete("/month-review", params=PARAMS).status_code == 204
+    with fresh_db() as s:
+        assert s.query(MonthClosure).count() == 0
     assert client.get("/month-review", params=PARAMS).json()["closed"] is False
     assert client.delete("/month-review", params=PARAMS).status_code == 204
 
@@ -221,7 +223,7 @@ def test_create_transaction_keeps_exceptional_flag(client, db_session):
     base = {"account_id": acc.id, "date": "2025-10-05T00:00:00", "merchant": "CANAPE", "amount": 300.0}
 
     res = client.post("/transactions", json={**base, "type": "Sortie", "is_exceptional": True})
-    assert res.status_code in (200, 201)
+    assert res.status_code == 201
     assert res.json()["is_exceptional"] is True
 
     res = client.post("/transactions", json={**base, "type": "Entree", "merchant": "VIR", "is_exceptional": True})

@@ -43,8 +43,10 @@ def test_create_loan_creates_credit_account(client, db_session):
     assert loan["total_interest"] > 0
 
 
-def test_credit_type_cannot_be_created_through_accounts(client):
+def test_credit_type_cannot_be_created_through_accounts(client, fresh_db):
     assert client.post("/accounts", json={"name": "X", "type": "credit", "currency": "EUR"}).status_code == 422
+    with fresh_db() as s:
+        assert s.query(Account).count() == 0
 
 
 def test_account_balance_is_negative_remaining(client):
@@ -131,7 +133,7 @@ def test_loan_by_account_and_list(client):
     assert client.get("/loans/by-account/999").status_code == 404
 
 
-def test_invalid_loan_rejected(client):
+def test_invalid_loan_rejected(client, fresh_db):
     assert client.post("/loans", json={
         "name": "X", "kind": "auto", "principal": 0, "annual_rate_pct": 3, "duration_months": 12,
         "start_date": "2025-01-01",
@@ -140,6 +142,8 @@ def test_invalid_loan_rejected(client):
         "name": "X", "kind": "auto", "principal": 1000, "annual_rate_pct": 3, "duration_months": 0,
         "start_date": "2025-01-01",
     }).status_code == 422
+    with fresh_db() as s:
+        assert (s.query(Loan).count(), s.query(Account).count()) == (0, 0)
 
 
 def test_no_debt_before_disbursement(client, db_session):

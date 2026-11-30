@@ -4,9 +4,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models.account import Account
+from app.models.tag import Tag
 
 
-def test_create_and_list_tags(client: TestClient):
+def test_create_and_list_tags(client: TestClient, fresh_db):
     # Create tag
     response = client.post(
         "/tags",
@@ -24,6 +25,9 @@ def test_create_and_list_tags(client: TestClient):
     data = response.json()
     assert len(data) >= 1
     assert any(t["id"] == tag_id for t in data)
+    with fresh_db() as s:
+        stored = s.get(Tag, tag_id)
+        assert (stored.name, stored.color) == ("Vacances", "#FF0000")
 
 def test_transaction_with_tags(client: TestClient, db_session: Session):
     # Create account

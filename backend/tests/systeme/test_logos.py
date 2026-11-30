@@ -40,7 +40,7 @@ def test_serve_simple_icon_svg(client):
 
 @pytest.mark.parametrize("ref", ["si:nope_nope", "file:abc.png", "../../etc/passwd", "file:../x.png", "si:"])
 def test_serve_rejects_bad_refs(client, ref):
-    assert client.get(f"/logos/img/{ref}").status_code in (404, 422)
+    assert client.get(f"/logos/img/{ref}").status_code == 404
 
 
 def _mock_favicon(monkeypatch, content=b"\x89PNG-fake", status=200, ctype="image/png"):

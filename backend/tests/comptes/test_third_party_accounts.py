@@ -33,7 +33,7 @@ def _securities_account(client, db_session, name, *, held_for=None, quantity=10,
     """Compte titres avec `quantity` actions AXA achetées 20 €, cotées 30 € aujourd'hui."""
     payload = {"name": name, "type": "investissement", "currency": "EUR", "held_for": held_for, "tax_wrapper": tax_wrapper}
     resp = client.post("/accounts", json=payload)
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     account_id = resp.json()["id"]
     resp = client.post("/holdings/baseline", json={
         "account_id": account_id, "date": _iso(200),
