@@ -1,6 +1,7 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Cell, Pie, PieChart, Tooltip } from "recharts"
 import { PieChart as PieChartIcon } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useIsMobile } from "@/hooks/useIsMobile"
@@ -123,7 +124,7 @@ export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
       ) : (
       <CardContent className="grid items-center gap-6 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
         <div className="relative h-[240px] md:h-[280px]" role="img" aria-label={t("breakdown.chartLabel")}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t(`breakdown.title.${scope}`)} width="100%" height="100%">
             <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <Pie
                 data={slices}
@@ -148,7 +149,7 @@ export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
                 formatter={numberFormatter((v: number) => `${formatCurrency(v)} · ${formatRate((v / base) * 100, 1)}`)}
               />
             </PieChart>
-          </ResponsiveContainer>
+          </ChartContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-16 text-center">
             <span className="max-w-full truncate text-xs font-semibold text-slate-500">{center.label}</span>
             <span className="text-lg font-black text-slate-900 md:text-xl">{formatCurrency(center.value)}</span>

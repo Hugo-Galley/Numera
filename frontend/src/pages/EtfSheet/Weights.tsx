@@ -1,6 +1,7 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Cell, Pie, PieChart, Tooltip } from "recharts"
 import { buildSlices } from "@/components/investments/PortfolioBreakdown/slices"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
@@ -22,7 +23,7 @@ function WeightsDonut({ title, otherLabel, rows }: { title: string; otherLabel: 
         </CardHeader>
         <CardContent className="grid items-center gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
           <div className="h-[180px]" aria-hidden="true">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer label={title} width="100%" height="100%">
               <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                 <Pie data={slices} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={84}
                   paddingAngle={slices.length > 1 ? 1.5 : 0} stroke="none" isAnimationActive={false}>
@@ -30,7 +31,7 @@ function WeightsDonut({ title, otherLabel, rows }: { title: string; otherLabel: 
                 </Pie>
                 <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => formatRate(v, 1))} />
               </PieChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </div>
           <ul className="min-w-0 divide-y divide-slate-100">
             {slices.map((s) => (

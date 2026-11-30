@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { monthShort } from "@/i18n/locale"
@@ -14,7 +15,6 @@ import {
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/useIsMobile"
 import {
-  ResponsiveContainer,
   AreaChart,
   Area,
   XAxis,
@@ -103,7 +103,7 @@ export function HistoryTab({
           <CardDescription>{t("history.cashFlowSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("history.cashFlowTitle")} width="100%" height="100%">
             <AreaChart data={kpiHistory} margin={margin}>
               <defs>
                 <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.1}/><stop offset="95%" stopColor="#10b981" stopOpacity={0}/></linearGradient>
@@ -126,7 +126,7 @@ export function HistoryTab({
                 />
               ))}
             </AreaChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
         {visibleMilestones.length > 0 && (
           <ul className="space-y-1.5 border-t px-4 py-3 md:px-6">
@@ -150,7 +150,7 @@ export function HistoryTab({
           <CardDescription>{t("history.burnSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("history.burnTitle")} width="100%" height="100%">
             <LineChart data={burnRateSeries} margin={margin}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis 
@@ -164,7 +164,7 @@ export function HistoryTab({
               <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => i18n.t("misc.perDay", { ns: "dashboard", amount: formatCurrency(v, displayCurrency) }))} />
               <Line type="monotone" dataKey="burn_rate" name={t("history.burnName")} stroke="#0f172a" strokeWidth={isMobile ? 3 : 4} dot={{ r: isMobile ? 3 : 4, fill: "#0f172a" }} />
             </LineChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
 
@@ -177,7 +177,7 @@ export function HistoryTab({
           <CardDescription>{t("history.salarySubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("history.salaryTitle")} width="100%" height="100%">
             <LineChart data={salarySeries} margin={margin}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis 
@@ -191,7 +191,7 @@ export function HistoryTab({
               <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatCurrency(v, displayCurrency))} />
               <Line type="stepAfter" dataKey="salary" name={t("history.salaryName")} stroke="#0f172a" strokeWidth={isMobile ? 3 : 4} dot={{ r: isMobile ? 3 : 4, fill: "#0f172a" }} />
             </LineChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
       <DecisionJournal events={events} accounts={accounts} onChanged={onEventsChanged} />

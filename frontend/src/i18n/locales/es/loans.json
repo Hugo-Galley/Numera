@@ -86,6 +86,8 @@
     "scheduleCount_one": "{{count}} cuota. Toca un año para ver el detalle.",
     "scheduleCount_other": "{{count}} cuotas. Toca un año para ver el detalle.",
     "principalOf": "de {{amount}} prestados",
-    "interestOf": "{{amount}} de intereses"
+    "interestOf": "{{amount}} de intereses",
+    "repaid": "Reembolsado: {{pct}}",
+    "remainingChart": "Capital pendiente a lo largo del tiempo"
   }
 }

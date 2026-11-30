@@ -1,7 +1,8 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { Activity, TrendingUp, Zap } from "lucide-react"
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatCompactCurrency, formatCurrency, formatRate } from "@/lib/utils"
@@ -38,7 +39,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               </div>
               <div className="pt-4 border-t border-slate-100">
                 <div className="h-10 w-full mb-3">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ChartContainer decorative width="100%" height="100%">
                     <BarChart layout="vertical" data={[{
                       name: 'Flux',
                       Cash: analytics?.reste_tresorerie || 0,
@@ -51,7 +52,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                       <Bar dataKey="Cash" name={i18n.t("misc.cash", { ns: "savings" })} stackId="a" fill={(analytics?.reste_tresorerie || 0) >= 0 ? "#94a3b8" : "#f43f5e"} radius={[4, 4, 4, 4]} barSize={12} />
                       <Bar dataKey="Investissements" name={i18n.t("misc.investments", { ns: "savings" })} stackId="a" fill="#0f172a" radius={[4, 4, 4, 4]} barSize={12} />
                     </BarChart>
-                  </ResponsiveContainer>
+                  </ChartContainer>
                 </div>
                 <div className="flex justify-between items-center">
                   <div>
@@ -104,7 +105,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               <CardDescription>{t("flowsSection.repartitionDeVotreEpargneMensuelle")}</CardDescription>
             </CardHeader>
             <CardContent className="h-[260px] px-2 md:h-[300px] md:px-6">
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartContainer label={t("flowsSection.historiqueDesFluxDEpargne")} width="100%" height="100%">
                 <BarChart data={history} margin={{ top: 10, right: 10, left: isMobile ? -8 : -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} dy={10} interval="preserveStartEnd" minTickGap={12} />
@@ -115,7 +116,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <Bar dataKey="investissements" name={i18n.t("misc.investments", { ns: "savings" })} stackId="a" fill="#0f172a" radius={[0, 0, 0, 0]} maxBarSize={40} />
                   <Bar dataKey="interets" name={i18n.t("misc.interest", { ns: "savings" })} stackId="a" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={40} />
                 </BarChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </CardContent>
           </Card>
 
@@ -125,7 +126,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               <CardDescription>{t("flowsSection.visualisezLaRegulariteDeVos")}</CardDescription>
             </CardHeader>
             <CardContent className="h-[260px] px-2 md:h-[300px] md:px-6">
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartContainer label={t("flowsSection.evolutionDuTauxDEpargne")} width="100%" height="100%">
                 <AreaChart 
                   data={history.map(h => ({ label: h.label, rate: h.taux_epargne }))}
                   margin={{ top: 10, right: 10, left: isMobile ? -8 : -20, bottom: 0 }}
@@ -142,7 +143,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatRate(v, 1), "Taux"])} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
                   <Area type="monotone" dataKey="rate" stroke="#3b82f6" fillOpacity={1} fill="url(#colorRate)" strokeWidth={3} dot={{ r: 4, fill: "#3b82f6", strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6 }} />
                 </AreaChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </CardContent>
           </Card>
         </div>
