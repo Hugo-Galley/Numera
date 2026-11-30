@@ -20,7 +20,7 @@ from app.core.logging import get_logger
 from app.core.login_rate_limit import totp_rate_limiter
 from app.core.request_info import RequestInfo
 from app.core.totp import LAST_STEP_SETTING, RECOVERY_SETTING, SECRET_KEY_SETTING, check_second_factor, is_enabled, recovery_hashes
-from app.db.system_settings import get_setting, set_setting
+from app.db.system_settings import get_secret_setting, get_setting, set_secret_setting, set_setting
 from app.schemas.auth import (
     AccessToken,
     CodeBody,
@@ -77,20 +77,20 @@ def setup(db: Session, body: TotpSetupBody, user: str) -> TotpSetup:
     if is_enabled(db):
         raise ConflictError(tr("errors.totp_already_enabled"))
     secret = totp.generate_secret()
-    set_setting(db, PENDING_KEY_SETTING, secret)
+    set_secret_setting(db, PENDING_KEY_SETTING, secret)
     db.commit()
     uri = totp.provisioning_uri(secret, user)
     return TotpSetup(secret=secret, otpauth_uri=uri, qr_svg=totp.qr_svg_data_uri(uri))
 
 
 def enable(db: Session, body: CodeBody) -> RecoveryCodes:
-    pending = get_setting(db, PENDING_KEY_SETTING)
+    pending = get_secret_setting(db, PENDING_KEY_SETTING)
     if not pending:
         raise InvalidOperationError(tr("errors.totp_no_setup"))
     step = totp.verify(pending, body.code)
     if step is None:
         raise InvalidOperationError(tr("errors.code_wrong"))
-    set_setting(db, SECRET_KEY_SETTING, pending)
+    set_secret_setting(db, SECRET_KEY_SETTING, pending)
     set_setting(db, PENDING_KEY_SETTING, "")
     set_setting(db, LAST_STEP_SETTING, str(step))
     codes = _new_recovery_codes(db)

@@ -4,7 +4,7 @@ Les jetons existants reçoivent une échéance à 90 jours après la migration :
 fonctionner, mais n'ouvrent plus un accès sans fin.
 
 Revision ID: a3f8c1d6e9b2
-Revises: e1b7c4a9f2d6
+Revises: c5d8f2a7b9e4
 Create Date: 2026-11-29 10:00:00.000000
 
 """
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "a3f8c1d6e9b2"
-down_revision: str | Sequence[str] | None = "e1b7c4a9f2d6"
+down_revision: str | Sequence[str] | None = "c5d8f2a7b9e4"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
