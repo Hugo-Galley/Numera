@@ -139,12 +139,14 @@ def test_number_money_and_date_formats():
     assert format_date(date(2026, 10, 20)) == "20/10/2026"
     assert format_datetime(datetime(2026, 10, 20, 9, 5)) == "20/10/2026 09:05"
     set_language("en")
-    assert format_number(1234.5) == "1,234.50" and format_number(2.5, 1, thousands="") == "2.5"
+    assert format_number(1234.5) == "1,234.50"
+    assert format_number(2.5, 1, thousands="") == "2.5"
     assert format_money(1234.5) == "€1,234.50"
     assert format_date(date(2026, 10, 20)) == "2026-10-20"
     assert format_datetime(datetime(2026, 10, 20, 9, 5)) == "2026-10-20 09:05"
     set_language("es")
-    assert format_number(1234.5) == "1.234,50" and format_number(2.5, 1, thousands="") == "2,5"
+    assert format_number(1234.5) == "1.234,50"
+    assert format_number(2.5, 1, thousands="") == "2,5"
     assert format_money(1234.5) == "1.234,50\u00a0€"
     assert format_date(date(2026, 10, 20)) == "20/10/2026"
     assert format_datetime(datetime(2026, 10, 20, 9, 5)) == "20/10/2026 09:05"
@@ -152,7 +154,7 @@ def test_number_money_and_date_formats():
 
 
 def test_new_language_only_needs_a_formats_entry(monkeypatch):
-    import app.core.i18n as i18n
+    from app.core import i18n
 
     monkeypatch.setattr(i18n, "LANGUAGES", ("fr", "en", "xx"))
     monkeypatch.setitem(i18n.FORMATS, "xx", i18n.Formats(",", ".", ".", False, " ", "%d.%m.%Y", "%d.%m.%Y %H:%M", False))

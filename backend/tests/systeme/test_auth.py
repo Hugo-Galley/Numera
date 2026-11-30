@@ -87,13 +87,13 @@ def test_invalid_token_returns_401(real_auth_client: TestClient):
 
 # ─── Vrai flux JWT (sans override de get_current_user) ──────────────────────
 
-@pytest.fixture()
+@pytest.fixture
 def real_auth_client(client: TestClient):
     from app.controllers.deps import get_current_user
     from app.main import app
 
     app.dependency_overrides.pop(get_current_user, None)
-    yield client
+    return client
 
 
 def _login(client: TestClient, password: str = "admin") -> str:

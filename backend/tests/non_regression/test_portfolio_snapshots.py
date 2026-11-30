@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
+from app.integrations import yahoo_finance
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.holding_baseline_item import HoldingBaselineItem
@@ -114,7 +114,7 @@ def _routes(accounts: dict[str, int]) -> list[tuple[str, str, dict]]:
     ]
 
 
-@pytest.fixture()
+@pytest.fixture
 def portfolio_client(snapshot_client, db_session, monkeypatch):  # noqa: F811 (fixture importée)
     async def no_composition(symbol):
         return None
@@ -130,7 +130,7 @@ def portfolio_client(snapshot_client, db_session, monkeypatch):  # noqa: F811 (f
     monkeypatch.setattr("app.services.comptes.exchange_rates.get_historical_rate", historical_rate)
     accounts = {a.type: a.id for a in db_session.query(Account).order_by(Account.id).all()}
     accounts.update(_add_portfolio_cases(db_session))
-    yield snapshot_client, accounts
+    return snapshot_client, accounts
 
 
 def test_portfolio_snapshots(portfolio_client):

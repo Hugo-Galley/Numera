@@ -81,7 +81,8 @@ def test_only_the_missing_tail_is_downloaded(db_session: Session, monkeypatch):
 
     asyncio.run(exchange_rates.preload_historical_rates(db_session, "USD", START, TODAY))
 
-    assert asked and asked[0] >= TODAY - timedelta(days=40)
+    assert asked
+    assert asked[0] >= TODAY - timedelta(days=40)
     assert exchange_rates.repo.find_rate(db_session, TODAY, "USD") == 1.2
 
 
@@ -170,7 +171,8 @@ def test_manual_security_without_metadata_is_marked_as_asked(db_session: Session
     db_session.expire_all()
 
     asked, kept = (db_session.get(Security, isin) for isin in ("FR0000000001", "FR0000000002"))
-    assert asked is not None and kept is not None
+    assert asked is not None
+    assert kept is not None
     assert asked.updated_at > old
     assert (asked.source, asked.name, asked.ticker, asked.country, asked.sector) == ("manual", "Saisie", "ABC", None, None)
     assert (kept.updated_at, kept.name, kept.country) == (old, "Saisie", "FRA")

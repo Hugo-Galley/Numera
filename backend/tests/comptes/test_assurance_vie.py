@@ -86,7 +86,6 @@ def test_assurance_vie_snapshots_and_analytics(client, db_session):
     analytics_response = client.get(f"/analytics/investments/{acc.id}")
     assert analytics_response.status_code == 200
     analytics_data = analytics_response.json()
-    print("ANALYTICS DATA IS:", analytics_data)
     assert analytics_data["totals"]["net_invested"] == 10000.0  # fallback is zero-point current_value
 
     # 4. Request performance history for the account

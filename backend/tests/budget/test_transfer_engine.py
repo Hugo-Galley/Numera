@@ -57,8 +57,10 @@ def test_same_amount_to_two_accounts_pairs_by_destination(db_session: Session):
     db_session.refresh(s2)
     assert s1.linked_transaction_id == e1.id
     assert s2.linked_transaction_id == e2.id
-    assert s1.link_origin == "rule" and s1.transfer_rule_id is not None
-    assert e1.is_transfer is True and e1.linked_transaction_id == s1.id
+    assert s1.link_origin == "rule"
+    assert s1.transfer_rule_id is not None
+    assert e1.is_transfer is True
+    assert e1.linked_transaction_id == s1.id
 
 
 def test_entree_is_never_used_twice(db_session: Session):
@@ -89,9 +91,11 @@ def test_ambiguous_tie_is_left_as_suggestion(db_session: Session):
     assert run(apply_rules(db_session)) == []
     db_session.refresh(s1)
     db_session.refresh(s2)
-    assert s1.is_transfer is False and s2.is_transfer is False
+    assert s1.is_transfer is False
+    assert s2.is_transfer is False
     pairs = run(find_pairs(db_session, source_account_id=main.id, dest_account_id=livret.id))
-    assert pairs and all(p.ambiguous for p in pairs)
+    assert pairs
+    assert all(p.ambiguous for p in pairs)
 
 
 def test_unlink_of_rule_link_is_not_relinked(db_session: Session):
@@ -106,8 +110,10 @@ def test_unlink_of_rule_link_is_not_relinked(db_session: Session):
     db_session.commit()
     db_session.refresh(s)
     db_session.refresh(e)
-    assert s.is_transfer is False and e.is_transfer is False
-    assert s.is_transfer_ignored is True and e.is_transfer_ignored is True
+    assert s.is_transfer is False
+    assert e.is_transfer is False
+    assert s.is_transfer_ignored is True
+    assert e.is_transfer_ignored is True
 
     assert run(apply_rules(db_session)) == []
 
@@ -122,7 +128,8 @@ def test_manual_unlink_does_not_mark_ignored(db_session: Session):
     unlink_pair(db_session, s)
     db_session.commit()
     db_session.refresh(e)
-    assert s.is_transfer_ignored is False and e.is_transfer_ignored is False
+    assert s.is_transfer_ignored is False
+    assert e.is_transfer_ignored is False
     assert e.link_origin is None
 
 
@@ -156,7 +163,9 @@ def test_investment_destination_links_versement(db_session: Session):
     db_session.refresh(s)
     db_session.refresh(v)
     assert s.linked_investment_transaction_id == v.id
-    assert v.linked_transaction_id == s.id and v.is_transfer is True and v.link_origin == "rule"
+    assert v.linked_transaction_id == s.id
+    assert v.is_transfer is True
+    assert v.link_origin == "rule"
 
 
 def test_pattern_and_amount_filters(db_session: Session):
@@ -192,7 +201,8 @@ def test_api_ignore_marks_both_sides(client, db_session: Session):
     assert client.post(f"/transactions/{s.id}/ignore", params={"other_id": e.id}).status_code == 204
     db_session.refresh(s)
     db_session.refresh(e)
-    assert s.is_transfer_ignored and e.is_transfer_ignored
+    assert s.is_transfer_ignored
+    assert e.is_transfer_ignored
     assert client.get("/transactions/potential-transfers").json() == []
 
 
@@ -206,14 +216,16 @@ def test_candidates_are_ranked_and_wide_window(client, db_session: Session):
 
     rows = client.get(f"/transactions/{s.id}/transfer-candidates").json()
     assert [r["other_id"] for r in rows] == [near.id, far.id]
-    assert rows[0]["sortie_id"] == s.id and rows[0]["type"] == "regular"
+    assert rows[0]["sortie_id"] == s.id
+    assert rows[0]["type"] == "regular"
 
     only_livret = client.get(f"/transactions/{s.id}/transfer-candidates", params={"account_id": livret.id}).json()
     assert [r["other_id"] for r in only_livret] == [far.id]
 
     # depuis l'entrée, on retrouve la sortie, prête pour /link/{sortie}/{entrée}
     back = client.get(f"/transactions/{far.id}/transfer-candidates").json()
-    assert back[0]["sortie_id"] == s.id and back[0]["other_id"] == far.id
+    assert back[0]["sortie_id"] == s.id
+    assert back[0]["other_id"] == far.id
 
 
 def test_create_counterpart_links_and_recalculates(client, db_session: Session):
@@ -224,9 +236,14 @@ def test_create_counterpart_links_and_recalculates(client, db_session: Session):
     assert resp.status_code == 201
     leg = db_session.get(Transaction, resp.json()["id"])
     db_session.refresh(s)
-    assert leg.account_id == livret.id and leg.type == "Entree" and leg.amount == 300
-    assert leg.running_balance == 300 and leg.date == datetime(2026, 6, 7)
-    assert s.linked_transaction_id == leg.id and s.link_origin == "manual" and leg.is_transfer
+    assert leg.account_id == livret.id
+    assert leg.type == "Entree"
+    assert leg.amount == 300
+    assert leg.running_balance == 300
+    assert leg.date == datetime(2026, 6, 7)
+    assert s.linked_transaction_id == leg.id
+    assert s.link_origin == "manual"
+    assert leg.is_transfer
 
     assert client.post(f"/transactions/{s.id}/transfer-counterpart", json={"account_id": main.id}).status_code == 422
     e = tx(db_session, livret, "Entree", 10, datetime(2026, 6, 9))
@@ -250,7 +267,9 @@ def test_api_update_rule_fields(client, db_session: Session):
     body = client.patch(f"/transfer-rules/{r.id}", json={
         "dest_account_id": pea.id, "pattern": None, "amount": None, "amount_tolerance_pct": 2.5, "day_tolerance": 7,
     }).json()
-    assert body["dest_account_id"] == pea.id and body["pattern"] is None and body["amount"] is None
+    assert body["dest_account_id"] == pea.id
+    assert body["pattern"] is None
+    assert body["amount"] is None
     db_session.refresh(r)
     assert (r.amount_tolerance_pct, r.day_tolerance) == (2.5, 7)
     assert client.patch(f"/transfer-rules/{r.id}", json={"dest_account_id": main.id}).status_code == 422
@@ -266,5 +285,6 @@ def test_api_delete_linked_transfer_releases_partner(client, db_session: Session
     assert client.delete(f"/transactions/{s.id}").status_code == 204
     db_session.expire_all()
     partner = db_session.get(Transaction, e.id)
-    assert partner.is_transfer is False and partner.linked_transaction_id is None
+    assert partner.is_transfer is False
+    assert partner.linked_transaction_id is None
     assert partner.is_transfer_ignored is False

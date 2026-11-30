@@ -175,9 +175,8 @@ def violations(app_dir: Path) -> set[str]:
         runtime = imported_modules(path, module, app_dir, runtime_only=True)
         for layer, forbidden in FORBIDDEN.items():
             if _matches(module, layer):
-                if module == DEPENDENCY_GATEWAY:
-                    forbidden = tuple(f for f in forbidden if f != "app.db")
-                found.update(f"{rel} -> {imp}" for imp in imported if any(_matches(imp, f) for f in forbidden)
+                banned = tuple(f for f in forbidden if f != "app.db") if module == DEPENDENCY_GATEWAY else forbidden
+                found.update(f"{rel} -> {imp}" for imp in imported if any(_matches(imp, f) for f in banned)
                              and not (layer in TYPING_ONLY_ALLOWED and _matches(imp, "app.models") and imp not in runtime))
         tree = ast.parse(path.read_text(encoding="utf-8"))
         if _matches(module, "app.controllers"):

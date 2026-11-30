@@ -18,7 +18,8 @@ def _reset_language():
 def test_not_found_follows_language(client):
     assert client.get("/accounts/9999").json()["detail"]["detail"] == "Compte introuvable"
     res = client.get("/accounts/9999", headers=EN)
-    assert res.status_code == 404 and res.json()["detail"]["detail"] == "Account not found"
+    assert res.status_code == 404
+    assert res.json()["detail"]["detail"] == "Account not found"
 
 
 def test_login_error_follows_language(client):

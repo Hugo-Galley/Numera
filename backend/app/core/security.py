@@ -16,10 +16,9 @@ def create_access_token(
     now = utcnow_aware()
     expire = now + expires_delta if expires_delta else now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode = {"exp": expire, "sub": str(subject), "auth_time": auth_time or int(now.timestamp())}
-    encoded_jwt = jwt.encode(
+    return jwt.encode(
         to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM
     )
-    return encoded_jwt
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:

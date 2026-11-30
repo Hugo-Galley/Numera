@@ -176,7 +176,7 @@ def test_backup_script_writes_status(tmp_path):
         "GITHUB_BACKUP_REPO": "",
         "BACKUP_TRIGGER": "manual",
     }
-    result = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, str(script)], env=env, check=False, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
 
     status = json.loads((backups / "status.json").read_text())

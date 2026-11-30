@@ -245,7 +245,7 @@ def _log_import(db: Session, run: _ImportRun, filename: str | None, delimiter: s
 
 def _start_run(db: Session, account: Account, mapping: dict[str, Any], create_missing_categories: bool) -> _ImportRun:
     last = balances_repo.latest_transaction(db, account.id)
-    run = _ImportRun(
+    return _ImportRun(
         account=account,
         categories=repo.categories_by_name(db),
         mapping=mapping,
@@ -256,7 +256,6 @@ def _start_run(db: Session, account: Account, mapping: dict[str, Any], create_mi
         running_balance=last.running_balance if last else 0.0,
         rules=rule_repo.list_for_application(db),
     )
-    return run
 
 
 async def commit_import(db: Session, account_id: int, read_content: Callable[[], Awaitable[bytes]],

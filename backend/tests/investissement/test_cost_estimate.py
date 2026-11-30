@@ -3,8 +3,8 @@ from datetime import timedelta
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.portfolio_holding import PortfolioHolding
 from tests.clock import FROZEN_NOW
 
@@ -58,7 +58,8 @@ def test_estimate_is_weighted_average_with_fees_in_position_currency(client):
 
     (est,) = client.get(f"/holdings/estimate-costs?account_id={account_id}").json()
     assert est["estimate"] == pytest.approx((100 + 242) / 3)
-    assert est["buys"] == 2 and est["bought_quantity"] == pytest.approx(3)
+    assert est["buys"] == 2
+    assert est["bought_quantity"] == pytest.approx(3)
     assert est["coverage"] == pytest.approx(1.0)
     assert est["current_cost"] is None
 
@@ -89,7 +90,8 @@ def test_no_purchase_gives_no_estimate(client):
     account_id = _account(client)
     _baseline(client, account_id, 2)
     (est,) = client.get(f"/holdings/estimate-costs?account_id={account_id}").json()
-    assert est["estimate"] is None and est["buys"] == 0
+    assert est["estimate"] is None
+    assert est["buys"] == 0
 
 
 def test_purchases_after_the_baseline_are_not_part_of_the_estimate(client):
@@ -141,7 +143,8 @@ def test_estimate_from_legacy_amounts_matched_by_label(client):
 
     by_ticker = {e["ticker"]: e for e in client.get(f"/holdings/estimate-costs?account_id={account_id}").json()}
     apple = by_ticker["AAPL"]
-    assert apple["method"] == "amounts" and apple["amount_only_buys"] == 2
+    assert apple["method"] == "amounts"
+    assert apple["amount_only_buys"] == 2
     assert apple["estimate"] == pytest.approx(100.0 / 0.5)  # 100 USD versés pour 0,5 part
     assert apple["coverage"] is None
     assert by_ticker["MSFT"]["estimate"] == pytest.approx(500.0)

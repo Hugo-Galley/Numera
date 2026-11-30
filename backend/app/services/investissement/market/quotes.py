@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.circuit_breaker import CircuitBreaker
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.core.time import now_local
+from app.core.time import local_date_of, now_local
 from app.domain.currency import eur_or_none
 from app.domain.market import guess_quote_currency, normalize_price
 from app.integrations import yahoo_finance
@@ -90,7 +90,7 @@ async def _fetch_quote(client: httpx.AsyncClient, sym: str, rates: dict[str, flo
         return None
     price, currency = normalize_price(raw_price, meta.get("currency") or "EUR")
     market_time = meta.get("regularMarketTime")
-    price_day = datetime.fromtimestamp(market_time).date() if market_time else now.date()
+    price_day = local_date_of(market_time) if market_time else now.date()
     price_eur = eur_or_none(price, currency, rates)
     quote_data = {
         "symbol": sym,
@@ -228,7 +228,7 @@ async def fetch_price_history(db: Session, ticker: str, start: date_type) -> int
         if close is None:
             continue
         price, currency = normalize_price(close, raw_currency)
-        security_prices.store_price(db, sym, datetime.fromtimestamp(ts).date(), round(price, 6), currency)
+        security_prices.store_price(db, sym, local_date_of(ts), round(price, 6), currency)
         count += 1
     db.flush()
     db.info[_UNCOMMITTED_PRICES] = True

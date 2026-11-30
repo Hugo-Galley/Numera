@@ -45,7 +45,8 @@ def test_score_without_reference_follows_language():
 def test_score_label_follows_language():
     assert score_label(10) == "Concentration critique"
     set_language("en")
-    assert score_label(10) == "Critical concentration" and score_label(90) == "Excellent diversification"
+    assert score_label(10) == "Critical concentration"
+    assert score_label(90) == "Excellent diversification"
 
 
 def test_valuation_warning_in_english():
@@ -76,7 +77,9 @@ def test_import_row_errors_in_english():
 
 def test_schema_validation_message_follows_language(client):
     fr = client.post("/merchants", json={"name": " "})
-    assert fr.status_code == 422 and "ne peut pas être vide" in fr.text
+    assert fr.status_code == 422
+    assert "ne peut pas être vide" in fr.text
     en = client.post("/merchants", json={"name": " "}, headers=EN)
-    assert en.status_code == 422 and "cannot be empty" in en.text
+    assert en.status_code == 422
+    assert "cannot be empty" in en.text
 

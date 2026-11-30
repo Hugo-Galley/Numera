@@ -33,6 +33,7 @@ def test_potential_transfers_loads_few_queries_and_full_pairs(client, db_session
     assert len(body) == 1
     assert body[0]["sortie"]["merchant"] == "Virement vers livret"
     assert body[0]["entree"]["merchant"] == "Virement depuis courant"
-    assert body[0]["day_gap"] == 1 and body[0]["confidence"] == "high"
+    assert body[0]["day_gap"] == 1
+    assert body[0]["confidence"] == "high"
     assert "tags" in body[0]["sortie"]  # objet complet, comme avant
     assert queries <= 12, f"{queries} requêtes SQL"

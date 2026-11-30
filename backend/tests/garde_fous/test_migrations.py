@@ -24,7 +24,7 @@ PREVIOUS_HEAD = "e3c8a1f5b7d2"  # tête avant la migration de rattrapage
 def _alembic(db_url: str, *args: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "DATABASE_URL": db_url, "APP_ENV": "test", "PYTHONPATH": str(BACKEND)}
     return subprocess.run(
-        [sys.executable, "-m", "alembic", *args], cwd=BACKEND, env=env, capture_output=True, text=True
+        [sys.executable, "-m", "alembic", *args], cwd=BACKEND, env=env, check=False, capture_output=True, text=True
     )
 
 
@@ -411,7 +411,10 @@ def test_drop_system_etf_profiles_applies_the_runtime_rule():
     expected = plan_attachments(holdings, profiles)
     assert tuple(migration.plan_attachments(holdings, profiles)) == tuple(expected)
     # Garde-fou du test lui-même : les cas couvrent toutes les issues
-    assert expected.moves and expected.create_isins and expected.pending and expected.detach
+    assert expected.moves
+    assert expected.create_isins
+    assert expected.pending
+    assert expected.detach
 
 
 def test_single_zero_point_migration_keeps_the_latest_and_enforces_it(tmp_path):

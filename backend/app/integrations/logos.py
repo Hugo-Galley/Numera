@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+import anyio
 import httpx
 
 from app.core.config import settings
@@ -95,6 +96,11 @@ def favicon_path(ref: str) -> Path | None:
     return LOGOS_DIR / m.group(1) if m else None
 
 
+def _store(path: Path, content: bytes) -> None:
+    LOGOS_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+
+
 async def fetch_favicon_ref(domain: str) -> str:
     """Télécharge (une seule fois) le favicon du domaine et renvoie sa référence `file:<hash>.png`."""
     name = hashlib.sha256(domain.encode()).hexdigest()[:16] + ".png"
@@ -111,6 +117,5 @@ async def fetch_favicon_ref(domain: str) -> str:
     ctype = res.headers.get("content-type", "")
     if res.status_code != 200 or not ctype.startswith("image/") or not res.content or len(res.content) > MAX_FAVICON_BYTES:
         raise LogoError(LogoError.NOT_FOUND)
-    LOGOS_DIR.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(res.content)
+    await anyio.to_thread.run_sync(_store, path, res.content)
     return ref

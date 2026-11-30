@@ -60,7 +60,8 @@ def test_setting_main_account_clears_previous_main(db_session):
     second = _account(db_session, "B")
     asyncio.run(service.update_account(db_session, second.id, AccountUpdate(is_main=True)))
     db_session.refresh(first)
-    assert first.is_main is False and second.is_main is True
+    assert first.is_main is False
+    assert second.is_main is True
 
 
 def test_archive_account_deactivates_without_deleting(db_session):

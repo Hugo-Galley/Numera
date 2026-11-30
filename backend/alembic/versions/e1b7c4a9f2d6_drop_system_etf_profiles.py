@@ -41,7 +41,7 @@ def _is_valid_isin(value: str) -> bool:
 
 def _fund_isin(isin: str | None, ticker: str) -> str | None:
     """L'ISIN saisi, sinon celui contenu dans le symbole (`IE0002XZSHO1.SG`)."""
-    for value in (isin or "", ticker.split(".")[0]):
+    for value in (isin or "", ticker.split(".", maxsplit=1)[0]):
         if _is_valid_isin(value.upper().strip()):
             return value.upper().strip()
     return None

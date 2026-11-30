@@ -34,7 +34,7 @@ class ResetDatabaseRequest(BaseModel):
 
 
 @router.get("/profile", response_model=AdminProfile)
-def get_admin_profile(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)) -> AdminProfile:
+def get_admin_profile(db: Session = Depends(get_db), _current_user: str = Depends(get_current_user)) -> AdminProfile:
     return service.get_admin_profile(db)
 
 
@@ -42,7 +42,7 @@ def get_admin_profile(db: Session = Depends(get_db), current_user: str = Depends
 def update_admin_profile(
     profile_in: AdminProfileUpdate,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+    _current_user: str = Depends(get_current_user),
 ) -> AdminProfile:
     return service.update_admin_profile(db, profile_in)
 
@@ -78,13 +78,13 @@ def revoke_mcp_token(token_id: int, db: Session = Depends(get_db)) -> None:
 def reset_database(
     payload: ResetDatabaseRequest,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+    _current_user: str = Depends(get_current_user),
 ) -> dict[str, Any]:
     return service.reset_database(db, payload.confirm, payload.confirmation_code, payload.current_password)
 
 
 @router.post("/backup/run", response_model=BackupRunResult)
-def run_backup_now(current_user: str = Depends(get_current_user)) -> dict[str, Any]:
+def run_backup_now(_current_user: str = Depends(get_current_user)) -> dict[str, Any]:
     """Lance `scripts/backup.py` (sauvegarde chiffrée + envoi GitHub si configuré) et attend la fin."""
     return service.run_backup_now()
 

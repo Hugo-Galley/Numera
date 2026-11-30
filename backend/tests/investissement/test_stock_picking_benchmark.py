@@ -70,7 +70,8 @@ def test_stock_lines_are_replayed_in_the_largest_etf(client, db_session):
     assert body["gap_eur"] == pytest.approx(220.0)
     assert body["stock_total_eur"] == pytest.approx(1370.0 + 1200.0)
     assert body["start_date"] == _iso(200)[:10]
-    assert body["stock_xirr_pct"] is not None and body["benchmark_xirr_pct"] is not None
+    assert body["stock_xirr_pct"] is not None
+    assert body["benchmark_xirr_pct"] is not None
     assert body["incomplete_tickers"] == []
 
 
@@ -96,7 +97,8 @@ def test_missing_reference_price_marks_lines_instead_of_counting_zero(client, db
     body = _get(client, benchmark="NOPE.PA")
     assert sorted(body["incomplete_tickers"]) == ["AAPL", "MC.PA"]
     assert all(line["missing_price"] and line["gap_eur"] is None for line in body["lines"])
-    assert body["gap_eur"] == 0.0 and body["invested_eur"] == 0.0
+    assert body["gap_eur"] == 0.0
+    assert body["invested_eur"] == 0.0
 
 
 def test_distributing_reference_is_flagged(client, db_session):

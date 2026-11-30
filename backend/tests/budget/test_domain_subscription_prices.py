@@ -15,7 +15,8 @@ def test_series_change_detects_increase():
     assert change is not None
     assert (change.old_amount, change.new_amount) == (13.49, 15.99)
     assert round(change.new_amount - change.old_amount, 2) == 2.5
-    assert change.frequency == "monthly" and change.per_year == 12
+    assert change.frequency == "monthly"
+    assert change.per_year == 12
     assert change.changed_on == datetime(2026, 4, 10).date()
 
 

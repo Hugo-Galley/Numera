@@ -40,5 +40,6 @@ def test_aggregate_dividends_unlinked():
     agg = aggregate_dividends(rows, since=datetime(2025, 6, 15))
     assert (agg.totals.count, agg.totals.net_eur, agg.totals.withholding_eur, agg.totals.last_12m_eur) == (2, 14.0, 1.0, 4.0)
     assert (agg.unlinked.count, agg.unlinked.total_eur) == (1, 4.0)
-    assert agg.by_ticker["TTE.PA"]["total"] == 10.0 and agg.by_ticker["TTE.PA"]["last12"] == 0.0
+    assert agg.by_ticker["TTE.PA"]["total"] == 10.0
+    assert agg.by_ticker["TTE.PA"]["last12"] == 0.0
     assert dict(agg.by_month) == {"2026-03": 4.0, "2025-01": 10.0}

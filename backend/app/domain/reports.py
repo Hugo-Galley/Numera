@@ -63,8 +63,8 @@ def _group_expenses(cat_expenses: dict[Any, dict[str, Any]]) -> tuple[list[str],
             ungrouped.append(item)
     group_totals = {g_name: sum(item["total"] for item in items) for g_name, items in grouped.items()}
     sorted_groups = sorted(grouped.keys(), key=lambda g: group_totals[g], reverse=True)
-    for g_name in grouped:
-        grouped[g_name] = sorted(grouped[g_name], key=lambda x: x["total"], reverse=True)
+    for g_name, items in grouped.items():
+        grouped[g_name] = sorted(items, key=lambda x: x["total"], reverse=True)
     return sorted_groups, grouped, group_totals, sorted(ungrouped, key=lambda x: x["total"], reverse=True)
 
 

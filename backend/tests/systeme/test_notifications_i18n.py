@@ -19,7 +19,7 @@ def _reset_language():
     set_language("fr")
 
 
-@pytest.fixture()
+@pytest.fixture
 def channel(monkeypatch):
     fake = FakeChannel()
     monkeypatch.setattr(notif, "enabled_channels", lambda db: [fake])
@@ -47,7 +47,8 @@ def _run(db, now=datetime(2026, 10, 21, 10, 0)):
 def test_language_setting_defaults_to_french_and_is_saved(client, db_session):
     assert client.get("/notifications/settings").json()["language"] == "fr"
     res = client.put("/notifications/settings", json={"language": "en"})  # pas sensible : sans mot de passe
-    assert res.status_code == 200 and res.json()["language"] == "en"
+    assert res.status_code == 200
+    assert res.json()["language"] == "en"
     assert get_setting(db_session, "notify.language") == "en"
     assert client.put("/notifications/settings", json={"language": "es"}).json()["language"] == "es"
     assert client.put("/notifications/settings", json={"language": "de"}).status_code == 422
@@ -129,4 +130,5 @@ def test_test_notification_follows_request_language(client, monkeypatch):
     fake = FakeChannel()
     monkeypatch.setattr(notif, "build_channel", lambda db, name: fake)
     client.post("/notifications/test", json={"channel": "ntfy"}, headers={"Accept-Language": "en"})
-    assert fake.sent[-1]["title"] == "Numera test" and fake.sent[-1]["body"] == "Notifications are working."
+    assert fake.sent[-1]["title"] == "Numera test"
+    assert fake.sent[-1]["body"] == "Notifications are working."

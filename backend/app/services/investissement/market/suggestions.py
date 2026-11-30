@@ -38,8 +38,7 @@ async def suggest_holdings_from_notes(db: Session, account_id: int) -> list[dict
         elif tx.type == "retrait":
             aggregated[clean_name]["net_amount"] -= tx.amount
 
-        if tx.date > aggregated[clean_name]["last_date"]:
-            aggregated[clean_name]["last_date"] = tx.date
+        aggregated[clean_name]["last_date"] = max(aggregated[clean_name]["last_date"], tx.date)
 
     # Resolve tickers for top suggestions
     suggestions: list[dict[str, Any]] = []

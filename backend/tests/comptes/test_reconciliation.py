@@ -43,7 +43,9 @@ def test_matching_balance_marks_account_verified(client, db_session):
     acc.last_verified_at = datetime(2026, 1, 1)
     db_session.commit()
     body = _reconcile(client, acc, 1150)
-    assert body["matches"] is True and body["gap"] == 0 and body["hints"] == []
+    assert body["matches"] is True
+    assert body["gap"] == 0
+    assert body["hints"] == []
     db_session.refresh(acc)
     assert acc.last_verified_at > datetime(2026, 1, 1)
 
@@ -53,7 +55,8 @@ def test_balance_is_taken_at_statement_date(client, db_session):
     _tx(db_session, acc, "Sortie", 30, datetime(2026, 10, 25), "Après relevé")
     recalculate_running_balances(db_session, acc.id)
     body = _reconcile(client, acc, 1150)
-    assert body["numera_balance"] == 1150 and body["matches"] is True
+    assert body["numera_balance"] == 1150
+    assert body["matches"] is True
 
 
 def test_gap_is_not_verified(client, db_session):
@@ -62,7 +65,8 @@ def test_gap_is_not_verified(client, db_session):
     db_session.commit()
     recalculate_running_balances(db_session, acc.id)
     body = _reconcile(client, acc, 1100)
-    assert body["matches"] is False and body["gap"] == -50
+    assert body["matches"] is False
+    assert body["gap"] == -50
     db_session.refresh(acc)
     assert acc.last_verified_at == datetime(2026, 1, 1)
 

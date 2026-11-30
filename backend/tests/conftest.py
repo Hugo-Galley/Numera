@@ -56,7 +56,7 @@ def no_etf_issuers(monkeypatch):
     monkeypatch.setattr(etf_composition, "PROVIDERS", [])
 
 
-@pytest.fixture()
+@pytest.fixture
 def measure_queries(db_session):
     """`measure_queries(appel)` exécute `appel()` et renvoie `(résultat, nombre de requêtes SQL émises)`.
 
@@ -79,7 +79,7 @@ def measure_queries(db_session):
     return measure
 
 
-@pytest.fixture()
+@pytest.fixture
 def db_session(tmp_path) -> Generator[Session, None, None]:
     db_file = tmp_path / "test.db"
     engine = create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})
@@ -96,7 +96,7 @@ def db_session(tmp_path) -> Generator[Session, None, None]:
         Base.metadata.drop_all(bind=engine)
 
 
-@pytest.fixture()
+@pytest.fixture
 def frozen_clock(request):
     """Gèle l'horloge à `FROZEN_NOW` (tests/clock.py) pendant tout le test, fixtures comprises.
 

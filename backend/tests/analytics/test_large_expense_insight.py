@@ -60,7 +60,8 @@ def test_one_off_expense_is_still_a_large_expense(client: TestClient, db_session
     db_session.commit()
 
     keys = [i["description"] for i in _large_expenses(client, 5, 2026)]
-    assert len(keys) == 1 and "Apple Store" in keys[0]
+    assert len(keys) == 1
+    assert "Apple Store" in keys[0]
 
 
 def test_threshold_uses_recent_average_income_when_month_has_no_income_yet(client: TestClient, db_session: Session):

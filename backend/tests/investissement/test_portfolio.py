@@ -4,13 +4,13 @@ from datetime import date, timedelta
 import pytest
 
 import app.integrations.currency as currency_mod
-import app.integrations.yahoo_finance as yahoo_finance
-import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.balance_snapshot import BalanceSnapshot
 from tests.clock import FROZEN_NOW
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")
+from app.repositories.investissement import security_prices
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +85,8 @@ def test_value_is_positions_times_price_and_unrealized_gain(client, db_session):
     assert p["unrealized_pct"] == pytest.approx(20.0)
     assert p["xirr_pct"] > 0
     line = p["lines"][0]
-    assert line["ticker"] == "CW8.PA" and line["avg_cost"] == pytest.approx(100.0)
+    assert line["ticker"] == "CW8.PA"
+    assert line["avg_cost"] == pytest.approx(100.0)
     assert line["price_stale"] is True  # Yahoo hors ligne : dernier cours stocké
 
 
@@ -374,11 +375,13 @@ def test_snapshot_valuation_mode_keeps_the_account_on_statements(client, db_sess
     assert _portfolio(client, account_id)["value_source"] == "positions"
 
     resp = client.patch(f"/accounts/{account_id}", json={"valuation_mode": "snapshot"})
-    assert resp.status_code == 200 and resp.json()["valuation_mode"] == "snapshot"
+    assert resp.status_code == 200
+    assert resp.json()["valuation_mode"] == "snapshot"
     assert client.patch(f"/accounts/{account_id}", json={"valuation_mode": "n'importe quoi"}).status_code == 422
 
     p = _portfolio(client, account_id)
-    assert p["value_source"] == "snapshot" and p["valued_by_positions"] is False
+    assert p["value_source"] == "snapshot"
+    assert p["valued_by_positions"] is False
     item = next(i for i in client.get("/analytics/investments").json()["items"] if i["account_id"] == account_id)
     assert item["value_source"] == "snapshot"
     assert item["current_value"] == pytest.approx(950.0)

@@ -3,8 +3,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding

@@ -21,7 +21,7 @@ _generation = 0
 
 
 def invalidate(*_args: object) -> None:
-    global _generation
+    global _generation  # noqa: PLW0603 - compteur de génération du module, lu par les entrées du cache
     _generation += 1
     _entries.clear()
 

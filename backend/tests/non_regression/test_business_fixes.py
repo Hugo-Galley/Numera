@@ -44,7 +44,7 @@ def _import(client, account_id, rows):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def no_network(monkeypatch):
     """Frankfurter injoignable + caches de taux vides."""
 
@@ -164,8 +164,10 @@ def test_link_rejects_self_and_detaches_previous_partner(client, db_session):
     db_session.expire_all()
     first = db_session.get(Transaction, in1["id"])
     second = db_session.get(Transaction, in2["id"])
-    assert first.linked_transaction_id is None and first.is_transfer is False
-    assert second.linked_transaction_id == out["id"] and second.is_transfer is True
+    assert first.linked_transaction_id is None
+    assert first.is_transfer is False
+    assert second.linked_transaction_id == out["id"]
+    assert second.is_transfer is True
 
 
 def test_potential_transfers_use_account_currency_not_entry_currency(client, db_session, monkeypatch):
@@ -358,5 +360,7 @@ def test_export_neutralizes_spreadsheet_formulas(client, db_session):
 
     body = client.get("/export/transactions.csv").text
     assert "'=HYPERLINK" in body
-    assert ";=HYPERLINK" not in body and ",=HYPERLINK" not in body and ',"=HYPERLINK' not in body
+    assert ";=HYPERLINK" not in body
+    assert ",=HYPERLINK" not in body
+    assert ',"=HYPERLINK' not in body
     assert "Normal" in body

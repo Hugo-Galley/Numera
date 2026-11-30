@@ -121,7 +121,8 @@ def test_month_without_salary_covers_the_whole_gap(client: TestClient, db_sessio
         [(datetime(2026, 2, 27), 100.0), (datetime(2026, 3, 10), 50.0)],
     )
     start, end = budget_period.period_bounds(db_session, 2026, 3)
-    assert start <= datetime(2026, 2, 27) and end > datetime(2026, 3, 10)
+    assert start <= datetime(2026, 2, 27)
+    assert end > datetime(2026, 3, 10)
     march = client.get("/analytics/budget", params={"month": 3, "year": 2026}).json()
     assert march["depenses_totales"] == 150.0
 

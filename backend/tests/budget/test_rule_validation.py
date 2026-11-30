@@ -66,7 +66,8 @@ def test_apply_all_never_touches_initial_balance_or_transfers(client, db_session
     assert r.status_code == 200
     db_session.refresh(initial)
     db_session.refresh(transfer)
-    assert initial.type == "Solde Initial" and initial.category_id is None
+    assert initial.type == "Solde Initial"
+    assert initial.category_id is None
     assert transfer.category_id is None
 
 

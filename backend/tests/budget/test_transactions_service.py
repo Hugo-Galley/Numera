@@ -29,7 +29,7 @@ def _tx(db, account, merchant, date, amount=10.0, type_="Sortie", category_id=No
     return tx
 
 
-@pytest.fixture()
+@pytest.fixture
 def data(db_session):
     db = db_session
     courant, tickets = _account(db, "Courant"), _account(db, "Tickets Restaurant")
@@ -69,7 +69,8 @@ def test_service_matches_http_route(client, db_session, data, params):
         k: (v == "true" if v in ("true", "false") else v) for k, v in params.items()
     })
     via_service = [tx.id for tx in service.list_transactions(db_session, filters, skip=0, limit=100)]
-    assert via_service == via_http and via_http
+    assert via_service == via_http
+    assert via_http
 
 
 def test_unknown_transaction_candidates_is_not_found(db_session):
@@ -121,7 +122,8 @@ def test_bulk_delete_recalculates_each_account(db_session):
     result = writes.bulk_delete_transactions(db_session, TransactionBulkDelete(ids=[drop_a.id, drop_b.id]))
     assert result.deleted == 2
     db_session.refresh(last_a)
-    assert last_a.running_balance == 99.0 and keep_a.running_balance == 100.0
+    assert last_a.running_balance == 99.0
+    assert keep_a.running_balance == 100.0
 
 
 def test_linking_reimbursed_transaction_is_invalid_operation(db_session):

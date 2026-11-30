@@ -2,7 +2,16 @@ target-version = "py311"
 line-length = 140
 
 [lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PERF", "RUF", "S"]
+select = [
+    "E", "F", "W", "I", "B", "UP", "SIM", "C4", "PERF", "RUF", "S",
+    "ASYNC",  # appels bloquants dans une coroutine (services réseau async, cf. backend/CLAUDE.md)
+    "DTZ",    # horloge sans fuseau : tout passe par app/core/time.py (DTZ001 ignoré, voir plus bas)
+    "PT",     # style pytest
+    "RET",    # retours superflus
+    "ARG",    # arguments inutilisés (hors tests, voir per-file-ignores)
+    "T20",    # print : le logger de app/core/logging.py, sauf scripts en ligne de commande
+    "PLE", "PLW", "PLC", "PLR",  # pylint : erreurs, avertissements, conventions, refactor (sous-ensemble, voir ignore)
+]
 ignore = [
     "E501",  # longueur de ligne : pas de formateur imposé, la taille est bornée par scripts/quality/check_code_size.py
     "B008",  # Depends()/Query() en valeur par défaut : idiome FastAPI
@@ -11,13 +20,21 @@ ignore = [
     "RUF001",  # caractères Unicode « ambigus » : typographie française voulue (guillemets, tirets, ×) dans les libellés
     "RUF002",
     "RUF003",
-    "S101",  # assert : omniprésent dans les tests, et invariants internes assumés dans app/
     "S105",  # faux positifs sur les noms (token_type, SECRET_KEY_SETTING, préfixe de token) : les vrais secrets viennent de l'environnement
     "S106",
     "S107",
     "S603",  # subprocess : arguments fixes (alembic, git, pg tools), jamais d'entrée utilisateur
     "S607",
-    "S608",  # SQL construit par f-string : vérifié au cas par cas (identifiants internes, jamais d'entrée utilisateur)
+    # Datetimes naïfs construits explicitement : convention de la base (UTC naïf, backend/CLAUDE.md § Dates) ;
+    # les lectures d'horloge (now, today, fromtimestamp) restent contrôlées par DTZ005/006/011 et test_clock_guard.py.
+    "DTZ001",
+    "DTZ007",  # strptime sans %z : dates de calendrier (relevés, compositions d'ETF) ou UTC naïf, même convention
+    "PLR2004",  # valeurs « magiques » : seuils métier et codes HTTP nommés dans leur contexte, 1 300 faux positifs
+    "PLR0913",  # nombre d'arguments : signatures FastAPI (Depends, Query) et fonctions de calcul à paramètres nommés
+    "PLR0917",
+    # Imports locaux voulus : casser un cycle entre couches, différer un module lourd (yfinance, pandas) ou le
+    # monkeypatch d'un test ; le graphe d'import est contrôlé par tests/garde_fous/test_architecture.py.
+    "PLC0415",
 ]
 
 [lint.per-file-ignores]
@@ -27,6 +44,24 @@ ignore = [
 "app/services/systeme/demo/*.py" = ["S311"]
 # APP_ENV et le hash admin doivent être posés avant d'importer l'application
 "tests/conftest.py" = ["E402"]
+# Tests : `assert` est l'outil de pytest ; un argument « inutilisé » est une fixture demandée pour son effet
+# (client, base, monkeypatch) ou la signature imposée d'un faux (`lambda *a, **k`) ; une date relative au jour
+# (`datetime.now()`, `date.today()`) construit un jeu de données, pas une lecture d'horloge du produit.
+"tests/**/*.py" = ["S101", "ARG", "DTZ005", "DTZ011"]
+# SQL composé avec des identifiants de tables et de colonnes tirés de listes fixes du fichier (jamais d'entrée
+# utilisateur), relus un par un : migrations, et tests qui insèrent ou relisent table par table.
+"alembic/versions/a8c3e5f1d7b2_purge_empty_etf_profiles.py" = ["S608"]
+"alembic/versions/b8d2f4a6c1e3_virements_internes_regles.py" = ["S608"]
+"alembic/versions/d8f3b6a1c9e4_drop_preset_compositions.py" = ["S608"]
+"alembic/versions/e1b7c4a9f2d6_drop_system_etf_profiles.py" = ["S608"]
+"tests/garde_fous/test_migrations.py" = ["S608"]
+"tests/systeme/test_backup_roundtrip.py" = ["S608"]
+# Horloge unique de l'application : heure et date locales naïves voulues (règle 12 de CLAUDE.md)
+"app/core/time.py" = ["DTZ005", "DTZ006", "DTZ011"]
+# Scripts en ligne de commande : la sortie standard est leur interface ; noms et rétention des sauvegardes en
+# heure locale du serveur (fichiers horodatés comme les voit l'administrateur)
+"scripts/*.py" = ["T201", "DTZ005", "DTZ006", "DTZ011"]
+"alembic/versions/dc9a98b4a88f_add_etf_profiles_and_portfolio_holdings.py" = ["T201"]
 
 [lint.isort]
 known-first-party = ["app"]

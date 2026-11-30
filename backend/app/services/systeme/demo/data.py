@@ -23,7 +23,8 @@ DEMO_ETFS = ("CW8.PA", "PAEEM.PA")  # fonds de la démo : un profil chacun (iden
 def _price_series(rng: random.Random, start: date, end: date) -> dict[str, dict[date, float]]:
     """Marche aléatoire géométrique, jours ouvrés uniquement."""
     series: dict[str, dict[date, float]] = {}
-    for ticker, (_, _, price, drift, vol) in SECURITIES.items():
+    for ticker, (_, _, start_price, drift, vol) in SECURITIES.items():
+        price = start_price
         daily_drift, daily_vol = drift / 252, vol / math.sqrt(252)
         points: dict[date, float] = {}
         day = start

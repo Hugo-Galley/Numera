@@ -4,7 +4,7 @@ from app.domain.tax import guess_tax_wrapper
 from app.models.account import Account
 
 
-@pytest.mark.parametrize("name, account_type, expected", [
+@pytest.mark.parametrize(("name", "account_type", "expected"), [
     ("PEA", "investissement", "pea"),
     ("PEA-PME Boursorama", "investissement", "pea"),
     ("PEEG", "investissement", "pee"),

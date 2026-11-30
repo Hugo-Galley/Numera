@@ -40,7 +40,8 @@ def test_demo_data_is_consistent(db_session):
 
     # Virements internes liés des deux côtés, versements PEA liés à une opération d'investissement
     transfers = [tx for tx in courant if tx.is_transfer]
-    assert transfers and all(tx.linked_transaction_id or tx.linked_investment_transaction_id for tx in transfers)
+    assert transfers
+    assert all(tx.linked_transaction_id or tx.linked_investment_transaction_id for tx in transfers)
     versements = db_session.query(InvestmentTransaction).filter(InvestmentTransaction.type == "versement").all()
     assert sum(1 for v in versements if v.linked_transaction_id) == len(versements) - 1  # sauf le versement initial
 
@@ -67,7 +68,7 @@ def test_demo_regeneration(db_session):
 
 
 @pytest.mark.parametrize(
-    "method, path, blocked",
+    ("method", "path", "blocked"),
     [
         ("GET", "/admin/profile", False),
         ("PUT", "/admin/profile", True),
@@ -124,7 +125,8 @@ def test_demo_login_events_do_not_store_visitor_ip_or_user_agent(client, monkeyp
     )
     assert response.status_code == 200
     events = client.get("/admin/login-events").json()
-    assert events and all(e["ip"] is None and e["user_agent"] is None for e in events)
+    assert events
+    assert all(e["ip"] is None and e["user_agent"] is None for e in events)
     assert "203.0.113.7" not in str(events)
 
 
@@ -146,7 +148,8 @@ def test_demo_write_quota_returns_429_per_ip(client, monkeypatch):
     monkeypatch.setattr(settings, "DEMO_MODE", True)
     monkeypatch.setattr(guard, "demo_write_limiter", guard.LoginRateLimiter(3, 60, 60))
     codes = [client.post("/transactions", json={}, headers={"x-real-ip": "198.51.100.1"}).status_code for _ in range(5)]
-    assert 429 in codes and codes[-1] == 429
+    assert 429 in codes
+    assert codes[-1] == 429
     # une autre IP n'est pas touchée, et les lectures restent libres
     assert client.post("/transactions", json={}, headers={"x-real-ip": "198.51.100.2"}).status_code != 429
     assert client.get("/accounts", headers={"x-real-ip": "198.51.100.1"}).status_code != 429

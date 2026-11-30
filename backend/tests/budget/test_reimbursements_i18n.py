@@ -16,7 +16,7 @@ def _reset_language():
     set_language("fr")
 
 
-@pytest.fixture()
+@pytest.fixture
 def accounts(db_session):
     main = make_account(db_session)
     sortie = tx(db_session, main, "Sortie", 90.0, datetime(2026, 9, 28), "RESTO")
@@ -45,7 +45,8 @@ def test_refusals_stay_french_without_header(client, accounts):
 
 def test_not_found_in_english(client):
     res = client.get("/reimbursements/claims/9999/candidates", headers=EN)
-    assert res.status_code == 404 and res.json()["detail"] == "Claim not found"
+    assert res.status_code == 404
+    assert res.json()["detail"] == "Claim not found"
 
 
 def test_allocation_refusals_in_english(client, accounts):

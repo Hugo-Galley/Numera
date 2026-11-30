@@ -12,10 +12,10 @@ from app.core.login_rate_limit import LoginRateLimiter
 from app.main import app, docs_kwargs
 
 
-@pytest.fixture()
+@pytest.fixture
 def real_auth_client(client: TestClient):
     app.dependency_overrides.pop(get_current_user, None)
-    yield client
+    return client
 
 
 def _login(client, password="admin") -> str:
@@ -84,7 +84,7 @@ def test_rate_limiter_forgets_expired_entries(monkeypatch):
 
 
 def test_tags_internal_error_does_not_leak_details(client, monkeypatch):
-    import app.services.analytics.metrics.tags as tags
+    from app.services.analytics.metrics import tags
 
     def boom(*args, **kwargs):
         raise RuntimeError("SELECT secret_column FROM /srv/app/db.sqlite")
@@ -92,7 +92,8 @@ def test_tags_internal_error_does_not_leak_details(client, monkeypatch):
     monkeypatch.setattr(tags.repo, "tag_spending_rows", boom)
     resp = client.get("/analytics/tags")
     assert resp.status_code == 500
-    assert "secret_column" not in resp.text and "/srv/app" not in resp.text
+    assert "secret_column" not in resp.text
+    assert "/srv/app" not in resp.text
 
 
 def test_tags_domain_errors_are_not_swallowed(db_session, monkeypatch):
@@ -100,8 +101,8 @@ def test_tags_domain_errors_are_not_swallowed(db_session, monkeypatch):
 
     import pytest
 
-    import app.services.analytics.metrics.tags as tags
     from app.core.errors import InvalidOperationError
+    from app.services.analytics.metrics import tags
 
     def boom(*args, **kwargs):
         raise InvalidOperationError("période invalide")

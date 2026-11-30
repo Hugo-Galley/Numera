@@ -3,9 +3,9 @@ from datetime import timedelta
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
 from app.domain.dividends import match_dividend_ticker
+from app.integrations import yahoo_finance
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
 from tests.clock import FROZEN_NOW
@@ -73,7 +73,7 @@ def _holding(db_session, account_id, ticker="CW8.PA"):
 
 # ─── Rattachement d'un libellé à un titre ───────────────────────────────────
 
-@pytest.mark.parametrize("note,expected", [
+@pytest.mark.parametrize(("note", "expected"), [
     ("Dividende Apple", "AAPL"),
     ("Apple", "AAPL"),
     ("Total", "TTE"),
@@ -275,7 +275,7 @@ def test_action_center_dividend_reminders(client, db_session):
     assert f"dividend-missing-{account_id}-CW8.PA" not in ids
 
 
-@pytest.mark.parametrize("note,expected", [
+@pytest.mark.parametrize(("note", "expected"), [
     ("Bitcoin", "BTC-EUR"),
     ("Achat BTC", "BTC-EUR"),
     ("BTC", "BTC-EUR"),

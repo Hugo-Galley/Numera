@@ -95,7 +95,7 @@ def test_isin_held_in_the_symbol_counts_and_an_invalid_isin_does_not():
     assert plan.detach == set()
 
 
-@pytest.fixture()
+@pytest.fixture
 def account(db_session):
     acc = Account(name="CTO", type="investissement", currency="EUR", active=True)
     db_session.add(acc)

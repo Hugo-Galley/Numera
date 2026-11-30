@@ -123,7 +123,7 @@ def apply_update(profile: EtfProfile, payload: EtfProfileUpdate) -> None:
     profile.composition_sources = json.dumps(sources)
 
 
-def match_profile(profiles: list[EtfProfile], symbol: str, isin: str | None = None, name: str | None = None) -> EtfProfile | None:
+def match_profile(profiles: list[EtfProfile], symbol: str, isin: str | None = None, name: str | None = None) -> EtfProfile | None:  # noqa: ARG001 - `name` gardé pour les appelants
     """Profil correspondant exactement : ISIN, puis ticker, puis alias (casse ignorée).
 
     Jamais de ticker tronqué ni de rapprochement par nom : `name` est conservé pour les appelants et ignoré.

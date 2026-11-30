@@ -31,4 +31,5 @@ def test_match_profile_by_alias_never_by_name():
     assert match_profile(profiles, "WPEA") is None
     assert match_profile(profiles, "ZZZ", name="BNP Paribas Easy S&P 500 UCITS") is None
     assert match_profile(profiles, "ZZZ", name="") is None
-    assert profile_matches_query(world, "wpea") and not profile_matches_query(sp, "wpea")
+    assert profile_matches_query(world, "wpea")
+    assert not profile_matches_query(sp, "wpea")

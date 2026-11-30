@@ -166,7 +166,7 @@ def run_backup_now() -> dict[str, Any]:
     try:
         result = subprocess.run(
             [sys.executable, str(BACKUP_SCRIPT)],
-            capture_output=True,
+            check=False, capture_output=True,
             text=True,
             timeout=BACKUP_TIMEOUT_SECONDS,
             env={**os.environ, "BACKUP_TRIGGER": "manual"},

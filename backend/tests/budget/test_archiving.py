@@ -7,13 +7,15 @@ def test_archived_category_hidden_from_pickers_only(client, db_session):
     client.post("/categories", json={"name": "Courses", "type": "depense"})
 
     res = client.patch(f"/categories/{a['id']}", json={"archived": True})
-    assert res.status_code == 200 and res.json()["archived"] is True
+    assert res.status_code == 200
+    assert res.json()["archived"] is True
     assert db_session.get(Category, a["id"]).archived is True
 
     names_all = {c["name"] for c in client.get("/categories").json()}
     names_active = {c["name"] for c in client.get("/categories", params={"include_archived": False}).json()}
     assert "Ancienne" in names_all
-    assert "Ancienne" not in names_active and "Courses" in names_active
+    assert "Ancienne" not in names_active
+    assert "Courses" in names_active
 
     # null = ne pas modifier
     assert client.patch(f"/categories/{a['id']}", json={"archived": None}).json()["archived"] is True

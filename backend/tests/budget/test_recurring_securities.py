@@ -169,7 +169,7 @@ async def test_recurring_generation_auto_calculates_shares(db_session: Session):
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("rule_type, expected", [("Entree", "versement"), ("Sortie", "retrait")])
+@pytest.mark.parametrize(("rule_type", "expected"), [("Entree", "versement"), ("Sortie", "retrait")])
 async def test_bank_style_rule_on_investment_account_keeps_the_money_direction(db_session: Session, rule_type, expected):
     """Une « Entrée » de 400 € sur le PEA lui-même devenait un retrait : l'argent entre dans le compte."""
     account = Account(name="PEA", type="investissement", currency="EUR", active=True)

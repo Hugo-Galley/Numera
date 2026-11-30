@@ -10,7 +10,7 @@ from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 
 
-@pytest.fixture()
+@pytest.fixture
 def cto(db_session) -> Account:
     account = Account(name="CTO", type="investissement", currency="EUR")
     db_session.add(account)
@@ -18,7 +18,7 @@ def cto(db_session) -> Account:
     return account
 
 
-@pytest.fixture()
+@pytest.fixture
 def rule(db_session, cto) -> RecurringTransaction:
     courant = Account(name="Courant", type="courant", currency="EUR")
     db_session.add(courant)

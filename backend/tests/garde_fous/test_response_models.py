@@ -53,4 +53,4 @@ def test_every_endpoint_has_a_response_model():
 
 if __name__ == "__main__":
     BASELINE_PATH.write_text("\n".join(sorted(endpoints_without_contract())) + "\n", encoding="utf-8")
-    print(f"Baseline écrite : {BASELINE_PATH}")
+    print(f"Baseline écrite : {BASELINE_PATH}")  # noqa: T201 - régénération en ligne de commande

@@ -90,4 +90,4 @@ def test_tests_never_read_the_real_clock():
 
 if __name__ == "__main__":
     BASELINE_PATH.write_text("\n".join(sorted(clock_violations(APP_DIR))) + "\n", encoding="utf-8")
-    print(f"Baseline écrite : {BASELINE_PATH}")
+    print(f"Baseline écrite : {BASELINE_PATH}")  # noqa: T201 - régénération en ligne de commande

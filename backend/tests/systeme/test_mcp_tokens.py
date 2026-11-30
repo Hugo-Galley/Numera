@@ -23,7 +23,8 @@ def _as_real_auth():
 def test_created_token_is_shown_once_and_only_its_hash_is_stored(client: TestClient, db_session: Session):
     created = _create_token(client)
     token = created["token"]
-    assert token.startswith("nmr_") and len(token) > 40
+    assert token.startswith("nmr_")
+    assert len(token) > 40
     assert created["token_prefix"] == token[:8]
 
     record = db_session.get(McpToken, created["id"])

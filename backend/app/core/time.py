@@ -14,6 +14,11 @@ def today_local() -> date:
     return date.today()
 
 
+def local_date_of(timestamp: float) -> date:
+    """Horodatage Unix (ex. `regularMarketTime` de Yahoo) → date locale du serveur."""
+    return datetime.fromtimestamp(timestamp).date()
+
+
 def utcnow_naive() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 

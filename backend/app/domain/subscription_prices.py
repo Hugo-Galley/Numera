@@ -73,7 +73,7 @@ class SeriesChange:
     frequency: str
 
 
-def series_change(rows: Sequence[Any], now: datetime) -> SeriesChange | None:
+def series_change(rows: Sequence[Any], now: datetime) -> SeriesChange | None:  # noqa: PLR0911 - antérieur à l'activation de la règle ; à découper au prochain changement
     """Hausse récente d'une série triée par date (lignes avec `date` et `amount`), sinon None."""
     if len(rows) < 2:
         return None

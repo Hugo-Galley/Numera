@@ -197,7 +197,7 @@ def _months(value: float) -> str:
     return format_number(value, 1, thousands="")
 
 
-def allocation_advice(cards: list[dict[str, Any]], months_of_expenses: float | None, tmi_pct: float | None) -> list[dict[str, Any]]:
+def allocation_advice(cards: list[dict[str, Any]], months_of_expenses: float | None, tmi_pct: float | None) -> list[dict[str, Any]]:  # noqa: PLR0912 - antérieur à l'activation de la règle ; à découper au prochain changement
     """Ordre de remplissage conseillé : précaution sur livret, PEA, PER si TMI ≥ 30 %, assurance-vie, CTO.
 
     `cards` : cartes d'enveloppes (`kind`, `account_id`, `account_name`, `remaining`). Une étape sans compte

@@ -19,8 +19,10 @@ def test_normalize_header_maps_accents_and_spaces():
 
 def test_parse_csv_detects_semicolon_and_canonical_headers():
     rows, delimiter, headers = parse_csv("Date;Commerçant;Montant\n01/02/2026;Café;-2,10\n".encode())
-    assert delimiter == ";" and headers == ["Date", "Commerçant", "Montant"]
-    assert rows[0]["Commercant"] == "Café" and rows[0]["_line"] == "2"
+    assert delimiter == ";"
+    assert headers == ["Date", "Commerçant", "Montant"]
+    assert rows[0]["Commercant"] == "Café"
+    assert rows[0]["_line"] == "2"
 
 
 def test_parse_csv_without_amount_column_is_rejected():

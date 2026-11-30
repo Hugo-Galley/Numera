@@ -21,7 +21,7 @@ def _tx(db, account, type_, amount, date, merchant, category=None):
     return t
 
 
-@pytest.fixture()
+@pytest.fixture
 def scenario(db_session: Session):
     main = Account(name="Principal", type="courant", currency="EUR", active=True)
     resto_cat = Category(name="Restaurants", type="depense")
@@ -107,4 +107,5 @@ def test_action_center_lists_unallocated_reimbursements(client, db_session, scen
     _tx(db_session, main, "Entree", 12.0, utcnow_naive(), "CPAM", cat)
     actions = {a["id"]: a for a in client.get("/analytics/actions").json()["actions"]}
     action = actions["unallocated-reimbursements"]
-    assert action["action_type"] == "link" and action["action_url"] == "/reimbursements"
+    assert action["action_type"] == "link"
+    assert action["action_url"] == "/reimbursements"

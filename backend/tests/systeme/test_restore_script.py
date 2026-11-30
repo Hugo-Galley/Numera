@@ -36,7 +36,8 @@ def test_restore_replaces_database_and_keeps_the_previous_one(tmp_path):
 
     assert _value(dest) == 1
     previous = list(tmp_path.glob("live.db.pre-restore-*"))
-    assert len(previous) == 1 and _value(previous[0]) == 2
+    assert len(previous) == 1
+    assert _value(previous[0]) == 2
     assert not list(tmp_path.glob("*.tmp"))
 
 
@@ -70,6 +71,6 @@ def test_missing_backup_returns_false(tmp_path):
 def test_cli_exits_non_zero_on_failure(tmp_path):
     result = subprocess.run(
         [sys.executable, "scripts/restore.py", str(tmp_path / "absent.db"), "--dest", str(tmp_path / "live.db")],
-        cwd=BACKEND, capture_output=True, text=True,
+        cwd=BACKEND, check=False, capture_output=True, text=True,
     )
     assert result.returncode != 0

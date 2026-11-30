@@ -43,7 +43,8 @@ def test_delete_category_detaches_every_reference(db_session):
     assert db.get(CategorizationRule, rule.id).category_id is None
     assert db.get(Merchant, merchant.id).category_id is None
     salary = db.get(SalaryConfig, salary.id)
-    assert salary.salary_category_id is None and salary.ticket_category_id is None
+    assert salary.salary_category_id is None
+    assert salary.ticket_category_id is None
 
 
 def test_create_duplicate_category_is_conflict(db_session):

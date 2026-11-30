@@ -81,7 +81,7 @@ def _join_filters(db: Session, query: Query[Any], f: TransactionFilters) -> Quer
     return query
 
 
-def _month_filter(db: Session, query: Query[Any], f: TransactionFilters) -> Query[Any]:
+def _month_filter(query: Query[Any], f: TransactionFilters) -> Query[Any]:
     if f.month is None or f.year is None:
         return query
     if f.period:  # mois de paie, comme les analytics
@@ -96,7 +96,7 @@ def _filtered_query(db: Session, f: TransactionFilters, *entities: Any) -> Query
     query = db.query(*entities) if entities else db.query(Transaction)
     query = _column_filters(db, query, f)
     query = _join_filters(db, query, f)
-    return _month_filter(db, query, f)
+    return _month_filter(query, f)
 
 
 def amounts_filtered(db: Session, f: TransactionFilters) -> list[tuple[int, float, float, int]]:

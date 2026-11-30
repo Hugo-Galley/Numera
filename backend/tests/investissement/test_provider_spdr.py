@@ -67,7 +67,7 @@ def test_read_rows_places_cells_by_their_reference():
     ids=["pas-un-zip", "xml-casse", "entites", "ligne-hors-limite"],
 )
 def test_read_rows_rejects_unusable_files(data):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # noqa: PT011 - quatre fichiers inutilisables, un message différent chacun
         read_rows(data)
 
 
@@ -76,7 +76,8 @@ def test_lookup_reads_the_catalog():
     assert (fund.provider, fund.isin, fund.ticker, fund.replication) == ("spdr", ACWI, "ACWE", "physical")
     assert "MSCI All Country World" in fund.name
     assert fund.index_name == "MSCI ACWI"
-    assert fund.ref.startswith("https://www.ssga.com/library-content/") and fund.ref.endswith(".xlsx")
+    assert fund.ref.startswith("https://www.ssga.com/library-content/")
+    assert fund.ref.endswith(".xlsx")
 
 
 def test_lookup_of_an_unknown_isin_returns_none():

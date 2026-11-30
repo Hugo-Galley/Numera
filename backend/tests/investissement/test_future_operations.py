@@ -8,13 +8,13 @@ from datetime import timedelta
 import pytest
 from freezegun import freeze_time
 
-import app.integrations.yahoo_finance as yahoo_finance
-import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.core.time import now_local, today_local
+from app.integrations import yahoo_finance
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
 from app.models.transaction import Transaction
+from app.repositories.investissement import security_prices
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")  # tests sans freeze_time propre
 

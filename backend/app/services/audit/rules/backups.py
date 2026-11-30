@@ -5,7 +5,7 @@ from app.schemas.insight import ActionItem
 from app.services.audit.context import AuditContext
 
 
-def detect(ctx: AuditContext) -> list[ActionItem]:
+def detect(ctx: AuditContext) -> list[ActionItem]:  # noqa: ARG001 - signature commune des règles
     backup = backup_status()
     if not (backup["configured"] and (backup["stale"] or backup["last_error"])):
         return []

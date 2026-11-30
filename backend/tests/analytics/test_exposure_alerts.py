@@ -111,7 +111,8 @@ def test_crypto_block_is_a_correlated_block_alert():
     assert len(out) == 1
     assert out[0]["category"] == "correlated_block"
     assert out[0]["type"] == "warning"
-    assert "Bitcoin USD" in out[0]["message"] and "Ethereum USD" in out[0]["message"]
+    assert "Bitcoin USD" in out[0]["message"]
+    assert "Ethereum USD" in out[0]["message"]
     assert out[0]["value_pct"] == 7.0
 
 

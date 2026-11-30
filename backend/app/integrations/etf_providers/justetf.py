@@ -59,7 +59,7 @@ class JustEtf:
             replication=replication, index_name=index_for_fund_name(name),
         )
 
-    def find_isin_by_ticker(self, symbol: str) -> Awaitable[str | None]:
+    def find_isin_by_ticker(self, symbol: str) -> Awaitable[str | None]:  # noqa: ARG002 - interface commune des émetteurs
         """Pas de catalogue : aucun ISIN n'est déduit d'un ticker."""
         return asyncio.sleep(0, None)
 

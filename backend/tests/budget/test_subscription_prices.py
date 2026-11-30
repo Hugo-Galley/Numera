@@ -37,7 +37,8 @@ def test_monthly_increase_is_detected(db_session):
     [change] = detect_price_changes(db_session, now=NOW)
     assert (change.old_amount, change.new_amount) == (13.49, 15.99)
     assert change.frequency == "monthly"
-    assert change.delta == 2.5 and change.annual_impact == 30.0
+    assert change.delta == 2.5
+    assert change.annual_impact == 30.0
 
 
 def test_increase_stays_flagged_while_new_price_continues(db_session):
@@ -76,7 +77,8 @@ def test_yearly_increase_needs_one_previous_payment(db_session):
     acc = _account(db_session)
     _series(db_session, acc, "Assurance habitation", [180.0, 195.0], step_days=365)
     [change] = detect_price_changes(db_session, now=NOW)
-    assert change.frequency == "yearly" and change.annual_impact == 15.0
+    assert change.frequency == "yearly"
+    assert change.annual_impact == 15.0
 
 
 def test_stopped_subscription_is_ignored(db_session):
@@ -100,7 +102,8 @@ def test_price_change_reaches_subscriptions_and_action_center(client, db_session
 
     subs = client.get("/analytics/subscriptions").json()
     [change] = subs["price_changes"]
-    assert change["name"] == "Netflix" and change["delta"] == 2.5
+    assert change["name"] == "Netflix"
+    assert change["delta"] == 2.5
 
     actions = client.get("/analytics/actions").json()["actions"]
     assert any(a["id"] == change["id"] and a["type"] == "subscription" for a in actions)

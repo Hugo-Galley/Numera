@@ -34,7 +34,7 @@ def _action(id_="a1", severity="medium", description="Description"):
                       action_type="link", action_url="/audit")
 
 
-@pytest.fixture()
+@pytest.fixture
 def channel(monkeypatch):
     fake = FakeChannel()
     monkeypatch.setattr(notif, "enabled_channels", lambda db: [fake])
@@ -210,7 +210,8 @@ def test_settings_masks_tokens(client, db_session):
     assert data["ntfy_token"] == "••••abcd"
     assert data["telegram_bot_token"] == "••••XYZ9"
     assert data["ntfy_server"] == "https://ntfy.sh"
-    assert data["min_severity"] == "high" and data["weekly_digest"] is True
+    assert data["min_severity"] == "high"
+    assert data["weekly_digest"] is True
 
     client.put("/notifications/settings", json={"ntfy_token": "••••abcd", "ntfy_topic": "autre", "current_password": "admin"})
     assert get_setting(db_session, "notify.ntfy.token") == "tk_secret_abcd"
@@ -271,7 +272,7 @@ def test_digest_body_sections_all_computed(db_session, monkeypatch):
     assert "Centre d'Actions :" in body
 
 
-@pytest.mark.parametrize("field,value", [
+@pytest.mark.parametrize(("field", "value"), [
     ("ntfy_server", "https://evil.example"),
     ("ntfy_topic", "autre"),
     ("ntfy_token", "tk_new"),

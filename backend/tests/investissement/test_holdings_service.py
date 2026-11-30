@@ -25,7 +25,7 @@ def test_holding_returns_falls_back_to_pru_at_current_rate():
     assert figures["gain_eur"] is None  # sans cours, pas de plus-value
 
 
-@pytest.fixture()
+@pytest.fixture
 def traded_holding(db_session) -> PortfolioHolding:
     account = Account(name="CTO", type="investissement", currency="EUR")
     db_session.add(account)
