@@ -52,12 +52,13 @@ describe("looksSensitive", () => {
       },
     )
 
-    it("texte vide, sans chiffre ou trop long (plus de 200 caractères)", () => {
+    it("texte vide ou sans chiffre", () => {
       expect(looksSensitive(null)).toBe(false)
       expect(looksSensitive(undefined)).toBe(false)
       expect(looksSensitive("")).toBe(false)
       expect(looksSensitive("Dépenses du mois €")).toBe(false)
-      expect(looksSensitive(`${"x".repeat(200)} 12 €`)).toBe(false)
+      // Un long texte (note, conseil, description) qui contient un montant reste sensible
+      expect(looksSensitive(`${"x".repeat(200)} 12 €`)).toBe(true)
     })
   })
 
