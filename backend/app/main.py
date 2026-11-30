@@ -59,6 +59,7 @@ from app.core.request_info import client_ip
 from app.db.session import SessionLocal
 from app.integrations.currency import CurrencyConversionError
 from app.integrations.etf_providers.base import Provider
+from app.services.analytics.diversity_enrichment import enrich_diversity
 from app.services.budget.benefit_generation import generate_benefit_transactions, reconcile_provisional
 from app.services.budget.recurring import generate_recurring_transactions
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
@@ -114,6 +115,8 @@ async def _background_cycle() -> None:
             await _run_step(db, "cours", refresh_held_prices)
             # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
             await _run_step(db, "ISIN", resolve_isins_step)
+            # Profils ETF rattachés ou créés, pays / secteurs des actions, référence de marché (le GET du scanner lit)
+            await _run_step(db, "diversification", enrich_diversity)
             # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
             await _run_step(db, "profils ETF", refresh_held_etf_profiles)
             # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)

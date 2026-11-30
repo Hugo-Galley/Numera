@@ -4,15 +4,11 @@ au patrimoine total. Modèle : spec sur-exposition ; calculs dans `domain/exposu
 `diversity_risk`."""
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import timedelta
 from typing import Any
 
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.i18n import tr
-from app.core.logging import get_logger
-from app.core.time import utcnow_naive
 from app.domain.diversity import Exposure, LookThrough, exposure_rows, look_through, top_companies
 from app.domain.diversity_score import score_label
 from app.domain.etf_composition import EtfConstituentRow, EtfLine
@@ -22,9 +18,8 @@ from app.domain.exposure.alerts import market_alerts
 from app.domain.exposure.correlation import composition_vector
 from app.domain.exposure.identity import Holding, Kind, group_exposures
 from app.domain.exposure.report import concentration_payload, exposures_payload, market_payload, with_market_pct
-from app.domain.holdings import holding_price_eur, holding_profile, is_crypto, is_etf_holding, is_fund
+from app.domain.holdings import holding_price_eur, holding_profile, is_crypto, is_etf_holding
 from app.domain.isin import IsinCandidate, pick_isin
-from app.integrations import yahoo_finance
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.models.etf_profile import EtfProfile
@@ -38,40 +33,16 @@ from app.repositories.investissement import etf_profiles as etf_repo
 from app.repositories.investissement import securities as securities_repo
 from app.services.analytics.diversity_risk import RiskView, pairs_by_source, risk_view, same_fund_rule, weekly_returns_eur
 from app.services.comptes.wealth import account_values
-from app.services.investissement.etf_profiles import auto_decompose_and_create_profile
 from app.services.investissement.market import quotes as market_quotes
-from app.services.investissement.market_reference import market_reference
-
-logger = get_logger(__name__)
-
-PROFILE_RETRY = timedelta(days=7)
+from app.services.investissement.market_reference import current_market_reference
 
 
-async def _resolve_profile(db: Session, h: PortfolioHolding, q: dict[str, Any],
-                           profiles: list[EtfProfile]) -> EtfProfile | None:
-    """Profil ETF de la position : rattaché, retrouvé (correspondance exacte), ou créé depuis Yahoo pour un fonds
-    inconnu (seulement si le type du titre est un fonds ; rattachement commité)."""
-    matched_p = holding_profile(profiles, h.etf_profile_id, h.ticker, h.isin)
-    if matched_p and h.etf_profile_id:
-        return matched_p
-    if not matched_p and is_fund(q.get("type"), h.ticker):
-        try:
-            matched_p = await auto_decompose_and_create_profile(db, symbol=h.ticker, name=h.asset_name, isin=h.isin)
-        except Exception as e:
-            logger.warning(f"Could not auto-decompose {h.ticker}: {e}")
-    if not matched_p:
-        return None
-    try:
-        h.etf_profile_id = matched_p.id
-        db.commit()
-    except SQLAlchemyError:
-        db.rollback()
-    return matched_p
+def value_holdings(db: Session, holdings: list[PortfolioHolding], quotes: dict[str, Any],
+                   fx_rates: dict[str, Any]) -> tuple[list[dict[str, Any]], float]:
+    """Valeur EUR de chaque position (repli sur le PRU sans cours connu) et total du portefeuille boursier.
 
-
-async def _value_holdings(db: Session, holdings: list[PortfolioHolding], quotes: dict[str, Any],
-                          fx_rates: dict[str, Any]) -> tuple[list[dict[str, Any]], float]:
-    """Valeur EUR de chaque position (repli sur le PRU sans cours connu) et total du portefeuille boursier."""
+    Lecture seule : profil rattaché, sinon correspondance exacte en mémoire ; la création et le rattachement des
+    profils reviennent à `diversity_enrichment.enrich_diversity`."""
     total_stocks_eur = 0.0
     valued_holdings = []
     profiles = etf_repo.all_profiles(db)
@@ -79,7 +50,7 @@ async def _value_holdings(db: Session, holdings: list[PortfolioHolding], quotes:
         q = quotes.get(h.ticker.upper(), {})
         price_eur = holding_price_eur(q.get("price_eur", 0.0), h.buy_price_avg, h.currency, fx_rates)
 
-        profile = await _resolve_profile(db, h, q, profiles)
+        profile = holding_profile(profiles, h.etf_profile_id, h.ticker, h.isin)
         val_eur = round(h.quantity * price_eur, 2)
         total_stocks_eur += val_eur
         valued_holdings.append({
@@ -98,43 +69,8 @@ async def _value_holdings(db: Session, holdings: list[PortfolioHolding], quotes:
     return valued_holdings, total_stocks_eur
 
 
-def _is_direct_stock(vh: dict[str, Any]) -> bool:
+def is_direct_stock(vh: dict[str, Any]) -> bool:
     return not vh["etf_profile_id"] and not vh["is_etf"] and not is_crypto(vh.get("quote_type"), vh["ticker"])
-
-
-def _needs_yahoo(security: Security | None) -> bool:
-    """Titre absent, ou sans pays ni secteur et pas interrogé depuis `PROFILE_RETRY` (404 de Yahoo mémorisé)."""
-    if security is None:
-        return True
-    if security.country is not None or security.sector is not None:
-        return False
-    return security.updated_at < utcnow_naive() - PROFILE_RETRY
-
-
-async def _enrich_from_yahoo(db: Session, holdings: list[dict[str, Any]], found: dict[str, Security]) -> bool:
-    """Interroge Yahoo une fois par titre à compléter ; un titre inconnu de Yahoo est mémorisé (ligne sans pays ni
-    secteur) pour ne pas être redemandé à chaque scan. Yahoo injoignable : on s'arrête, rien n'est mémorisé."""
-    rows = []
-    for vh in holdings:
-        if not _needs_yahoo(found.get(vh["isin"])):
-            continue
-        try:
-            profile = await yahoo_finance.fetch_asset_profile(vh["ticker"])
-        except yahoo_finance.YahooUnavailable as e:
-            logger.warning(f"Profil Yahoo indisponible pour {vh['ticker']}: {e}")
-            break
-        rows.append({"isin": vh["isin"], "ticker": vh["ticker"].upper().split(".")[0], "exchange": None,
-                     "name": vh["name"], "country": (profile or {}).get("country"),
-                     "sector": (profile or {}).get("sector"), "source": "yahoo"})
-    if not rows:
-        return False
-    try:
-        securities_repo.upsert_many(db, rows)
-        db.commit()
-    except SQLAlchemyError:
-        db.rollback()
-        return False
-    return True
 
 
 def _securities_without_isin(db: Session, holdings: list[dict[str, Any]]) -> dict[str, Security]:
@@ -153,15 +89,12 @@ def _securities_without_isin(db: Session, holdings: list[dict[str, Any]]) -> dic
     return result
 
 
-async def _direct_securities(db: Session, valued_holdings: list[dict[str, Any]]) -> dict[str, Security]:
+def _direct_securities(db: Session, valued_holdings: list[dict[str, Any]]) -> dict[str, Security]:
     """Titres des actions en direct : par ISIN, ou par ticker (clé = ticker de la position) pour une position sans ISIN.
 
-    Yahoo ne sert que les positions avec ISIN (une fois par titre, un seul commit)."""
-    direct = [vh for vh in valued_holdings if vh["value_eur"] > 0 and _is_direct_stock(vh)]
-    with_isin = [vh for vh in direct if vh.get("isin")]
-    found = securities_repo.by_isins(db, [vh["isin"] for vh in with_isin])
-    if await _enrich_from_yahoo(db, with_isin, found):
-        found = securities_repo.by_isins(db, [vh["isin"] for vh in with_isin])
+    Lecture seule : les titres sont complétés par Yahoo dans `diversity_enrichment`."""
+    direct = [vh for vh in valued_holdings if vh["value_eur"] > 0 and is_direct_stock(vh)]
+    found = securities_repo.by_isins(db, [vh["isin"] for vh in direct if vh.get("isin")])
     return {**found, **_securities_without_isin(db, [vh for vh in direct if not vh.get("isin")])}
 
 
@@ -272,15 +205,10 @@ def _exposure_inputs(comp: _Compositions, valued_holdings: list[dict[str, Any]],
     return holdings, vectors
 
 
-async def _market(db: Session) -> tuple[EtfProfile | None, Sequence[EtfLine]]:
-    """Référence de marché et ses lignes. Elle est facultative : si on ne peut pas la lire ni la créer, le scanner
+def _market(db: Session) -> tuple[EtfProfile | None, Sequence[EtfLine]]:
+    """Référence de marché déjà connue et ses lignes (lecture seule). Elle est facultative : sans elle, le scanner
     répond quand même, avec un score neutre."""
-    try:
-        market = await market_reference(db)
-    except Exception:  # toute panne de la référence (source, réseau, écriture) : on continue sans elle
-        logger.exception("Référence de marché indisponible pour le scanner de diversification")
-        db.rollback()
-        return None, []
+    market = current_market_reference(db)
     if market is None:
         return None, []
     return market, etf_constituents.for_profiles(db, {market.id}).get(market.id, [])
@@ -297,7 +225,7 @@ async def _risk(db: Session, valued_holdings: list[dict[str, Any]],
     labelled = [{**vh, "source_label": label.get(vh["id"])} for vh in valued_holdings]
     lt = _look_through(comp, labelled, securities)
 
-    market, market_lines = await _market(db)
+    market, market_lines = _market(db)
     view = await risk_view(db, holdings, lt, vectors, market, market_lines, returns_by_ticker=returns)
     return lt, view, market
 
@@ -323,18 +251,21 @@ def _score_label(view: RiskView, market: EtfProfile | None) -> str:
 
 async def compute_diversity(db: Session, account_id: int | None) -> dict[str, Any]:
     """Expositions réelles (sociétés, pays, secteurs), vrais doublons, corrélations, écart au marché (score et
-    alertes) et vue patrimoine total."""
+    alertes) et vue patrimoine total.
+
+    N'écrit aucune donnée métier (profils, rattachements, titres, référence) : seuls les cours relus sont gardés,
+    comme pour toute valorisation. L'enrichissement passe par `diversity_enrichment.enrich_diversity`."""
     holdings = repo.holdings(db, account_id)
     quotes = await market_quotes.get_market_quotes([h.ticker for h in holdings], db=db)
     market_quotes.persist_fetched_prices(db)
-    valued_holdings, total_stocks_eur = await _value_holdings(db, holdings, quotes, await get_exchange_rates("EUR"))
+    valued_holdings, total_stocks_eur = value_holdings(db, holdings, quotes, await get_exchange_rates("EUR"))
     accounts = active_accounts(db)
     side = await _wealth_context(db, accounts)
     accounts_eur = round(await _accounts_value(db, account_id), 2)
     # Patrimoine total : actions valorisées par positions (ou repli) + épargne, liquidités et fonds euros
     total_wealth_eur = round(total_stocks_eur + side["epargne"] + side["courant"] + side["fonds_euros"] + side["other"], 2)
 
-    securities = await _direct_securities(db, valued_holdings)  # commit éventuel avant de charger les profils
+    securities = _direct_securities(db, valued_holdings)
     lt, view, market = await _risk(db, valued_holdings, securities)
     companies = top_companies(lt.companies, total_stocks_eur, total_wealth_eur)
     gaps = view.gaps or {}

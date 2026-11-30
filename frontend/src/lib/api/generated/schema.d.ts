@@ -467,6 +467,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/diversity-scanner/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Diversity
+         * @description Enrichit ce que le scanner lit (profils ETF, pays et secteurs des actions, référence de marché) ; le GET,
+         *     lui, n'écrit rien. Aussi fait par la tâche de fond.
+         */
+        post: operations["refresh_diversity_analytics_diversity_scanner_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/dividends": {
         parameters: {
             query?: never;
@@ -4784,6 +4805,16 @@ export interface components {
             composition_pct: number;
             /** With Prices Pct */
             with_prices_pct: number;
+        };
+        /**
+         * DiversityEnrichment
+         * @description Résultat de `POST /analytics/diversity-scanner/refresh`.
+         */
+        DiversityEnrichment: {
+            /** Profiles Attached */
+            profiles_attached: number;
+            /** Securities Enriched */
+            securities_enriched: number;
         };
         /** DiversityExposure */
         DiversityExposure: {
@@ -10052,6 +10083,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketReferenceSetting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_diversity_analytics_diversity_scanner_refresh_post: {
+        parameters: {
+            query?: {
+                account_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiversityEnrichment"];
                 };
             };
             /** @description Validation Error */

@@ -152,6 +152,7 @@
  "POST /admin/mcp-tokens",
  "POST /admin/reset-database",
  "POST /analytics/actions/dismiss",
+ "POST /analytics/diversity-scanner/refresh",
  "POST /analytics/insights/dismiss",
  "POST /analytics/subscriptions/ignore",
  "POST /auth/passkey/login/options",
