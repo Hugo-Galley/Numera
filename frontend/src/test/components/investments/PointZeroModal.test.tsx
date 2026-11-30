@@ -131,6 +131,24 @@ describe("PointZeroModal : recherche d'un titre", () => {
     expect(searchBox()).toHaveValue("")
   })
 
+  it("combobox ARIA : flèche bas puis Entrée ajoute le résultat actif", async () => {
+    serve({ search: [result] })
+    const { user } = setup()
+    await screen.findAllByText("Amundi MSCI World")
+
+    const box = screen.getByRole("combobox", { name: "Ajouter un titre" })
+    await user.type(box, "apple")
+    const listbox = await screen.findByRole("listbox")
+    expect(box).toHaveAttribute("aria-controls", listbox.id)
+    await user.keyboard("{ArrowDown}")
+    const [option] = screen.getAllByRole("option")
+    expect(box).toHaveAttribute("aria-activedescendant", option.id)
+    await user.keyboard("{Enter}")
+
+    await waitFor(() => expect(quantityInputs()).toHaveLength(4))
+    expect(searchBox()).toHaveValue("")
+  })
+
   it("titre déjà dans la liste : message, pas de doublon", async () => {
     serve({ search: [{ ...result, symbol: "cw8.pa", name: "Amundi MSCI World" }] })
     const { user } = setup()

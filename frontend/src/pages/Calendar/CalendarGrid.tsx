@@ -2,12 +2,20 @@ import { useTranslation } from "react-i18next"
 import { Card } from "@/components/ui/card"
 import { Clock } from "lucide-react"
 import { cn, formatCurrency } from "@/lib/utils"
+import { format } from "date-fns"
+import { dateLocale } from "@/i18n/locale"
+import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import type { CalendarCtx } from "./useCalendar"
 
 /** Grille du mois (événements et soldes par jour). */
 export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
   const { t } = useTranslation("recurring")
   const { calendarDays, getBalanceForDay, getEventsForDay, handleDayClick, isPrivacyMode, month, year } = ctx
+  /** Nom accessible d'un jour : sa date et son nombre d'événements (jamais le solde, masqué en mode confidentialité). */
+  const dayLabel = (day: number, count: number) => {
+    const date = format(new Date(year, month - 1, day), "d MMMM yyyy", { locale: dateLocale() })
+    return count > 0 ? `${date}, ${t("calendarGrid.eventsCount", { count })}` : date
+  }
   return (
     <>
       <Card className="border-slate-200 shadow-xs overflow-hidden">
@@ -27,11 +35,14 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
             const isToday = new Date().toDateString() === new Date(year, month - 1, day).toDateString()
 
             return (
-              <div 
-                key={day} 
-                onClick={() => handleDayClick(day)}
+              <div
+                key={day}
+                {...pressableProps(() => handleDayClick(day))}
+                aria-label={dayLabel(day, events.length)}
+                aria-current={isToday ? "date" : undefined}
                 className={cn(
                   "p-1 md:p-2 border-b border-r border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer flex flex-col items-center md:items-stretch gap-0.5 md:gap-1 min-w-0",
+                  FOCUS_RING, "focus-visible:ring-inset focus-visible:ring-offset-0",
                   isToday && "bg-blue-50/30"
                 )}
               >

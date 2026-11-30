@@ -314,10 +314,10 @@ export function LoanView({ accountId }: { accountId: number }) {
                   return [
                     <TableRow key={year} className="cursor-pointer bg-slate-50 font-semibold hover:bg-slate-100" onClick={toggle}>
                       <TableCell>
-                        <span className="flex items-center gap-1">
-                          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                        <button type="button" aria-expanded={open} onClick={(event) => { event.stopPropagation(); toggle() }} className="flex min-h-10 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
+                          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
                           {year} <span className="font-normal text-muted-foreground">({rows.length})</span>
-                        </span>
+                        </button>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{formatCurrency(sum("payment"))}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatCurrency(sum("interest"))}</TableCell>
