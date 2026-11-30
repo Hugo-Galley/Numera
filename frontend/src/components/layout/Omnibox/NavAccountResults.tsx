@@ -15,7 +15,7 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
     <>
       {filteredNavigation.length > 0 && (
         <div className="mb-4">
-          <h3 className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.navigation")}
           </h3>
           {filteredNavigation.map((item, idx) => {
@@ -53,7 +53,7 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
 
       {filteredAccounts.length > 0 && (
         <div className="mb-4">
-          <h3 className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.accounts")}
           </h3>
           {filteredAccounts.map((acc, idx) => {
@@ -62,7 +62,7 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
             // Badge du type : sans logo, et aussi quand le logo ne charge pas
             const badge = (
               <div className={cn(
-                "h-8 w-8 shrink-0 rounded-lg flex items-center justify-center font-bold text-[10px] uppercase transition-colors",
+                "h-8 w-8 shrink-0 rounded-lg flex items-center justify-center font-bold text-[11px] uppercase transition-colors",
                 isActive ? "bg-white text-blue-600 shadow-xs" : "bg-blue-50 text-blue-600"
               )}>
                 {acc.type.substring(0, 2)}
@@ -83,11 +83,11 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
                   {acc.logo ? <CompanyLogo logo={acc.logo} name={acc.institution || acc.name} decorative fallback={badge} className="h-8 w-8 rounded-lg" /> : badge}
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-medium text-slate-900">{acc.name}</span>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">{accountTypeLabel(acc.type)}</span>
+                    <span className="text-[11px] text-slate-400 uppercase font-bold tracking-tight">{accountTypeLabel(acc.type)}</span>
                   </div>
                 </div>
                 <Badge variant="outline" className={cn(
-                  "shrink-0 whitespace-nowrap text-[10px] border-slate-200 text-slate-500",
+                  "shrink-0 whitespace-nowrap text-[11px] border-slate-200 text-slate-500",
                   isActive && "bg-white"
                 )}>
                   {isPrivacyMode ? "****" : formatCurrency(acc.balance, acc.currency)}

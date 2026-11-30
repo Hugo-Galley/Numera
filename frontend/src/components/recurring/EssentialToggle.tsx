@@ -34,7 +34,7 @@ export function EssentialToggle({ sub, onChanged }: { sub: EssentialSub; onChang
         aria-label={t("essentials.toggleLabel", { name: sub.name })}
         className="h-5 w-9 [&>span]:h-4 [&>span]:w-4 [&>span[data-state=checked]]:translate-x-4"
       />
-      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
         {t("essentials.essential")}
         {isAuto && <span className="ml-1 font-medium normal-case tracking-normal text-slate-400">{t("essentials.auto")}</span>}
       </span>

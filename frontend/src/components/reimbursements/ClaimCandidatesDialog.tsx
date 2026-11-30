@@ -58,7 +58,7 @@ export function ClaimCandidatesDialog({ claim, accountName, onOpenChange, onDone
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 wrap-break-word font-medium text-slate-900">
                   {c.label}
-                  {c.debtor_match && <Badge variant="outline" className="border-emerald-100 bg-emerald-50 px-1 py-0 text-[10px] text-emerald-700">{t("claimCandidatesDialog.debiteurReconnu")}</Badge>}
+                  {c.debtor_match && <Badge variant="outline" className="border-emerald-100 bg-emerald-50 px-1 py-0 text-[11px] text-emerald-700">{t("claimCandidatesDialog.debiteurReconnu")}</Badge>}
                 </p>
                 <p className="text-xs text-slate-500">
                   {i18n.t("misc.availableLine", { ns: "reimbursements", date: format(new Date(c.date), "dd/MM/yyyy"), account: accountName(c.account_id), amount: formatCurrency(c.available, claim?.currency) })}

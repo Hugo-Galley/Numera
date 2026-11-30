@@ -84,10 +84,10 @@ export function TransactionEditor({
       <div className="flex flex-col p-3 gap-3 lg:hidden">
         <div className="flex items-center justify-between border-b pb-2">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
             <p className="truncate text-xs font-bold text-slate-700">{account?.name || `ID: ${tx.account_id}`}</p>
           </div>
-          <Badge variant="outline" className="text-[10px]">{tx.currency}</Badge>
+          <Badge variant="outline" className="text-[11px]">{tx.currency}</Badge>
         </div>
         
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -172,7 +172,7 @@ export function TransactionEditor({
       <div className="hidden lg:block overflow-x-auto">
         <div className="flex items-center gap-4 p-3 min-w-[1000px]">
           <div className="w-[140px] shrink-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
             <p className="truncate text-xs font-bold text-slate-700">{account?.name || `ID: ${tx.account_id}`}</p>
           </div>
 
@@ -236,7 +236,7 @@ export function TransactionEditor({
                 onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
                 className="h-9 pr-8 text-xs font-bold"
               />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">
                 {tx.currency}
               </span>
             </div>

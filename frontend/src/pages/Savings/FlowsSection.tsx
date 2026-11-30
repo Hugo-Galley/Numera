@@ -58,14 +58,14 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <div className={`w-2 h-2 rounded-full ${(analytics?.reste_tresorerie || 0) >= 0 ? 'bg-slate-400' : 'bg-rose-500'}`} />
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.resteEnTresorerie")}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.resteEnTresorerie")}</p>
                     </div>
                     <p className="font-semibold text-slate-700 text-sm mt-0.5">{formatCurrency(analytics?.reste_tresorerie || 0)}</p>
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-slate-900" />
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.investissements")}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.investissements")}</p>
                     </div>
                     <p className="font-semibold text-slate-700 text-sm mt-0.5">{formatCurrency(analytics?.investissements_du_mois || 0)}</p>
                   </div>
@@ -108,8 +108,8 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               <ChartContainer label={t("flowsSection.historiqueDesFluxDEpargne")} width="100%" height="100%">
                 <BarChart data={history} margin={{ top: 10, right: 10, left: isMobile ? -8 : -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} dy={10} interval="preserveStartEnd" minTickGap={12} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(v) => formatCompactCurrency(v)} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} dy={10} interval="preserveStartEnd" minTickGap={12} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => formatCompactCurrency(v)} />
                   <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: '#f8fafc' }} formatter={numberFormatter((v: number, _n: string, item: { payload?: Record<string, unknown> }) => shareLabel(v, item?.payload, ['cash_flow', 'investissements', 'interets']))} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
                   <Legend itemSorter={null} verticalAlign="top" height={36} wrapperStyle={{ fontSize: '12px', paddingBottom: '20px' }}/>
                   <Bar dataKey="cash_flow" name={i18n.t("misc.cashLeft", { ns: "savings" })} stackId="a" fill="#94a3b8" radius={[0, 0, 0, 0]} maxBarSize={40} />
@@ -138,8 +138,8 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} dy={10} interval="preserveStartEnd" minTickGap={12} />
-                  <YAxis domain={[-100, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(v) => formatRate(v, 0)} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} dy={10} interval="preserveStartEnd" minTickGap={12} />
+                  <YAxis domain={[-100, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => formatRate(v, 0)} />
                   <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatRate(v, 1), "Taux"])} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
                   <Area type="monotone" dataKey="rate" stroke="#3b82f6" fillOpacity={1} fill="url(#colorRate)" strokeWidth={3} dot={{ r: 4, fill: "#3b82f6", strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6 }} />
                 </AreaChart>

@@ -122,7 +122,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                 dataKey="date" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: '#64748b' }} 
+                tick={{ fontSize: 11, fill: '#64748b' }} 
                 tickFormatter={(v) => safeFormat(v, "d MMM")}
                 minTickGap={30}
               />
@@ -161,7 +161,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                      </div>
                      <div className="min-w-0">
                        <p className="truncate text-sm font-bold text-slate-900">{ev.name}</p>
-                       <p className="text-[10px] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
+                       <p className="text-[11px] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
                      </div>
                    </div>
                    <span className={`shrink-0 whitespace-nowrap tabular-nums text-sm font-black amount-blur ${ev.is_income ? 'text-emerald-600' : 'text-slate-900'}`}>

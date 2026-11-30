@@ -42,7 +42,7 @@ export function FilterBar({ ctx }: { ctx: AccountDetailView }) {
               onChange={(e) => setDateStart(e.target.value)} 
               className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[120px] sm:flex-none sm:text-xs" 
             />
-            <span className="text-slate-300 text-[10px] font-bold">{t("tx.to")}</span>
+            <span className="text-slate-300 text-[11px] font-bold">{t("tx.to")}</span>
             <Input
               type="date" 
               aria-label={t("tx.dateTo")}

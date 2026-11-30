@@ -96,7 +96,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
           <div className="grid grid-cols-2 gap-3 md:gap-4 w-full mt-6 md:mt-10">
             {insights?.health_score?.metrics.map((m) => (
               <div key={m.name} className="bg-slate-800/50 p-3 rounded-2xl border border-slate-700/50">
-                <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider mb-1">{m.name}</p>
+                <p className="text-[11px] uppercase font-black text-slate-400 tracking-wider mb-1">{m.name}</p>
                 <p className="text-sm font-bold flex items-center justify-between">
                   {formatValue(m.value, m.unit)}
                   <span className={`h-1.5 w-1.5 rounded-full ${m.status === 'good' ? 'bg-emerald-400' : m.status === 'warning' ? 'bg-amber-400' : 'bg-rose-400'}`} />

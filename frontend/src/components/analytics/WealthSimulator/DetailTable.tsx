@@ -16,7 +16,7 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
             <Clock className="h-3.5 w-3.5 text-slate-500" />
             {t("detailTable.tableauAnnuelDetaille")}
           </span>
-          <span className="text-[10px] text-slate-400">{t("detailTable.montantsNetsDImpots")}</span>
+          <span className="text-[11px] text-slate-400">{t("detailTable.montantsNetsDImpots")}</span>
         </div>
         {/* Mobile : six colonnes ne tiennent pas en 375 px, une carte par année */}
         <ul aria-label={t("detailTable.tableauAnnuelDetaille")} className="max-h-[360px] divide-y divide-slate-100 overflow-y-auto md:hidden">
@@ -39,12 +39,12 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
           <Table>
             <TableHeader className="bg-slate-50/90 sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.05)] backdrop-blur-xs">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-16 py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.annee")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.totalNom")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.totalReel")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.versements")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.interets")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.evenement")}</TableHead>
+                <TableHead className="w-16 py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.annee")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.totalNom")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.totalReel")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.versements")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.interets")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.evenement")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -63,7 +63,7 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
                   <TableCell className="text-right text-[11px] py-1.5 amount-blur text-emerald-600">
                     {formatCurrency(item.total_interest)}
                   </TableCell>
-                  <TableCell className="text-right text-[10px] py-1.5 text-amber-600 max-w-[110px] truncate" title={item.event_applied ?? undefined}>
+                  <TableCell className="text-right text-[11px] py-1.5 text-amber-600 max-w-[110px] truncate" title={item.event_applied ?? undefined}>
                     {item.event_applied || "—"}
                   </TableCell>
                 </TableRow>

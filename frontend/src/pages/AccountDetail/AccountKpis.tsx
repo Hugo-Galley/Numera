@@ -177,7 +177,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
                       <Tag className="h-4 w-4 text-white" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
                       <p className="text-lg font-black text-slate-900 leading-none">{formatValue(t.total_eur, "EUR")}</p>
                     </div>
                   </div>

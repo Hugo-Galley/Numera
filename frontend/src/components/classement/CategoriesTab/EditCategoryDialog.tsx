@@ -123,7 +123,7 @@ export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
               </div>
               <div>
                 <p className="text-sm font-bold">{editCatName || i18n.t("misc.categoryNamePreview", { ns: "classement" })}</p>
-                <p className="text-[10px] uppercase font-black opacity-50 tracking-widest">{editCatType}</p>
+                <p className="text-[11px] uppercase font-black opacity-50 tracking-widest">{editCatType}</p>
               </div>
             </div>
           </div>

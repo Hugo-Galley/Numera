@@ -91,11 +91,11 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                           {item.name || item.symbol}
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="font-mono text-[10px] text-slate-400 font-medium">
+                          <span className="font-mono text-[11px] text-slate-400 font-medium">
                             {item.symbol}
                           </span>
                           {item.isin && (
-                            <span className="font-mono text-[10px] text-slate-400">
+                            <span className="font-mono text-[11px] text-slate-400">
                               • {item.isin}
                             </span>
                           )}
@@ -104,7 +104,7 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[38px] sm:pl-0">
-                      <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0 font-normal">
+                      <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[11px] px-1.5 py-0 font-normal">
                         {item.type || (item.is_etf ? "ETF" : t("pointZeroSearch.action"))}
                       </Badge>
                       {item.etf_profile_id && (
@@ -112,7 +112,7 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                           {t("pointZeroSearch.profilEtfInclus")}
                         </Badge>
                       )}
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-slate-400 font-mono">
                         {item.exchange || item.currency}
                       </span>
                     </div>

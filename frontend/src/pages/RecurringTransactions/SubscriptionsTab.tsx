@@ -49,7 +49,7 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                {t("subscriptionsTab.autresRecurrences")}
              </Button>
            </div>
-           <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+           <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">
              {i18n.t("misc.confirmedPotential", { ns: "recurring", active: activeSubs.length, potential: potentialSubs.length })}
            </div>
          </div>
@@ -142,23 +142,23 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                 )}
                               </div>
                               <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
-                                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{sub.category_name}</span>
+                                <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{sub.category_name}</span>
                                 <span className="text-slate-300">•</span>
-                                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
+                                <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
                               </div>
                               {subTab === "subscriptions" && <div className="mt-1.5"><EssentialToggle sub={sub} onChanged={loadData} /></div>}
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-6 shrink-0">
                             <div className="hidden sm:block text-right">
-                              <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">{t("subscriptionsTab.prochain")}</p>
+                              <p className="text-[11px] text-slate-400 font-black uppercase tracking-widest">{t("subscriptionsTab.prochain")}</p>
                               <p className="text-sm font-bold text-slate-700">
                                 {safeFormat(sub.next_occurrence, "d MMM")}
                               </p>
                             </div>
                             <div>
                               <p className="text-base md:text-lg font-black text-slate-900 whitespace-nowrap tabular-nums">{formatCurrency(sub.amount)}</p>
-                              <p className="text-[10px] font-bold text-slate-400 text-right whitespace-nowrap">
+                              <p className="text-[11px] font-bold text-slate-400 text-right whitespace-nowrap">
                                 {subTab === "subscriptions" ? i18n.t("misc.perMonth", { ns: "recurring", amount: formatCurrency(sub.monthly_cost) }) : subTab === "other" ? i18n.t("misc.perMonth", { ns: "recurring", amount: formatCurrency(sub.monthly_cost) }) : t("subscriptionsTab.verse")}
                               </p>
                             </div>
@@ -196,14 +196,14 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                             <div className="min-w-0 flex-1">
                               <p className="font-bold text-slate-900 wrap-break-word">{sub.name}</p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className={`text-[10px] font-black uppercase tracking-widest ${subTab === 'subscriptions' ? 'text-amber-600' : 'text-indigo-600'}`}>{t("subscriptionsTab.recurrenceDetectee")}</span>
+                                <span className={`text-[11px] font-black uppercase tracking-widest ${subTab === 'subscriptions' ? 'text-amber-600' : 'text-indigo-600'}`}>{t("subscriptionsTab.recurrenceDetectee")}</span>
                               </div>
                             </div>
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
                             <div className="text-right">
                               <p className="text-lg font-black text-slate-900 whitespace-nowrap tabular-nums">{formatCurrency(sub.amount)}</p>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase">{t("subscriptionsTab.valider")}</p>
+                              <p className="text-[11px] font-bold text-slate-400 uppercase">{t("subscriptionsTab.valider")}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <Button size="sm" variant="ghost" aria-label={t("subscriptionsTab.ignorer")} className="text-slate-400 hover:text-red-600 h-10 w-10 px-2 md:h-8 md:w-auto" onClick={() => handleIgnoreDetection(sub)}>

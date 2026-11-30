@@ -32,7 +32,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               {t("formSecurityFields.actifBoursierTitreEtfAction")}
             </span>
           </div>
-          <Badge variant="outline" className="text-[10px] font-normal">
+          <Badge variant="outline" className="text-[11px] font-normal">
             {t("formSecurityFields.optionnel")}
           </Badge>
         </div>
@@ -70,12 +70,12 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                   <span>{t("formSecurityFields.calculAutomatiqueDesPartsDca")}</span>
                 </div>
-                <Badge variant="outline" className="text-[10px] bg-white text-blue-700 border-blue-200 font-semibold">
+                <Badge variant="outline" className="text-[11px] bg-white text-blue-700 border-blue-200 font-semibold">
                   {t("formSecurityFields.auto")}
                 </Badge>
               </div>
               <p className="text-[11px] text-blue-800/80 leading-relaxed">
-                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[10px] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
+                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[11px] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
               </p>
               {formData.amount && formData.unit_price && Number(formData.unit_price) > 0 && (
                 <div className="pt-1.5 text-[11px] font-semibold text-blue-900 flex items-center justify-between border-t border-blue-200/40">
@@ -116,7 +116,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                     setFormData(prev => ({ ...prev, quantity: "" }))
                     setIsManualQuantityOpen(false)
                   }}
-                  className="text-[10px] text-red-500 hover:underline"
+                  className="text-[11px] text-red-500 hover:underline"
                 >
                   {t("formSecurityFields.revenirAuCalculAuto")}
                 </button>

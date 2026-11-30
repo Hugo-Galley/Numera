@@ -13,7 +13,7 @@ export function TransactionResults({ ctx }: { ctx: OmniboxCtx }) {
     <>
       {transactions.length > 0 && (
         <div className="mb-2">
-          <h3 className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.recentTransactions")}
           </h3>
           {transactions.map((tx, idx) => {
@@ -45,7 +45,7 @@ export function TransactionResults({ ctx }: { ctx: OmniboxCtx }) {
                     <span className="font-medium text-slate-900 truncate sm:max-w-[300px]">
                       {tx.merchant_obj?.name || tx.merchant}
                     </span>
-                    <span className="text-[10px] text-slate-400 flex items-center gap-1.5 truncate">
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
                       {new Date(tx.date).toLocaleDateString(appLocale())}
                       {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && <span className="italic">• {tx.merchant}</span>}
                       {tx.note && <span className="italic">• {tx.note}</span>}

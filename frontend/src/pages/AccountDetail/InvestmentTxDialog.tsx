@@ -80,7 +80,7 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
             <div className="grid gap-3 pt-2 border-t">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">{t("investmentTxDialog.actifBoursierTitreEtfAction")}</h3>
-                <Badge variant="outline" className="text-[10px]">{invTxType === "dividende" || invTxType === "achat" || invTxType === "vente" ? t("investmentTxDialog.obligatoire") : t("investmentTxDialog.optionnel2")}</Badge>
+                <Badge variant="outline" className="text-[11px]">{invTxType === "dividende" || invTxType === "achat" || invTxType === "vente" ? t("investmentTxDialog.obligatoire") : t("investmentTxDialog.optionnel2")}</Badge>
               </div>
 
               <SecuritySearchInput

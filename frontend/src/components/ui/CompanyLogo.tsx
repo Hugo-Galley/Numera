@@ -322,7 +322,7 @@ export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", a
     const initials = getInitials(name, ticker)
     return (
       <div
-        className={`flex items-center justify-center font-bold text-[10px] tracking-tight bg-slate-100 text-slate-700 rounded-md border border-slate-200 select-none shrink-0 ${className}`}
+        className={`flex items-center justify-center font-bold text-[11px] tracking-tight bg-slate-100 text-slate-700 rounded-md border border-slate-200 select-none shrink-0 ${className}`}
         title={decorative ? undefined : name || ticker}
         aria-hidden={decorative || undefined}
       >
