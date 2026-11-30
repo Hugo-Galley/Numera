@@ -10,7 +10,7 @@
 # toutes seules, restaurez aussi une sauvegarde faite avant la mise à jour (docs/BACKUP_RESTORE.md).
 services:
   backend:
-    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:-latest}
+    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:?required}
     container_name: numera-backend-prod
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
@@ -22,11 +22,9 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8082}
       - DB_PATH=/app/data/suivi_budget.db
       - BACKUP_DIR=/app/backups
-      - BACKUP_KEY=${BACKUP_KEY}
-      - GITHUB_BACKUP_REPO=${GITHUB_BACKUP_REPO:-}
-      - GITHUB_BACKUP_TOKEN=${GITHUB_BACKUP_TOKEN:-}
-      - RETENTION_DAYS=${RETENTION_DAYS:-7}
-      - GITHUB_BACKUP_KEEP_DAYS=${GITHUB_BACKUP_KEEP_DAYS:-30}
+      # Sauvegarde manuelle demandée au conteneur backup (fichier de signal dans BACKUP_DIR/requests) :
+      # BACKUP_KEY et GITHUB_BACKUP_TOKEN ne sont que dans ce conteneur
+      - BACKUP_TRIGGER_MODE=signal
     volumes:
       - ./data:/app/data
       - ./backups:/app/backups
@@ -50,7 +48,7 @@ services:
     restart: always
 
   backup:
-    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:-latest}
+    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:?required}
     container_name: numera-backup-prod
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
@@ -83,7 +81,7 @@ services:
     restart: always
 
   mcp-server:
-    image: ghcr.io/hugo-galley/numera-mcp:${NUMERA_VERSION:-latest}
+    image: ghcr.io/hugo-galley/numera-mcp:${NUMERA_VERSION:?required}
     container_name: numera-mcp-prod
     # Exposé uniquement via Nginx (/mcp). Aucun secret : chaque client présente un token MCP
     # généré dans Paramètres → Compte, validé par le backend.
@@ -104,7 +102,7 @@ services:
     restart: always
 
   frontend:
-    image: ghcr.io/hugo-galley/numera-frontend:${NUMERA_VERSION:-latest}
+    image: ghcr.io/hugo-galley/numera-frontend:${NUMERA_VERSION:?required}
     container_name: numera-frontend-prod
     ports:
       - "127.0.0.1:8082:8080"

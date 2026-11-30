@@ -2,6 +2,8 @@
 import json
 import os
 import sqlite3
+import time
+import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -51,7 +53,12 @@ def backup_status(now: datetime | None = None) -> dict[str, Any]:
     """État des sauvegardes, lu dans BACKUP_DIR (fichiers `suivi_budget_*` et `status.json` écrit par scripts/backup.py)."""
     now = now or utcnow_aware()
     backup_dir = Path(os.getenv("BACKUP_DIR", "/app/backups"))
-    github_configured = bool(os.getenv("GITHUB_BACKUP_REPO", "").strip())
+    try:
+        status = json.loads((backup_dir / "status.json").read_text())
+    except (OSError, ValueError):
+        status = {}
+    # En prod, GITHUB_BACKUP_REPO n'est connu que du conteneur backup : il l'écrit dans status.json
+    github_configured = bool(os.getenv("GITHUB_BACKUP_REPO", "").strip()) or bool(status.get("github_configured"))
     files = (
         sorted(
             (p for p in backup_dir.glob("suivi_budget_*") if p.is_file() and not p.name.endswith(".tmp")),
@@ -60,10 +67,6 @@ def backup_status(now: datetime | None = None) -> dict[str, Any]:
         if backup_dir.is_dir()
         else []
     )
-    try:
-        status = json.loads((backup_dir / "status.json").read_text())
-    except (OSError, ValueError):
-        status = {}
 
     latest = files[-1] if files else None
     last_backup_at = datetime.fromtimestamp(latest.stat().st_mtime, tz=UTC) if latest else None
@@ -87,3 +90,31 @@ def backup_status(now: datetime | None = None) -> dict[str, Any]:
         "github_error": status.get("github_error") if github_configured else None,
         "stale": configured and (last_backup_at is None or now - last_backup_at > BACKUP_STALE_AFTER),
     }
+
+
+# --- Sauvegarde manuelle déléguée au conteneur `backup` (scripts/backup_scheduler.py) ---
+
+
+def request_manual_backup(timeout_seconds: float, poll_seconds: float) -> dict[str, Any] | None:
+    """Dépose une demande dans BACKUP_DIR/requests et attend la réponse du conteneur `backup`.
+
+    Renvoie sa réponse (`ok`, `error`, `github`), ou None après `timeout_seconds` (la demande est
+    alors retirée, pour qu'un conteneur qui redémarre ne lance pas une sauvegarde que plus personne n'attend).
+    """
+    requests = Path(os.getenv("BACKUP_DIR", "/app/backups")) / "requests"
+    requests.mkdir(parents=True, exist_ok=True)
+    request_id = uuid.uuid4().hex
+    request, done = requests / f"{request_id}.request", requests / f"{request_id}.done"
+    request.write_text("")
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        if done.exists():
+            try:
+                answer: dict[str, Any] = json.loads(done.read_text())
+            except ValueError:
+                answer = {"ok": False, "error": None, "github": False}
+            done.unlink(missing_ok=True)
+            return answer
+        time.sleep(poll_seconds)
+    request.unlink(missing_ok=True)
+    return None

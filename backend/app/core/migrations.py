@@ -38,7 +38,7 @@ def _current_revision(db_path: str) -> str | None:
 
 
 def backup_before_migration(db_path: str, backend_root: Path) -> Path | None:
-    """Copie la base dans BACKUP_DIR quand les migrations vont changer son schéma ; None si inutile.
+    """Copie la base (BACKUP_DIR si BACKUP_KEY, sinon `<dossier de la base>/pre_migration`) quand les migrations vont changer son schéma ; None si inutile.
 
     Une mise à jour peut modifier la base de façon irréversible : sans cette copie, le seul retour arrière
     serait la sauvegarde quotidienne (jusqu'à 24 h de données perdues).
@@ -57,7 +57,13 @@ def backup_before_migration(db_path: str, backend_root: Path) -> Path | None:
     if current == head:
         return None
 
-    backup_dir = Path(os.getenv("BACKUP_DIR") or Path(db_path).parent.parent / "backups")
+    key = os.getenv("BACKUP_KEY", "")
+    # Sans clé (backend de prod : BACKUP_KEY n'est que dans le conteneur backup), la copie reste en
+    # clair à côté de la base, jamais dans BACKUP_DIR (volume des sauvegardes, envoyé sur GitHub)
+    if key in INSECURE_BACKUP_KEYS:
+        backup_dir = Path(db_path).parent / "pre_migration"
+    else:
+        backup_dir = Path(os.getenv("BACKUP_DIR") or Path(db_path).parent.parent / "backups")
     backup_dir.mkdir(parents=True, exist_ok=True)
     dest = backup_dir / f"pre_migration_{current}_{now_local().strftime('%Y%m%d_%H%M%S')}.db"
     source = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=30)
@@ -74,7 +80,6 @@ def backup_before_migration(db_path: str, backend_root: Path) -> Path | None:
         dest.unlink(missing_ok=True)
         raise RuntimeError(f"Pre-migration backup integrity check failed: {check}")
 
-    key = os.getenv("BACKUP_KEY", "")
     if key not in INSECURE_BACKUP_KEYS:
         from cryptography.fernet import Fernet
 

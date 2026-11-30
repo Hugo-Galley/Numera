@@ -31,10 +31,13 @@ def _old_database(url: str, path) -> None:
 
 
 def test_outdated_schema_is_backed_up_before_upgrade(env):
+    """Sans BACKUP_KEY (backend de prod : la clé n'est que dans le conteneur backup), la copie reste
+    en clair à côté de la base, jamais dans BACKUP_DIR (volume des sauvegardes, envoyé sur GitHub)."""
     url, path, backups = env
     _old_database(url, path)
     migrations.run_migrations()
-    files = list(backups.glob("pre_migration_*"))
+    assert not list(backups.glob("pre_migration_*"))
+    files = list((path.parent / "pre_migration").glob("pre_migration_*"))
     assert len(files) == 1
     assert PREVIOUS_HEAD in files[0].name
     copy = sqlite3.connect(files[0])
@@ -64,12 +67,13 @@ def test_pre_migration_backup_is_encrypted_when_key_is_set(env, monkeypatch):
 
 
 def test_pre_migration_backups_are_bounded(env):
-    url, path, backups = env
-    backups.mkdir()
+    url, path, _ = env
+    local = path.parent / "pre_migration"
+    local.mkdir()
     for i in range(8):
-        (backups / f"pre_migration_old_2026010{i + 1}_000000.db").write_bytes(b"x")
+        (local / f"pre_migration_old_2026010{i + 1}_000000.db").write_bytes(b"x")
     _old_database(url, path)
     migrations.run_migrations()
-    files = sorted(p.name for p in backups.glob("pre_migration_*"))
+    files = sorted(p.name for p in local.glob("pre_migration_*"))
     assert len(files) == migrations.PRE_MIGRATION_KEEP
     assert any(PREVIOUS_HEAD in name for name in files)  # la nouvelle sauvegarde est conservée

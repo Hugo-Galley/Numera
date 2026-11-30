@@ -34,7 +34,33 @@ def test_same_services_and_settings_as_prod():
 def test_images_are_ours_and_never_built():
     for name, service in load("infra/docker-compose.images.yml").items():
         assert "build" not in service, name
-        assert service["image"] == f"ghcr.io/hugo-galley/{PUBLISHED[name]}:${{NUMERA_VERSION:-latest}}", name
+        assert service["image"] == f"ghcr.io/hugo-galley/{PUBLISHED[name]}:${{{VERSION_REQUIRED}}}", name
+
+
+# Version obligatoire : jamais `latest` par défaut (une image tirée sans le savoir). La release
+# remplace ce motif par la version publiée (`NUMERA_VERSION:-X.Y.Z`, cf. release.yml).
+VERSION_REQUIRED = "NUMERA_VERSION:?required"
+
+# Seul le conteneur backup détient la clé de chiffrement et le jeton GitHub des sauvegardes.
+BACKUP_ONLY_SECRETS = {"BACKUP_KEY", "GITHUB_BACKUP_TOKEN", "GITHUB_BACKUP_REPO"}
+
+
+def _env_names(service: dict) -> set[str]:
+    return {entry.split("=", 1)[0] for entry in service.get("environment", [])}
+
+
+def test_backup_secrets_live_only_in_the_backup_container():
+    for compose in ("infra/docker-compose.prod.yml", "infra/docker-compose.images.yml", "infra/docker-compose.yml"):
+        services = load(compose)
+        for name, service in services.items():
+            if name != "backup":
+                assert not _env_names(service) & BACKUP_ONLY_SECRETS, f"{compose}: {name}"
+        assert "BACKUP_TRIGGER_MODE=signal" in services["backend"]["environment"], compose
+
+
+def test_release_workflow_pins_the_required_version():
+    workflow = (REPO_ROOT / ".github/workflows/release.yml").read_text()
+    assert "s/NUMERA_VERSION:?[^}]*}/NUMERA_VERSION:-$version}/" in workflow
 
 
 def test_data_lives_next_to_the_compose_file():

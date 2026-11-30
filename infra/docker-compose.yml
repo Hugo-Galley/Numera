@@ -11,9 +11,9 @@ services:
       - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH}
       - DB_PATH=/app/data/suivi_budget.db
       - BACKUP_DIR=/app/backups
-      - BACKUP_KEY=${BACKUP_KEY}
-      - GITHUB_BACKUP_REPO=${GITHUB_BACKUP_REPO:-}
-      - GITHUB_BACKUP_TOKEN=${GITHUB_BACKUP_TOKEN:-}
+      # Sauvegarde manuelle demandée au conteneur backup (fichier de signal dans BACKUP_DIR/requests) :
+      # BACKUP_KEY et GITHUB_BACKUP_TOKEN ne sont que dans ce conteneur
+      - BACKUP_TRIGGER_MODE=signal
     volumes:
       - ../backend:/app
       - ../backend/data:/app/data

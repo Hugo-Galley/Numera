@@ -23,7 +23,7 @@ from app.core.time import utcnow_naive
 from app.core.totp import check_second_factor, is_enabled
 from app.db.session import SessionLocal, engine
 from app.db.system_settings import get_setting, set_setting
-from app.integrations.backup import backup_status, snapshot_database
+from app.integrations.backup import backup_status, request_manual_backup, snapshot_database
 from app.models.login_event import LoginEvent
 from app.models.mcp_token import McpToken
 from app.repositories.systeme import admin as repo
@@ -37,6 +37,7 @@ MIN_PASSWORD_LENGTH = 8
 RESET_CONFIRMATION_CODE = "EFFACER"
 BACKUP_SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "backup.py"
 BACKUP_TIMEOUT_SECONDS = 180
+BACKUP_POLL_SECONDS = 0.5
 
 
 def _password_ok(db: Session, password: str | None) -> bool:
@@ -166,8 +167,26 @@ def reset_database(db: Session, confirm: bool, confirmation_code: str | None, cu
     return {"status": "ok"}
 
 
+def _run_backup_in_backup_container() -> dict[str, Any]:
+    """Mode `signal` (prod) : BACKUP_KEY et GITHUB_BACKUP_TOKEN ne sont que dans le conteneur `backup`."""
+    answer = request_manual_backup(BACKUP_TIMEOUT_SECONDS, BACKUP_POLL_SECONDS)
+    if answer is None:
+        raise ExternalTimeoutError(tr("errors.backup_timeout"))
+    if not answer.get("ok"):
+        detail = answer.get("error") or "Échec de la sauvegarde"
+        logger.error("Sauvegarde manuelle en échec : %s", detail)
+        raise InternalError(detail)  # 500 et non 401/403 : le client API déconnecte sur ces codes
+    return {"ok": True, "github": bool(answer.get("github"))}
+
+
 def run_backup_now() -> dict[str, Any]:
-    """Lance `scripts/backup.py` (sauvegarde chiffrée + envoi GitHub si configuré) et attend la fin."""
+    """Sauvegarde chiffrée + envoi GitHub si configuré, attendue jusqu'à la fin.
+
+    `BACKUP_TRIGGER_MODE=signal` (compose de prod) : demandée au conteneur `backup` ; sinon (dev
+    local) `scripts/backup.py` est lancé ici.
+    """
+    if os.getenv("BACKUP_TRIGGER_MODE", "local") == "signal":
+        return _run_backup_in_backup_container()
     try:
         result = subprocess.run(
             [sys.executable, str(BACKUP_SCRIPT)],
