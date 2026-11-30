@@ -18,7 +18,13 @@ import secrets
 import sys
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
+
+if TYPE_CHECKING:  # importés pour les annotations seulement : l'application se charge après configure()
+    from fastapi import FastAPI
+    from sqlalchemy.orm import Session
 
 DUPLICATE_SKIPPED_COLUMNS = {"id", "linked_transaction_id", "linked_investment_transaction_id", "is_transfer"}
 
@@ -39,7 +45,7 @@ def seed(db_path: str, months: int, multiply: int) -> None:
     from app.db.session import SessionLocal
     from app.services.systeme.demo import generate_demo_data, wipe_database
 
-    generator.DEMO_MONTHS = months
+    setattr(generator, "DEMO_MONTHS", months)  # noqa: B010 - réglage du module de démo, hors de son API
     run_migrations()
     db = SessionLocal()
     try:
@@ -52,15 +58,15 @@ def seed(db_path: str, months: int, multiply: int) -> None:
     print(f"Base générée : {db_path}")
 
 
-def _multiply_transactions(db, copies: int) -> None:
+def _multiply_transactions(db: "Session", copies: int) -> None:
     """Copies décalées de quelques heures (mêmes mois) des transactions non liées, puis soldes recalculés."""
-    from sqlalchemy import func, insert, select, update
+    from sqlalchemy import Table, func, insert, select, update
 
     from app.models.account import Account
     from app.models.transaction import Transaction
     from app.services.budget.balances import recalculate_running_balances
 
-    table = Transaction.__table__
+    table = cast(Table, Transaction.__table__)  # `__table__` est typé FromClause : c'est bien une Table
     columns = [c.name for c in table.columns if c.name not in DUPLICATE_SKIPPED_COLUMNS]
     original_max = db.execute(select(func.max(Transaction.id))).scalar() or 0
     for k in range(1, copies + 1):
@@ -82,7 +88,7 @@ def get_paths() -> list[str]:
     return [p for p, ops in app.openapi()["paths"].items() if "get" in ops and "{" not in p and not p.startswith("/api/mcp")]
 
 
-def authenticated_app():
+def authenticated_app() -> "FastAPI":
     from app.controllers.deps import get_current_user
     from app.main import app
 
@@ -123,19 +129,19 @@ def profile(db_path: str, routes: list[str]) -> None:
 
     from app.db.session import engine
 
-    async def inline(function, /, *args, **kwargs):
+    async def inline(function: Callable[..., Any], /, *args: Any, **kwargs: Any) -> Any:
         return function(*args, **kwargs)
 
-    routing.run_in_threadpool = inline
-    dependency_utils.run_in_threadpool = inline
+    setattr(routing, "run_in_threadpool", inline)  # noqa: B010 - remplace le pool de threads de FastAPI pour ce profilage
+    setattr(dependency_utils, "run_in_threadpool", inline)  # noqa: B010 - idem, pour les dépendances
     statements: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
 
     @event.listens_for(engine, "before_cursor_execute")
-    def before(conn, cursor, statement, parameters, context, executemany):
+    def before(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:
         context._started = time.perf_counter()
 
     @event.listens_for(engine, "after_cursor_execute")
-    def after(conn, cursor, statement, parameters, context, executemany):
+    def after(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:
         entry = statements[" ".join(statement.split())[:110]]
         entry[0] += 1
         entry[1] += time.perf_counter() - context._started

@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 from pathlib import Path
+from typing import Any
 
 from cryptography.fernet import Fernet
 
@@ -50,7 +51,7 @@ def _snapshot_database(dest: str) -> None:
         raise RuntimeError(f"Backup integrity check failed: {result}")
 
 
-def write_status(**fields) -> None:
+def write_status(**fields: Any) -> None:
     """Fusionne `fields` dans status.json, sans jamais faire échouer la sauvegarde."""
     try:
         status = json.loads(STATUS_FILE.read_text()) if STATUS_FILE.exists() else {}
@@ -85,6 +86,7 @@ def create_backup() -> str:
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     backup_path = Path(BACKUP_DIR) / f"suivi_budget_{timestamp}.db"
     temp_path = f"{backup_path}.tmp"
+    moved = False  # le fichier temporaire a pris sa place définitive : rien à nettoyer
 
     try:
         _snapshot_database(temp_path)
@@ -100,10 +102,10 @@ def create_backup() -> str:
         else:
             final_path = str(backup_path)
             os.replace(temp_path, final_path)
-            temp_path = None
+            moved = True
             logging.warning(f"Backup saved UNENCRYPTED to {final_path} (no BACKUP_KEY)")
     finally:
-        if temp_path and os.path.exists(temp_path):
+        if not moved and os.path.exists(temp_path):
             os.remove(temp_path)
     return final_path
 

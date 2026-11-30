@@ -12,7 +12,7 @@ from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
 
 
-def main():
+def main() -> None:
     db = SessionLocal()
     accounts = db.query(Account).all()
     for acc in accounts:
