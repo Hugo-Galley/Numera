@@ -88,6 +88,7 @@
     "principalOf": "of {{amount}} borrowed",
     "interestOf": "{{amount}} in interest",
     "repaid": "Repaid: {{pct}}",
-    "remainingChart": "Outstanding principal over time"
+    "remainingChart": "Outstanding principal over time",
+    "prepaymentBadge": "+ {{amount}} prepaid"
   }
 }

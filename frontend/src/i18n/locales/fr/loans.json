@@ -88,6 +88,7 @@
     "principalOf": "sur {{amount}} empruntés",
     "interestOf": "{{amount}} d'intérêts",
     "repaid": "Remboursé : {{pct}}",
-    "remainingChart": "Capital restant dû au fil du temps"
+    "remainingChart": "Capital restant dû au fil du temps",
+    "prepaymentBadge": "+ {{amount}} anticipé"
   }
 }

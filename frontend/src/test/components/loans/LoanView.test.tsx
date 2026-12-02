@@ -172,3 +172,16 @@ describe("LoanView", () => {
     expect(screen.getByRole("status", { name: "adresse" })).toHaveTextContent("/accounts")
   })
 })
+
+describe("LoanView : échéancier mobile", () => {
+  it("sous md, une carte par année qui se déplie en échéances (date, mensualité, restant dû)", async () => {
+    const { user } = setup()
+
+    const list = await screen.findByRole("list", { name: "Tableau d'amortissement" })
+    const year = within(list).getByRole("button", { name: /2024/ })
+    expect(year).toHaveAttribute("aria-expanded", "false")
+    await user.click(year)
+    expect(year).toHaveAttribute("aria-expanded", "true")
+    expect(within(list).getAllByRole("listitem").some((li) => /199\s?587,50/.test(li.textContent ?? ""))).toBe(true)
+  })
+})
