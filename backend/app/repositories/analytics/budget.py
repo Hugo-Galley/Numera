@@ -167,35 +167,6 @@ def account_investment_sum(db: Session, account_id: int, start: datetime | None,
     return float(_window(query, InvestmentTransaction.date, start, end).scalar() or 0.0)
 
 
-def latest_balance_rows(db: Session, account_id: int, end: datetime) -> Rows:
-    """Dernier solde courant (date max puis id max) du compte, avec son type et sa devise."""
-    account_last_tx = (
-        db.query(Transaction.account_id.label("account_id"), func.max(Transaction.date).label("max_date"))
-        .filter(Transaction.date < end)
-        .group_by(Transaction.account_id)
-        .subquery()
-    )
-    latest_tx_ids = (
-        db.query(func.max(Transaction.id).label("max_id"))
-        .join(
-            account_last_tx,
-            (Transaction.account_id == account_last_tx.c.account_id) & (Transaction.date == account_last_tx.c.max_date),
-        )
-        .group_by(Transaction.account_id)
-        .subquery()
-    )
-    return (
-        db.query(Account.id, Account.type, Account.currency, func.coalesce(func.sum(Transaction.running_balance), 0.0).label("total"))
-        .join(Account, Transaction.account_id == Account.id)
-        .join(latest_tx_ids, Transaction.id == latest_tx_ids.c.max_id)
-        .filter(Account.id == account_id)
-        .group_by(Account.id, Account.type, Account.currency)
-        .all()
-    )
-
-
-# --- Alertes de plafonds ---
-
 def capped_categories(db: Session) -> list[Category]:
     return db.query(Category).filter(
         (Category.monthly_limit.isnot(None)) | (Category.annual_limit.isnot(None))
