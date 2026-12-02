@@ -11,6 +11,7 @@ from app.schemas.loan import (
     PrepaymentCreate,
     PrepaymentRead,
     ScheduleRowRead,
+    ScheduleYearRead,
     SimulationRequest,
     SimulationResult,
 )
@@ -57,6 +58,12 @@ def delete_loan(loan_id: int, db: Session = Depends(get_db)) -> None:
 @router.get("/{loan_id}/schedule", response_model=list[ScheduleRowRead])
 def get_schedule(loan_id: int, db: Session = Depends(get_db)) -> list[ScheduleRowRead]:
     return service.get_schedule(db, loan_id)
+
+
+@router.get("/{loan_id}/schedule/years", response_model=list[ScheduleYearRead])
+def get_schedule_years(loan_id: int, db: Session = Depends(get_db)) -> list[ScheduleYearRead]:
+    """Sous-totaux de l'échéancier par année civile."""
+    return service.get_schedule_years(db, loan_id)
 
 
 @router.post("/{loan_id}/simulate-prepayment", response_model=SimulationResult)

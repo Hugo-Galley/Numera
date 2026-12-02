@@ -44,6 +44,18 @@ export interface ScheduleRow {
   prepayment: number
 }
 
+/** Sous-totaux d'une année de l'échéancier, calculés par le backend (`GET /loans/:id/schedule/years`). */
+export interface ScheduleYear {
+  year: number
+  count: number
+  payment: number
+  interest: number
+  principal: number
+  insurance: number
+  prepayment: number
+  remaining: number
+}
+
 export interface SimulationResult {
   interest_saved: number
   total_interest_before: number

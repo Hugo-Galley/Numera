@@ -31,10 +31,11 @@ import {
   type LoanSummary,
   type PrepaymentMode,
   type ScheduleRow,
+  type ScheduleYear,
   type SimulationResult,
 } from "./types"
 import { getLoansByAccountById } from "@/lib/api/accounts"
-import { deleteLoansById, deleteLoansPrepaymentsById, getLoansSchedule, postLoansPrepayments, postLoansSimulatePrepayment } from "@/lib/api/loans"
+import { deleteLoansById, deleteLoansPrepaymentsById, getLoansSchedule, getLoansScheduleYears, postLoansPrepayments, postLoansSimulatePrepayment } from "@/lib/api/loans"
 
 const toNumber = (value: string) => Number(value.replace(",", ".").replace(/\s/g, ""))
 
@@ -54,6 +55,7 @@ export function LoanView({ accountId }: { accountId: number }) {
   const confirm = useConfirm()
   const [loan, setLoan] = useState<LoanSummary | null>(null)
   const [schedule, setSchedule] = useState<ScheduleRow[]>([])
+  const [years, setYears] = useState<ScheduleYear[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
@@ -69,10 +71,16 @@ export function LoanView({ accountId }: { accountId: number }) {
     setFailed(false)
     try {
       const summary = await getLoansByAccountById<LoanSummary>(accountId)
-      const rows = await getLoansSchedule<ScheduleRow[]>(summary.id)
+      const [rows, yearTotals] = await Promise.all([getLoansSchedule<ScheduleRow[]>(summary.id), getLoansScheduleYears<ScheduleYear[]>(summary.id)])
       setLoan(summary)
       setSchedule(rows)
+<<<<<<< HEAD
     } catch {
+=======
+      setYears(yearTotals)
+    } catch (error) {
+      console.error("Failed to load loan", error)
+>>>>>>> a935b8c3 (refactor(prets): sous-totaux annuels de l'échéancier calculés par le backend)
       setFailed(true)
     } finally {
       setLoading(false)
@@ -81,14 +89,11 @@ export function LoanView({ accountId }: { accountId: number }) {
 
   useEffect(() => { load() }, [load])
 
-  const byYear = useMemo(() => {
-    const groups = new Map<string, ScheduleRow[]>()
-    for (const row of schedule) {
-      const year = row.date.slice(0, 4)
-      groups.set(year, [...(groups.get(year) ?? []), row])
-    }
-    return [...groups.entries()]
-  }, [schedule])
+  // Sous-totaux de chaque année : backend ; ici, seules les lignes chargées sont rangées sous leur année
+  const byYear = useMemo(
+    () => years.map((total) => [String(total.year), total, schedule.filter((row) => row.date.startsWith(String(total.year)))] as const),
+    [years, schedule],
+  )
 
 
   const [handleSimulate, simulating] = useSubmit(async () => {
@@ -277,7 +282,7 @@ export function LoanView({ accountId }: { accountId: number }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {byYear.map(([year, rows]) => {
+                {byYear.map(([year, total, rows]) => {
                   const open = openYears.has(year)
                   const toggle = () => setOpenYears((prev) => {
                     const next = new Set(prev)
@@ -285,19 +290,18 @@ export function LoanView({ accountId }: { accountId: number }) {
                     else next.add(year)
                     return next
                   })
-                  const sum = (key: "payment" | "interest" | "principal") => rows.reduce((acc, r) => acc + r[key], 0)
                   return [
                     <TableRow key={year} className="cursor-pointer bg-slate-50 font-semibold hover:bg-slate-100" onClick={toggle}>
                       <TableCell>
                         <button type="button" aria-expanded={open} onClick={(event) => { event.stopPropagation(); toggle() }} className="flex min-h-10 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                           {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
-                          {year} <span className="font-normal text-muted-foreground">({rows.length})</span>
+                          {year} <span className="font-normal text-muted-foreground">({total.count})</span>
                         </button>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{formatCurrency(sum("payment"))}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatCurrency(sum("interest"))}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatCurrency(sum("principal"))}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatCurrency(rows[rows.length - 1].remaining)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(total.payment)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(total.interest)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(total.principal)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(total.remaining)}</TableCell>
                     </TableRow>,
                     ...(open ? rows.map((row) => (
                       <TableRow key={`${year}-${row.n}`}>

@@ -79,6 +79,19 @@ class LoanSummary(BaseModel):
     prepayments: list[PrepaymentRead]
 
 
+class ScheduleYearRead(BaseModel):
+    """Sous-totaux d'une année civile de l'échéancier (restant dû après sa dernière échéance)."""
+
+    year: int
+    count: int
+    payment: float
+    interest: float
+    principal: float
+    insurance: float
+    prepayment: float
+    remaining: float
+
+
 class ScheduleRowRead(BaseModel):
     n: int
     date: dt.date

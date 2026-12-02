@@ -15215,6 +15215,55 @@
     "title": "ScheduleRowRead",
     "type": "object"
    },
+   "ScheduleYearRead": {
+    "description": "Sous-totaux d'une année civile de l'échéancier (restant dû après sa dernière échéance).",
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "insurance": {
+      "title": "Insurance",
+      "type": "number"
+     },
+     "interest": {
+      "title": "Interest",
+      "type": "number"
+     },
+     "payment": {
+      "title": "Payment",
+      "type": "number"
+     },
+     "prepayment": {
+      "title": "Prepayment",
+      "type": "number"
+     },
+     "principal": {
+      "title": "Principal",
+      "type": "number"
+     },
+     "remaining": {
+      "title": "Remaining",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "year",
+     "count",
+     "payment",
+     "interest",
+     "principal",
+     "insurance",
+     "prepayment",
+     "remaining"
+    ],
+    "title": "ScheduleYearRead",
+    "type": "object"
+   },
    "SecurityProposal": {
     "description": "Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.",
     "properties": {
@@ -26496,6 +26545,58 @@
      }
     ],
     "summary": "Get Schedule",
+    "tags": [
+     "loans"
+    ]
+   }
+  },
+  "/loans/{loan_id}/schedule/years": {
+   "get": {
+    "description": "Sous-totaux de l'échéancier par année civile.",
+    "operationId": "get_schedule_years_loans__loan_id__schedule_years_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ScheduleYearRead"
+         },
+         "title": "Response Get Schedule Years Loans  Loan Id  Schedule Years Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Schedule Years",
     "tags": [
      "loans"
     ]

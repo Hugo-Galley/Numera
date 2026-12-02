@@ -11,6 +11,9 @@ export const postLoans = <T = ApiResponse<"/loans", "post">>(body?: ApiBody<"/lo
 /** GET /loans/:id/schedule */
 export const getLoansSchedule = <T = ApiResponse<"/loans/{loan_id}/schedule", "get">>(id: Id) => api.get<T>(`/loans/${id}/schedule`)
 
+/** GET /loans/:id/schedule/years */
+export const getLoansScheduleYears = <T = ApiResponse<"/loans/{loan_id}/schedule/years", "get">>(id: Id) => api.get<T>(`/loans/${id}/schedule/years`)
+
 /** POST /loans/:id/simulate-prepayment */
 export const postLoansSimulatePrepayment = <T = ApiResponse<"/loans/{loan_id}/simulate-prepayment", "post">>(id: Id, body?: ApiBody<"/loans/{loan_id}/simulate-prepayment", "post">) => api.post<T>(`/loans/${id}/simulate-prepayment`, body)
 

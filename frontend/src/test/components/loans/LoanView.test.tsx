@@ -39,6 +39,8 @@ const schedule = [
   { n: 1, date: "2024-02-05", payment: 1012.5, interest: 600, principal: 412.5, insurance: 25.5, remaining: 199587.5, prepayment: 0 },
   { n: 2, date: "2024-03-05", payment: 1012.5, interest: 598.76, principal: 413.74, insurance: 25.5, remaining: 199173.76, prepayment: 0 },
 ]
+// Sous-totaux du serveur, volontairement différents de la somme des deux lignes : le client ne les recalcule pas
+const years = [{ year: 2024, count: 2, payment: 2222.22, interest: 1111.11, principal: 999.99, insurance: 51, prepayment: 0, remaining: 188888.88 }]
 const simulation = { interest_saved: 8420.12, total_interest_before: 103750, total_interest_after: 95329.88, new_end_date: "2046-07-05", months_saved: 30, new_payment: 960, max_penalty: 300 }
 
 function setup(loan: LoanSummary = makeLoan()) {
@@ -51,6 +53,7 @@ function setup(loan: LoanSummary = makeLoan()) {
       return HttpResponse.json(loan)
     }),
     http.get(apiUrl("/loans/8/schedule"), () => HttpResponse.json(schedule)),
+    http.get(apiUrl("/loans/8/schedule/years"), () => HttpResponse.json(years)),
     http.post(apiUrl("/loans/8/:action"), async ({ request }) => {
       const body = (await request.json()) as Body
       const path = new URL(request.url).pathname
@@ -75,6 +78,19 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe("LoanView", () => {
+  it("échéancier : la ligne d'une année affiche les sous-totaux du serveur, ses échéances au clic", async () => {
+    const { user } = setup()
+
+    const yearRow = (await screen.findByText("2024")).closest("tr") as HTMLElement
+    expect(yearRow).toHaveTextContent(/2\s?222,22/)
+    expect(yearRow).toHaveTextContent(/1\s?111,11/)
+    expect(yearRow).toHaveTextContent(/999,99/)
+    expect(yearRow).toHaveTextContent(/188\s?888,88/)
+
+    await user.click(yearRow)
+    expect(await screen.findByText(/199\s?173,76/)).toBeInTheDocument()
+  })
+
   it("affiche une erreur avec « Réessayer » si le crédit ne charge pas", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined)
     setup()

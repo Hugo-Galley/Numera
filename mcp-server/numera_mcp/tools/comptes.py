@@ -89,11 +89,12 @@ def list_loans() -> str:
 
 
 def get_loan_schedule(loan_id: int, year: int | None = None) -> str:
-    """Tableau d'amortissement d'un crédit (échéance, intérêts, capital, assurance, capital restant dû).
+    """Tableau d'amortissement d'un crédit (échéance, intérêts, capital, assurance, capital restant dû),
+    suivi des sous-totaux par année calculés par le backend.
 
     Args:
         loan_id: Identifiant du crédit (voir list_loans)
-        year: Ne garder que les échéances de cette année (optionnel)
+        year: Ne garder que les échéances et le sous-total de cette année (optionnel)
     """
     try:
         resp = api.get(f"/loans/{loan_id}/schedule")
@@ -103,7 +104,15 @@ def get_loan_schedule(loan_id: int, year: int | None = None) -> str:
         rows = [r for r in resp.json() if year is None or r["date"].startswith(str(year))]
         if not rows:
             return "Aucune échéance pour cette période."
-        return f"📅 {len(rows)} échéance(s) :\n\n" + format_table(rows)
+        years_resp = api.get(f"/loans/{loan_id}/schedule/years")
+        error = handle_response(years_resp)
+        if error:
+            return error
+        years = [y for y in years_resp.json() if year is None or y["year"] == year]
+        return (
+            f"📅 {len(rows)} échéance(s) :\n\n" + format_table(rows)
+            + "\n\n🧮 Sous-totaux par année :\n\n" + format_table(years)
+        )
     except Exception as e:
         return f"❌ Erreur : {e}"
 

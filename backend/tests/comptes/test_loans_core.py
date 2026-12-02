@@ -97,3 +97,30 @@ def test_simulate_reduce_payment_gives_new_payment():
     sim = simulate_prepayment(TERMS, [], 20_000, date(2030, 1, 10), "reduce_payment")
     assert sim["new_payment"] < 1012.01
     assert sim["months_saved"] == 0
+
+
+def test_yearly_totals_sum_each_calendar_year():
+    from app.domain.loans import yearly_totals
+
+    # 12 000 € à 0 % sur 24 mois depuis mars 2025 : 500 €/mois ; 10 échéances en 2025, 12 en 2026, 2 en 2027
+    rows = build_schedule(LoanTerms(12_000, 0, 24, date(2025, 3, 1), insurance_monthly=10))
+    years = yearly_totals(rows)
+    assert [(y.year, y.count, y.payment, y.interest, y.principal, y.insurance, y.remaining) for y in years] == [
+        (2025, 10, 5000.0, 0.0, 5000.0, 100.0, 7000.0),
+        (2026, 12, 6000.0, 0.0, 6000.0, 120.0, 1000.0),
+        (2027, 2, 1000.0, 0.0, 1000.0, 20.0, 0.0),
+    ]
+
+
+def test_yearly_totals_round_sums_and_count_prepayments():
+    from app.domain.loans import yearly_totals
+
+    rows = build_schedule(TERMS, [Prepayment(date(2025, 6, 10), 10_000, "reduce_duration")])
+    years = yearly_totals(rows)
+    first = years[0]
+    # Somme des lignes de l'année arrondie au centime, remboursement anticipé compté à part, restant dû de décembre
+    assert first.payment == round(sum(r.payment for r in rows if r.date.year == 2025), 2)
+    assert first.interest == round(sum(r.interest for r in rows if r.date.year == 2025), 2)
+    assert first.prepayment == 10_000
+    assert first.remaining == [r for r in rows if r.date.year == 2025][-1].remaining
+    assert sum(y.count for y in years) == len(rows)

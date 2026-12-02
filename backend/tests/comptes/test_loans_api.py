@@ -157,3 +157,28 @@ def test_no_debt_before_disbursement(client, db_session):
     assert before[account.id].value_eur == 0
     disbursed = asyncio.run(account_values(db_session, [account], datetime(2026, 5, 10)))
     assert disbursed[account.id].value_eur == pytest.approx(-200_000)
+
+
+def test_schedule_years_endpoint_sums_the_schedule_by_year(client):
+    loan = _create(client)
+    schedule = client.get(f"/loans/{loan['id']}/schedule").json()
+    years = client.get(f"/loans/{loan['id']}/schedule/years").json()
+
+    first_year = schedule[0]["date"][:4]
+    rows = [r for r in schedule if r["date"][:4] == first_year]
+    assert years[0] == {
+        "year": int(first_year),
+        "count": len(rows),
+        "payment": round(sum(r["payment"] for r in rows), 2),
+        "interest": round(sum(r["interest"] for r in rows), 2),
+        "principal": round(sum(r["principal"] for r in rows), 2),
+        "insurance": round(sum(r["insurance"] for r in rows), 2),
+        "prepayment": 0.0,
+        "remaining": rows[-1]["remaining"],
+    }
+    assert sum(y["count"] for y in years) == 300
+    assert years[-1]["remaining"] == 0
+
+
+def test_schedule_years_unknown_loan_is_404(client):
+    assert client.get("/loans/999/schedule/years").status_code == 404

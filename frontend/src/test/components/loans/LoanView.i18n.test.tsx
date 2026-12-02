@@ -27,6 +27,9 @@ describe("LoanView en anglais", () => {
       http.get(apiUrl("/loans/8/schedule"), () => HttpResponse.json([
         { n: 1, date: "2024-02-05", payment: 1012.5, interest: 600, principal: 412.5, insurance: 25.5, remaining: 199587.5, prepayment: 0 },
       ])),
+      http.get(apiUrl("/loans/8/schedule/years"), () => HttpResponse.json([
+        { year: 2024, count: 1, payment: 1012.5, interest: 600, principal: 412.5, insurance: 25.5, prepayment: 0, remaining: 199587.5 },
+      ])),
     )
     renderWithProviders(
       <Routes><Route path="/accounts/12" element={<LoanView accountId={12} />} /></Routes>,
