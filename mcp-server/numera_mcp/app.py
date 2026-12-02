@@ -4,11 +4,11 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from numera_mcp import prompts, resources
 from numera_mcp.config import SERVER_NAME, TRANSPORT
-from numera_mcp.tools import analytics, budget, budget_revue, comptes, etf, investissement, projections
+from numera_mcp.tools import analytics, budget, budget_revue, comptes, diversite, etf, investissement, projections
 
 mcp = MCPServer(SERVER_NAME)
 
-for module in (resources, budget, budget_revue, comptes, investissement, etf, analytics, projections, prompts):
+for module in (resources, budget, budget_revue, comptes, investissement, etf, diversite, analytics, projections, prompts):
     module.register(mcp)
 
 

@@ -55,6 +55,12 @@ def etf():
 
 
 @pytest.fixture()
+def diversite():
+    from numera_mcp.tools import diversite as module
+    return module
+
+
+@pytest.fixture()
 def backend(monkeypatch):
     from numera_mcp import api_client
 
@@ -171,8 +177,8 @@ SCANNER = {
 }
 
 
-def test_diversity_shows_independent_bets_and_market_reference(etf):
-    text = etf._format_diversity(SCANNER)
+def test_diversity_shows_independent_bets_and_market_reference(diversite):
+    text = diversite._format_diversity(SCANNER)
 
     assert "3.2 paris indépendants sur 11 lignes" in text
     assert "iShares MSCI ACWI (SSAC.L)" in text
@@ -183,7 +189,7 @@ def test_diversity_shows_independent_bets_and_market_reference(etf):
     assert "Pays : rien de comparable" in text
 
 
-def test_diversity_without_market_reference_says_so(etf):
-    text = etf._format_diversity({**SCANNER, "market": None})
+def test_diversity_without_market_reference_says_so(diversite):
+    text = diversite._format_diversity({**SCANNER, "market": None})
 
     assert "Référence de marché indisponible" in text
