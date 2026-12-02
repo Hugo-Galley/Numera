@@ -139,15 +139,19 @@ async def _credit_pending_transfers(db: Session, now: datetime) -> int:
     destination, l'échéance est simplement levée : jamais deux crédits pour une sortie.
     """
     credited = 0
-    for sortie in repo.transfers_due(db, now):
+    due = repo.transfers_due(db, now)
+    # Règles et comptes du lot chargés en deux requêtes (jamais trois lectures par sortie)
+    rules = repo.rules_by_ids(db, {s.recurring_transaction_id for s in due if s.recurring_transaction_id})
+    accounts = repo.accounts_by_ids(
+        db, {s.account_id for s in due} | {rd.transfer_to_account_id for rd in rules.values() if rd.transfer_to_account_id})
+    for sortie in due:
         when = sortie.transfer_credit_due
-        rd = db.get(RecurringTransaction, sortie.recurring_transaction_id) if sortie.recurring_transaction_id else None
-        dest = db.get(Account, rd.transfer_to_account_id) if rd and rd.transfer_to_account_id else None
-        account = db.get(Account, sortie.account_id)
+        rd = rules.get(sortie.recurring_transaction_id) if sortie.recurring_transaction_id else None
+        dest = accounts.get(rd.transfer_to_account_id) if rd and rd.transfer_to_account_id else None
+        account = accounts.get(sortie.account_id)
         already_linked = sortie.is_transfer or sortie.linked_transaction_id or sortie.linked_investment_transaction_id
         if not dest or not account or rd is None or when is None or already_linked or sortie.is_transfer_ignored:
-            sortie.transfer_credit_due = None
-            db.flush()
+            sortie.transfer_credit_due = None  # écrit au prochain flush, groupé
             continue
         try:
             transfer_amount, trade = await _transfer_credit(db, rd, account, dest, sortie.amount, rd.currency, when)
@@ -162,6 +166,7 @@ async def _credit_pending_transfers(db: Session, now: datetime) -> int:
         unit = _Generation(accounts={dest.id}, holding_accounts={dest.id} if trade else set())
         await _commit_unit(db, unit)
         credited += 1
+    db.flush()  # échéances levées, en une écriture groupée
     return credited
 
 @dataclass

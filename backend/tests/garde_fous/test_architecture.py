@@ -5,7 +5,9 @@ Aucune violation tolérée, pas de baseline : une règle enfreinte se corrige da
 Contrôles (chaque violation est rapportée « fichier -> cause ») :
 - imports interdits par couche (`FORBIDDEN`), dont controllers -> models|repositories|db|integrations|domain ;
 - `commit()` hors `services/` (et hors tests) : controllers, repositories, core, db, integrations, domain ;
-- `db.query(...)` / `db.execute(...)` directs dans `services/` (à déplacer dans un repository) ;
+- requêtes directes dans `services/` (`db.query/execute/get/scalars`, `self.db.…`, `connection.execute`…) : à déplacer
+  dans un repository ;
+- un controller n'importe de SQLAlchemy que `Session` (annotation de `db`) ;
 - `async def` sans `await` hors `controllers/` (couvert côté controllers par `test_async_endpoints.py`) ;
 - `HTTPException` : un service n'importe ni `fastapi` ni `starlette`.
 """
@@ -117,13 +119,39 @@ def _calls_method(tree: ast.AST, *names: str) -> bool:
     )
 
 
+# Récepteurs d'une session ou d'une connexion SQLAlchemy, et méthodes qui exécutent une requête
+_SESSION_NAMES = ("db", "session", "connection", "conn", "_db", "_session")
+_QUERY_METHODS = ("query", "execute", "get", "scalar", "scalars", "exec_driver_sql")
+
+
+def _is_session(node: ast.expr) -> bool:
+    """`db`, `session`, `connection`… ou `self.db`, `self._session`… (attribut d'un objet)."""
+    if isinstance(node, ast.Name):
+        return node.id in _SESSION_NAMES
+    return isinstance(node, ast.Attribute) and node.attr in _SESSION_NAMES
+
+
 def _direct_queries(tree: ast.AST) -> bool:
-    """`db.query(...)` / `db.execute(...)` (ou `session.…`) : requête écrite hors repository."""
+    """`db.query(...)`, `self.db.execute(...)`, `connection.execute(...)`, `db.get(Model, id)`… : requête écrite hors
+    repository."""
     return any(
-        isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("query", "execute")
-        and isinstance(node.func.value, ast.Name) and node.func.value.id in ("db", "session")
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in _QUERY_METHODS
+        and _is_session(node.func.value)
         for node in ast.walk(tree)
     )
+
+
+def _controller_sqlalchemy_imports(tree: ast.AST) -> list[str]:
+    """Un controller ne touche SQLAlchemy que pour annoter `db: Session` : tout autre import est une requête en devenir."""
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found += [alias.name for alias in node.names if _matches(alias.name, "sqlalchemy")]
+        elif isinstance(node, ast.ImportFrom) and node.module and _matches(node.module, "sqlalchemy"):
+            names = [a.name for a in node.names if not (node.module == "sqlalchemy.orm" and a.name == "Session")]
+            if names:
+                found.append(f"{node.module} ({', '.join(names)})")
+    return found
 
 
 def _async_without_await(tree: ast.AST) -> list[str]:
@@ -151,9 +179,10 @@ def violations(app_dir: Path) -> set[str]:
                     forbidden = tuple(f for f in forbidden if f != "app.db")
                 found.update(f"{rel} -> {imp}" for imp in imported if any(_matches(imp, f) for f in forbidden)
                              and not (layer in TYPING_ONLY_ALLOWED and _matches(imp, "app.models") and imp not in runtime))
+        tree = ast.parse(path.read_text(encoding="utf-8"))
         if _matches(module, "app.controllers"):
             found.update(f"{rel} -> {imp}" for imp in imported if _controllers_violation(module, imp))
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+            found.update(f"{rel} -> {imp}" for imp in _controller_sqlalchemy_imports(tree))
         if any(_matches(module, layer) for layer in _NO_COMMIT_LAYERS) and _calls_method(tree, "commit"):
             found.add(f"{rel} -> commit()")
         if _matches(module, "app.services") and _direct_queries(tree):
@@ -274,6 +303,28 @@ def test_services_may_not_query_directly(tmp_path):
     write(tmp_path / "app/services/s.py", "def f(db):\n    db.query(1)\n    db.execute(2)\n")
     write(tmp_path / "app/services/ok.py", "def f(repo):\n    repo.query(1)\n")
     assert violations(tmp_path / "app") == {"app/services/s.py -> db.query/execute (requête hors repository)"}
+
+
+def test_services_may_not_query_through_self_connection_or_get(tmp_path):
+    """Angles morts d'origine : `self.db.query`, `connection.execute`, `db.get`, `session.scalars`."""
+    write(tmp_path / "app/services/a.py", "class S:\n    def f(self):\n        self.db.query(1)\n")
+    write(tmp_path / "app/services/b.py", "def f(connection):\n    connection.execute(1)\n")
+    write(tmp_path / "app/services/c.py", "def f(db):\n    return db.get(Model, 1)\n")
+    write(tmp_path / "app/services/d.py", "def f(session):\n    return session.scalars(1)\n")
+    write(tmp_path / "app/services/ok.py", "def f(rates, payload):\n    return rates.get('USD'), payload.get('x')\n")
+    assert violations(tmp_path / "app") == {
+        f"app/services/{name}.py -> db.query/execute (requête hors repository)" for name in "abcd"}
+
+
+def test_controllers_may_only_import_session_from_sqlalchemy(tmp_path):
+    write(tmp_path / "app/controllers/ok.py", "from sqlalchemy.orm import Session\n")
+    write(tmp_path / "app/controllers/bad.py", "from sqlalchemy import func\nfrom sqlalchemy.orm import Session, joinedload\n")
+    write(tmp_path / "app/controllers/bad2.py", "import sqlalchemy\n")
+    assert violations(tmp_path / "app") == {
+        "app/controllers/bad.py -> sqlalchemy (func)",
+        "app/controllers/bad.py -> sqlalchemy.orm (joinedload)",
+        "app/controllers/bad2.py -> sqlalchemy",
+    }
 
 
 def test_async_without_await_outside_controllers(tmp_path):
