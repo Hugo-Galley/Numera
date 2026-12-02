@@ -8515,6 +8515,8 @@ export interface components {
             merchant_obj?: components["schemas"]["MerchantRead"] | null;
             /** Month Label */
             month_label: string;
+            /** Net Share */
+            net_share?: number | null;
             /** Note */
             note?: string | null;
             /** Original Amount */
@@ -8621,6 +8623,8 @@ export interface components {
         TransactionsTotal: {
             /** Count */
             count: number;
+            /** Currency */
+            currency?: string | null;
             /** Total */
             total: number;
         };
@@ -9648,6 +9652,8 @@ export interface operations {
                 account_id: number;
                 start_date?: string | null;
                 end_date?: string | null;
+                /** @description Recherche texte de la liste : dépense moyenne des lignes trouvées */
+                search?: string | null;
             };
             header?: never;
             path?: never;

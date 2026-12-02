@@ -12,9 +12,10 @@ from app.services.budget.budget_period import current_period, period_bounds
 
 
 def compute_account_flow_summary(db: Session, account_id: int, start_date: datetime | None = None,
-                                 end_date: datetime | None = None) -> dict[str, Any]:
+                                 end_date: datetime | None = None, search: str | None = None) -> dict[str, Any]:
     """Calculé sur tout l'historique du compte (pas sur la page chargée par le frontend),
     virements internes exclus, Solde Initial exclu. Montants dans la devise du compte.
+    `search` restreint la dépense moyenne aux lignes trouvées par la recherche texte de la liste.
     """
     account = repo.get_account(db, account_id)
     if not account:
@@ -28,7 +29,7 @@ def compute_account_flow_summary(db: Session, account_id: int, start_date: datet
     monthly_net_flow = net_flow(repo.flow_by_type(db, account_id, month_start, next_start))
     prev_monthly_net_flow = net_flow(repo.flow_by_type(db, account_id, prev_start, month_start))
     monthly_variation = variation_pct(monthly_net_flow, prev_monthly_net_flow)
-    avg_expense = repo.average_expense(db, account_id, start_date, end_date)
+    avg_expense = repo.average_expense(db, account_id, start_date, end_date, search)
 
     return {
         "currency": account.currency,

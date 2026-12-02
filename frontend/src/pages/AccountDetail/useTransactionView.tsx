@@ -83,25 +83,23 @@ export function useTransactionView(p: ReturnType<typeof useAccountDetailState> &
     const params = new URLSearchParams({ account_id: id })
     if (dateStart) params.append("start_date", startOfDayParam(dateStart))
     if (dateEnd) params.append("end_date", endOfDayParam(dateEnd))
+    // Recherche texte : même filtre que la liste, appliqué par le backend à toute l'historique (pas à la page chargée)
+    if (debouncedSearch) params.append("search", debouncedSearch)
     getAnalyticsAccountFlowSummary<typeof flowSummary>(`?${params.toString()}`)
       .then((data) => { if (!cancelled) setFlowSummary(data) })
       .catch(() => { if (!cancelled) setFlowSummary(null) })
     return () => { cancelled = true }
-  }, [id, dateStart, dateEnd, txVersion, setFlowSummary])
+  }, [id, dateStart, dateEnd, debouncedSearch, txVersion, setFlowSummary])
 
   const stats = useMemo(() => {
     const source = (debouncedSearch || dateStart || dateEnd) ? filteredTransactions : transactions
     if (source.length === 0 || !flowSummary) return null
-    // Recherche texte : la moyenne porte sur les lignes affichées (le backend ne filtre pas par texte)
-    const searchedExpenses = debouncedSearch ? source.filter(t => t.type === "Sortie") : []
     return {
       monthlyNetFlow: flowSummary.monthly_net_flow,
       monthlyVariation: flowSummary.monthly_variation,
       prevMonthlyNetFlow: flowSummary.prev_monthly_net_flow,
       count: source.length,
-      avgTx: debouncedSearch
-        ? (searchedExpenses.length > 0 ? searchedExpenses.reduce((acc, t) => acc + t.amount, 0) / searchedExpenses.length : 0)
-        : flowSummary.avg_expense,
+      avgTx: flowSummary.avg_expense,
     }
   }, [transactions, filteredTransactions, flowSummary, debouncedSearch, dateStart, dateEnd])
 

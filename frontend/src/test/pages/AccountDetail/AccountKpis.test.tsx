@@ -17,6 +17,30 @@ describe("AccountKpis", () => {
     expect(screen.getAllByText("Mois en cours, pas encore terminé")).toHaveLength(2)
   })
 
+  it("recherche texte : la dépense moyenne vient du serveur, filtrée par la même recherche sur tout l'historique", async () => {
+    serveAccount([
+      makeTransaction({ id: 5, merchant: "Carrefour", amount: 30, type: "Sortie" }),
+      makeTransaction({ id: 6, merchant: "Lidl", amount: 70, type: "Sortie" }),
+    ])
+    const searches: (string | null)[] = []
+    server.use(http.get(apiUrl("/analytics/account-flow-summary"), ({ request }) => {
+      const search = new URL(request.url).searchParams.get("search")
+      searches.push(search)
+      return HttpResponse.json({
+        currency: "EUR", monthly_net_flow: 0, prev_monthly_net_flow: 0, monthly_variation: null,
+        // Valeur qu'aucune moyenne des lignes chargées ne donnerait : le client ne recalcule rien
+        avg_expense: search ? 41.17 : 50,
+      })
+    }))
+    const { user } = renderAccount()
+    expect(await screen.findByText(/50,00/)).toBeInTheDocument()
+
+    await user.type(screen.getByPlaceholderText(/Rechercher/), "carre")
+
+    expect(await screen.findByText(/41,17/)).toBeInTheDocument()
+    expect(searches).toContain("carre")
+  })
+
   it("assurance-vie : parts fonds euros et UC affichées telles que le serveur les calcule", async () => {
     serveAccount([], { ...makeAccount({ id: 1, name: "AV Linxea", type: "assurance_vie" }), fonds_euros_pct: 70, fonds_investis_pct: 30 })
     server.use(

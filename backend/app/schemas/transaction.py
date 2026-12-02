@@ -115,6 +115,9 @@ class TransactionRead(TransactionBase):
     merchant_obj: MerchantRead | None = Field(None, alias="merchant_obj")
     tags: list[TagRead] = []
     splits: list[TransactionSplitRead] = []
+    # Liste filtrée (`GET /transactions`) : montant net retenu par le filtre (part de la catégorie filtrée d'une
+    # dépense découpée, remboursements déduits) ; la somme des lignes donne le total de `/transactions/total`
+    net_share: float | None = None
 
     model_config = {"from_attributes": True, "populate_by_name": True}
 
@@ -153,3 +156,4 @@ class TransactionsTotal(BaseModel):
     """Nombre et total net (remboursements déduits) des transactions d'un filtre, sans limite de page."""
     count: int
     total: float
+    currency: str | None = None  # devise commune des comptes filtrés ; None si plusieurs (total non additionnable)

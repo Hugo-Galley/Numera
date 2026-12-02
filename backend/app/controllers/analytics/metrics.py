@@ -58,10 +58,11 @@ def account_flow_summary(
     account_id: int = Query(...),
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
+    search: str | None = Query(default=None, description="Recherche texte de la liste : dépense moyenne des lignes trouvées"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Flux net du mois (de paie) courant et du précédent d'un compte + dépense moyenne."""
-    return service.compute_account_flow_summary(db, account_id, start_date, end_date)
+    return service.compute_account_flow_summary(db, account_id, start_date, end_date, search)
 
 
 @router.get("/kpi-history", response_model=list[KpiHistoryPoint])
