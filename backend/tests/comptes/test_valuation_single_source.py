@@ -1,11 +1,16 @@
 """Valeur d'un compte : la page Comptes, le scanner de diversité et la projection de trésorerie suivent `account_values`."""
-from datetime import datetime, timedelta
+from datetime import timedelta
+
+import pytest
 
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
 
-NOW = datetime.now()
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
+NOW = FROZEN_NOW
 
 
 def _tx(account_id, when, balance):
@@ -97,7 +102,7 @@ def test_investments_overview_counts_snapshot_dated_later_today(client, db_sessi
     av = Account(name="AV", type="assurance_vie", currency="EUR", active=True, valuation_mode="snapshot")
     db_session.add(av)
     db_session.flush()
-    later_today = datetime.now().replace(hour=23, minute=59, second=0, microsecond=0)
+    later_today = FROZEN_NOW.replace(hour=23, minute=59, second=0, microsecond=0)
     db_session.add(BalanceSnapshot(account_id=av.id, date=later_today, current_value=777.0))
     db_session.commit()
 

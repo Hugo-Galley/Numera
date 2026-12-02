@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +9,9 @@ from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 from app.services.budget.recurring import generate_recurring_transactions
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_recurring_transaction_with_securities_api(client: TestClient, db_session: Session):
@@ -26,7 +29,7 @@ def test_recurring_transaction_with_securities_api(client: TestClient, db_sessio
         "currency": "EUR",
         "frequency": "monthly",
         "day_of_month": 5,
-        "start_date": (datetime.now() - timedelta(days=60)).isoformat(),
+        "start_date": (FROZEN_NOW - timedelta(days=60)).isoformat(),
         "is_active": True,
         "auto_generate": True,
         "ticker": "CW8.PA",
@@ -70,7 +73,7 @@ async def test_recurring_generation_creates_investment_tx_and_holding(db_session
     db_session.commit()
 
     # Recurring rule started 45 days ago, so at least 1 monthly occurrence is due
-    past_date = datetime.now() - timedelta(days=45)
+    past_date = FROZEN_NOW - timedelta(days=45)
     rd = RecurringTransaction(
         account_id=account.id,
         name="DCA Apple",
@@ -119,7 +122,7 @@ async def test_recurring_generation_auto_calculates_shares(db_session: Session):
     db_session.commit()
 
     # Recurring DCA with fixed amount (500 EUR) on ticker CW8.PA, NO quantity specified in advance
-    past_date = datetime.now() - timedelta(days=32)
+    past_date = FROZEN_NOW - timedelta(days=32)
     rd = RecurringTransaction(
         account_id=account.id,
         name="DCA Amundi MSCI World",
@@ -172,7 +175,7 @@ async def test_bank_style_rule_on_investment_account_keeps_the_money_direction(d
     account = Account(name="PEA", type="investissement", currency="EUR", active=True)
     db_session.add(account)
     db_session.commit()
-    past_date = datetime.now() - timedelta(days=45)
+    past_date = FROZEN_NOW - timedelta(days=45)
     rd = RecurringTransaction(
         account_id=account.id, name="Alimentation PEA", type=rule_type, amount=400.0, currency="EUR",
         frequency="monthly", day_of_month=past_date.day, start_date=past_date, is_active=True, auto_generate=True,

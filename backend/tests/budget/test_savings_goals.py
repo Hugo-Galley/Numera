@@ -1,9 +1,13 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models.account import Account
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_savings_goals_crud(client: TestClient):
@@ -16,7 +20,7 @@ def test_savings_goals_crud(client: TestClient):
             "keyword": "vacances",
             "icon": "plane",
             "color": "blue",
-            "deadline": str(date.today() + timedelta(days=365))
+            "deadline": str(FROZEN_NOW.date() + timedelta(days=365))
         }
     )
     assert response.status_code == 200
@@ -99,7 +103,7 @@ def test_savings_goal_progress(client: TestClient, db_session: Session):
 
 def test_savings_goal_with_deadline(client: TestClient):
     # Goal with deadline behind
-    deadline = date.today() - timedelta(days=1)
+    deadline = FROZEN_NOW.date() - timedelta(days=1)
     response = client.post(
         "/goals",
         json={

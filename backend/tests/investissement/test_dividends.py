@@ -1,5 +1,5 @@
 """Dividendes : rattachement à un titre, réinvestissement, agrégats EUR, rappels du Centre d'Actions."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -8,6 +8,9 @@ import app.services.investissement.market.quotes as market_quotes
 from app.domain.dividends import match_dividend_ticker
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 HOLDINGS = [
     ("AAPL", "Apple Inc."),
@@ -35,7 +38,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _account(client, name="CTO") -> int:
@@ -162,7 +165,7 @@ def test_reinvested_dividend_creates_a_linked_purchase(client, db_session):
 def test_link_existing_dividends_by_label(client, db_session):
     account_id = _account(client)
     _baseline(client, account_id, ("AAPL", "Apple Inc.", 1, None), ("TTE", "TotalEnergies SE", 3, None))
-    now = datetime.now()
+    now = FROZEN_NOW
     for note in ("Dividende Apple", "Dividende Total Energie", "Correction Impot"):
         db_session.add(InvestmentTransaction(
             account_id=account_id, date=now - timedelta(days=30), type="dividende", amount=1.0, currency="EUR",
@@ -256,7 +259,7 @@ def test_action_center_dividend_reminders(client, db_session):
     # CW8 distribue mais son dernier dividende date de 14 mois ; AAPL ne distribue pas ; un dividende sans titre traîne
     _dividend(client, account_id, 5.0, days_ago=430)
     db_session.add(InvestmentTransaction(
-        account_id=account_id, date=datetime.now() - timedelta(days=20), type="dividende", amount=1.0,
+        account_id=account_id, date=FROZEN_NOW - timedelta(days=20), type="dividende", amount=1.0,
         currency="EUR", original_amount=1.0, note="Dividende Apple",
     ))
     db_session.commit()

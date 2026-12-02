@@ -6,6 +6,9 @@ import pytest
 from app.integrations import logos
 from app.models.account import Account
 from app.models.recurring_transaction import RecurringTransaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -144,7 +147,7 @@ def test_transactions_expose_recurrence_logo(client, db_session):
 def test_calendar_events_expose_logo(client, db_session):
     from app.models.transaction import Transaction
     acc, rec = _account_with_recurrence(db_session)
-    now = datetime.now()
+    now = FROZEN_NOW
     y, m = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
     res = client.get(f"/analytics/calendar?month={m}&year={y}&account_id={acc.id}").json()
     proj = [e for e in res["events"] if e["is_projected"]]

@@ -10,6 +10,9 @@ from app.domain.tax_rules import rules_for
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.system_setting import SystemSetting
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _account(client, name="PEA", type_="investissement", **extra) -> dict:
@@ -82,7 +85,7 @@ def test_overview_pea_counts_contributions_and_ignores_withdrawals(client):
 
 def test_overview_per_counts_only_current_year_contributions(client):
     per = _account(client, name="PER", tax_wrapper="per", opened_at="2022-01-01")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     _versement(client, per["id"], 2_000.0, date_iso=f"{year}-01-15T00:00:00")
     _versement(client, per["id"], 9_999.0, date_iso=f"{year - 1}-06-15T00:00:00")
     client.patch("/tax/settings", json={"tmi_pct": 30, "prior_year_pro_income": 40_000})
@@ -135,11 +138,11 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 # Année entièrement passée et dates fixes : les tests annuels ne dépendent pas du jour d'exécution
-YEAR = date.today().year - 1
+YEAR = FROZEN_NOW.date().year - 1
 
 
 def _at(month: int, day: int, year: int = YEAR) -> str:
@@ -155,7 +158,7 @@ def _cto_with_sale_and_dividend(client, db_session, *, wrapper="cto"):
     assert resp.status_code == 200, resp.text
     for when, close in (((1, 5), 100.0), ((6, 15), 130.0)):
         security_prices.store_price(db_session, "CW8.PA", date(YEAR, *when), close, "EUR")
-    security_prices.store_price(db_session, "CW8.PA", date.today(), 120.0, "EUR")
+    security_prices.store_price(db_session, "CW8.PA", FROZEN_NOW.date(), 120.0, "EUR")
     db_session.commit()
     sale = client.post("/investment-transactions", json={
         "account_id": account["id"], "date": _at(6, 15), "type": "vente", "amount": 520.0,
@@ -277,7 +280,7 @@ def test_annual_report_does_not_fetch_market_quotes(client, db_session, offline_
 def test_overview_sums_contributions_across_per_accounts(client):
     first = _account(client, name="PER A", tax_wrapper="per", opened_at="2022-01-01")
     second = _account(client, name="PER B", tax_wrapper="per", opened_at="2023-01-01")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     _versement(client, first["id"], 3_000.0, date_iso=f"{year}-01-15T00:00:00")
     _versement(client, second["id"], 3_000.0, date_iso=f"{year}-02-15T00:00:00")
     client.patch("/tax/settings", json={"tmi_pct": 30, "prior_year_pro_income": 40_000})
@@ -315,7 +318,7 @@ def test_overview_livret_jeune_uses_balance_and_its_own_ceiling(client):
 
 def test_overview_pee_blocks_five_years_and_keeps_employer_contribution_out_of_the_cap(client):
     pee = _account(client, name="PEE", tax_wrapper="pee")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     client.patch("/tax/settings", json={"gross_annual_salary": 40_000})
     _versement(client, pee["id"], 1_000.0, date_iso="2018-03-01T00:00:00")
     _versement(client, pee["id"], 2_000.0, date_iso=f"{year}-01-10T00:00:00")

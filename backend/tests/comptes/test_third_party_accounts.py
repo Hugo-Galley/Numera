@@ -1,5 +1,5 @@
 """Compte « détenu pour un tiers » (`held_for`) : consultable, mais absent de tous les totaux personnels."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -8,6 +8,9 @@ import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.models.account import Account
 from app.repositories.comptes import balances
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -26,7 +29,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _securities_account(client, db_session, name, *, held_for=None, quantity=10, tax_wrapper=None):
@@ -41,7 +44,7 @@ def _securities_account(client, db_session, name, *, held_for=None, quantity=10,
     })
     assert resp.status_code == 200, resp.text
     for days_ago, close in ((200, 20.0), (0, 30.0)):
-        security_prices.store_price(db_session, "CS.PA", (datetime.now() - timedelta(days=days_ago)).date(), close, "EUR")
+        security_prices.store_price(db_session, "CS.PA", (FROZEN_NOW - timedelta(days=days_ago)).date(), close, "EUR")
     db_session.commit()
     return account_id
 

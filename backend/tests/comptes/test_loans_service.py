@@ -13,11 +13,14 @@ from app.schemas.provision import ProvisionCreate
 from app.services.budget import provisions as provision_service
 from app.services.comptes import accounts as account_service
 from app.services.comptes import loans as loan_service
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _payload(**overrides):
     data = {"name": "Prêt auto", "principal": 12000.0, "annual_rate_pct": 3.0, "duration_months": 48,
-                "start_date": add_months(date.today().replace(day=1), -6)}
+                "start_date": add_months(FROZEN_NOW.date().replace(day=1), -6)}
     data.update(overrides)
     return LoanCreate(**data)
 
@@ -42,7 +45,7 @@ def test_loan_remaining_is_none_without_loan(db_session):
     account = Account(name="Courant", type="courant", currency="EUR", active=True)
     db_session.add(account)
     db_session.commit()
-    assert loan_service.loan_remaining(db_session, account.id, date.today()) is None
+    assert loan_service.loan_remaining(db_session, account.id, FROZEN_NOW.date()) is None
 
 
 def test_unknown_loan_is_not_found(db_session):

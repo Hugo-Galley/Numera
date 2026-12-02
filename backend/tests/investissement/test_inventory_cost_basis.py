@@ -1,5 +1,5 @@
 """Coût de revient EUR d'une ligne d'inventaire en devise : saisi (prioritaire) ou converti au taux du Point Zéro (avertissement)."""
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
@@ -7,8 +7,11 @@ import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
 from app.models.holding_baseline_item import HoldingBaselineItem
 from app.models.portfolio_holding import PortfolioHolding
+from tests.clock import FROZEN_NOW
 
-YEAR = date.today().year - 1
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
+YEAR = FROZEN_NOW.date().year - 1
 
 
 @pytest.fixture(autouse=True)

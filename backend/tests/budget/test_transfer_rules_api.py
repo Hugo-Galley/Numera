@@ -1,10 +1,14 @@
 from datetime import datetime
 
+import pytest
 from sqlalchemy.orm import Session
 
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def two_accounts(db: Session):
@@ -61,7 +65,7 @@ def test_apply_dry_run_then_apply(client, db_session: Session):
 def test_new_transaction_triggers_auto_link(client, db_session: Session):
     a, b = two_accounts(db_session)
     client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": b.id})
-    now = datetime.now().replace(microsecond=0)
+    now = FROZEN_NOW.replace(microsecond=0)
     s = add_tx(db_session, a, "Sortie", 150, now)
     resp = client.post("/transactions", json={
         "account_id": b.id, "date": now.isoformat(), "type": "Entree", "merchant": "Virement", "amount": 150,
@@ -75,7 +79,7 @@ def test_new_transaction_triggers_auto_link(client, db_session: Session):
 def test_import_triggers_auto_link(client, db_session: Session):
     a, b = two_accounts(db_session)
     client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": b.id})
-    now = datetime.now().replace(microsecond=0)
+    now = FROZEN_NOW.replace(microsecond=0)
     s = add_tx(db_session, a, "Sortie", 80, now)
     csv = "\n".join([
         "Date;Mois;Type;Commercant;Categorie;Montant",
