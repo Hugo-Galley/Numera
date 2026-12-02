@@ -115,6 +115,12 @@ L'application implémente un système d'authentification simple mais robuste :
   ```
 - **JWT (JSON Web Tokens)** : Lors de la connexion (`POST /auth/token`), un token JWT signé en `HS256` avec la clé `SECRET_KEY` est généré. Sa validité est fixée à **60 minutes** (configurable via `ACCESS_TOKEN_EXPIRE_MINUTES` dans [backend/app/core/config.py](file:///Users/hugogalley/DEV/numera/backend/app/core/config.py)).
 - **Dépendance de Sécurité** : Toutes les routes métier incluent la dépendance `Depends(get_current_user)` (`app/controllers/deps.py`) qui valide le jeton (`401` si invalide/expiré, `403` si le `sub` ne correspond pas à l'admin courant). `POST /auth/token` est limité par `LoginRateLimiter` (5 échecs / 15 min par défaut, configurable via `LOGIN_*`). Le nom et le hash du mot de passe peuvent aussi être modifiés depuis l'UI (`PUT /admin/profile`, stockés dans `system_settings` et prioritaires sur le `.env`).
+- **Plafond global des échecs** (`global_failure_limiter`, `services/systeme/login_guard.py`) : en plus des compteurs `IP:identifiant` et `IP:totp`, tous les échecs (mot de passe, code TOTP, passkey) partagent un compteur global, toutes IP confondues : `LOGIN_GLOBAL_MAX_FAILURES` (50) en `LOGIN_GLOBAL_WINDOW_SECONDS` (1 h) bloquent la connexion par mot de passe et l'étape TOTP pendant `LOGIN_LOCKOUT_SECONDS` (15 min), et poussent une alerte sur ntfy / Telegram si un canal est activé (`services/systeme/security_alerts.py`, envoi dans un thread). Une réussite ne remet pas ce compteur à zéro. Pendant le blocage, la passkey reste ouverte (impossible à deviner) : l'utilisateur garde un accès. L'étape TOTP compte aussi ses échecs par `mfa_token`, quelle que soit l'IP.
+- **Jetons MCP** : 90 jours de validité par défaut (`mcp_tokens.expires_at`, réglable à la création dans Paramètres → Sécurité), 401 une fois expirés ; lecture seule, ni `/admin` ni `/export/…`.
+- **Passkey** : le défi signé est à usage unique (`core/used_once.py`), refusé s'il revient avant ses 300 s d'expiration.
+- **Secrets au repos** : secret TOTP et jetons ntfy / Telegram chiffrés dans `system_settings` (`core/secret_box.py`, Fernet, clé dérivée de `SECRET_KEY` par HKDF-SHA256). **Changer `SECRET_KEY` les rend illisibles** : ils sont alors lus vides ; il faut ressaisir les jetons de notification et reconfigurer le TOTP (connexion avec un code de secours, qui reste valable car stocké en empreinte, ou par passkey).
+- **SSRF** : le serveur ntfy est refusé s'il vise le réseau interne (bouclage, privé, link-local, noms de service Docker, noms sans point, `.local`…), à l'enregistrement puis à l'envoi sur chaque adresse résolue (`core/url_safety.py`). Un serveur ntfy auto-hébergé sur le réseau local s'autorise par `NTFY_ALLOWED_HOSTS=ntfy.lan,192.168.1.20`.
+- **JWT dans `localStorage`, pas en cookie httpOnly** : choix assumé. Un cookie httpOnly exigerait une protection CSRF sur toutes les routes d'écriture, un second mode d'authentification à côté du jeton bearer (que le serveur MCP et les tokens `nmr_` continuent d'utiliser), et la reprise du renouvellement de session (`/auth/refresh`) et de la déconnexion côté client : un chantier disproportionné pour une instance mono-utilisateur. Le risque (vol du jeton par un script injecté) est borné par la CSP (`frontend/nginx.conf` : `script-src 'self'` sans inline, `img-src` limité aux origines des logos, `connect-src 'self'` + `unpkg.com`), aucune dépendance de script tierce, une session de 60 min renouvelable au plus 12 h (`SESSION_MAX_HOURS`) et « Déconnecter tous les appareils ».
 
 ---
 
@@ -190,6 +196,15 @@ Construit et démarre les images Docker optimisées en arrière-plan (mode déta
 ```bash
 make prod
 ```
+Avec les images publiées (`infra/docker-compose.images.yml`, joint à chaque release), `NUMERA_VERSION` est **obligatoire** (`${NUMERA_VERSION:?required}` : jamais `latest` par défaut ; le compose de la release la fixe déjà). Avant le `pull`, vérifier la signature de chaque image :
+```bash
+for image in numera-backend numera-mcp numera-frontend; do
+  cosign verify "ghcr.io/hugo-galley/$image:$NUMERA_VERSION" \
+    --certificate-identity-regexp '^https://github.com/Hugo-Galley/numera/\.github/workflows/release\.yml@' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+done
+docker compose --env-file .env pull && docker compose --env-file .env up -d
+```
 *Le frontend de production écoute sur le port `8082` et communique avec le backend sur le port `8001`.*
 
 Pour arrêter la production :
@@ -228,7 +243,8 @@ Prérequis dans `.env` : `DEMO_SECRET_KEY` (distincte de `SECRET_KEY`, `openssl 
 Dans la configuration de production ([infra/docker-compose.prod.yml](../infra/docker-compose.prod.yml)), un service nommé `backup` s'exécute de manière isolée. Il lance le planificateur de sauvegarde [backend/scripts/backup_scheduler.py](file:///Users/hugogalley/DEV/numera/backend/scripts/backup_scheduler.py).
 
 - **Intervalle** : Par défaut, le script effectue une sauvegarde toutes les 24 heures (configurable via la variable `BACKUP_INTERVAL_SECONDS`).
-- **Chiffrement** : Si `BACKUP_KEY` est défini dans le fichier `.env`, le fichier SQLite est chiffré en utilisant l'algorithme symétrique Fernet (AES-128 en mode CBC avec signature HMAC) avant d'être écrit sur le disque. Le fichier de sauvegarde prend alors l'extension `.db.enc`.
+- **Chiffrement** : `BACKUP_KEY` est **obligatoire** (sauf `APP_ENV=test`) : le fichier SQLite est chiffré avec Fernet (AES-128 en mode CBC avec signature HMAC) avant d'être écrit sur le disque, extension `.db.enc` ; sans clé, la sauvegarde échoue et l'échec s'affiche dans Paramètres → Données.
+- **Secrets** : `BACKUP_KEY` et `GITHUB_BACKUP_TOKEN` ne sont transmis qu'au conteneur `backup`. Le bouton « Sauvegarder maintenant » passe par un fichier de signal (`BACKUP_DIR/requests`, détail dans [BACKUP_RESTORE.md](BACKUP_RESTORE.md)).
 - **Rétention** : Le script purge automatiquement les sauvegardes de plus de 7 jours (configurable via `RETENTION_DAYS`, par défaut 7 jours).
 
 ### Commandes Utiles de Sauvegarde

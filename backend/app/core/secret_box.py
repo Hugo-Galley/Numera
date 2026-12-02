@@ -29,10 +29,6 @@ def _fernet(secret_key: str) -> Fernet:
     return Fernet(base64.urlsafe_b64encode(key))
 
 
-def is_encrypted(value: str | None) -> bool:
-    return bool(value) and str(value).startswith(ENCRYPTED_PREFIX)
-
-
 def encrypt_secret(value: str) -> str:
     """Valeur chiffrée à stocker ; une chaîne vide reste vide (secret effacé)."""
     if not value:

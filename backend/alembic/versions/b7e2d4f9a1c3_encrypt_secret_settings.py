@@ -13,7 +13,7 @@ from collections.abc import Callable, Sequence
 import sqlalchemy as sa
 
 from alembic import op
-from app.core.secret_box import decrypt_secret, encrypt_secret, is_encrypted
+from app.core.secret_box import ENCRYPTED_PREFIX, decrypt_secret, encrypt_secret
 
 revision: str = "b7e2d4f9a1c3"
 down_revision: str | Sequence[str] | None = "a3f8c1d6e9b2"
@@ -32,7 +32,7 @@ def _rewrite(transform: Callable[[str], str], select_encrypted: bool) -> None:
         {"keys": list(SECRET_KEYS)},
     ).fetchall()
     for key, value in rows:
-        if value and is_encrypted(value) == select_encrypted:
+        if value and value.startswith(ENCRYPTED_PREFIX) == select_encrypted:
             bind.execute(
                 sa.text("UPDATE system_settings SET value = :value WHERE key = :key"),
                 {"value": transform(value), "key": key},
