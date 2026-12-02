@@ -11,6 +11,7 @@ from app.schemas.metrics import (
     Calendar,
     ExpensesByCategory,
     KpiHistoryPoint,
+    MonthComparison,
     TagSpending,
     Timeseries,
     TopMerchants,
@@ -40,6 +41,18 @@ def expenses_by_category(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return run_async(service.compute_expenses_by_category(db, month, year, account_id))
+
+
+@router.get("/month-comparison", response_model=MonthComparison)
+def month_comparison(
+    month_a: int = Query(ge=1, le=12),
+    year_a: int = Query(ge=2000, le=2200),
+    month_b: int = Query(ge=1, le=12),
+    year_b: int = Query(ge=2000, le=2200),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Mois A comparé au mois B : revenus, dépenses, épargne et dépenses par catégorie (écart et variation)."""
+    return run_async(service.compute_month_comparison(db, month_a, year_a, month_b, year_b))
 
 
 @router.get("/top-merchants", response_model=TopMerchants)

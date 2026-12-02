@@ -3751,6 +3751,45 @@
     "title": "CategorizeStep",
     "type": "object"
    },
+   "CategoryComparison": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/CategoryRef"
+     },
+     "diff": {
+      "title": "Diff",
+      "type": "number"
+     },
+     "diff_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Diff Pct"
+     },
+     "total_a": {
+      "title": "Total A",
+      "type": "number"
+     },
+     "total_b": {
+      "title": "Total B",
+      "type": "number"
+     }
+    },
+    "required": [
+     "category",
+     "total_a",
+     "total_b",
+     "diff",
+     "diff_pct"
+    ],
+    "title": "CategoryComparison",
+    "type": "object"
+   },
    "CategoryCreate": {
     "properties": {
      "annual_limit": {
@@ -4357,6 +4396,65 @@
      "code"
     ],
     "title": "CodeBody",
+    "type": "object"
+   },
+   "ComparisonGap": {
+    "properties": {
+     "diff": {
+      "title": "Diff",
+      "type": "number"
+     },
+     "diff_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Diff Pct"
+     }
+    },
+    "required": [
+     "diff",
+     "diff_pct"
+    ],
+    "title": "ComparisonGap",
+    "type": "object"
+   },
+   "ComparisonPeriod": {
+    "description": "Chiffres d'un mois tels que `/analytics/budget` les donne (revenus, dépenses réelles, épargne réalisée).",
+    "properties": {
+     "expenses": {
+      "title": "Expenses",
+      "type": "number"
+     },
+     "income": {
+      "title": "Income",
+      "type": "number"
+     },
+     "month": {
+      "title": "Month",
+      "type": "integer"
+     },
+     "savings": {
+      "title": "Savings",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month",
+     "year",
+     "income",
+     "expenses",
+     "savings"
+    ],
+    "title": "ComparisonPeriod",
     "type": "object"
    },
    "CostEstimateRead": {
@@ -10225,6 +10323,42 @@
      "top_investments"
     ],
     "title": "MoneyFlowReport",
+    "type": "object"
+   },
+   "MonthComparison": {
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryComparison"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "expenses": {
+      "$ref": "#/components/schemas/ComparisonGap"
+     },
+     "income": {
+      "$ref": "#/components/schemas/ComparisonGap"
+     },
+     "period_a": {
+      "$ref": "#/components/schemas/ComparisonPeriod"
+     },
+     "period_b": {
+      "$ref": "#/components/schemas/ComparisonPeriod"
+     },
+     "savings": {
+      "$ref": "#/components/schemas/ComparisonGap"
+     }
+    },
+    "required": [
+     "period_a",
+     "period_b",
+     "income",
+     "expenses",
+     "savings",
+     "categories"
+    ],
+    "title": "MonthComparison",
     "type": "object"
    },
    "MonthRef": {
@@ -21332,6 +21466,89 @@
      }
     ],
     "summary": "Get Money Flow",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/month-comparison": {
+   "get": {
+    "description": "Mois A comparé au mois B : revenus, dépenses, épargne et dépenses par catégorie (écart et variation).",
+    "operationId": "month_comparison_analytics_month_comparison_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "month_a",
+      "required": true,
+      "schema": {
+       "maximum": 12,
+       "minimum": 1,
+       "title": "Month A",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "year_a",
+      "required": true,
+      "schema": {
+       "maximum": 2200,
+       "minimum": 2000,
+       "title": "Year A",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "month_b",
+      "required": true,
+      "schema": {
+       "maximum": 12,
+       "minimum": 1,
+       "title": "Month B",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "year_b",
+      "required": true,
+      "schema": {
+       "maximum": 2200,
+       "minimum": 2000,
+       "title": "Year B",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MonthComparison"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Month Comparison",
     "tags": [
      "analytics"
     ]

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from app.core.i18n import tr
+from app.domain.metrics import variation_pct
 from app.schemas.insight import MoneyFlowBlock, ProjectionPoint
 
 
@@ -150,3 +151,31 @@ def flag_possible_duplicates(events: list[Any]) -> None:
             near = abs((datetime.fromisoformat(other.date).date() - day).days) <= DUPLICATE_WINDOW_DAYS
             if same_amount and near and other.is_income == scheduled.is_income:
                 scheduled.possible_duplicate = other.possible_duplicate = True
+
+
+def compare_values(a: float, b: float) -> dict[str, Any]:
+    """Écart de la période A sur la période B et variation en % de B (`None` sans montant en B)."""
+    pct = variation_pct(a, b)
+    return {"diff": round(a - b, 2), "diff_pct": round(pct, 2) if pct is not None else None}
+
+
+def compare_categories(items_a: list[dict[str, Any]], items_b: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Dépenses par catégorie de deux périodes appariées (par id, puis nom pour « Sans catégorie ») ;
+    une catégorie absente d'une période y vaut 0. Tri par écart décroissant, puis par nom."""
+    def key(item: dict[str, Any]) -> tuple[Any, str]:
+        return item["category"]["id"], item["category"]["name"]
+
+    by_a = {key(i): i for i in items_a}
+    by_b = {key(i): i for i in items_b}
+    rows = []
+    for k in by_a | by_b:
+        a, b = by_a.get(k), by_b.get(k)
+        total_a = a["total"] if a else 0.0
+        total_b = b["total"] if b else 0.0
+        rows.append({
+            "category": (a or b or {})["category"],
+            "total_a": round(total_a, 2),
+            "total_b": round(total_b, 2),
+            **compare_values(total_a, total_b),
+        })
+    return sorted(rows, key=lambda r: (-r["diff"], r["category"]["name"]))
