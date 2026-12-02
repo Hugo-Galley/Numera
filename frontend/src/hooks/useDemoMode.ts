@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { API_BASE } from "@/lib/api"
+import { getHealth } from "@/lib/api/settings"
 
 // Identifiants publics de l'instance de démonstration (cf. infra/docker-compose.demo.yml)
 export const DEMO_CREDENTIALS = { username: "demo", password: "demo" }
@@ -8,9 +8,8 @@ export const DEMO_CREDENTIALS = { username: "demo", password: "demo" }
 let demoPromise: Promise<boolean> | null = null
 
 function fetchDemoMode(): Promise<boolean> {
-  demoPromise ??= fetch(`${API_BASE}/health`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => !!d?.demo)
+  demoPromise ??= getHealth()
+    .then((health) => !!health?.demo)
     .catch(() => false)
   return demoPromise
 }

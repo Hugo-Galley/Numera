@@ -5,6 +5,8 @@ describeApiCases("settings", settings, [
   { fn: "getAdminBackupStatus", method: "GET", path: "/admin/backup/status" },
   { fn: "postAdminBackupRun", args: [BODY], method: "POST", path: "/admin/backup/run", body: BODY },
   { fn: "postAdminResetDatabase", args: [BODY], method: "POST", path: "/admin/reset-database", body: BODY },
+  { fn: "getAdminProfile", method: "GET", path: "/admin/profile" },
+  { fn: "getHealth", method: "GET", path: "/health" },
   { fn: "putAdminProfile", args: [BODY], method: "PUT", path: "/admin/profile", body: BODY },
   { fn: "getImportLogs", method: "GET", path: "/import/logs" },
   { fn: "getAdminLoginEvents", args: ["?a=1"], method: "GET", path: "/admin/login-events", query: "?a=1" },

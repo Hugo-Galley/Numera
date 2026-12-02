@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
-import { apiFetch } from "@/lib/api"
+import { postAnalyticsInsightsDismiss } from "@/lib/api/analytics"
 import i18n from "i18next"
 import type { Insights } from "../types"
 
@@ -37,10 +37,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
   const handleDismiss = async (key: string) => {
     setDismissedKeys(prev => [...prev, key])
     try {
-      await apiFetch('/analytics/insights/dismiss', {
-        method: 'POST',
-        body: JSON.stringify({ key })
-      })
+      await postAnalyticsInsightsDismiss({ key })
     } catch (err) {
       console.error('Failed to dismiss insight permanently', err)
       // Rejet optimiste annulé : l'insight revient et l'utilisateur est prévenu

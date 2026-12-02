@@ -125,6 +125,8 @@ describe("AuthProvider", () => {
   })
 
   it("déconnecte à la vérification périodique quand le jeton expire", async () => {
+    // Session trop ancienne : le renouvellement glissant de lib/api (au chargement du profil) est refusé
+    server.use(http.post(apiUrl("/auth/refresh"), () => HttpResponse.json({ detail: "Session expirée" }, { status: 401 })))
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] })
     try {
       renderWithProviders(<Session />, { auth: { expInMinutes: 0.5 } })

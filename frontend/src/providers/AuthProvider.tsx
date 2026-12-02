@@ -1,7 +1,8 @@
 import { safeStorage } from "@/lib/storage"
 import React, { createContext, useContext, useState, useEffect, useEffectEvent } from "react"
 import { isTokenExpired } from "@/lib/utils"
-import { API_BASE, TOKEN_REFRESHED_EVENT } from "@/lib/api"
+import { ApiError, TOKEN_REFRESHED_EVENT } from "@/lib/api"
+import { getAdminProfile } from "@/lib/api/settings"
 import { resetApiCache } from "@/lib/apiCache"
 
 interface UserProfile {
@@ -50,19 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/admin/profile`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setProfile(data)
-      } else if (response.status === 401 || response.status === 403) {
-        logout()
-      }
+      setProfile(await getAdminProfile<UserProfile>())
     } catch (error) {
-      console.error("Failed to fetch profile:", error)
+      // lib/api a déjà vidé le jeton sur un 401 / 403 de session : l'état React suit
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) logout()
+      else console.error("Failed to fetch profile:", error)
     }
   }
 
