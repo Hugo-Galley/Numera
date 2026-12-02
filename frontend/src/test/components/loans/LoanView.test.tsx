@@ -81,14 +81,16 @@ describe("LoanView", () => {
   it("échéancier : la ligne d'une année affiche les sous-totaux du serveur, ses échéances au clic", async () => {
     const { user } = setup()
 
-    const yearRow = (await screen.findByText("2024")).closest("tr") as HTMLElement
+    // Le tableau (bureau) ; la vue mobile en cartes affiche aussi l'année
+    const yearRow = within(await screen.findByRole("table")).getByText("2024").closest("tr") as HTMLElement
     expect(yearRow).toHaveTextContent(/2\s?222,22/)
     expect(yearRow).toHaveTextContent(/1\s?111,11/)
     expect(yearRow).toHaveTextContent(/999,99/)
     expect(yearRow).toHaveTextContent(/188\s?888,88/)
 
     await user.click(yearRow)
-    expect(await screen.findByText(/199\s?173,76/)).toBeInTheDocument()
+    // L'année se déplie dans les deux vues (état partagé)
+    expect((await screen.findAllByText(/199\s?173,76/)).length).toBeGreaterThan(0)
   })
 
   it("affiche une erreur avec « Réessayer » si le crédit ne charge pas", async () => {
@@ -193,12 +195,29 @@ describe("LoanView : clavier", () => {
   it("l'année du tableau d'amortissement se déplie au clavier et annonce son état", async () => {
     const { user } = setup()
 
-    const toggle = await screen.findByRole("button", { name: /^2024/ })
+    // Le tableau (bureau) : la vue mobile a aussi son bouton d'année
+    const toggle = within(await screen.findByRole("table")).getByRole("button", { name: /^2024/ })
     expect(toggle).toHaveAttribute("aria-expanded", "false")
     toggle.focus()
     await user.keyboard("{Enter}")
     expect(toggle).toHaveAttribute("aria-expanded", "true")
     await user.keyboard(" ")
     expect(toggle).toHaveAttribute("aria-expanded", "false")
+  })
+})
+
+describe("LoanView : échéancier mobile", () => {
+  it("sous md, une carte par année (sous-totaux du serveur) qui se déplie en échéances", async () => {
+    const { user } = setup()
+
+    const list = await screen.findByRole("list", { name: "Tableau d'amortissement" })
+    const year = within(list).getByRole("button", { name: /2024/ })
+    expect(year).toHaveAttribute("aria-expanded", "false")
+    // En-tête d'année : sous-totaux du serveur (mensualités, restant dû), aucun calcul côté frontend
+    expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent(/2\s?222,22/)
+    expect(year).toHaveTextContent(/188\s?888,88/)
+    await user.click(year)
+    expect(year).toHaveAttribute("aria-expanded", "true")
+    expect(within(list).getAllByRole("listitem").some((li) => /199\s?587,50/.test(li.textContent ?? ""))).toBe(true)
   })
 })
