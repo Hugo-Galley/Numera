@@ -186,3 +186,9 @@ def baseline_line_value_eur(quantity: float, price_eur: float | None, buy_price_
     if buy_price_avg and buy_price_avg > 0 and rate > 0:
         return round(quantity * buy_price_avg / rate, 2), "cost"
     return 0.0, "none"
+
+
+def weights_pct(values: list[float | None]) -> list[float]:
+    """Part de chaque valeur dans leur total, en % arrondi à 0,01 ; une valeur absente pèse 0."""
+    total = sum(v or 0.0 for v in values)
+    return [round((v or 0.0) / total * 100.0, 2) if total > 0 else 0.0 for v in values]

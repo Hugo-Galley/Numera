@@ -28,7 +28,8 @@
   "total_invested_eur": 5262.0,
   "total_return_eur": 1003.0,
   "total_return_pct": 19.06,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 92.18
  },
  {
   "account_id": 5,
@@ -59,6 +60,7 @@
   "total_invested_eur": 412.84,
   "total_return_eur": 117.72,
   "total_return_pct": 28.51,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 7.82
  }
 ]

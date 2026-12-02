@@ -15,7 +15,7 @@ import type { HoldingsTableCtx } from "./useHoldingsTable"
 /** Tableau des positions (bureau). */
 export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
   const { t } = useTranslation("investments")
-  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost, totalValue } = ctx
+  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost } = ctx
   return (
     <>
       {/* Bureau : tableau */}
@@ -43,7 +43,6 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
         </TableHeader>
         <TableBody>
           {filteredHoldings.map((h) => {
-            const weightPct = totalValue > 0 ? ((h.current_value_eur || 0) / totalValue) * 100 : 0
 
             return (
               <TableRow key={h.id} className="hover:bg-slate-50 transition-colors">
@@ -211,7 +210,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                   </TableCell>
 
                   <TableCell className="text-right font-mono text-xs text-slate-500 font-medium">
-                    {formatRate(weightPct, 1)}
+                    {formatRate(h.weight_pct ?? 0, 1)}
                   </TableCell>
                   </>
                 )}

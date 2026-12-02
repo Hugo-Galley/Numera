@@ -71,8 +71,6 @@ export function useHoldingsState(p: { accountId: HoldingsTableProps["accountId"]
     }
   }
 
-  const totalValue = filteredHoldings.reduce((acc, h) => acc + (h.current_value_eur || 0), 0)
-
   const handleDelete = async (holdingId: number, name: string) => {
     if (!(await confirm(i18n.t("misc.deletePosition", { ns: "investments", name: name })))) return
     try {
@@ -122,5 +120,5 @@ export function useHoldingsState(p: { accountId: HoldingsTableProps["accountId"]
     setPerfFilter("all")
   }
 
-  return { confirm, pointZeroOpen, setPointZeroOpen, costEstimateOpen, setCostEstimateOpen, editingCostId, setEditingCostId, costDraft, setCostDraft, decomposingId, setDecomposingId, search, setSearch, typeFilter, setTypeFilter, perfFilter, setPerfFilter, hideHoldingValues, filteredHoldings, hasActiveFilters, handleDecompose, totalValue, handleDelete, handleTogglePaysDividends, startEditCost, saveCost, resetFilters }
+  return { confirm, pointZeroOpen, setPointZeroOpen, costEstimateOpen, setCostEstimateOpen, editingCostId, setEditingCostId, costDraft, setCostDraft, decomposingId, setDecomposingId, search, setSearch, typeFilter, setTypeFilter, perfFilter, setPerfFilter, hideHoldingValues, filteredHoldings, hasActiveFilters, handleDecompose, handleDelete, handleTogglePaysDividends, startEditCost, saveCost, resetFilters }
 }

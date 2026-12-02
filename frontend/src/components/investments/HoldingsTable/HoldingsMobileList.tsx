@@ -14,13 +14,12 @@ import type { HoldingsTableCtx } from "./useHoldingsTable"
 /** Positions en cartes (mobile). */
 export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
   const { t } = useTranslation("investments")
-  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost, totalValue } = ctx
+  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost } = ctx
   return (
     <>
       {/* Mobile : une carte par position */}
       <ul className="divide-y md:hidden">
         {filteredHoldings.map((h) => {
-          const weightPct = totalValue > 0 ? ((h.current_value_eur || 0) / totalValue) * 100 : 0
           const isEtf = h.is_etf || h.etf_profile_id
           const gainColor = (h.gain_eur ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"
           return (
@@ -71,7 +70,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                     </div>
                     <div>
                       <dt className="text-slate-500">{t("holdingsMobileList.poids")}</dt>
-                      <dd className="font-mono text-sm font-medium tabular-nums">{formatRate(weightPct, 1)}</dd>
+                      <dd className="font-mono text-sm font-medium tabular-nums">{formatRate(h.weight_pct ?? 0, 1)}</dd>
                     </div>
                     <div>
                       <dt className="text-slate-500">{t("holdingsMobileList.coursActuel")}</dt>
