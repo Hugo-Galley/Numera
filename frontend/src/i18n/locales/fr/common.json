@@ -73,5 +73,8 @@
   },
   "pwaExtras": {
     "horsLigneLesDonneesAffichees": "Hors ligne — les données affichées peuvent être obsolètes"
+  },
+  "labels": {
+    "companyLogo": "Logo de l’entreprise"
   }
 }

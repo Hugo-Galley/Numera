@@ -73,5 +73,8 @@
   },
   "pwaExtras": {
     "horsLigneLesDonneesAffichees": "Offline — the displayed data may be out of date"
+  },
+  "labels": {
+    "companyLogo": "Company logo"
   }
 }
