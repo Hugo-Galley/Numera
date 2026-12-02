@@ -336,6 +336,16 @@ def salary_config_for_recurring(db: Session, recurring_id: int) -> SalaryConfig 
     ).first()
 
 
+def salary_configs_by_recurring(db: Session) -> dict[int, SalaryConfig]:
+    """Configuration salaire de chaque récurrence de salaire ou de tickets restaurant (une requête)."""
+    configs: dict[int, SalaryConfig] = {}
+    for config in db.query(SalaryConfig).order_by(SalaryConfig.id):
+        for recurring_id in (config.salary_recurring_id, config.ticket_recurring_id):
+            if recurring_id:
+                configs.setdefault(recurring_id, config)
+    return configs
+
+
 def salary_month(db: Session, config_id: int, label: str) -> SalaryMonth | None:
     return db.query(SalaryMonth).filter(
         SalaryMonth.salary_config_id == config_id, SalaryMonth.month_label == label
