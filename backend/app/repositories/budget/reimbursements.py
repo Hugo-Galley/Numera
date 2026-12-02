@@ -41,16 +41,6 @@ def sortie_expected_total(db: Session, sortie_id: int, exclude_claim_id: int | N
     return total
 
 
-def sortie_received_total(db: Session, sortie_id: int) -> float:
-    total: float = (
-        db.query(func.coalesce(func.sum(ReimbursementAllocation.amount), 0.0))
-        .join(ReimbursementClaim, ReimbursementAllocation.claim_id == ReimbursementClaim.id)
-        .filter(ReimbursementClaim.transaction_id == sortie_id)
-        .scalar()
-    )
-    return total
-
-
 def has_reimbursement(db: Session, tx_id: int) -> bool:
     if db.query(ReimbursementClaim.id).filter(ReimbursementClaim.transaction_id == tx_id).first():
         return True
@@ -129,3 +119,43 @@ def entree_candidates(db: Session, currency: str, earliest: datetime, latest: da
         )
         .all()
     )
+
+
+def transaction(db: Session, tx_id: int) -> Transaction | None:
+    return db.get(Transaction, tx_id)
+
+
+def account(db: Session, account_id: int) -> Account | None:
+    return db.get(Account, account_id)
+
+
+def transactions_by_ids(db: Session, tx_ids: set[int]) -> list[Transaction]:
+    """Transactions par id, en une requête."""
+    return db.query(Transaction).filter(Transaction.id.in_(tx_ids)).all() if tx_ids else []
+
+
+def sortie_received_totals(db: Session, sortie_ids: list[int]) -> dict[int, float]:
+    """Total reçu sur les créances de chaque sortie, en une requête groupée."""
+    if not sortie_ids:
+        return {}
+    rows = (
+        db.query(ReimbursementClaim.transaction_id, func.coalesce(func.sum(ReimbursementAllocation.amount), 0.0))
+        .join(ReimbursementAllocation, ReimbursementAllocation.claim_id == ReimbursementClaim.id)
+        .filter(ReimbursementClaim.transaction_id.in_(sortie_ids))
+        .group_by(ReimbursementClaim.transaction_id)
+        .all()
+    )
+    return {tx_id: float(total) for tx_id, total in rows}
+
+
+def entree_allocated_totals(db: Session, entree_ids: list[int]) -> dict[int, float]:
+    """Total affecté depuis chaque entrée, en une requête groupée."""
+    if not entree_ids:
+        return {}
+    rows = (
+        db.query(ReimbursementAllocation.entree_transaction_id, func.coalesce(func.sum(ReimbursementAllocation.amount), 0.0))
+        .filter(ReimbursementAllocation.entree_transaction_id.in_(entree_ids))
+        .group_by(ReimbursementAllocation.entree_transaction_id)
+        .all()
+    )
+    return {tx_id: float(total) for tx_id, total in rows}

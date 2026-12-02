@@ -24,6 +24,7 @@ from app.models.security_price import SecurityPrice
 from app.models.system_setting import SystemSetting
 from app.models.tag import Tag
 from app.models.transaction import Transaction
+from app.repositories.budget import categories as categories_repo
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.transfers import link_pair
 from app.services.investissement.holdings.rebuild import rebuild_holdings
@@ -115,12 +116,12 @@ class _Builder:
     # Référentiel --------------------------------------------------------------
 
     def build_categories(self) -> None:
-        for category in self.db.query(Category).all():
+        for category in categories_repo.list_all(self.db, include_archived=True):
             if category.name in CATEGORY_DROPPED:
                 self.db.delete(category)
             category.name = CATEGORY_RENAMES.get(category.name, category.name)
         self.db.flush()
-        self.categories = {c.name: c for c in self.db.query(Category).all()}
+        self.categories = {c.name: c for c in categories_repo.list_all(self.db, include_archived=True)}
         for name, ctype, group, limit in EXTRA_CATEGORIES:
             if name not in self.categories:
                 cat = Category(name=name, type=ctype, group=group, monthly_limit=limit)

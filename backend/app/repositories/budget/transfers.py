@@ -103,3 +103,16 @@ def legs_near(db: Session, model: type[Transaction] | type[InvestmentTransaction
         q = q.filter(Transaction.id.notin_(locked_transaction_ids()))
     # `db.query(model)` sur une union de classes perd le type : les lignes sont bien des Transaction ou des InvestmentTransaction.
     return cast("list[Transaction | InvestmentTransaction]", q.all())
+
+
+def transaction(db: Session, tx_id: int) -> Transaction | None:
+    """Transaction par id (carte d'identité de la session d'abord : aucune requête si elle est déjà chargée)."""
+    return db.get(Transaction, tx_id)
+
+
+def investment_transaction(db: Session, tx_id: int) -> InvestmentTransaction | None:
+    return db.get(InvestmentTransaction, tx_id)
+
+
+def account(db: Session, account_id: int) -> Account | None:
+    return db.get(Account, account_id)
