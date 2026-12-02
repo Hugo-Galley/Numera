@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, or_
 from sqlalchemy.orm import Query, Session
 
+from app.core.time import end_of_today
 from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
@@ -121,11 +122,14 @@ def flow_by_type(db: Session, account_id: int, start: datetime, end: datetime) -
 
 def average_expense(db: Session, account_id: int, start: datetime | None, end: datetime | None,
                     search: str | None = None) -> float:
-    """Montant moyen des dépenses du compte (virements exclus) ; `search` : même recherche texte que la liste."""
+    """Montant moyen des dépenses du compte (virements exclus) ; `search` : même recherche texte que la liste ;
+    `end` (saisi par l'utilisateur) est inclus, une dépense future ne compte jamais (règle 12 : borne
+    `end_of_today()` exclusive)."""
     query = db.query(func.coalesce(func.avg(Transaction.amount), 0.0)).filter(
         Transaction.account_id == account_id,
         Transaction.type == "Sortie",
         Transaction.is_transfer == False,
+        Transaction.date < end_of_today(),
     )
     if start is not None:
         query = query.filter(Transaction.date >= start)
