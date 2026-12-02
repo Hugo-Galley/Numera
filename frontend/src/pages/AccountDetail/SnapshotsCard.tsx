@@ -16,7 +16,22 @@ export function SnapshotsCard({ ctx }: { ctx: AccountDetailView }) {
       <Card className="min-w-0 shadow-xs">
         <CardHeader><CardTitle className="text-lg">{t("snapshots.title")}</CardTitle></CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          {/* Mobile : une carte par snapshot, actions en cibles de 40 px */}
+          <ul aria-label={t("snapshots.title")} className="divide-y divide-slate-100 md:hidden">
+            {sortedSnapshots.map((snap) => (
+              <li key={snap.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">{format(new Date(snap.date), "dd/MM/yyyy")}</p>
+                  <p className="whitespace-nowrap font-bold tabular-nums">{formatCurrency(snap.current_value)}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button aria-label={tc("actions.edit")} variant="ghost" size="icon" onClick={() => handleEditSnapshot(snap)} className="h-10 w-10"><Pencil className="h-4 w-4" /></Button>
+                  <Button aria-label={tc("actions.delete")} variant="ghost" size="icon" onClick={() => handleDeleteSnapshot(snap.id)} className="h-10 w-10 text-rose-500"><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <Table>
               <TableHeader>
               <TableRow>

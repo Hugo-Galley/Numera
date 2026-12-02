@@ -348,7 +348,8 @@
     "xirrColumn": "Rendement / réf.",
     "missingPrice": "Cours manquant",
     "subtitleNoDate": "Tes actions (hors ETF) face au même argent placé aux mêmes dates dans la référence.",
-    "titleNoReference": "Stock picking face à un indice"
+    "titleNoReference": "Stock picking face à un indice",
+    "linesList": "Détail par action"
   },
   "drawdown": {
     "title": "Pire baisse",

@@ -348,7 +348,8 @@
     "xirrColumn": "Return / ref.",
     "missingPrice": "Missing price",
     "subtitleNoDate": "Your stocks (ETFs excluded) against the same money invested on the same dates in the reference.",
-    "titleNoReference": "Stock picking vs an index"
+    "titleNoReference": "Stock picking vs an index",
+    "linesList": "Breakdown by stock"
   },
   "drawdown": {
     "title": "Worst drawdown",

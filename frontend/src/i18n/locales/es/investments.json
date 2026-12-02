@@ -348,7 +348,8 @@
     "xirrColumn": "Rentab. / ref.",
     "missingPrice": "Falta cotización",
     "subtitleNoDate": "Tus acciones (sin ETF) frente al mismo dinero invertido en las mismas fechas en la referencia.",
-    "titleNoReference": "Stock picking frente a un índice"
+    "titleNoReference": "Stock picking frente a un índice",
+    "linesList": "Detalle por acción"
   },
   "drawdown": {
     "title": "Peor caída",
