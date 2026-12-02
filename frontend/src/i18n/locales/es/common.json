@@ -47,7 +47,8 @@
     "saving": "Guardando…",
     "none": "Ninguno",
     "date": "Fecha",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "close": "Cerrar"
   },
   "accountTypes": {
     "courant": "Cuenta corriente",

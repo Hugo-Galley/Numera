@@ -47,7 +47,8 @@
     "saving": "Enregistrement…",
     "none": "Aucun",
     "date": "Date",
-    "actions": "Actions"
+    "actions": "Actions",
+    "close": "Fermer"
   },
   "accountTypes": {
     "courant": "Compte courant",

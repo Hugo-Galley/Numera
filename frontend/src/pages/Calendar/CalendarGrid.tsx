@@ -1,16 +1,18 @@
+import { format } from "date-fns"
+import { dateLocale } from "@/i18n/locale"
 import { useTranslation } from "react-i18next"
 import { Card } from "@/components/ui/card"
 import { Clock } from "lucide-react"
 import { cn, formatCurrency } from "@/lib/utils"
-import { format } from "date-fns"
-import { dateLocale } from "@/i18n/locale"
 import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import type { CalendarCtx } from "./useCalendar"
+
+const WEEK = [0, 1, 2, 3, 4, 5, 6]
 
 /** Grille du mois (événements et soldes par jour). */
 export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
   const { t } = useTranslation("recurring")
-  const { calendarDays, getBalanceForDay, getEventsForDay, handleDayClick, isPrivacyMode, month, year } = ctx
+  const { balanceCurrency, calendarDays, getBalanceForDay, getEventsForDay, handleDayClick, isPrivacyMode, month, year } = ctx
   /** Nom accessible d'un jour : sa date et son nombre d'événements (jamais le solde, masqué en mode confidentialité). */
   const dayLabel = (day: number, count: number) => {
     const date = format(new Date(year, month - 1, day), "d MMMM yyyy", { locale: dateLocale() })
@@ -20,9 +22,11 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
     <>
       <Card className="border-slate-200 shadow-xs overflow-hidden">
         <div className="grid grid-cols-7 bg-slate-50 border-b text-center py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(d => (
-            <div key={d}>{d}</div>
-          ))}
+          {WEEK.map((i) => {
+            // 1er janvier 2024 = lundi : les noms courts viennent de la langue de l'interface
+            const name = format(new Date(2024, 0, 1 + i), "EEE", { locale: dateLocale() })
+            return <div key={i}>{name}</div>
+          })}
         </div>
         <div className="grid grid-cols-7 auto-rows-[56px] md:auto-rows-[minmax(100px,1fr)]">
           {calendarDays.map((day, idx) => {
@@ -55,13 +59,13 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
                   </span>
                   {balance !== null && balance !== undefined && !isPrivacyMode && (
                     <span
-                      title={t("index.endOfDayBalance", { amount: formatCurrency(balance, "EUR") })}
+                      title={t("index.endOfDayBalance", { amount: formatCurrency(balance, balanceCurrency) })}
                       className={cn(
                         "hidden md:inline text-[10px] font-medium",
                         balance < 0 ? "text-red-500" : "text-slate-400"
                       )}
                     >
-                      {formatCurrency(balance, "EUR")}
+                      {formatCurrency(balance, balanceCurrency)}
                     </span>
                   )}
                 </div>

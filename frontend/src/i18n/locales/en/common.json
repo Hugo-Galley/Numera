@@ -47,7 +47,8 @@
     "saving": "Saving…",
     "none": "None",
     "date": "Date",
-    "actions": "Actions"
+    "actions": "Actions",
+    "close": "Close"
   },
   "accountTypes": {
     "courant": "Checking Account",

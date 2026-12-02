@@ -2,6 +2,7 @@
 import { screen } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { resetApiCache } from "@/lib/apiCache"
+import { setLanguage } from "@/i18n"
 import type { CalendarData } from "@/pages/Calendar/types"
 import Calendar from "@/pages/Calendar"
 import { makeAccount } from "@/test/support/factories"
@@ -61,5 +62,30 @@ describe("Calendrier : clavier", () => {
     day.focus()
     await user.keyboard("{Enter}")
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+describe("Calendrier : devise du solde", () => {
+  it("un compte en dollars : le solde du jour s'affiche en dollars (le backend ne convertit qu'en vue globale)", async () => {
+    server.use(http.get(apiUrl("/accounts"), () => HttpResponse.json([makeAccount({ id: 1, name: "Compte US", currency: "USD" })])))
+    const { user } = renderWithProviders(<Calendar embedded />, { auth: true })
+
+    await user.click(await screen.findByRole("combobox"))
+    await user.click(await screen.findByRole("option", { name: "Compte US" }))
+    expect(await screen.findByText(/1\s234,00\s\$/)).toBeInTheDocument()
+  })
+})
+
+describe("Calendrier : jours de la semaine", () => {
+  afterEach(() => setLanguage("fr"))
+
+  it("suivent la langue de l'interface", async () => {
+    const { unmount } = renderWithProviders(<Calendar embedded />, { auth: true })
+    expect(await screen.findByText("lun.")).toBeInTheDocument()
+    unmount()
+
+    await setLanguage("en")
+    renderWithProviders(<Calendar embedded />, { auth: true })
+    expect(await screen.findByText("Mon")).toBeInTheDocument()
   })
 })
