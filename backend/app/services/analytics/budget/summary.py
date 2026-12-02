@@ -14,17 +14,15 @@ from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import end_of_today, now_local
 from app.domain.budget import elapsed_days, savings_rate
-from app.domain.currency import convert, sum_eur
+from app.domain.currency import sum_eur
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.repositories.analytics import budget as repo
-from app.repositories.analytics.common import savings_account_ids, savings_events_by_account, ticket_restaurant_account_ids
+from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.repositories.comptes import accounts as accounts_repo
-from app.repositories.comptes import balances
 from app.repositories.comptes.balances import active_accounts
 from app.services.budget.budget_period import period_bounds
 from app.services.comptes.wealth import account_values
-from app.services.investissement.portfolio import positions_values_eur
 
 logger = get_logger(__name__)
 
@@ -71,7 +69,7 @@ async def compute_budget(db: Session, month: int | None = None, year: int | None
             account = accounts_repo.get(db, account_id)
             if not account:
                 raise NotFoundError(tr("errors.account_not_found"))
-            wealth = await _account_wealth(db, account, end, rates, is_current_period)
+            wealth = await _account_wealth(db, account, end, is_current_period)
             flows = _account_flows(db, account, start, end, days)
         else:
             flows = _global_flows(db, start, end, rates, days)
@@ -156,40 +154,21 @@ async def _global_wealth(db: Session, end: datetime, is_current_period: bool) ->
     return wealth
 
 
-async def _account_wealth(db: Session, account: Account, end: datetime, rates: dict[str, Any],
-                          is_current_period: bool) -> _Wealth:
-    """Valeur d'un compte dans sa devise : titres, solde courant ou épargne selon son type."""
-    wealth = _Wealth(investments=await _account_investment_value(db, account, end, rates, is_current_period))
-    for row in repo.latest_balance_rows(db, account.id, end):
-        if row.type == "courant":
-            wealth.checking += row.total
-    # Épargne : valeur tenant compte des relevés, pas seulement des transactions
-    if account.id in savings_account_ids(db):
-        for items in savings_events_by_account(db, [account.id], end).values():
-            if items:
-                wealth.savings += items[-1][2]
+async def _account_wealth(db: Session, account: Account, end: datetime, is_current_period: bool) -> _Wealth:
+    """Valeur d'un compte dans sa devise, par la source unique `account_values` (positions, relevé, solde, ou
+    −capital restant dû d'un crédit), rangée selon son type."""
+    at = None if is_current_period else end
+    value = (await account_values(db, [account], at, use_positions=is_current_period))[account.id].value
+    wealth = _Wealth(solde_actuel=value)
     if account.type in INVESTMENT_ACCOUNT_TYPES:
-        wealth.solde_actuel = wealth.investments
+        wealth.investments = value
     elif account.type == "epargne":
-        wealth.solde_actuel = wealth.savings
+        wealth.savings = value
+    elif account.type == "courant":
+        wealth.checking = value
     else:
-        wealth.solde_actuel = wealth.checking
+        wealth.other = value
     return wealth
-
-
-async def _account_investment_value(db: Session, account: Account, end: datetime, rates: dict[str, float],
-                                    is_current_period: bool) -> float:
-    """Compte titres : positions × cours (période en cours), sinon dernier relevé, sinon dernier solde."""
-    positions_values = await positions_values_eur(db, [account]) if is_current_period else {}
-    if account.type not in INVESTMENT_ACCOUNT_TYPES:
-        return 0.0
-    if account.id in positions_values:
-        return convert(positions_values[account.id], "EUR", account.currency, rates)
-    snapshot = balances.latest_snapshot(db, account.id, before=end)
-    if snapshot:
-        return float(snapshot.current_value)
-    last_tx = balances.latest_transaction(db, account.id, before=end)
-    return float(last_tx.running_balance) if last_tx else 0.0
 
 
 def _response(month: int | None, year: int | None, flows: _Flows, wealth: _Wealth, account_id: int | None) -> dict[str, Any]:

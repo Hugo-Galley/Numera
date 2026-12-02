@@ -34,7 +34,7 @@ grep -rn "def .*<mot-clé>" backend/app/domain backend/app/services backend/app/
 |---|---|
 | Revenu | `repositories/analytics/common.py::income_criterion` |
 | Conversion en EUR (taux courants) | `domain/currency.py` (`to_eur`, `eur_or_none`, `sum_eur`, `convert`) ; datée : `services/comptes/exchange_rates.py::convert_amount` ; jamais `x / rates.get(devise, 1.0)` (garde-fou `test_currency_guard.py`) |
-| Valeur de compte / patrimoine / solde affiché | `services/comptes/wealth.py::account_values` (page Comptes, taxe, diversité, trésorerie, investissements : jamais de repli recopié) |
+| Valeur de compte / patrimoine / solde affiché | `services/comptes/wealth.py::account_values` (page Comptes, budget global et vue d'un compte, taxe, diversité, trésorerie, investissements : jamais de repli recopié ; un `credit` vaut −capital restant dû) |
 | Dernier relevé / dernière transaction d'un compte, comptes actifs | `repositories/comptes/balances.py` (`latest_snapshot`, `latest_transaction`, versions par lot `latest_*_by_account` ; `before` exclusif) |
 | Récurrences actives | `repositories/analytics/common.py::active_recurrings` |
 | Soldes courants | `services/budget/balances.py::recalculate_running_balances` |

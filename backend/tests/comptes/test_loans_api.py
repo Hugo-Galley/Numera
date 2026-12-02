@@ -150,3 +150,10 @@ def test_no_debt_before_disbursement(client, db_session):
     assert before[account.id].value_eur == 0
     disbursed = asyncio.run(account_values(db_session, [account], datetime(2026, 5, 10)))
     assert disbursed[account.id].value_eur == pytest.approx(-200_000)
+
+
+def test_budget_of_a_credit_account_is_negative_remaining(client):
+    """Vue budget d'un compte `credit` : même valeur que la page Comptes (source unique `account_values`), pas 0."""
+    loan = _create(client)
+    budget = client.get(f"/analytics/budget?account_id={loan['account_id']}").json()
+    assert budget["solde_actuel"] == pytest.approx(-loan["remaining_principal"], abs=0.01)
