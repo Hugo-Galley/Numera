@@ -11,6 +11,7 @@ from typing import Any, NamedTuple
 from sqlalchemy.orm import Session
 
 from app.core.errors import InternalError
+from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import now_local
 from app.domain.audit import SEVERITY_ORDER
@@ -69,12 +70,13 @@ async def compute_action_center(db: Session) -> ActionCenterResponse:
             try:
                 found = rule.detect(ctx)
                 actions.extend(await found if inspect.isawaitable(found) else found)
-            except Exception as exc:  # une règle d'audit ne doit jamais casser le Centre d'Actions
-                logger.warning(f"Règle d'audit « {rule.name} » ignorée : {exc}")
+            except Exception:  # une règle d'audit ne doit jamais casser le Centre d'Actions
+                logger.exception("Règle d'audit « %s » ignorée", rule.name)
+                db.rollback()  # une requête en échec laisserait la session inutilisable pour les règles suivantes
         return _summary(db, ctx.now, actions)
     except Exception as e:
-        logger.error(f"Error in get_action_center: {e}", exc_info=True)
-        raise InternalError(str(e)) from e
+        logger.exception("Centre d'Actions en échec")
+        raise InternalError(tr("errors.internal")) from e  # jamais le texte brut de l'exception au client
 
 
 def _summary(db: Session, now: datetime, actions: list[ActionItem]) -> ActionCenterResponse:
