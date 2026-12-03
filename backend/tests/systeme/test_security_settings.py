@@ -163,6 +163,8 @@ def test_backup_script_writes_status(tmp_path):
     import sys
     from pathlib import Path
 
+    from cryptography.fernet import Fernet
+
     db_file = tmp_path / "budget.db"
     sqlite3.connect(db_file).execute("CREATE TABLE t (x INTEGER)").connection.commit()
     backups = tmp_path / "backups"
@@ -171,7 +173,8 @@ def test_backup_script_writes_status(tmp_path):
         **os.environ,
         "DB_PATH": str(db_file),
         "BACKUP_DIR": str(backups),
-        "BACKUP_KEY": "",
+        # Hors tests, une sauvegarde exige une clé (sans elle : refus, cf. test_backup_hardening.py)
+        "BACKUP_KEY": Fernet.generate_key().decode(),
         "APP_ENV": "dev",
         "GITHUB_BACKUP_REPO": "",
         "BACKUP_TRIGGER": "manual",

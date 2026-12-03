@@ -27,6 +27,7 @@ interface McpToken {
   token_prefix: string
   created_at: string
   last_used_at: string | null
+  expires_at?: string | null
 }
 
 interface McpTokenCreated extends McpToken {
@@ -34,6 +35,10 @@ interface McpTokenCreated extends McpToken {
 }
 
 type McpClient = "claude-code" | "claude-desktop"
+
+// Durées proposées à la création (jours) ; « never » : sans échéance, à choisir explicitement
+const LIFETIMES = ["30", "90", "365", "never"] as const
+type Lifetime = (typeof LIFETIMES)[number]
 
 const CLIENTS: { id: McpClient; label: string }[] = [
   { id: "claude-code", label: "Claude Code" },
@@ -44,6 +49,12 @@ const formatDateTime = (value: string | null) =>
   value
     ? new Date(`${value}Z`).toLocaleString(appLocale(), { dateStyle: "short", timeStyle: "short" })
     : i18n.t("misc.neverCap", { ns: "settings" })
+
+function expiryLabel(expiresAt: string | null | undefined): string {
+  if (!expiresAt) return i18n.t("misc.tokenNoExpiry", { ns: "settings" })
+  if (new Date(`${expiresAt}Z`).getTime() <= Date.now()) return i18n.t("misc.tokenExpired", { ns: "settings" })
+  return i18n.t("misc.tokenExpiresOn", { ns: "settings", date: formatDateTime(expiresAt) })
+}
 
 function CopyBlock({ value, label }: { value: string; label: string }) {
   const { t } = useTranslation("settings")
@@ -74,6 +85,7 @@ export function McpAccessCard() {
   const [tokens, setTokens] = useState<McpToken[] | null>(null)
   const [name, setName] = useState("Claude Code")
   const [password, setPassword] = useState("")
+  const [lifetime, setLifetime] = useState<Lifetime>("90")
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState<McpTokenCreated | null>(null)
   const [toRevoke, setToRevoke] = useState<McpToken | null>(null)
@@ -115,7 +127,11 @@ export function McpAccessCard() {
     if (!name.trim() || !password) return
     setCreating(true)
     try {
-      const token = await postAdminMcpTokens<McpTokenCreated>({ name: name.trim(), current_password: password })
+      const token = await postAdminMcpTokens<McpTokenCreated>({
+        name: name.trim(),
+        current_password: password,
+        expires_in_days: lifetime === "never" ? null : Number(lifetime),
+      })
       setCreated(token)
       setPassword("")
       setClient(name.toLowerCase().includes("desktop") ? "claude-desktop" : "claude-code")
@@ -206,6 +222,18 @@ export function McpAccessCard() {
             placeholder={t("mcpAccessCard.motDePasseActuelRequis")}
             aria-label={t("mcpAccessCard.motDePasseActuel")}
           />
+          <select
+            value={lifetime}
+            onChange={(e) => setLifetime(e.target.value as Lifetime)}
+            className="h-11 w-full rounded-md border border-slate-200 bg-white px-2 text-base sm:h-10 sm:text-sm"
+            aria-label={t("misc.tokenLifetime")}
+          >
+            {LIFETIMES.map((value) => (
+              <option key={value} value={value}>
+                {value === "never" ? t("misc.tokenLifetimeNever") : t("misc.tokenLifetimeDays", { count: Number(value) })}
+              </option>
+            ))}
+          </select>
         </form>
 
         {created && (
@@ -277,6 +305,7 @@ export function McpAccessCard() {
                     <p className="text-xs text-slate-500">
                       <code>{token.token_prefix}…</code> · {t("misc.createdOn", { date: formatDateTime(token.created_at) })}
                       <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{t("misc.lastUsed", { date: formatDateTime(token.last_used_at) })}</span>
+                      <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{expiryLabel(token.expires_at)}</span>
                     </p>
                   </div>
                   <Button

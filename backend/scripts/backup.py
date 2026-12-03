@@ -71,8 +71,10 @@ def _now_iso() -> str:
 
 def create_backup() -> str:
     """Crée un backup et renvoie son chemin ; lève une exception en cas d'échec."""
-    if APP_ENV == "prod" and BACKUP_KEY in INSECURE_BACKUP_KEYS:
-        raise RuntimeError("BACKUP_KEY must be configured in production")
+    # Une sauvegarde en clair finit souvent hors de la machine (disque externe, GitHub) : refusée
+    # partout sauf dans les tests
+    if APP_ENV != "test" and (BACKUP_KEY or "") in INSECURE_BACKUP_KEYS:
+        raise RuntimeError("BACKUP_KEY must be configured (unencrypted backups are only allowed in tests)")
     if not os.path.exists(DB_PATH):
         raise FileNotFoundError(f"Database not found at {DB_PATH}")
 
@@ -128,7 +130,8 @@ def cleanup_old_backups() -> None:
 
 if __name__ == "__main__":
     logging.info("Starting backup process...")
-    write_status(last_attempt_at=_now_iso(), last_trigger=TRIGGER)
+    write_status(last_attempt_at=_now_iso(), last_trigger=TRIGGER,
+                 github_configured=bool(os.getenv("GITHUB_BACKUP_REPO", "").strip()))
     try:
         final_path = create_backup()
     except Exception as exc:

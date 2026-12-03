@@ -448,3 +448,28 @@ def test_single_zero_point_migration_keeps_the_latest_and_enforces_it(tmp_path):
         raised = True
     engine.dispose()
     assert raised, "un second point zéro pour le même compte doit être refusé"
+
+
+def test_secret_settings_migration_encrypts_plain_values(tmp_path):
+    from app.core.secret_box import ENCRYPTED_PREFIX, decrypt_secret
+
+    url = f"sqlite:///{tmp_path / 'secrets.db'}"
+    assert _alembic(url, "upgrade", "a3f8c1d6e9b2").returncode == 0
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for key, value in (("totp_secret", "JBSWY3DPEHPK3PXP"), ("notify.ntfy.token", "tk_ntfy"),
+                           ("notify.telegram.bot_token", ""), ("admin_username", "admin")):
+            conn.execute(text("INSERT INTO system_settings (key, value) VALUES (:k, :v)"), {"k": key, "v": value})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        values = dict(conn.execute(text("SELECT key, value FROM system_settings")).fetchall())
+    engine.dispose()
+    assert values["totp_secret"].startswith(ENCRYPTED_PREFIX)
+    assert decrypt_secret(values["totp_secret"]) == "JBSWY3DPEHPK3PXP"
+    assert decrypt_secret(values["notify.ntfy.token"]) == "tk_ntfy"
+    assert values["notify.telegram.bot_token"] == ""
+    assert values["admin_username"] == "admin"

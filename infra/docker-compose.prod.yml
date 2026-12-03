@@ -14,11 +14,9 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8082}
       - DB_PATH=/app/data/suivi_budget.db
       - BACKUP_DIR=/app/backups
-      - BACKUP_KEY=${BACKUP_KEY}
-      - GITHUB_BACKUP_REPO=${GITHUB_BACKUP_REPO:-}
-      - GITHUB_BACKUP_TOKEN=${GITHUB_BACKUP_TOKEN:-}
-      - RETENTION_DAYS=${RETENTION_DAYS:-7}
-      - GITHUB_BACKUP_KEEP_DAYS=${GITHUB_BACKUP_KEEP_DAYS:-30}
+      # Sauvegarde manuelle demandée au conteneur backup (fichier de signal dans BACKUP_DIR/requests) :
+      # BACKUP_KEY et GITHUB_BACKUP_TOKEN ne sont que dans ce conteneur
+      - BACKUP_TRIGGER_MODE=signal
     volumes:
       - ../backend/data:/app/data
       - ../backups:/app/backups

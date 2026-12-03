@@ -38,5 +38,7 @@ export GITHUB_BACKUP_REPO= GITHUB_BACKUP_TOKEN=
 export HTTPS_PROXY=http://127.0.0.1:8103
 export HTTP_PROXY=
 export NO_PROXY=127.0.0.1,localhost
+# Le faux serveur ntfy est local : seule adresse interne autorisée (garde SSRF, NTFY_ALLOWED_HOSTS)
+export NTFY_ALLOWED_HOSTS=127.0.0.1
 
 exec "$PY" -m uvicorn app.main:app --port 8102

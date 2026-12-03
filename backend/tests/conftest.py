@@ -19,7 +19,7 @@ settings.ADMIN_PASSWORD_HASH = security.get_password_hash("admin")
 
 from app import models  # noqa: F401
 from app.controllers.deps import get_current_user
-from app.core.login_rate_limit import login_rate_limiter, totp_rate_limiter
+from app.core.login_rate_limit import global_failure_limiter, login_rate_limiter, totp_rate_limiter
 from app.db.base import Base
 from app.db.session import enable_sqlite_foreign_keys
 from app.db.session import get_db as get_db_session
@@ -36,6 +36,13 @@ def block_network(monkeypatch):
     """Un appel externe non remplacé échoue au lieu de dépendre de la connexion (httpx.MockTransport reste permis)."""
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _network_forbidden)
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _network_forbidden)
+    # Pas de vraie résolution DNS pour le contrôle SSRF de ntfy : adresse publique de documentation
+    from app.integrations import notifications
+
+    async def _public_resolution(host: str) -> list[str]:
+        return ["93.184.216.34"]
+
+    monkeypatch.setattr(notifications, "resolve_host", _public_resolution)
 
 
 @pytest.fixture(autouse=True)
@@ -119,6 +126,7 @@ def fresh_db(db_session):
 def client(db_session: Session) -> Generator[TestClient, None, None]:
     login_rate_limiter.clear()
     totp_rate_limiter.clear()
+    global_failure_limiter.clear()
     def override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
@@ -145,6 +153,7 @@ def fresh_external_state():
 
     def clear():
         reset_all()
+        global_failure_limiter.clear()  # plafond global : partagé par tout le processus (worker xdist)
         etf_composition._REFERENCE_FAILURES.clear()
         currency.reset_state()
         quotes._QUOTES_CACHE.clear()

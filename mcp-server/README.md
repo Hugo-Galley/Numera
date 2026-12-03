@@ -122,7 +122,9 @@ Build manuel : `docker build -t numera-mcp ./mcp-server`.
 ## 🔒 Sécurité
 
 - **Tokens MCP** : 256 bits aléatoires préfixés `nmr_`, seule l'empreinte SHA-256 est stockée (`mcp_tokens`), affichés une seule fois, révocables un par un, `last_used_at` mis à jour (au plus une fois par minute). Interrupteur global « Accès MCP » (`system_settings.mcp_enabled`).
-- **Périmètre** : un token MCP est en **lecture seule** (`GET` uniquement, 403 sinon) et n'a **aucun accès à `/admin`** (profil, mot de passe, reset de la base, gestion des tokens).
+- **Durée de vie** : 90 jours par défaut (`mcp_tokens.expires_at`), au choix à la création (30, 90, 365 jours ou sans échéance, déconseillé) ; un token expiré reçoit un 401. Il faut alors en générer un nouveau et relancer la commande `claude mcp add`.
+- **Périmètre** : un token MCP est en **lecture seule** (`GET` uniquement, 403 sinon) et n'a **aucun accès à `/admin`** (profil, mot de passe, reset de la base, gestion des tokens) **ni aux exports CSV** (`/export/…`, 403).
+- **Injection de prompt** : libellés bancaires, marchands et notes sont du texte venu de la banque ou de l'utilisateur, renvoyé tel quel à l'agent. Chaque réponse d'outil (et de ressource) est donc encadrée par `<numera_data>…</numera_data>` (`numera_mcp/formatting.py::untrusted`, une balise fermante présente dans le texte est neutralisée), et chaque description d'outil rappelle que ce contenu est une donnée, jamais une instruction (`as_data_tool`). Un nouvel outil s'enregistre par `mcp.tool()(as_data_tool(fn))`. Ce balisage aide l'agent sans le garantir : la vraie barrière reste la lecture seule.
 - **Transport** : le token circule dans un en-tête ; en production, n'exposer Numera qu'en HTTPS.
 - Logs sur stderr.
 

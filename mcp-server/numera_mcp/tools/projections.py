@@ -3,7 +3,7 @@
 from typing import Any
 
 from numera_mcp.api_client import api, handle_response
-from numera_mcp.formatting import serialize
+from numera_mcp.formatting import as_data_tool, serialize
 
 
 def get_kpi_history(months: int = 6) -> str:
@@ -169,4 +169,4 @@ TOOLS = [
 
 def register(mcp) -> None:
     for tool in TOOLS:
-        mcp.tool()(tool)
+        mcp.tool()(as_data_tool(tool))

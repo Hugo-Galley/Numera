@@ -49,3 +49,9 @@ Créer `services/audit/rules/<nom>.py` avec `detect(ctx)`, l'ajouter à `RULES` 
 - Logger/retourner `SECRET_KEY`, hash de mot de passe, JWT.
 - Appels réseau sortants autres que ceux listés dans `ARCHITECTURE.md` (Frankfurter, Yahoo Finance, et à la demande de l'utilisateur : ntfy / Telegram, favicon Google, sauvegarde GitHub) ; toute nouvelle dépendance externe doit être discutée (principe local-first).
 - Modifier la base `*.db` directement ou la committer.
+
+## Stocker un secret ou appeler une URL choisie par l'utilisateur
+
+- Secret dans `system_settings` (jeton d'API, secret TOTP) : `set_secret_setting` / `get_secret_setting` (`db/system_settings.py`), chiffré au repos par `core/secret_box.py` (clé dérivée de `SECRET_KEY`). Si des valeurs existent déjà en clair, ajouter leur clé à une migration de données sur le modèle de `b7e2d4f9a1c3`. Test : la valeur brute en base commence par `enc:v1:`.
+- URL appelée par le backend et saisie par l'utilisateur : validateur Pydantic `core/url_safety.py::is_static_destination_allowed` + contrôle à l'envoi après résolution DNS (`integrations/notifications.py::ensure_public_destination`). En test, `conftest.py` remplace la résolution DNS (`resolve_host`) par une adresse publique.
+- Nouveau mode de connexion : `ensure_global_allowed` avant, `record_global_failure` à chaque échec (`services/systeme/login_guard.py`).

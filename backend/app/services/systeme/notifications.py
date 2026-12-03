@@ -25,7 +25,7 @@ from app.core.errors import ExternalServiceError, InvalidOperationError
 from app.core.i18n import DEFAULT_LANGUAGE, LANGUAGES, format_money, get_language, set_language, tr
 from app.core.logging import get_logger
 from app.core.time import now_local
-from app.db.system_settings import get_setting, set_setting
+from app.db.system_settings import get_secret_setting, get_setting, set_secret_setting, set_setting
 from app.integrations.notifications import DEFAULT_NTFY_SERVER, Channel, NtfyChannel, TelegramChannel, send_all
 from app.models.notification_log import NotificationLog
 from app.repositories.systeme import notifications as notifications_repo
@@ -86,7 +86,7 @@ def load_settings(db: Session) -> NotificationSettings:
     defaults = NotificationSettings()
     values: dict[str, Any] = {}
     for field, key in KEYS.items():
-        raw = get_setting(db, key)
+        raw = get_secret_setting(db, key) if field in SECRET_FIELDS else get_setting(db, key)
         if raw is None or raw == "":
             values[field] = getattr(defaults, field)
         elif field in BOOL_FIELDS:
@@ -113,7 +113,7 @@ def save_settings(db: Session, update: dict[str, Any]) -> NotificationSettings:
         if field in SECRET_FIELDS and value == mask_secret(getattr(current, field)) and value:
             continue
         stored = ("1" if value else "0") if field in BOOL_FIELDS else str(value).strip()
-        set_setting(db, KEYS[field], stored)
+        (set_secret_setting if field in SECRET_FIELDS else set_setting)(db, KEYS[field], stored)
     db.commit()
     return load_settings(db)
 

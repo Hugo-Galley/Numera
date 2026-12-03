@@ -3,6 +3,7 @@
 from typing import Any
 
 from numera_mcp.api_client import api, handle_response
+from numera_mcp.formatting import as_data_tool
 
 
 def _format_market(data: dict) -> list[str]:
@@ -154,4 +155,4 @@ TOOLS = [
 
 def register(mcp) -> None:
     for tool in TOOLS:
-        mcp.tool()(tool)
+        mcp.tool()(as_data_tool(tool))

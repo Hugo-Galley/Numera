@@ -24,6 +24,8 @@ class McpTokenCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     # Obligatoire : un token MCP donne un accès durable en lecture à toutes les données
     current_password: str | None = None
+    # Durée de vie en jours (90 par défaut) ; null : sans échéance, à choisir explicitement
+    expires_in_days: int | None = Field(default=90, ge=1, le=3650)
 
 
 class McpTokenRead(BaseModel):
@@ -34,6 +36,7 @@ class McpTokenRead(BaseModel):
     token_prefix: str
     created_at: datetime
     last_used_at: datetime | None = None
+    expires_at: datetime | None = None
 
 
 class McpTokenCreated(McpTokenRead):

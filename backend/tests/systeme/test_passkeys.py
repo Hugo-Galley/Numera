@@ -167,3 +167,19 @@ def test_register_and_delete_require_totp_code_when_enabled(client):
     assert client.request(
         "DELETE", f"/auth/passkey/{credential_id}", json={"current_password": "admin", "code": recovery[2]}
     ).status_code == 200
+
+
+def test_login_challenge_cannot_be_replayed(client):
+    """Un challenge signé ne sert qu'une fois, même encore valide (300 s)."""
+    authenticator = SoftAuthenticator()
+    assert _register(client, authenticator).status_code == 200
+    headers = {"Origin": ORIGIN}
+    opts = client.post("/auth/passkey/login/options", headers=headers).json()
+    body = {"state": opts["state"], "credential": authenticator.assertion(opts["options"])}
+    assert client.post("/auth/passkey/login/verify", headers=headers, json=body).status_code == 200
+    replay = client.post(
+        "/auth/passkey/login/verify",
+        headers=headers,
+        json={"state": opts["state"], "credential": authenticator.assertion(opts["options"])},
+    )
+    assert replay.status_code == 400

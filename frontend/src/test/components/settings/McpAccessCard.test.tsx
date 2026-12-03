@@ -38,6 +38,24 @@ function setup(tokens: object[] = [existing]) {
 }
 
 describe("McpAccessCard : tokens", () => {
+  it("envoie la durée de vie choisie et affiche l'échéance de chaque token", async () => {
+    const { user, writes } = setup([
+      { ...existing, expires_at: "2027-01-15T08:00:00" },
+      { ...existing, id: 4, name: "Ancien", expires_at: "2020-01-01T00:00:00" },
+      { ...existing, id: 5, name: "Permanent", expires_at: null },
+    ])
+    await screen.findByText("Claude Code", { selector: "p" })
+    expect(screen.getByText(/expire le/)).toBeInTheDocument()
+    expect(screen.getByText(/expiré/)).toBeInTheDocument()
+    expect(screen.getByText(/sans échéance/)).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText("Durée de validité"), "never")
+    await user.type(screen.getByLabelText("Mot de passe actuel"), "admin")
+    await user.click(screen.getByRole("button", { name: /Générer un token/ }))
+    await waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0].body).toEqual({ name: "Claude Code", current_password: "admin", expires_in_days: null })
+  })
+
   it("exige le mot de passe actuel, affiche le token une seule fois et recharge la liste", async () => {
     const { user, writes, listLoads } = setup()
     await screen.findByText("Claude Code", { selector: "p" })
@@ -51,7 +69,7 @@ describe("McpAccessCard : tokens", () => {
     await user.click(generate)
 
     expect(await screen.findByText("Copie-le maintenant : ce token ne sera plus affiché.")).toBeInTheDocument()
-    expect(writes).toEqual([{ method: "POST", path: "/admin/mcp-tokens", body: { name: "Claude Desktop — MacBook", current_password: "admin" } }])
+    expect(writes).toEqual([{ method: "POST", path: "/admin/mcp-tokens", body: { name: "Claude Desktop — MacBook", current_password: "admin", expires_in_days: 90 } }])
     // Nom contenant « desktop » : la configuration Claude Desktop est proposée d'emblée
     expect(screen.getByText(/"NUMERA_AUTH": "Bearer nmr_zz99-secret-value"/)).toBeInTheDocument()
     expect(screen.getByLabelText("Mot de passe actuel")).toHaveValue("")

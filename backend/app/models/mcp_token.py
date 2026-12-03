@@ -18,3 +18,5 @@ class McpToken(Base):
     token_prefix: Mapped[str] = mapped_column(String(16), nullable=False)  # affichage : « nmr_ab12… »
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Au-delà, le jeton est refusé (401) ; NULL : sans échéance, seulement si demandé à la création
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

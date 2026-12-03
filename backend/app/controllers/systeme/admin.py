@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -48,7 +48,7 @@ def update_admin_profile(
 
 
 @router.get("/login-events", response_model=list[LoginEventRead])
-def list_login_events(limit: int = 50, db: Session = Depends(get_db)) -> "list[LoginEvent]":
+def list_login_events(limit: int = Query(default=50, ge=1, le=500), db: Session = Depends(get_db)) -> "list[LoginEvent]":
     """Dernières tentatives de connexion, réussies ou non (les plus récentes d'abord)."""
     return service.list_login_events(db, limit)
 

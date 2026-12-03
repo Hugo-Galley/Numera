@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.i18n import tr
+from app.core.url_safety import is_static_destination_allowed
 
 Severity = Literal["low", "medium", "high"]
 
@@ -45,6 +46,14 @@ class NotificationSettingsUpdate(BaseModel):
     def _http_url(cls, value: str | None) -> str | None:
         if value and not value.strip().lower().startswith(("http://", "https://")):
             raise ValueError(tr("validation.url_scheme"))
+        return value
+
+    @field_validator("ntfy_server")
+    @classmethod
+    def _public_destination(cls, value: str | None) -> str | None:
+        """Le backend envoie des requêtes à ce serveur : jamais vers le réseau interne (SSRF)."""
+        if value and not is_static_destination_allowed(value):
+            raise ValueError(tr("validation.url_not_public"))
         return value
 
 

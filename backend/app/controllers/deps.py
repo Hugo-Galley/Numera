@@ -19,6 +19,9 @@ optional_oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 # `get_db` vient de `db.session` (non copié) : une seule dépendance, donc une session par requête.
 
 MCP_ALLOWED_METHODS = {"GET", "HEAD"}
+# Préfixes refusés aux tokens MCP même en lecture : un export CSV complet n'a rien à faire dans le
+# contexte d'un agent (et l'interface est seule à s'en servir).
+MCP_FORBIDDEN_PREFIXES = ("/export/",)
 
 
 def get_current_user(
@@ -41,6 +44,8 @@ def get_current_user(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=tr("auth.mcp_read_only"),
             )
+        if request.url.path.startswith(MCP_FORBIDDEN_PREFIXES):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=tr("auth.web_only"))
         return current_admin
 
     try:

@@ -101,7 +101,7 @@ export function SankeyList({ data, currency = "EUR", onCategoryClick }: SankeyLi
                     <button
                       type="button"
                       className="block min-h-11 w-full rounded-lg px-1 py-1.5 text-left active:bg-slate-50"
-                      onClick={() => onCategoryClick?.(row.categoryId as number, row.name)}
+                      onClick={() => { if (row.categoryId != null) onCategoryClick?.(row.categoryId, row.name) }}
                     >
                       {content}
                     </button>

@@ -17,7 +17,7 @@ def mcp_access_enabled(db: Session) -> bool:
 
 
 def authenticate_mcp_token(db: Session, token: str) -> bool:
-    """Vrai si le token correspond à un token actif et que l'accès MCP est activé."""
+    """Vrai si le token correspond à un token actif, non expiré, et que l'accès MCP est activé."""
     if not is_mcp_token(token) or not mcp_access_enabled(db):
         return False
     token_hash = hash_token(token)
@@ -25,6 +25,8 @@ def authenticate_mcp_token(db: Session, token: str) -> bool:
     if record is None or not hmac.compare_digest(record.token_hash, token_hash):
         return False
     now = utcnow_naive()
+    if record.expires_at is not None and now >= record.expires_at:
+        return False
     if record.last_used_at is None or now - record.last_used_at > LAST_USED_RESOLUTION:
         record.last_used_at = now
         db.commit()

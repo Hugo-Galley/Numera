@@ -6444,6 +6444,11 @@ export interface components {
         McpTokenCreate: {
             /** Current Password */
             current_password?: string | null;
+            /**
+             * Expires In Days
+             * @default 90
+             */
+            expires_in_days?: number | null;
             /** Name */
             name: string;
         };
@@ -6454,6 +6459,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Expires At */
+            expires_at?: string | null;
             /** Id */
             id: number;
             /** Last Used At */
@@ -6472,6 +6479,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Expires At */
+            expires_at?: string | null;
             /** Id */
             id: number;
             /** Last Used At */

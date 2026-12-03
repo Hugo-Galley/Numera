@@ -2,7 +2,7 @@
 
 
 from numera_mcp.api_client import api, handle_response
-from numera_mcp.formatting import serialize
+from numera_mcp.formatting import serialize, untrusted
 
 
 def resource_accounts() -> str:
@@ -11,7 +11,7 @@ def resource_accounts() -> str:
     error = handle_response(resp, "comptes")
     if error:
         return error
-    return serialize(resp.json())
+    return untrusted(serialize(resp.json()))
 
 
 def resource_categories() -> str:
@@ -20,7 +20,7 @@ def resource_categories() -> str:
     error = handle_response(resp)
     if error:
         return error
-    return serialize(resp.json())
+    return untrusted(serialize(resp.json()))
 
 
 def resource_tags() -> str:
@@ -29,7 +29,7 @@ def resource_tags() -> str:
     error = handle_response(resp)
     if error:
         return error
-    return serialize(resp.json())
+    return untrusted(serialize(resp.json()))
 
 
 def resource_recurring() -> str:
@@ -38,7 +38,7 @@ def resource_recurring() -> str:
     error = handle_response(resp)
     if error:
         return error
-    return serialize(resp.json())
+    return untrusted(serialize(resp.json()))
 
 
 RESOURCES = {

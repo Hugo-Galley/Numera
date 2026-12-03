@@ -8,7 +8,7 @@ import pytest
 
 import app.integrations.notifications as channels
 import app.services.systeme.notifications as notif
-from app.db.system_settings import get_setting, set_setting
+from app.db.system_settings import get_secret_setting, get_setting, set_setting
 from app.models.notification_log import NotificationLog
 from app.schemas.insight import ActionItem
 from tests.clock import FROZEN_NOW
@@ -214,7 +214,7 @@ def test_settings_masks_tokens(client, db_session):
     assert data["weekly_digest"] is True
 
     client.put("/notifications/settings", json={"ntfy_token": "••••abcd", "ntfy_topic": "autre", "current_password": "admin"})
-    assert get_setting(db_session, "notify.ntfy.token") == "tk_secret_abcd"
+    assert get_secret_setting(db_session, "notify.ntfy.token") == "tk_secret_abcd"  # chiffré au repos
     assert get_setting(db_session, "notify.ntfy.topic") == "autre"
 
     client.put("/notifications/settings", json={"ntfy_token": "", "current_password": "admin"})

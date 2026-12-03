@@ -32,9 +32,9 @@ def test_setup_twice_conflicts(db_session):
 
 def _current_code(db):
     from app.core import totp as core_totp
-    from app.db.system_settings import get_setting
+    from app.db.system_settings import get_secret_setting
 
-    return core_totp.code_for(get_setting(db, totp.PENDING_KEY_SETTING))
+    return core_totp.code_for(get_secret_setting(db, totp.PENDING_KEY_SETTING))
 
 
 def test_login_with_bad_password_is_401_with_www_authenticate(db_session):

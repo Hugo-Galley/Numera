@@ -16,7 +16,7 @@ COMPOSE_IMAGE = re.compile(r"^\s*image:\s*['\"]?([^'\"\s#]+)", re.MULTILINE)
 PINNED_IMAGE = re.compile(r"@sha256:[0-9a-f]{64}$")
 # Images publiées par la release (infra/docker-compose.images.yml) : le digest n'existe pas avant le tag,
 # la version est choisie par l'utilisateur via NUMERA_VERSION.
-OWN_RELEASE_IMAGE = re.compile(r"^ghcr\.io/hugo-galley/numera-[a-z]+:\$\{NUMERA_VERSION(:-latest)?\}$")
+OWN_RELEASE_IMAGE = re.compile(r"^ghcr\.io/hugo-galley/numera-[a-z]+:\$\{NUMERA_VERSION(:\?[^}]*)?\}$")
 
 
 def _tracked(*patterns: str) -> list[Path]:
@@ -44,8 +44,9 @@ def test_detects_floating_action_and_image():
     assert floating_images("FROM python:3.12-slim") == ["python:3.12-slim"]
     assert floating_images(f"FROM python:3.12-slim@sha256:{'b' * 64}") == []
     assert floating_images("FROM build-stage", {"build-stage"}) == []
-    assert floating_images("    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:-latest}") == []
-    assert floating_images("    image: ghcr.io/autre/numera-backend:${NUMERA_VERSION:-latest}") != []
+    assert floating_images("    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:?required}") == []
+    assert floating_images("    image: ghcr.io/hugo-galley/numera-backend:${NUMERA_VERSION:-latest}") != []
+    assert floating_images("    image: ghcr.io/autre/numera-backend:${NUMERA_VERSION:?required}") != []
 
 
 def test_github_actions_are_pinned_by_sha():

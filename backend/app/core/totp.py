@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.time import utcnow_aware
-from app.db.system_settings import get_setting, set_setting
+from app.db.system_settings import get_secret_setting, get_setting, set_setting
 
 logger = get_logger(__name__)
 
@@ -97,7 +97,7 @@ def normalize_recovery_code(code: str) -> str:
 
 
 def is_enabled(db: Session) -> bool:
-    return bool(get_setting(db, SECRET_KEY_SETTING))
+    return bool(get_secret_setting(db, SECRET_KEY_SETTING))
 
 
 def create_mfa_token(username: str) -> str:
@@ -119,7 +119,7 @@ def recovery_hashes(db: Session) -> list[str]:
 
 def check_second_factor(db: Session, code: str) -> bool:
     """Code TOTP (jamais deux fois le même) ou code de secours (consommé)."""
-    secret = get_setting(db, SECRET_KEY_SETTING)
+    secret = get_secret_setting(db, SECRET_KEY_SETTING)
     if not secret:
         return False
     step = verify(secret, code, int(get_setting(db, LAST_STEP_SETTING, "-1") or -1))

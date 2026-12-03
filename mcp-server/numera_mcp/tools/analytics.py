@@ -5,7 +5,7 @@ from typing import Any
 
 from numera_mcp.api_client import api, handle_response
 from numera_mcp.budget_period import current_budget_month
-from numera_mcp.formatting import serialize
+from numera_mcp.formatting import as_data_tool, serialize
 
 
 def get_budget_summary(month: int | None = None, year: int | None = None, account_id: int | None = None) -> str:
@@ -314,4 +314,4 @@ TOOLS = [
 
 def register(mcp) -> None:
     for tool in TOOLS:
-        mcp.tool()(tool)
+        mcp.tool()(as_data_tool(tool))
