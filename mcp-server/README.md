@@ -157,6 +157,7 @@ mcp-server/
 │       ├── budget.py, budget_revue.py        # transactions, catégories, marchands, revue de mois…
 │       ├── comptes.py                        # comptes, prêts, événements financiers
 │       ├── investissement.py, etf.py         # portefeuille, positions, dividendes, ETF
+│       ├── diversite.py                      # scanner de diversification
 │       └── analytics.py, projections.py      # budget, KPI, projections, flux, patrimoine
 ├── tests/                 # surface MCP figée (snapshot), auth, lecture seule, transport HTTP
 ├── ruff.toml
