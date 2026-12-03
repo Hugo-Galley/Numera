@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useTranslation } from "react-i18next"
 import { useSearchParams } from "react-router-dom"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,7 +21,7 @@ export const INVESTMENT_TABS = ["overview", "performance", "exposure", "funds"] 
 export type InvestmentTab = (typeof INVESTMENT_TABS)[number]
 
 function isTab(value: string | null): value is InvestmentTab {
-  return INVESTMENT_TABS.includes(value as InvestmentTab)
+  return isOneOf(INVESTMENT_TABS, value)
 }
 
 export default function Investments() {

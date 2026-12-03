@@ -38,8 +38,7 @@ export function SankeyList({ data, currency = "EUR", onCategoryClick }: SankeyLi
   const order: number[] = []
   const seen = new Set<number>()
   const queue = data.nodes.map((_, i) => i).filter((i) => !hasIncoming.has(i))
-  while (queue.length) {
-    const i = queue.shift() as number
+  for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
     if (seen.has(i)) continue
     seen.add(i)
     order.push(i)

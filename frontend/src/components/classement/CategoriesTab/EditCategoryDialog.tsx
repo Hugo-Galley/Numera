@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
@@ -6,7 +7,7 @@ import { ICON_OPTIONS, IconComponent } from "@/components/dashboard/IconComponen
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { COLOR_OPTIONS } from "./types"
+import { CATEGORY_TYPES, COLOR_OPTIONS } from "./types"
 import { SankeyGroupSelect } from "./SankeyGroupSelect"
 import type { CategoriesTabCtx } from "./useCategoriesTab"
 
@@ -35,7 +36,7 @@ export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="edit-category-dialog-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editCategoryDialog.nature")}</Label>
-                <Select value={editCatType} onValueChange={(v) => setEditCatType(v as typeof editCatType)}>
+                <Select value={editCatType} onValueChange={(v) => { if (isOneOf(CATEGORY_TYPES, v)) setEditCatType(v) }}>
                   <SelectTrigger id="edit-category-dialog-1" className="bg-slate-50 border-slate-200">
                     <SelectValue />
                   </SelectTrigger>

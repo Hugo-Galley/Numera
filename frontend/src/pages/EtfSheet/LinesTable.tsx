@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ArrowDown, ArrowUp, Search } from "lucide-react"
@@ -119,7 +120,7 @@ export function LinesTable({ lines, showExposure }: LinesProps) {
           </div>
           {isMobile && (
             <select className="h-10 rounded-md border border-slate-200 bg-white px-3 text-base text-slate-900" aria-label={t("lines.sortBy")}
-              value={sort} onChange={(e) => changeSort(e.target.value as LineSort)}>
+              value={sort} onChange={(e) => { if (isOneOf(SORTS, e.target.value)) changeSort(e.target.value) }}>
               {SORTS.map((s) => <option key={s} value={s}>{t(`lines.columns.${s}`)}</option>)}
             </select>
           )}

@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { useEffect, useId, useState } from "react"
@@ -25,7 +26,8 @@ const SENSITIVE_FIELDS = [
   "ntfy_server", "ntfy_topic", "ntfy_token", "telegram_bot_token", "telegram_chat_id", "hide_amounts", "public_url",
 ] as const
 
-type Severity = "low" | "medium" | "high"
+const SEVERITIES = ["high", "medium", "low"] as const
+type Severity = (typeof SEVERITIES)[number]
 
 interface NotificationSettings {
   ntfy_enabled: boolean
@@ -207,10 +209,10 @@ export function NotificationsTab() {
         <CardContent className="space-y-4">
           <div className="grid gap-2 sm:max-w-sm">
             <Label htmlFor="notifications-tab-1">{t("notificationsTab.alertes")}</Label>
-            <Select value={draft.min_severity} onValueChange={(v) => set("min_severity", v as Severity)}>
+            <Select value={draft.min_severity} onValueChange={(v) => { if (isOneOf(SEVERITIES, v)) set("min_severity", v) }}>
               <SelectTrigger id="notifications-tab-1"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {(["high", "medium", "low"] as Severity[]).map((s) => <SelectItem key={s} value={s}>{SEVERITY_LABELS[s]}</SelectItem>)}
+                {SEVERITIES.map((s) => <SelectItem key={s} value={s}>{SEVERITY_LABELS[s]}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

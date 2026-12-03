@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useEffect, useRef, useState } from "react"
 import { Navigate, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
@@ -25,6 +26,7 @@ const TABS = [
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
+const TAB_VALUES: TabValue[] = TABS.map((t) => t.value)
 
 // Anciens onglets (?tab=) : ceux restés dans les Paramètres changent de nom, les autres ont quitté la page
 const LEGACY_TABS: Record<string, TabValue> = { account: "security", system: "data" }
@@ -41,7 +43,7 @@ const MOVED_TABS: Record<string, string> = {
 function resolveTab(tab: string | null): TabValue {
   if (!tab) return "general"
   if (tab in LEGACY_TABS) return LEGACY_TABS[tab]
-  return TABS.some((t) => t.value === tab) ? (tab as TabValue) : "general"
+  return isOneOf(TAB_VALUES, tab) ? tab : "general"
 }
 
 export default function Settings() {
@@ -70,7 +72,7 @@ export default function Settings() {
   if (requested && requested in MOVED_TABS) return <Navigate to={MOVED_TABS[requested]} replace />
 
   const changeTab = (value: string) => {
-    setActiveTab(value as TabValue)
+    if (isOneOf(TAB_VALUES, value)) setActiveTab(value)
     setSearchParams({ tab: value }, { replace: true })
   }
 

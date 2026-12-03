@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,6 +11,8 @@ import { formatRate } from "@/lib/utils"
 import { SecuritySearchInput } from "@/components/investments/SecuritySearchInput"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { AccountDetailView } from "./useAccountDetail"
+
+const INV_TX_TYPES = ["versement", "retrait", "dividende", "achat", "vente", "frais"] as const
 
 /** Dialogue des flux d'un compte d'investissement (versement, retrait, achat, vente, dividende, frais). */
 export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
@@ -40,7 +43,7 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="investment-tx-dialog-2" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.type")}</Label>
-                <Select value={invTxType} onValueChange={(v) => setInvTxType(v as typeof invTxType)}>
+                <Select value={invTxType} onValueChange={(v) => { if (isOneOf(INV_TX_TYPES, v)) setInvTxType(v) }}>
                   <SelectTrigger id="investment-tx-dialog-2" className="bg-slate-50 border-slate-200"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="versement">{t("investmentTxDialog.versement")}</SelectItem>

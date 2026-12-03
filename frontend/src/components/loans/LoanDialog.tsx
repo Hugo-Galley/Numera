@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -135,7 +136,7 @@ export function LoanDialog({ open, onOpenChange, loan, onSaved }: LoanDialogProp
             </div>
             <div className="grid gap-2">
               <Label htmlFor="loan-dialog-1">{t("dialog.type")}</Label>
-              <Select value={form.kind} onValueChange={(v) => set("kind", v as LoanKind)}>
+              <Select value={form.kind} onValueChange={(v) => { if (isOneOf(LOAN_KINDS, v)) set("kind", v) }}>
                 <SelectTrigger id="loan-dialog-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {LOAN_KINDS.map((kind) => (

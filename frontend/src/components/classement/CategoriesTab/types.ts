@@ -1,3 +1,5 @@
+export const CATEGORY_TYPES = ["depense", "revenu", "neutre"] as const
+
 
 
 export const COLOR_OPTIONS = [
@@ -16,7 +18,7 @@ export const COLOR_OPTIONS = [
 export type Category = {
   id: number
   name: string
-  type: "depense" | "revenu" | "neutre"
+  type: (typeof CATEGORY_TYPES)[number]
   icon?: string
   color?: string
   group?: string | null
