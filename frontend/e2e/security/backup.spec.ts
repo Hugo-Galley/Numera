@@ -13,7 +13,8 @@ test("sauvegarde : lancement depuis Paramètres → Données, état affiché, fi
   await page.getByRole("button", { name: "Sauvegarder maintenant" }).click()
   const done = page.getByRole("dialog")
   await expect(done.getByText("Sauvegarde terminée")).toBeVisible()
-  await done.getByRole("button", { name: "Fermer" }).click()
+  // Bouton du pied (la croix s'appelle aussi « Fermer »)
+  await done.getByRole("button", { name: "Fermer" }).first().click()
 
   const row = (label: string) => page.getByText(label, { exact: true }).locator("xpath=..")
   await expect(row("Sauvegardes conservées sur le serveur")).toContainText(String(before + 1))
