@@ -15,7 +15,7 @@ import { getAnalyticsAccountFlowSummary } from "@/lib/api/analytics"
 
 /** Vue de la liste : filtres locaux, tri, statistiques et menu d'actions d'une ligne. */
 export function useTransactionView(p: ReturnType<typeof useAccountDetailState> & ReturnType<typeof useAccountForms> & ReturnType<typeof useAccountDetailData> & ReturnType<typeof useTransactionActions> & ReturnType<typeof useInvestmentActions>) {
-  const { id, account, setReimbursementTx, setSplitTx, transactions, flowSummary, setFlowSummary, debouncedSearch, dateStart, dateEnd, sortField, sortOrder, openTransferDialog, handleEditTransaction, handleDeleteTransaction } = p
+  const { id, account, setReimbursementTx, setSplitTx, transactions, txVersion, flowSummary, setFlowSummary, debouncedSearch, dateStart, dateEnd, sortField, sortOrder, openTransferDialog, handleEditTransaction, handleDeleteTransaction } = p
   const filteredTransactions = useMemo(() => {
     return transactions
       .filter(tx => {
@@ -75,15 +75,19 @@ export function useTransactionView(p: ReturnType<typeof useAccountDetailState> &
 
   // KPI calculés par le backend (tout l'historique du compte, virements exclus) :
   // la liste chargée ici est paginée et ne suffit pas à les calculer correctement.
+  // Relancés quand la période change ou quand la liste est rechargée en entier (après une écriture),
+  // pas au « Charger plus » ; une réponse arrivée après un nouveau filtre est ignorée.
   useEffect(() => {
     if (!id) return
+    let cancelled = false
     const params = new URLSearchParams({ account_id: id })
     if (dateStart) params.append("start_date", startOfDayParam(dateStart))
     if (dateEnd) params.append("end_date", endOfDayParam(dateEnd))
     getAnalyticsAccountFlowSummary<typeof flowSummary>(`?${params.toString()}`)
-      .then(setFlowSummary)
-      .catch(() => setFlowSummary(null))
-  }, [id, dateStart, dateEnd, transactions, setFlowSummary])
+      .then((data) => { if (!cancelled) setFlowSummary(data) })
+      .catch(() => { if (!cancelled) setFlowSummary(null) })
+    return () => { cancelled = true }
+  }, [id, dateStart, dateEnd, txVersion, setFlowSummary])
 
   const stats = useMemo(() => {
     const source = (debouncedSearch || dateStart || dateEnd) ? filteredTransactions : transactions
