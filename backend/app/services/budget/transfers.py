@@ -98,9 +98,9 @@ def _check_pair(sortie: Transaction, other: Leg, kind: str) -> None:
 def link_pair(db: Session, sortie: Transaction, other: Leg, kind: str, origin: str, rule_id: int | None = None) -> None:
     """Relie `sortie` à `other` (Transaction si kind="regular", InvestmentTransaction si "investment")."""
     if kind not in ("regular", "investment"):
-        raise ValueError("kind must be 'regular' or 'investment'")
+        raise BusinessRuleError(tr("errors.transfer_kind_invalid"))
     if kind == "regular" and other.id == sortie.id:
-        raise ValueError("A transaction cannot be linked to itself")
+        raise BusinessRuleError(tr("errors.link_to_itself"))
     _check_pair(sortie, other, kind)
 
     # Libère les anciens partenaires pour ne laisser aucun lien orphelin

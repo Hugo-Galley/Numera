@@ -280,6 +280,7 @@
   "errors.merchant_name_exists": "Ya existe un comercio con este nombre",
   "errors.transfer_not_reimbursement": "Una transferencia interna no puede servir de reembolso",
   "errors.transfer_from_sortie": "Una transferencia parte de una Sortie",
+  "errors.transfer_kind_invalid": "Tipo de transferencia desconocido: «regular» o «investment»",
   "errors.transfer_two_accounts": "Una transferencia une dos cuentas distintas",
   "errors.etf_sources_unreachable": "No se puede conectar con las fuentes de composición, inténtalo más tarde",
   "errors.end_after_start": "end_date debe ser posterior a start_date",
