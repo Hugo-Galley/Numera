@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { useTranslation } from "react-i18next"
 import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { Info, LineChart as LucideLineChart } from "lucide-react"
@@ -56,17 +57,17 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
         <ChartContainer label={t("simulatorChart.courbeDeProjectionPatrimoniale")} width="100%" height="100%">
           {isVolatile && showMonteCarlo ? (
             <LineChart data={data?.items || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f8fafc" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.hover} />
               <XAxis 
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
@@ -75,7 +76,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 type="monotone"
                 dataKey={showInflationAdjusted ? "total_value_p90_real" : "total_value_p90"}
                 name={t("simulatorChart.optimisteP90")}
-                stroke="#10b981"
+                stroke={CHART_COLORS.positive}
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
                 dot={false}
@@ -84,7 +85,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 type="monotone"
                 dataKey={showInflationAdjusted ? "total_value_p50_real" : "total_value_p50"}
                 name={t("simulatorChart.medianP50")}
-                stroke="#6366f1"
+                stroke={CHART_COLORS.accent}
                 strokeWidth={2.5}
                 dot={false}
               />
@@ -92,7 +93,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 type="monotone"
                 dataKey={showInflationAdjusted ? "total_value_p10_real" : "total_value_p10"}
                 name={t("simulatorChart.pessimisteP10")}
-                stroke="#f43f5e"
+                stroke={CHART_COLORS.negative}
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
                 dot={false}
@@ -102,25 +103,25 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
             <AreaChart data={data?.items || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorInterest" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.15}/>
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                  <stop offset="5%" stopColor={CHART_COLORS.positive} stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor={CHART_COLORS.positive} stopOpacity={0}/>
                 </linearGradient>
                 <linearGradient id="colorContributions" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15}/>
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f8fafc" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.hover} />
               <XAxis 
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
@@ -130,8 +131,8 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="initial_capital"
                 name={t("simulatorChart.capitalInitial")}
                 stackId="1"
-                stroke="#94a3b8"
-                fill="#f1f5f9"
+                stroke={CHART_COLORS.muted}
+                fill={CHART_COLORS.grid}
                 fillOpacity={0.8}
               />
               <Area
@@ -139,7 +140,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="total_contributions"
                 name={t("simulatorChart.versements")}
                 stackId="1"
-                stroke="#3b82f6"
+                stroke={CHART_COLORS.primary}
                 fill="url(#colorContributions)"
               />
               <Area
@@ -147,7 +148,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="total_interest"
                 name={t("simulatorChart.interets")}
                 stackId="1"
-                stroke="#10b981"
+                stroke={CHART_COLORS.positive}
                 fill="url(#colorInterest)"
               />
               {showInflationAdjusted && (

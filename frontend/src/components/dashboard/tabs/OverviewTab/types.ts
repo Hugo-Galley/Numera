@@ -1,7 +1,8 @@
 import { type DrilldownScope } from "@/hooks/useDrilldown"
 import type { ExpensesByCategory, PatrimoineAllocation, SankeyData, TagSpending } from "../../types"
 
-export const COLORS = ["#3b82f6", "#10b981", "#6366f1", "#8b5cf6", "#ec4899", "#f43f5e", "#f97316", "#f59e0b", "#64748b"]
+/** Palette catégorielle commune (`lib/chartPalette.ts`). */
+export { CATEGORY_COLORS as COLORS } from "@/lib/chartPalette"
 
 export interface OverviewTabProps {
   sankeyData: SankeyData | null

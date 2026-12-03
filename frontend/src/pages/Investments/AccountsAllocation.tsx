@@ -3,7 +3,7 @@ import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cell, Pie, PieChart, Tooltip } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import { formatAmountWithShare, formatCurrency, formatRate } from "@/lib/utils"
 import { categoryColor } from "@/lib/chartPalette"
 import type { InvestmentsCtx } from "./useInvestments"
@@ -48,7 +48,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                     </Pie>
                     <Tooltip itemSorter={keepSeriesOrder} 
                       formatter={numberFormatter((value: number, name: string) => [formatAmountWithShare(value, chartData.reduce((s, i) => s + (i.value || 0), 0)), name])}
-                      contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
                   </PieChart>
                 </ChartContainer>

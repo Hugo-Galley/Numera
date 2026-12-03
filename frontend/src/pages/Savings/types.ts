@@ -1,7 +1,7 @@
 import type { ApiBody, ApiResponse } from "@/lib/api/types"
 
 
-export const GOAL_COLORS = ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#f43f5e", "#06b6d4", "#ec4899", "#64748b"]
+export { GOAL_COLORS } from "@/lib/chartPalette"
 
 export interface Resilience {
   months: number | null

@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { 
   ArrowUpRight,
   ArrowDownRight,
@@ -71,7 +72,7 @@ export function DashboardKPIs({
           <CardTitle className="text-xl sm:text-2xl font-bold whitespace-nowrap tabular-nums">
             <span className="amount-blur">{formatCurrency(analytics?.revenus_totaux || 0, displayCurrency)}</span>
           </CardTitle>
-          <Sparkline data={kpiHistory} dataKey="revenus" color="#10b981" />
+          <Sparkline data={kpiHistory} dataKey="revenus" color={CHART_COLORS.positive} />
           <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
@@ -89,7 +90,7 @@ export function DashboardKPIs({
           <CardTitle className="text-xl sm:text-2xl font-bold whitespace-nowrap tabular-nums">
             <span className="amount-blur">{formatCurrency((selectedAccountId === "all" ? analytics?.depenses_reelles : analytics?.depenses_totales) || 0, displayCurrency)}</span>
           </CardTitle>
-          <Sparkline data={kpiHistory} dataKey={selectedAccountId === "all" ? "depenses_reelles" : "depenses"} color="#f43f5e" />
+          <Sparkline data={kpiHistory} dataKey={selectedAccountId === "all" ? "depenses_reelles" : "depenses"} color={CHART_COLORS.negative} />
           <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
@@ -109,7 +110,7 @@ export function DashboardKPIs({
               {formatCurrency(global ? analytics?.solde_du_mois : analytics?.solde_actuel, displayCurrency)}
             </span>
           </CardTitle>
-          <Sparkline data={kpiHistory} dataKey="epargne_flow" color="#3b82f6" />
+          <Sparkline data={kpiHistory} dataKey="epargne_flow" color={CHART_COLORS.primary} />
           {global ? (
             <p className="text-[11px] text-slate-500 mt-1.5 sm:mt-2 font-medium">
               {progress && <>{t("kpi.toDate", { day: progress.day, total: progress.total })} · </>}

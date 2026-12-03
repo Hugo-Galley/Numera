@@ -1,7 +1,8 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { useTranslation } from "react-i18next"
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Tooltip, XAxis, YAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { IconComponent } from "../../IconComponent"
 import { formatAmountWithShare, formatRate } from "@/lib/utils"
@@ -23,10 +24,10 @@ export function ExpensesCards({ ctx }: { ctx: OverviewTabCtx }) {
           <CardContent className="p-2 sm:p-6" style={{ height: isMobile ? Math.max(220, expensesByCategory.length * 34 + 30) : 400 }}>
             <ChartContainer label={t("overview.expensesTitle")} width="100%" height="100%">
               <BarChart data={expensesByCategory} layout="vertical" margin={isMobile ? { top: 8, right: 16, left: 0, bottom: 8 } : { top: 40, right: 40, left: 40, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
                 <XAxis type="number" hide />
-                <YAxis dataKey="category.name" type="category" width={isMobile ? 92 : 100} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? 11 : 12, fill: '#64748b' }} />
-                <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatAmountWithShare(v, expensesByCategory.reduce((s, i) => s + (i.total || 0), 0), displayCurrency))} />
+                <YAxis dataKey="category.name" type="category" width={isMobile ? 92 : 100} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? 11 : 12, fill: CHART_COLORS.axis }} />
+                <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: CHART_COLORS.hover }} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, expensesByCategory.reduce((s, i) => s + (i.total || 0), 0), displayCurrency))} />
                 <Bar dataKey="total" radius={[0, 4, 4, 0]} barSize={isMobile ? 16 : 20} className="cursor-pointer" onClick={(data) => openCategory(data?.payload ?? data)}>
                   {expensesByCategory.map((item, i) => (
                     <Cell key={i} fill={item.category.color || COLORS[i % COLORS.length]} />
@@ -49,7 +50,7 @@ export function ExpensesCards({ ctx }: { ctx: OverviewTabCtx }) {
                   <Pie data={expensesByCategory} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={4} dataKey="total" nameKey="category.name">
                     {expensesByCategory.map((item, i) => <Cell key={i} fill={item.category.color || COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatAmountWithShare(v, expensesByCategory.reduce((s, i) => s + (i.total || 0), 0), displayCurrency))} />
+                  <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, expensesByCategory.reduce((s, i) => s + (i.total || 0), 0), displayCurrency))} />
                 </PieChart>
               </ChartContainer>
             </div>

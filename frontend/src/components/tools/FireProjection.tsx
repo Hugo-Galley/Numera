@@ -1,10 +1,11 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import i18n from "i18next"
 import { Trans, useTranslation } from "react-i18next"
 import { useEffect, useState } from "react"
 import { Flame, Info } from "lucide-react"
 import { Area, CartesianGrid, ComposedChart, Legend, Line, Tooltip, XAxis, YAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -157,17 +158,17 @@ export function FireProjection() {
             <ComposedChart data={data.points} margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 0 } : { top: 10, right: 20, left: 10, bottom: 0 }}>
               <defs>
                 <linearGradient id="fireWealth" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+                  <stop offset="5%" stopColor={CHART_COLORS.warning} stopOpacity={0.2} />
+                  <stop offset="95%" stopColor={CHART_COLORS.warning} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748b" }} />
-              <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatCompactCurrency(v)} />
-              <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => formatCurrency(v))} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
+              <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} />
+              <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
+              <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => formatCurrency(v))} contentStyle={TOOLTIP_STYLE} />
               <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
-              <Area type="monotone" dataKey="wealth" name={t("fireProjection.patrimoineEurosDAujourdHui")} stroke="#f59e0b" fill="url(#fireWealth)" strokeWidth={3} />
-              <Line type="monotone" dataKey="target" name={t("fireProjection.objectif")} stroke="#0f172a" strokeDasharray="5 4" dot={false} strokeWidth={2} />
+              <Area type="monotone" dataKey="wealth" name={t("fireProjection.patrimoineEurosDAujourdHui")} stroke={CHART_COLORS.warning} fill="url(#fireWealth)" strokeWidth={3} />
+              <Line type="monotone" dataKey="target" name={t("fireProjection.objectif")} stroke={CHART_COLORS.ink} strokeDasharray="5 4" dot={false} strokeWidth={2} />
             </ComposedChart>
           </ChartContainer>
         </div>

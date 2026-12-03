@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { dateLocale } from "@/i18n/locale"
 import { TrendingUp, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react"
 import { format } from "date-fns"
@@ -22,7 +23,7 @@ import {
   Tooltip,
   ReferenceLine
 } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import type { CashflowProjection } from "../types"
 
 const safeFormat = (dateStr: string | null | undefined, formatStr: string) => {
@@ -113,33 +114,33 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
             <AreaChart data={projection?.points || []} margin={isMobile ? { top: 8, right: 12, left: 0, bottom: 4 } : { top: 40, right: 30, left: 20, bottom: 20 }}>
               <defs>
                 <linearGradient id="colorProj" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.2}/>
+                  <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
               <XAxis 
                 dataKey="date" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: '#64748b' }} 
+                tick={{ fontSize: 11, fill: CHART_COLORS.axis }} 
                 tickFormatter={(v) => safeFormat(v, "d MMM")}
                 minTickGap={30}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: isMobile ? 11 : 12, fill: '#64748b' }} 
+                tick={{ fontSize: isMobile ? 11 : 12, fill: CHART_COLORS.axis }} 
                 width={isMobile ? 52 : 60}
                 tickFormatter={(v) => formatCompactCurrency(v)}
               />
               <Tooltip itemSorter={keepSeriesOrder} 
-                contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} 
+                contentStyle={TOOLTIP_STYLE} 
                 labelFormatter={(v) => format(new Date(String(v)), "EEEE d MMMM", { locale: dateLocale() })}
                 formatter={numberFormatter((v: number) => [formatCurrency(v, displayCurrency), t("projections.estimatedBalance")])}
               />
-              <Area type="monotone" dataKey="balance" name={t("projections.balance")} stroke="#3b82f6" fill="url(#colorProj)" strokeWidth={4} />
-              <ReferenceLine y={0} stroke="#f43f5e" strokeDasharray="3 3" />
+              <Area type="monotone" dataKey="balance" name={t("projections.balance")} stroke={CHART_COLORS.primary} fill="url(#colorProj)" strokeWidth={4} />
+              <ReferenceLine y={0} stroke={CHART_COLORS.negative} strokeDasharray="3 3" />
             </AreaChart>
           </ChartContainer>
         </CardContent>

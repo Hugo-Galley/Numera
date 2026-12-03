@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { categoryColor } from "@/lib/chartPalette"
 import { Briefcase } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PriceChangesNotice } from "@/components/recurring/PriceChangesNotice"
@@ -19,10 +20,9 @@ import {
   Cell,
   Tooltip
 } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import type { SubscriptionsData } from "../types"
 
-const COLORS = ["#3b82f6", "#10b981", "#6366f1", "#8b5cf6", "#ec4899", "#f43f5e", "#f97316", "#f59e0b", "#64748b"]
 
 interface SubscriptionsTabProps {
   subscriptions: SubscriptionsData | null
@@ -97,16 +97,16 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
           <ChartContainer label={t("subscriptions.splitTitle")} width="100%" height="100%">
             <PieChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
               <Pie data={items} cx="50%" cy="50%" innerRadius={isMobile ? 60 : 80} outerRadius={isMobile ? 85 : 110} paddingAngle={4} dataKey="monthly_cost" nameKey="name">
-                {items.map((_, i: number) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                {items.map((item, i: number) => <Cell key={i} fill={categoryColor(i, item.name)} />)}
               </Pie>
-              <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0), displayCurrency))} />
+              <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0), displayCurrency))} />
             </PieChart>
           </ChartContainer>
           </div>
           <ul className="mt-3 space-y-1.5 md:hidden">
             {items.map((sub, i: number) => (
               <li key={i} className="flex items-center gap-2 text-sm">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(i) }} />
                 <span className="min-w-0 flex-1 truncate text-slate-600">{sub.name}</span>
                 <span className="shrink-0 whitespace-nowrap tabular-nums font-medium text-slate-900 amount-blur">{formatCurrency(sub.monthly_cost, displayCurrency)}</span>
               </li>
