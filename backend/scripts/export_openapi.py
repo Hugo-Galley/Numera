@@ -5,13 +5,14 @@ Source des types TypeScript du frontend (`npm run api:types`). Lancé par `make 
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("APP_ENV", "test")
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "api" / "generated" / "openapi.json"
 
 
-def render_schema(schema: dict) -> str:
+def render_schema(schema: dict[str, Any]) -> str:
     return json.dumps(schema, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 
 

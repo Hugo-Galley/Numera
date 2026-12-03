@@ -68,7 +68,7 @@ lint-fix:
 lint-front:
 	cd frontend && npm run lint
 
-# Types Python (mypy strict sur tout backend/app, backend/mypy.ini) : zéro erreur, pas de baseline
+# Types Python (mypy strict sur backend/app et backend/scripts, backend/mypy.ini) : zéro erreur, pas de baseline
 typecheck:
 	cd backend && $(PYTHON) -m mypy
 

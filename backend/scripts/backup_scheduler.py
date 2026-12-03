@@ -7,7 +7,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 INTERVAL = int(os.getenv("BACKUP_INTERVAL_SECONDS", "86400")) # Default 24h
 
-def run_backup():
+def run_backup() -> None:
     logging.info("Triggering backup script...")
     try:
         subprocess.run(["python", "/app/scripts/backup.py"], check=True)
