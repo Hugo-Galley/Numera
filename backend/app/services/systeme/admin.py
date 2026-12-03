@@ -173,7 +173,7 @@ def _run_backup_in_backup_container() -> dict[str, Any]:
     if answer is None:
         raise ExternalTimeoutError(tr("errors.backup_timeout"))
     if not answer.get("ok"):
-        detail = answer.get("error") or "Échec de la sauvegarde"
+        detail = answer.get("error") or tr("errors.backup_failed")
         logger.error("Sauvegarde manuelle en échec : %s", detail)
         raise InternalError(detail)  # 500 et non 401/403 : le client API déconnecte sur ces codes
     return {"ok": True, "github": bool(answer.get("github"))}
