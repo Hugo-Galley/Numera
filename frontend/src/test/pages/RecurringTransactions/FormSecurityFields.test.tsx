@@ -47,7 +47,7 @@ describe("FormSecurityFields", () => {
     setup({ ticker: "CW8.PA", amount: "500", unit_price: "125" })
 
     expect(screen.getByText("Calcul automatique des parts (DCA)")).toBeInTheDocument()
-    expect(screen.getByText("~ 4.0000 parts")).toBeInTheDocument()
+    expect(screen.getByText("~ 4 parts")).toBeInTheDocument()
   })
 
   it("sans cours, pas d'estimation", () => {
