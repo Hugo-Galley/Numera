@@ -101,7 +101,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 ## Règles métier critiques
 
 1. Montants **toujours positifs** ; le sens est porté par `type`.
-2. **KPI calculés côté backend uniquement** (`controllers/analytics/`), jamais côté frontend.
+2. **KPI calculés côté backend uniquement** (`controllers/analytics/`), jamais côté frontend : ni total, ni sous-total, ni écart de montants (garde-fou `frontend/src/test/noAmountSums.test.ts`, liste blanche motivée).
 3. `running_balance` recalculé intégralement après toute création/modification/suppression (`recalculate_running_balances` dans `services/budget/balances.py`).
 4. Import CSV **idempotent** : doublon = `(account_id, date, amount, merchant, type)`. Le commit insère avec un solde courant partant de la dernière transaction, puis appelle `recalculate_running_balances` si au moins une ligne est importée, avec un seul commit après le recalcul (les soldes sont donc corrects même pour des données antérieures). Un `Solde Initial` importé doit être la première transaction du compte.
 5. Un seul `is_zero_point = True` par compte investissement, garanti en base par l'index unique partiel `uq_balance_snapshots_zero_point` (`clear_zero_points` écrit avant le nouveau point zéro).
