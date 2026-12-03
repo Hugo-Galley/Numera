@@ -110,6 +110,7 @@
  "GET /reimbursements/claims",
  "GET /reimbursements/claims/{claim_id}/candidates",
  "GET /reimbursements/entries/{entree_id}/claims",
+ "GET /reimbursements/expenses/{sortie_id}/claims",
  "GET /reimbursements/summary",
  "GET /salary/config",
  "GET /salary/months/{year}",

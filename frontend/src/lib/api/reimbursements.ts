@@ -11,6 +11,9 @@ export const postReimbursementsClaimsAllocations = <T = ApiResponse<"/reimbursem
 /** GET /reimbursements/claims */
 export const getReimbursementsClaims = <T = ApiResponse<"/reimbursements/claims", "get">>(query = "") => api.get<T>(`/reimbursements/claims${query}`)
 
+/** GET /reimbursements/expenses/:id/claims */
+export const getReimbursementsExpensesClaims = <T = ApiResponse<"/reimbursements/expenses/{sortie_id}/claims", "get">>(id: Id) => api.get<T>(`/reimbursements/expenses/${id}/claims`)
+
 /** GET /reimbursements/entries/:id/claims */
 export const getReimbursementsEntriesClaims = <T = ApiResponse<"/reimbursements/entries/{entree_id}/claims", "get">>(id: Id) => api.get<T>(`/reimbursements/entries/${id}/claims`)
 
