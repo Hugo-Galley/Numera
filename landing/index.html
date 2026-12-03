@@ -87,7 +87,7 @@ h1 .u path{stroke:var(--green-2);stroke-opacity:.45;stroke-width:6;fill:none;str
 .frame-bar{display:flex;align-items:center;gap:7px;padding:6px 8px 12px}
 .frame-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
 .frame-bar span{margin:0 auto;font:12px "JetBrains Mono",monospace;color:var(--muted);background:var(--bg);padding:4px 14px;border-radius:7px}
-.frame img{border-radius:10px;width:100%;height:auto;aspect-ratio:1920/1161;object-fit:cover;background:#f8fafc}
+.frame img{border-radius:10px;width:100%;height:auto;aspect-ratio:1920/1200;object-fit:cover;background:#f8fafc}
 
 /* floating cards, quieter */
 .sticker{position:absolute;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 0 0 1px rgba(15,23,42,.07),0 18px 40px -16px rgba(15,23,42,.3);padding:12px 16px;text-align:left;font-size:14px;line-height:1.35;
@@ -146,7 +146,7 @@ h2 em{color:var(--green)}
 .tab:nth-child(1){--c:var(--green)}.tab:nth-child(2){--c:var(--red)}.tab:nth-child(3){--c:var(--amber)}.tab:nth-child(4){--c:var(--blue)}.tab:nth-child(5){--c:var(--ink)}
 .shot{position:relative;border-radius:18px;background:var(--paper);padding:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08),var(--shadow-lg)}
 .shot::before{content:"";position:absolute;inset:auto 10% -14px;height:40px;border-radius:50%;background:var(--shot-c,var(--green));filter:blur(30px);opacity:.28;z-index:-1;transition:background .5s}
-.shot-view{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1920/1161;background:#f8fafc}
+.shot-view{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1920/1200;background:#f8fafc}
 .shot-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.02);transition:opacity .5s var(--ease),transform .7s var(--ease)}
 .shot-view img.on{opacity:1;transform:none}
 
@@ -318,7 +318,7 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
         <div class="sticker s4" aria-hidden="true"><small>Abonnements</small><b>612 €/an</b></div>
         <div class="frame" id="hero-frame">
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="img/dashboard.jpg" width="1920" height="1161" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
+          <img src="img/dashboard.jpg" width="1920" height="1200" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
         </div>
       </div>
     </div>
@@ -354,11 +354,11 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
         </div>
         <div class="shot" id="shot" role="tabpanel">
           <div class="shot-view">
-            <img class="on" src="img/bilan-mois.jpg" width="1920" height="1161" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
-            <img src="img/centre-actions.jpg" width="1920" height="1161" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
-            <img src="img/echeances.jpg" width="1920" height="1161" alt="Échéances : abonnements confirmés avec coût mensuel et annuel" loading="lazy">
-            <img src="img/epargne.jpg" width="1920" height="1161" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
-            <img src="img/investissements.jpg" width="1920" height="1161" alt="Investissements : valeur totale, performance et répartition par enveloppe" loading="lazy">
+            <img class="on" src="img/bilan-mois.jpg" width="1920" height="1200" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
+            <img src="img/centre-actions.jpg" width="1920" height="1200" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
+            <img src="img/echeances.jpg" width="1920" height="1200" alt="Échéances : abonnements confirmés avec coût mensuel et annuel" loading="lazy">
+            <img src="img/epargne.jpg" width="1920" height="1200" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
+            <img src="img/investissements.jpg" width="1920" height="1200" alt="Investissements : valeur totale, performance et répartition par enveloppe" loading="lazy">
           </div>
         </div>
       </div>
