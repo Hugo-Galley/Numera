@@ -49,7 +49,7 @@ backend/
                         (XIRR/TWR, pire baisse), benchmark (portefeuille fantôme), portfolio, holdings, dividends, diversity, market, etf_profiles, etf_attachment (position → profil de son fonds), etf_composition (+ index_references.json), isin, ...
     integrations/       appels externes : currency (Frankfurter), yahoo_finance, etf_providers/ (iShares, Amundi, SPDR, justETF), notifications (ntfy, Telegram), logos, backup
     core/               transverse : config, errors, security, logging, login_rate_limit, totp,
-                        mcp_tokens, migrations, time, i18n (+ locales/{fr,en}.json : textes de l'API selon Accept-Language)
+                        mcp_tokens, migrations, time, i18n (+ locales/{fr,en,es}.json : tout texte affiché renvoyé par l'API, traduit par tr() selon Accept-Language ; garde-fou tests/garde_fous/test_hardcoded_french_guard.py)
     db/                 session SQLAlchemy, system_settings (get_setting/set_setting : set_setting ne fait que flush, le service commit)
     models/             modeles ORM
     schemas/            schemas Pydantic

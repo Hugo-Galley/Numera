@@ -366,5 +366,6 @@
   "reports.sankey.adjustment": "Reliquat / Ajustement",
   "reports.sankey.other_income": "Autres Revenus",
   "reports.sankey.dividends": "Dividendes",
-  "reports.uncategorized": "Sans catégorie"
+  "reports.uncategorized": "Sans catégorie",
+  "projections.event_default": "Événement"
 }
