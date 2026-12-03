@@ -174,3 +174,14 @@ def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | N
         "value_eur": value_eur, "invested_eur": invested_eur, "gain_eur": gain_eur, "gain_pct": gain_pct,
         "total_return_eur": total_return_eur, "total_return_pct": total_return_pct,
     }
+
+
+def baseline_line_value_eur(quantity: float, price_eur: float | None, buy_price_avg: float | None,
+                            rate: float) -> tuple[float, str]:
+    """Valeur EUR d'une ligne du Point Zéro en cours de saisie : quantité × cours EUR s'il est connu, sinon
+    quantité × PRU (devise de la ligne, `rate` = unités de cette devise pour 1 EUR), sinon 0 (`source = "none"`)."""
+    if price_eur and price_eur > 0:
+        return round(quantity * price_eur, 2), "price"
+    if buy_price_avg and buy_price_avg > 0 and rate > 0:
+        return round(quantity * buy_price_avg / rate, 2), "cost"
+    return 0.0, "none"

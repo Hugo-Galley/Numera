@@ -92,6 +92,31 @@ class BaselineInventoryRequest(BaseModel):
     holdings: list[BaselineHoldingItem]
 
 
+class BaselinePreviewLine(BaseModel):
+    ticker: str
+    quantity: Quantity
+    buy_price_avg: Quantity | None = None
+    currency: str = "EUR"
+    current_price_eur: Quantity | None = None
+
+
+class BaselinePreviewRequest(BaseModel):
+    holdings: list[BaselinePreviewLine]
+
+
+class BaselinePreviewLineRead(BaseModel):
+    ticker: str
+    value_eur: float
+    source: str  # price (cours EUR) | cost (PRU converti) | none
+
+
+class BaselinePreview(BaseModel):
+    """Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie (rien n'est enregistré)."""
+
+    total_eur: float
+    lines: list[BaselinePreviewLineRead]
+
+
 class CostEstimateRead(BaseModel):
     ticker: str
     asset_name: str

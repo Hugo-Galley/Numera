@@ -1806,6 +1806,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/holdings/baseline/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Baseline Inventory
+         * @description Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie, sans rien enregistrer.
+         */
+        post: operations["preview_baseline_inventory_holdings_baseline_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/holdings/estimate-costs": {
         parameters: {
             query?: never;
@@ -3821,6 +3841,46 @@ export interface components {
             date?: string | null;
             /** Holdings */
             holdings: components["schemas"]["BaselineHoldingItem"][];
+        };
+        /**
+         * BaselinePreview
+         * @description Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie (rien n'est enregistré).
+         */
+        BaselinePreview: {
+            /** Lines */
+            lines: components["schemas"]["BaselinePreviewLineRead"][];
+            /** Total Eur */
+            total_eur: number;
+        };
+        /** BaselinePreviewLine */
+        BaselinePreviewLine: {
+            /** Buy Price Avg */
+            buy_price_avg?: number | null;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency?: string;
+            /** Current Price Eur */
+            current_price_eur?: number | null;
+            /** Quantity */
+            quantity: number;
+            /** Ticker */
+            ticker: string;
+        };
+        /** BaselinePreviewLineRead */
+        BaselinePreviewLineRead: {
+            /** Source */
+            source: string;
+            /** Ticker */
+            ticker: string;
+            /** Value Eur */
+            value_eur: number;
+        };
+        /** BaselinePreviewRequest */
+        BaselinePreviewRequest: {
+            /** Holdings */
+            holdings: components["schemas"]["BaselinePreviewLine"][];
         };
         /** BenchmarkCandidate */
         BenchmarkCandidate: {
@@ -12716,6 +12776,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioHoldingRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_baseline_inventory_holdings_baseline_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BaselinePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaselinePreview"];
                 };
             };
             /** @description Validation Error */

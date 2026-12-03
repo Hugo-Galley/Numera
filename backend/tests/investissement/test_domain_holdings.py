@@ -49,3 +49,14 @@ def test_is_etf_holding():
     assert not is_etf_holding(None, "CSCO", None, _profile())  # profil rattaché par erreur
     assert not is_etf_holding("EQUITY", "ESE.PA", None, _profile())  # type connu : il prime
     assert not is_etf_holding(None, "ESE.PA", None, None)
+
+
+def test_baseline_line_value_prefers_the_eur_price_then_the_converted_cost():
+    from app.domain.holdings import baseline_line_value_eur
+
+    # Cours connu en EUR : quantité × cours
+    assert baseline_line_value_eur(10, 52.5, 40.0, 1.0) == (525.0, "price")
+    # Sans cours : PRU dans la devise de la ligne, converti (1 EUR = 1,25 USD → 100 USD = 80 EUR)
+    assert baseline_line_value_eur(3, None, 100.0, 1.25) == (240.0, "cost")
+    # Ni cours ni PRU : aucune valeur inventée
+    assert baseline_line_value_eur(3, 0.0, None, 1.0) == (0.0, "none")

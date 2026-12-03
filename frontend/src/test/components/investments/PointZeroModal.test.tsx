@@ -12,11 +12,12 @@ const existing = [
 ]
 const suggestions = [{ ticker: "AI.PA", name: "Air Liquide", isin: "FR0000120073", etf_profile_id: null, is_etf: false }]
 
-interface Served { baselines: unknown[]; searches: string[]; decomposed: unknown[] }
+interface Served { baselines: unknown[]; searches: string[]; decomposed: unknown[]; previews: { holdings: { ticker: string; quantity: number; current_price_eur: number | null }[] }[] }
 
 /** Compte avec ou sans position ; cours et recherche de titres servis en mémoire. */
-function serve({ holdings = existing as object[], suggested = suggestions as object[], search = [] as object[] } = {}): Served {
-  const served: Served = { baselines: [], searches: [], decomposed: [] }
+/** L'aperçu imite le backend (parts × cours EUR) sauf si `previewTotal` impose une valeur. */
+function serve({ holdings = existing as object[], suggested = suggestions as object[], search = [] as object[], previewTotal = null as number | null } = {}): Served {
+  const served: Served = { baselines: [], searches: [], decomposed: [], previews: [] }
   server.use(
     http.get(apiUrl("/holdings"), () => HttpResponse.json(holdings)),
     http.get(apiUrl("/holdings/suggestions"), () => HttpResponse.json(suggested)),
@@ -31,6 +32,12 @@ function serve({ holdings = existing as object[], suggested = suggestions as obj
     http.post(apiUrl("/etf-profiles/auto-decompose"), async ({ request }) => {
       served.decomposed.push(await request.json())
       return HttpResponse.json({ id: 77, name: "Lyxor Nasdaq", ticker: "LNQ.PA" })
+    }),
+    http.post(apiUrl("/holdings/baseline/preview"), async ({ request }) => {
+      const body = (await request.json()) as Served["previews"][number]
+      served.previews.push(body)
+      const total = previewTotal ?? body.holdings.reduce((sum, h) => sum + h.quantity * (h.current_price_eur ?? 0), 0)
+      return HttpResponse.json({ total_eur: total, lines: [] })
     }),
     http.post(apiUrl("/holdings/baseline"), async ({ request }) => {
       served.baselines.push(await request.json())
@@ -64,8 +71,18 @@ describe("PointZeroModal : chargement", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Point Zéro : PEA")
     expect((await screen.findAllByText("Amundi MSCI World")).length).toBeGreaterThan(0)
     expect(quantityInputs()[0]).toHaveValue(10)
-    // 10 parts × 500 €
-    expect(total()).toHaveTextContent(/5\s000,00\s€/)
+    // 10 parts × 500 €, valeur renvoyée par l'aperçu du serveur
+    await waitFor(() => expect(total()).toHaveTextContent(/5\s000,00\s€/))
+  })
+
+  it("valeur totale : celle du serveur (aperçu), envoyée avec les lignes à parts > 0", async () => {
+    const served = serve({ previewTotal: 4242.42 })
+    setup()
+
+    await waitFor(() => expect(total()).toHaveTextContent(/4\s242,42\s€/))
+    expect(served.previews[served.previews.length - 1]?.holdings).toEqual([
+      { ticker: "CW8.PA", quantity: 10, buy_price_avg: 400, currency: "EUR", current_price_eur: 500 },
+    ])
   })
 
   it("compte sans position : propose les titres suggérés, à 0 part, marqués « Suggéré »", async () => {
@@ -93,7 +110,7 @@ describe("PointZeroModal : lignes", () => {
 
     await user.clear(quantityInputs()[1])
     await user.type(quantityInputs()[1], "2")
-    expect(total()).toHaveTextContent(/1\s000,00\s€/)
+    await waitFor(() => expect(total()).toHaveTextContent(/1\s000,00\s€/))
 
     await user.click(screen.getAllByRole("button", { name: "Supprimer" })[0])
     expect(await screen.findByText("Aucun actif dans cet état des lieux.")).toBeInTheDocument()
