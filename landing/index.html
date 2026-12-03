@@ -318,7 +318,7 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
         <div class="sticker s4" aria-hidden="true"><small>Abonnements</small><b>612 €/an</b></div>
         <div class="frame" id="hero-frame">
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="img/dashboard.jpg" width="1920" height="1200" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
+          <img src="img/dashboard.webp" width="2880" height="1800" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
         </div>
       </div>
     </div>
@@ -354,11 +354,11 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
         </div>
         <div class="shot" id="shot" role="tabpanel">
           <div class="shot-view">
-            <img class="on" src="img/bilan-mois.jpg" width="1920" height="1200" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
-            <img src="img/centre-actions.jpg" width="1920" height="1200" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
-            <img src="img/echeances.jpg" width="1920" height="1200" alt="Échéances : abonnements confirmés avec coût mensuel et annuel" loading="lazy">
-            <img src="img/epargne.jpg" width="1920" height="1200" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
-            <img src="img/investissements.jpg" width="1920" height="1200" alt="Investissements : valeur totale, performance et répartition par enveloppe" loading="lazy">
+            <img class="on" src="img/bilan-mois.webp" width="2880" height="1800" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
+            <img src="img/centre-actions.webp" width="2880" height="1800" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
+            <img src="img/echeances.webp" width="2880" height="1800" alt="Échéances : abonnements confirmés avec coût mensuel et annuel" loading="lazy">
+            <img src="img/epargne.webp" width="2880" height="1800" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
+            <img src="img/investissements.webp" width="2880" height="1800" alt="Investissements : valeur totale, performance et répartition par enveloppe" loading="lazy">
           </div>
         </div>
       </div>
@@ -550,6 +550,8 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
     bar.classList.toggle('scrolled', y > 8);
     if (!reduce && innerWidth > 600) {
       const p = Math.min(1, y / 420);
+      // à plat, plus aucune transformation : l'image reste nette
+      frame.style.transform = p >= 1 ? 'none' : '';
       frame.style.setProperty('--tilt', (14 * (1 - p)).toFixed(2) + 'deg');
       frame.style.setProperty('--sc', (0.95 + 0.05 * p).toFixed(3));
     }
