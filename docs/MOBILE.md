@@ -14,10 +14,11 @@ Cible : téléphone 375 × 812 (aussi 360 px), usage une main, pouce. Breakpoint
 5. **Onglets** (`Tabs`) : liste scrollable horizontalement (`overflow-x-auto`, pas de retour à la ligne), l'onglet actif visible.
 6. **Formulaires / dialogues** : champs pleine largeur, `text-base` (16 px) sur les `input` pour éviter le zoom iOS, boutons du pied empilés (`flex-col-reverse sm:flex-row`), clavier : le bouton principal reste atteignable (le dialogue scrolle).
 7. **Graphiques Recharts** : `ResponsiveContainer` hauteur ≤ 260 px sur mobile, moins d'étiquettes d'axe (`interval="preserveStartEnd"`, `tick` 11 px), légende sous le graphique, tooltips lisibles. Pas de graphique plus large que l'écran.
-8. **Textes** : `truncate` / `break-words` sur les libellés de marchands, `min-w-0` sur les enfants flex qui contiennent du texte long. Montants : jamais coupés (`whitespace-nowrap tabular-nums`).
+8. **Textes** : jamais sous 11 px (`text-[11px]` au plus petit, `fontSize: 11` dans un graphique ; garde-fou `frontend/src/test/textSize.test.ts`) ; `truncate` / `break-words` sur les libellés de marchands, `min-w-0` sur les enfants flex qui contiennent du texte long. Montants : jamais coupés (`whitespace-nowrap tabular-nums`).
 9. **Menus déroulants / popovers** : tenir dans l'écran (`collisionPadding`, `max-h` + scroll).
 10. Padding de page : le conteneur applique `p-4` ; ne pas ajouter de marges négatives qui débordent.
-11. Mode confidentialité, thème sombre, `formatCurrency` : inchangés (voir `frontend/src/CLAUDE.md`). Aucun KPI calculé côté frontend.
+11. **Accessibilité** (aussi au toucher) : un bloc cliquable est un `<button>` ou reçoit `pressableProps` (`lib/a11y.ts`) ; une ligne qui se déplie porte un bouton `aria-expanded` ; une liste en cartes est un `<ul aria-label>` (même titre que le tableau qu'elle remplace) ; chaque champ a un nom accessible (garde-fou `fieldLabels.test.ts`). Exemples de vue en cartes : `SnapshotsCard`, `WealthSimulator/DetailTable`, `StockPickingBenchmark`, `Concentration/MarketGapTable`, `loans/LoanScheduleMobile` (échéancier repliable par année).
+12. Mode confidentialité, thème sombre, `formatCurrency` : inchangés (voir `frontend/src/CLAUDE.md`). Aucun KPI calculé côté frontend.
 
 ## Vérification (obligatoire)
 - Backend de démo : `http://localhost:8011` (base jetable), frontend : `http://localhost:5173` (déjà lancés, `VITE_API_BASE` pointe sur 8011). Login `admin` / `demo1234`. Ne pas lancer d'autre serveur, ne pas toucher au port 8001.
