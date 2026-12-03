@@ -34,7 +34,7 @@ async def compute_investment_account(db: Session, account_id: int) -> dict[str, 
     net_invested = flows["net_invested_target"]
     baseline_date = flows["baseline_date"]
 
-    latest = balances.latest_snapshot(db, account_id)
+    latest = balances.latest_snapshot(db, account_id, before=end_of_today())  # règle 12 : relevé futur ignoré
     if latest:
         current_value = float(latest.current_value)
     else:
