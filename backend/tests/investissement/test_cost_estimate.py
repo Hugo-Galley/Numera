@@ -1,11 +1,14 @@
 """Estimation du PRU des lignes du Point Zéro depuis les achats saisis avant sa date."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
 import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
 from app.models.portfolio_holding import PortfolioHolding
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +27,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _account(client) -> int:

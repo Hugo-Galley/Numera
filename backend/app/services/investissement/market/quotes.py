@@ -12,7 +12,8 @@ from app.core.circuit_breaker import CircuitBreaker
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.time import now_local
-from app.domain.market import guess_quote_currency, normalize_price, to_eur
+from app.domain.currency import eur_or_none
+from app.domain.market import guess_quote_currency, normalize_price
 from app.integrations import yahoo_finance
 from app.integrations.currency import get_exchange_rates
 from app.repositories.investissement import security_prices
@@ -90,7 +91,7 @@ async def _fetch_quote(client: httpx.AsyncClient, sym: str, rates: dict[str, flo
     price, currency = normalize_price(raw_price, meta.get("currency") or "EUR")
     market_time = meta.get("regularMarketTime")
     price_day = datetime.fromtimestamp(market_time).date() if market_time else now.date()
-    price_eur = to_eur(price, currency, rates)
+    price_eur = eur_or_none(price, currency, rates)
     quote_data = {
         "symbol": sym,
         "name": meta.get("shortName") or meta.get("symbol") or sym,
@@ -109,7 +110,7 @@ def _fallback_quote(db: Session | None, sym: str, rates: dict[str, float], now: 
     """Échec : dernier cours enregistré si on en a un, sinon cotation vide."""
     last = security_prices.latest(db, sym) if db is not None else None
     if last is not None:
-        price_eur = to_eur(last.close, last.currency, rates)
+        price_eur = eur_or_none(last.close, last.currency, rates)
         return {
             "symbol": sym,
             "name": sym,

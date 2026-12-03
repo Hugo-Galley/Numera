@@ -467,6 +467,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/diversity-scanner/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Diversity
+         * @description Enrichit ce que le scanner lit (profils ETF, pays et secteurs des actions, référence de marché) ; le GET,
+         *     lui, n'écrit rien. Aussi fait par la tâche de fond.
+         */
+        post: operations["refresh_diversity_analytics_diversity_scanner_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/dividends": {
         parameters: {
             query?: never;
@@ -675,6 +696,26 @@ export interface paths {
          * @description Où est passé l'argent du mois.
          */
         get: operations["get_money_flow_analytics_money_flow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/month-comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Month Comparison
+         * @description Mois A comparé au mois B : revenus, dépenses, épargne et dépenses par catégorie (écart et variation).
+         */
+        get: operations["month_comparison_analytics_month_comparison_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1806,6 +1847,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/holdings/baseline/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Baseline Inventory
+         * @description Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie, sans rien enregistrer.
+         */
+        post: operations["preview_baseline_inventory_holdings_baseline_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/holdings/estimate-costs": {
         parameters: {
             query?: never;
@@ -2684,6 +2745,26 @@ export interface paths {
         };
         /** Entry Claims */
         get: operations["entry_claims_reimbursements_entries__entree_id__claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reimbursements/expenses/{sortie_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expense Claims
+         * @description Créances déclarées sur une dépense et leur total.
+         */
+        get: operations["expense_claims_reimbursements_expenses__sortie_id__claims_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3822,6 +3903,46 @@ export interface components {
             /** Holdings */
             holdings: components["schemas"]["BaselineHoldingItem"][];
         };
+        /**
+         * BaselinePreview
+         * @description Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie (rien n'est enregistré).
+         */
+        BaselinePreview: {
+            /** Lines */
+            lines: components["schemas"]["BaselinePreviewLineRead"][];
+            /** Total Eur */
+            total_eur: number;
+        };
+        /** BaselinePreviewLine */
+        BaselinePreviewLine: {
+            /** Buy Price Avg */
+            buy_price_avg?: number | null;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency?: string;
+            /** Current Price Eur */
+            current_price_eur?: number | null;
+            /** Quantity */
+            quantity: number;
+            /** Ticker */
+            ticker: string;
+        };
+        /** BaselinePreviewLineRead */
+        BaselinePreviewLineRead: {
+            /** Source */
+            source: string;
+            /** Ticker */
+            ticker: string;
+            /** Value Eur */
+            value_eur: number;
+        };
+        /** BaselinePreviewRequest */
+        BaselinePreviewRequest: {
+            /** Holdings */
+            holdings: components["schemas"]["BaselinePreviewLine"][];
+        };
         /** BenchmarkCandidate */
         BenchmarkCandidate: {
             /** Name */
@@ -4363,6 +4484,18 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** CategoryComparison */
+        CategoryComparison: {
+            category: components["schemas"]["CategoryRef"];
+            /** Diff */
+            diff: number;
+            /** Diff Pct */
+            diff_pct: number | null;
+            /** Total A */
+            total_a: number;
+            /** Total B */
+            total_b: number;
+        };
         /** CategoryCreate */
         CategoryCreate: {
             /** Annual Limit */
@@ -4531,6 +4664,29 @@ export interface components {
         CodeBody: {
             /** Code */
             code: string;
+        };
+        /** ComparisonGap */
+        ComparisonGap: {
+            /** Diff */
+            diff: number;
+            /** Diff Pct */
+            diff_pct: number | null;
+        };
+        /**
+         * ComparisonPeriod
+         * @description Chiffres d'un mois tels que `/analytics/budget` les donne (revenus, dépenses réelles, épargne réalisée).
+         */
+        ComparisonPeriod: {
+            /** Expenses */
+            expenses: number;
+            /** Income */
+            income: number;
+            /** Month */
+            month: number;
+            /** Savings */
+            savings: number;
+            /** Year */
+            year: number;
         };
         /** CostEstimateRead */
         CostEstimateRead: {
@@ -4784,6 +4940,16 @@ export interface components {
             composition_pct: number;
             /** With Prices Pct */
             with_prices_pct: number;
+        };
+        /**
+         * DiversityEnrichment
+         * @description Résultat de `POST /analytics/diversity-scanner/refresh`.
+         */
+        DiversityEnrichment: {
+            /** Profiles Attached */
+            profiles_attached: number;
+            /** Securities Enriched */
+            securities_enriched: number;
         };
         /** DiversityExposure */
         DiversityExposure: {
@@ -5357,6 +5523,22 @@ export interface components {
             /** Weight */
             weight: number;
         };
+        /**
+         * ExpenseClaims
+         * @description Créances d'une dépense : `declared` = somme des montants attendus, `undeclared` = reste de la dépense.
+         */
+        ExpenseClaims: {
+            /** Amount */
+            amount: number;
+            /** Claims */
+            claims: components["schemas"]["ClaimRead"][];
+            /** Declared */
+            declared: number;
+            /** Expense Id */
+            expense_id: number;
+            /** Undeclared */
+            undeclared: number;
+        };
         /** ExpenseRef */
         ExpenseRef: {
             /** Account Id */
@@ -5748,6 +5930,8 @@ export interface components {
         InvestmentTotals: {
             /** Current Value */
             current_value: number;
+            /** Euro Fund Value */
+            euro_fund_value?: number | null;
             /** Gain Eur */
             gain_eur: number;
             /** Net Invested */
@@ -5760,6 +5944,8 @@ export interface components {
             total_retire: number;
             /** Total Verse */
             total_verse: number;
+            /** Uc Value */
+            uc_value?: number | null;
             /** Value Source */
             value_source: string;
         };
@@ -6408,6 +6594,16 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** MonthComparison */
+        MonthComparison: {
+            /** Categories */
+            categories: components["schemas"]["CategoryComparison"][];
+            expenses: components["schemas"]["ComparisonGap"];
+            income: components["schemas"]["ComparisonGap"];
+            period_a: components["schemas"]["ComparisonPeriod"];
+            period_b: components["schemas"]["ComparisonPeriod"];
+            savings: components["schemas"]["ComparisonGap"];
+        };
         /** MonthRef */
         MonthRef: {
             /** Month */
@@ -6608,6 +6804,10 @@ export interface components {
         };
         /** PatrimoineAllocation */
         PatrimoineAllocation: {
+            /** By Institution */
+            by_institution: components["schemas"]["PatrimoineInstitutionTotal"][];
+            /** By Type */
+            by_type: components["schemas"]["PatrimoineTypeTotal"][];
             /** Items */
             items: components["schemas"]["PatrimoineItem"][];
             /** Net Patrimoine Eur */
@@ -6616,6 +6816,15 @@ export interface components {
             total_debts_eur: number;
             /** Total Patrimoine */
             total_patrimoine: number;
+        };
+        /** PatrimoineInstitutionTotal */
+        PatrimoineInstitutionTotal: {
+            /** Institution */
+            institution: string | null;
+            /** Percentage */
+            percentage: number;
+            /** Total Eur */
+            total_eur: number;
         };
         /** PatrimoineItem */
         PatrimoineItem: {
@@ -6635,6 +6844,15 @@ export interface components {
             logo: string | null;
             /** Percentage */
             percentage: number;
+            /** Type */
+            type: string;
+        };
+        /** PatrimoineTypeTotal */
+        PatrimoineTypeTotal: {
+            /** Percentage */
+            percentage: number;
+            /** Total Eur */
+            total_eur: number;
             /** Type */
             type: string;
         };
@@ -6768,6 +6986,11 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /**
+             * Weight Pct
+             * @default 0
+             */
+            weight_pct?: number;
         };
         /** PortfolioHoldingUpdate */
         PortfolioHoldingUpdate: {
@@ -8489,6 +8712,8 @@ export interface components {
             merchant_obj?: components["schemas"]["MerchantRead"] | null;
             /** Month Label */
             month_label: string;
+            /** Net Share */
+            net_share?: number | null;
             /** Note */
             note?: string | null;
             /** Original Amount */
@@ -8595,6 +8820,8 @@ export interface components {
         TransactionsTotal: {
             /** Count */
             count: number;
+            /** Currency */
+            currency?: string | null;
             /** Total */
             total: number;
         };
@@ -9622,6 +9849,8 @@ export interface operations {
                 account_id: number;
                 start_date?: string | null;
                 end_date?: string | null;
+                /** @description Recherche texte de la liste : dépense moyenne des lignes trouvées */
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -10033,6 +10262,37 @@ export interface operations {
             };
         };
     };
+    refresh_diversity_analytics_diversity_scanner_refresh_post: {
+        parameters: {
+            query?: {
+                account_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiversityEnrichment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_dividends_analytics_dividends_get: {
         parameters: {
             query?: {
@@ -10397,6 +10657,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MoneyFlowReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_comparison_analytics_month_comparison_get: {
+        parameters: {
+            query: {
+                month_a: number;
+                year_a: number;
+                month_b: number;
+                year_b: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthComparison"];
                 };
             };
             /** @description Validation Error */
@@ -12697,6 +12991,39 @@ export interface operations {
             };
         };
     };
+    preview_baseline_inventory_holdings_baseline_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BaselinePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaselinePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_cost_estimates_holdings_estimate_costs_get: {
         parameters: {
             query: {
@@ -14666,6 +14993,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntryClaims"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    expense_claims_reimbursements_expenses__sortie_id__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sortie_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseClaims"];
                 };
             };
             /** @description Validation Error */

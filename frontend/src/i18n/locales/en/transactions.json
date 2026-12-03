@@ -14,7 +14,8 @@
     "fermer": "Close",
     "enregistrer": "Save",
     "hint": "{{merchant}} · {{amount}}. Each share counts in its own category (budget, breakdown, alerts); the total expense doesn't change.",
-    "remaining": "{{amount}} left"
+    "remaining": "{{amount}} left",
+    "montant": "Amount"
   },
   "drilldownSheet": {
     "aucuneDepenseNeCorrespondLes": "No expense matches (investment deposits don't appear here).",
@@ -40,6 +41,7 @@
     "ceNEstPasUn": "This is not a transfer",
     "noCandidate": "No candidate.",
     "createBelow": "You can create the counterpart below.",
-    "unknownAccount": "Unknown account"
+    "unknownAccount": "Unknown account",
+    "filterAccount": "Filter by account"
   }
 }

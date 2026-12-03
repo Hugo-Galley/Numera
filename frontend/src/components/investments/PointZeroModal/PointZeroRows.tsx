@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { appLocale } from "@/i18n/locale"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
@@ -51,9 +50,9 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                       <div className="wrap-break-word text-sm font-semibold leading-snug text-slate-900">{row.asset_name || row.ticker}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                         <span className="font-mono text-[11px] text-slate-500">{row.ticker}{row.isin ? ` • ${row.isin}` : ""}</span>
-                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[10px] font-normal">{row.is_etf ? "ETF" : t("pointZeroRows.action")}</Badge>
+                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[11px] font-normal">{row.is_etf ? "ETF" : t("pointZeroRows.action")}</Badge>
                         {row.is_suggestion && row.quantity === 0 && (
-                          <Badge variant="outline" className="border-amber-200 bg-amber-50 px-1.5 py-0 text-[10px] font-normal text-amber-700">{t("pointZeroRows.suggere")}</Badge>
+                          <Badge variant="outline" className="border-amber-200 bg-amber-50 px-1.5 py-0 text-[11px] font-normal text-amber-700">{t("pointZeroRows.suggere")}</Badge>
                         )}
                       </div>
                     </div>
@@ -63,8 +62,8 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                   </div>
                   <div className="grid grid-cols-[1fr_6.5rem] items-end gap-3">
                     <div className="min-w-0 text-xs text-slate-500">
-                      <div>{t("pointZeroRows.cours")} <span className="font-mono font-medium text-slate-800">{row.current_price ? `${row.current_price.toFixed(2)} ${row.currency}` : "-"}</span></div>
-                      <div className="mt-1">{t("pointZeroRows.valeur")} <span className="whitespace-nowrap font-mono text-sm font-semibold text-slate-900">{new Intl.NumberFormat(appLocale(), { style: "currency", currency: "EUR" }).format(rowVal)}</span></div>
+                      <div>{t("pointZeroRows.cours")} <span className="font-mono font-medium text-slate-800">{row.current_price ? formatCurrency(row.current_price, row.currency) : "-"}</span></div>
+                      <div className="mt-1">{t("pointZeroRows.valeur")} <span className="whitespace-nowrap font-mono text-sm font-semibold text-slate-900">{formatCurrency(rowVal)}</span></div>
                     </div>
                     <label className="block text-xs text-slate-500">
                       {t("pointZeroRows.parts")}
@@ -112,7 +111,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                           </Badge>
                         )}
                       </div>
-                      <span className="font-mono text-[10px] text-slate-400 truncate">
+                      <span className="font-mono text-[11px] text-slate-400 truncate">
                         {row.ticker}{row.isin ? ` • ${row.isin}` : ""}
                       </span>
                     </div>
@@ -122,10 +121,10 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                     {row.current_price ? (
                       <div className="flex flex-col items-end">
                         <span className="font-mono text-xs font-medium text-slate-800">
-                          {row.current_price.toFixed(2)} {row.currency}
+                          {formatCurrency(row.current_price, row.currency)}
                         </span>
                         {row.currency !== "EUR" && row.current_price_eur && (
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[11px] text-slate-400 font-mono">
                             (~{formatCurrency(row.current_price_eur)})
                           </span>
                         )}
@@ -137,6 +136,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
 
                   <div className="col-span-2 text-right">
                     <Input
+                      aria-label={t("pointZeroRows.parts")}
                       type="number" inputMode="decimal"
                       step="any"
                       min="0"
@@ -148,7 +148,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                   </div>
 
                   <div className="col-span-2 text-right font-mono text-xs font-semibold text-slate-900">
-                    {new Intl.NumberFormat(appLocale(), { style: "currency", currency: "EUR" }).format(rowVal)}
+                    {formatCurrency(rowVal)}
                   </div>
 
                   <div className="col-span-1 text-center">

@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main, "release/**"]
 
+# Moindre privilège : jeton en lecture seule pour tous les jobs (aucun n'écrit sur le dépôt ni ne publie ;
+# le cache Actions de buildx n'a pas besoin de permission). Un job qui aurait besoin de plus le déclare lui-même.
+permissions:
+  contents: read
+
 env:
   # Outils de sécurité exécutés en conteneur : épinglés par digest (garde-fou test_pinned_dependencies)
   TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
@@ -61,19 +66,25 @@ jobs:
         working-directory: mcp-server
         run: uv run --with pytest python -m pytest tests -q
 
-  # Les cliquets (baselines, seuils de couverture) ne se relâchent pas : comparaison à la branche de base.
+  # Les cliquets (baselines, seuils de couverture, réglages des outils) ne se relâchent pas : comparaison à la
+  # branche de base en PR, au commit parent sur un push (main, release/**).
   ratchets:
     name: Cliquets (baselines et seuils)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Aucune baseline relevée, aucun seuil baissé
+        with:
+          fetch-depth: 2
+      - name: Aucune baseline relevée, aucun seuil baissé, aucun outil relâché
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then echo "Hors PR : rien à comparer."; exit 0; fi
-          git fetch --depth=1 origin "$BASE"
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch --depth=1 origin "$BASE"
+          else
+            BASE=$(git rev-parse HEAD^)
+          fi
           python3 scripts/quality/check_ratchets.py --base "$BASE"
 
   frontend:
@@ -102,6 +113,8 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - name: Budget de bundle (gzip, scripts/quality/baselines/bundle_size_budget.json)
+        run: python3 scripts/quality/check_bundle_size.py --report
 
   e2e:
     name: E2E (Playwright)

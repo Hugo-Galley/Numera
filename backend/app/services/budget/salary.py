@@ -93,7 +93,13 @@ def create_salary_config(db: Session, config_in: SalaryConfigCreate) -> SalaryCo
 
 def update_salary_config(db: Session, config_in: SalaryConfigUpdate) -> SalaryConfig:
     config = _require_config(db)
-    for field, value in config_in.model_dump(exclude_unset=True).items():
+    changes = config_in.model_dump(exclude_unset=True)
+    net_salary = changes.get("net_salary") or config.net_salary
+    share = changes.get("ticket_employee_share") or config.ticket_employee_share
+    # Un mois à venir déjà saisi garderait sinon une déduction supérieure au salaire (Entree négative)
+    if salary_amount(net_salary, repo.max_pending_telecommuting_days(db, config.id), share) <= 0:
+        raise BusinessRuleError(tr("errors.salary_deduction_exceeds"))
+    for field, value in changes.items():
         setattr(config, field, value)
     sync_recurring_transactions(db, config)
     db.commit()
@@ -170,10 +176,10 @@ def set_telecommuting_days(db: Session, year: int, month: int, data: Telecommuti
             tx_salary.amount = real_salary
             tx_salary.original_amount = real_salary
             tx_salary.note = salary_note(config.net_salary, len(dates), config.ticket_employee_share, real_salary)
-    db.commit()
+    db.flush()  # autoflush désactivé : le recalcul doit voir le nouveau montant
     if tx_salary:
         recalculate_running_balances(db, tx_salary.account_id)
-        db.commit()
+    db.commit()  # un seul commit, après le recalcul
     return {"status": "ok"}
 
 

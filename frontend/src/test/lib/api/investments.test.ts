@@ -6,6 +6,7 @@ describeApiCases("investments", investments, [
   { fn: "postEtfProfilesRefreshHeld", method: "POST", path: "/etf-profiles/refresh-held" },
   { fn: "getEtfProfilesByIdConstituents", args: [7], method: "GET", path: "/etf-profiles/7/constituents" },
   { fn: "getHoldings", args: ["?account_id=7"], method: "GET", path: "/holdings", query: "?account_id=7" },
+  { fn: "postHoldingsBaselinePreview", args: [{ holdings: [] }], method: "POST", path: "/holdings/baseline/preview", body: { holdings: [] } },
   { fn: "postHoldingsBaseline", args: [BODY], method: "POST", path: "/holdings/baseline", body: BODY },
   { fn: "getHoldingsSuggestions", args: ["?account_id=7"], method: "GET", path: "/holdings/suggestions", query: "?account_id=7" },
   { fn: "deleteHoldingsById", args: [7], method: "DELETE", path: "/holdings/7" },

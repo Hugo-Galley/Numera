@@ -150,7 +150,7 @@ export function LoginActivityCard() {
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className="text-xs tabular-nums text-slate-500">{formatWhen(event.created_at)}</span>
                   {!event.success && (
-                    <Badge variant="outline" className="border-rose-100 bg-rose-50 px-1.5 py-0 text-[10px] text-rose-700">{t("loginActivityCard.echec")}</Badge>
+                    <Badge variant="outline" className="border-rose-100 bg-rose-50 px-1.5 py-0 text-[11px] text-rose-700">{t("loginActivityCard.echec")}</Badge>
                   )}
                 </div>
               </li>

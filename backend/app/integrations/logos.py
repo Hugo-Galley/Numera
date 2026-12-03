@@ -24,7 +24,14 @@ MAX_FAVICON_BYTES = 200_000
 
 
 class LogoError(Exception):
-    pass
+    """Favicon introuvable ou service injoignable ; `reason` (`UNREACHABLE` / `NOT_FOUND`) choisit le message affiché."""
+
+    UNREACHABLE = "unreachable"
+    NOT_FOUND = "not_found"
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 @lru_cache(maxsize=1)
@@ -100,10 +107,10 @@ async def fetch_favicon_ref(domain: str) -> str:
             res = await client.get(FAVICON_URL, params={"domain": domain, "sz": 64})
     except httpx.HTTPError as exc:
         logger.warning("favicon fetch failed for %s: %s", domain, exc)
-        raise LogoError("favicon service unreachable") from exc
+        raise LogoError(LogoError.UNREACHABLE) from exc
     ctype = res.headers.get("content-type", "")
     if res.status_code != 200 or not ctype.startswith("image/") or not res.content or len(res.content) > MAX_FAVICON_BYTES:
-        raise LogoError("no logo found for this domain")
+        raise LogoError(LogoError.NOT_FOUND)
     LOGOS_DIR.mkdir(parents=True, exist_ok=True)
     path.write_bytes(res.content)
     return ref

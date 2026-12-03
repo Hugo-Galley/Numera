@@ -26,7 +26,7 @@ export default function Calendar({ embedded = false }: { embedded?: boolean }) {
         
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
-            <SelectTrigger className="h-10 w-full bg-white sm:w-[180px]">
+            <SelectTrigger aria-label={t("index.compteAffiche")} className="h-10 w-full bg-white sm:w-[180px]">
               <SelectValue placeholder={t("index.tousLesComptes")} />
             </SelectTrigger>
             <SelectContent>

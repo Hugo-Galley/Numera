@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from app.domain.currency import eur_or_none
 from app.domain.etf_profiles import match_profile
 
 if TYPE_CHECKING:
@@ -146,20 +147,20 @@ def holding_price_eur(quote_eur: float, buy_price_avg: float | None, currency: s
     """Cours en EUR d'une position ; aucun cours connu : repli sur le PRU, converti de la devise de la position."""
     if quote_eur > 0 or not buy_price_avg:
         return quote_eur
-    fx = fx_rates.get((currency or "EUR").upper())
-    return buy_price_avg / fx if fx else 0.0
+    return eur_or_none(buy_price_avg, currency, fx_rates) or 0.0
 
 
-def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | None, buy_price_avg: float | None,
-                    fx: float | None, dividends_total_eur: float) -> dict[str, Any]:
+def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | None, pru_eur: float | None,
+                    dividends_total_eur: float) -> dict[str, Any]:
     """Valeur, coût de revient, plus-value et rendement total (dividendes compris) d'une position, en EUR.
 
-    Coût de revient : aux taux historiques des achats si connu, sinon PRU converti au taux du jour (`fx`).
+    Coût de revient : aux taux historiques des achats si connu, sinon PRU converti au taux du jour (`pru_eur`,
+    par `domain/currency.py::eur_or_none`).
     """
     value_eur = quantity * price_eur if price_eur > 0 else 0.0
     invested_eur = cost_basis_eur
-    if invested_eur is None and buy_price_avg and buy_price_avg > 0 and fx:
-        invested_eur = quantity * buy_price_avg / fx
+    if invested_eur is None and pru_eur and pru_eur > 0:
+        invested_eur = quantity * pru_eur
 
     gain_eur = gain_pct = None
     if invested_eur is not None and invested_eur > 0 and value_eur > 0:
@@ -174,3 +175,20 @@ def holding_returns(quantity: float, price_eur: float, cost_basis_eur: float | N
         "value_eur": value_eur, "invested_eur": invested_eur, "gain_eur": gain_eur, "gain_pct": gain_pct,
         "total_return_eur": total_return_eur, "total_return_pct": total_return_pct,
     }
+
+
+def baseline_line_value_eur(quantity: float, price_eur: float | None, buy_price_avg: float | None,
+                            rate: float) -> tuple[float, str]:
+    """Valeur EUR d'une ligne du Point Zéro en cours de saisie : quantité × cours EUR s'il est connu, sinon
+    quantité × PRU (devise de la ligne, `rate` = unités de cette devise pour 1 EUR), sinon 0 (`source = "none"`)."""
+    if price_eur and price_eur > 0:
+        return round(quantity * price_eur, 2), "price"
+    if buy_price_avg and buy_price_avg > 0 and rate > 0:
+        return round(quantity * buy_price_avg / rate, 2), "cost"
+    return 0.0, "none"
+
+
+def weights_pct(values: list[float | None]) -> list[float]:
+    """Part de chaque valeur dans leur total, en % arrondi à 0,01 ; une valeur absente pèse 0."""
+    total = sum(v or 0.0 for v in values)
+    return [round((v or 0.0) / total * 100.0, 2) if total > 0 else 0.0 for v in values]

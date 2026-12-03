@@ -1,3 +1,4 @@
+import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -19,14 +20,14 @@ export function DrillDownDialog({ ctx }: { ctx: InvestmentsCtx }) {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2 space-y-2.5 md:mt-4 md:space-y-4">
-            {(drillDown?.items || []).map((item, i: number) => (
-              <div 
-                key={i} 
-                className="flex min-h-12 items-center justify-between gap-3 p-3 rounded-lg border bg-slate-50/50 cursor-pointer hover:bg-slate-50 transition-colors group"
-                onClick={() => {
+            {(drillDown?.items || []).map((item) => (
+              <div
+                key={item.account_id}
+                className={`flex min-h-12 items-center justify-between gap-3 p-3 rounded-lg border bg-slate-50/50 cursor-pointer hover:bg-slate-50 transition-colors group ${FOCUS_RING}`}
+                {...pressableProps(() => {
                   setDrillDown(null)
                   handleAccountClick(item.account_id)
-                }}
+                })}
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="font-medium text-sm wrap-break-word group-hover:text-slate-600 transition-colors">{item.account_name || i18n.t("misc.unnamedAccount", { ns: "investments" })}</span>

@@ -24,10 +24,11 @@ const holding = (overrides: Partial<PortfolioHolding> = {}): PortfolioHolding =>
   gain_eur: 505,
   gain_pct: 8.42,
   is_etf: true,
+  weight_pct: 92.33,
   ...overrides,
 })
 
-const holdings = [holding(), holding({ id: 2, ticker: "AI.PA", isin: "FR0000120073", asset_name: "Air Liquide", quantity: 3, is_etf: false, current_value_eur: 540.3, total_invested_eur: 600, gain_eur: -59.7, gain_pct: -9.95 })]
+const holdings = [holding(), holding({ id: 2, ticker: "AI.PA", isin: "FR0000120073", asset_name: "Air Liquide", quantity: 3, is_etf: false, current_value_eur: 540.3, total_invested_eur: 600, gain_eur: -59.7, gain_pct: -9.95, weight_pct: 7.67 })]
 
 function renderTable() {
   return renderWithProviders(<HoldingsTable accountId={5} accountName="PEA" holdings={holdings} onRefresh={vi.fn()} />, { auth: true })
@@ -73,6 +74,20 @@ describe("HoldingsTable : confidentialité", () => {
     expect(within(table).queryByText(/€/)).not.toBeInTheDocument()
     expect(within(table).getByText("Amundi MSCI World")).toBeInTheDocument()
     expect(within(table).getByText("12.5")).toBeInTheDocument()
+  })
+})
+
+describe("HoldingsTable : poids", () => {
+  it("le poids affiché est celui du serveur et ne change pas quand on filtre la liste", async () => {
+    const { user } = renderTable()
+    const table = desktopTable()
+    expect(within(table).getByText(/92,3\s?%/)).toBeInTheDocument()
+    expect(within(table).getByText(/7,7\s?%/)).toBeInTheDocument()
+
+    // Filtrer ne recalcule pas les parts sur les seules lignes visibles (Air Liquide ne passe pas à 100 %)
+    await user.type(screen.getAllByRole("textbox")[0], "Air")
+    expect(within(desktopTable()).queryByText("Amundi MSCI World")).not.toBeInTheDocument()
+    expect(within(desktopTable()).getByText(/7,7\s?%/)).toBeInTheDocument()
   })
 })
 

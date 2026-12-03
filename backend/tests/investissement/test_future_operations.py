@@ -3,7 +3,7 @@
 Et prix unitaire déduit : recalculé quand le montant, la quantité ou les frais changent.
 """
 import asyncio
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from freezegun import freeze_time
@@ -11,9 +11,12 @@ from freezegun import freeze_time
 import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
+from app.core.time import now_local, today_local
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
 from app.models.transaction import Transaction
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")  # tests sans freeze_time propre
 
 
 @pytest.fixture(autouse=True)
@@ -32,7 +35,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (now_local() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _setup(client, db_session) -> int:
@@ -43,7 +46,7 @@ def _setup(client, db_session) -> int:
     })
     assert resp.status_code == 200, resp.text
     for days_ago, close in ((200, 100.0), (100, 110.0), (0, 120.0)):
-        security_prices.store_price(db_session, "CW8.PA", (datetime.now() - timedelta(days=days_ago)).date(), close, "EUR")
+        security_prices.store_price(db_session, "CW8.PA", (now_local() - timedelta(days=days_ago)).date(), close, "EUR")
     db_session.commit()
     return account_id
 
@@ -82,8 +85,8 @@ def test_future_operations_count_the_day_after_due_date(client, db_session):
     before = _snapshot(client, account_id)
     _post(client, account_id, "versement", 500, -30)
     _post(client, account_id, "achat", 480, -30, ticker="CW8.PA", quantity=4, unit_price=120)
-    with freeze_time(datetime.now() + timedelta(days=31)):
-        security_prices.store_price(db_session, "CW8.PA", date.today(), 120.0, "EUR")
+    with freeze_time(now_local() + timedelta(days=31)):
+        security_prices.store_price(db_session, "CW8.PA", today_local(), 120.0, "EUR")
         db_session.commit()
         value, net_invested, cash, lines = _snapshot(client, account_id)
     assert net_invested == before[1] + 500
@@ -96,7 +99,7 @@ def test_future_transfer_counterpart_on_securities_account_does_not_count(client
     account_id = _setup(client, db_session)
     before = _snapshot(client, account_id)
     db_session.add(Transaction(
-        account_id=account_id, date=datetime.now() + timedelta(days=30), month_label="x", type="Entree", merchant="Virement",
+        account_id=account_id, date=now_local() + timedelta(days=30), month_label="x", type="Entree", merchant="Virement",
         amount=300.0, original_amount=300.0, running_balance=0.0, is_transfer=True,
     ))
     db_session.commit()
@@ -119,7 +122,7 @@ def test_hourly_rebuild_picks_up_operation_that_became_due(client, db_session):
     account_id = _setup(client, db_session)
     _post(client, account_id, "achat", 480, -3, ticker="CW8.PA", quantity=4, unit_price=120)
     assert db_session.query(PortfolioHolding).filter_by(account_id=account_id).one().quantity == 10
-    with freeze_time(datetime.now() + timedelta(days=4)):
+    with freeze_time(now_local() + timedelta(days=4)):
         asyncio.run(rebuild_due_holdings(db_session))
     db_session.expire_all()
     assert db_session.query(PortfolioHolding).filter_by(account_id=account_id).one().quantity == 14

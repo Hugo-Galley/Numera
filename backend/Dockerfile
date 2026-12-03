@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
 
 # Étape de build : compilateur et uv n'atteignent jamais l'image finale
 FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS builder
@@ -32,10 +32,11 @@ ENV PATH="/opt/venv/bin:$PATH" \
     HOME=/tmp
 
 # Utilisateur non-root (UID 1000 : celui du premier utilisateur Linux, pour les volumes ./data et ./backups)
-# zlib1g : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844, CVE-2026-85091) ;
+# zlib1g, libzstd1 : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844,
+# CVE-2026-85091, CVE-2026-124851) ;
 # la mise à niveau ciblée est sans effet une fois le digest de base à jour.
 RUN apt-get update && apt-get install -y --no-install-recommends git \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 numera \
     && useradd --uid 1000 --gid numera --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin numera \

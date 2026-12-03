@@ -52,6 +52,7 @@ test("virement interne : le panneau propose de créer la contrepartie", async ({
   const dialog = page.getByRole("dialog", { name: "Virement interne" })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole("button", { name: "Créer et lier" })).toBeDisabled()
-  await dialog.getByRole("button", { name: "Close" }).click()
+  // La croix du dialogue (dernier bouton « Fermer », traduit depuis la PR des textes)
+  await dialog.getByRole("button", { name: "Fermer" }).last().click()
   await expect(dialog).toBeHidden()
 })

@@ -3,6 +3,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.i18n import tr
+from app.domain.currency import to_eur
 from app.domain.reports import money_flow_block, top_items
 from app.domain.transactions import net_amount
 from app.integrations.currency import get_exchange_rates
@@ -48,7 +50,7 @@ async def _calculate_money_flow_data(month: int, year: int, db: Session, account
     # que `investissements_du_mois` du budget, sans double compte avec les sorties catégorisées.
     if not account_id:
         for amount, currency, account_name in repo.budget_versements(db, start, end):
-            amount_eur = float(amount) / rates.get(currency, 1.0)
+            amount_eur = to_eur(float(amount), currency, rates)
             flows["investments"] += amount_eur
             flows["top_investments"][account_name] = flows["top_investments"].get(account_name, 0) + amount_eur
 
@@ -75,9 +77,9 @@ def _classify(rows: list[Any], rates: dict[str, Any]) -> dict[str, Any]:
         tx = row.Transaction
         if tx.type != "Sortie":
             continue
-        cat_name = row.cat_name or "Sans catégorie"
+        cat_name = row.cat_name or tr("reports.uncategorized")
         # `amount` est déjà dans la devise du compte : convertir avec celle-ci, pas la devise de saisie
-        amount_eur = net_amount(tx) / rates.get(row.acc_currency, 1.0)
+        amount_eur = to_eur(net_amount(tx), row.acc_currency, rates)
         if cat_name in ["Epargne", "Épargne"]:
             flows["savings"] += amount_eur
             flows["top_savings"][tx.merchant] = flows["top_savings"].get(tx.merchant, 0) + amount_eur
@@ -92,7 +94,7 @@ def _classify(rows: list[Any], rates: dict[str, Any]) -> dict[str, Any]:
             flows["variable_expenses"] += amount_eur
             # Dépense découpée : chaque part va à sa catégorie, remboursement réparti au prorata
             shares = (
-                [(part.category.name if part.category else "Sans catégorie", part.amount / tx.amount) for part in tx.splits]
+                [(part.category.name if part.category else tr("reports.uncategorized"), part.amount / tx.amount) for part in tx.splits]
                 if tx.splits and tx.amount
                 else [(cat_name, 1.0)]
             )

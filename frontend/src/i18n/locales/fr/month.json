@@ -108,7 +108,9 @@
     "selectionnezDeuxPeriodesPourComparer": "Sélectionne deux périodes pour comparer.",
     "categorie": "Catégorie",
     "ecart": "Écart",
-    "versus": "vs"
+    "versus": "vs",
+    "monthOf": "Mois – {{period}}",
+    "yearOf": "Année – {{period}}"
   },
   "monthHub": {
     "bilan": "Bilan",

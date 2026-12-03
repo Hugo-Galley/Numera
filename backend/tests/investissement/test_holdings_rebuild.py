@@ -11,6 +11,9 @@ from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.security_price import SecurityPrice
 from app.services.budget.recurring import generate_recurring_transactions
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -174,7 +177,7 @@ async def test_recurring_buy_uses_quote_currency(db_session):
     account = Account(name="CTO", type="investissement", currency="EUR", active=True)
     db_session.add(account)
     db_session.commit()
-    day = datetime.now() - timedelta(days=32)
+    day = FROZEN_NOW - timedelta(days=32)
     db_session.add(SecurityPrice(ticker="AAPL", date=day.date(), close=200.0, currency="USD", source="yahoo"))
     rd = RecurringTransaction(
         account_id=account.id, name="DCA Apple", type="versement", amount=100.0, currency="EUR",

@@ -1,94 +1,75 @@
+"""Routes des marchands : création, normalisation automatique, suggestions. Effet relu dans une session neuve.
+
+Les cas sans HTTP (alias en double, marchand introuvable, règles de catégorisation) sont dans
+`test_merchants_service.py`."""
 from datetime import datetime
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.domain.finance import month_label_from_date
+from app.models.account import Account
+from app.models.merchant import Merchant
 from app.models.transaction import Transaction
 
+DATE = datetime(2026, 6, 10)
 
-def test_create_merchant(client: TestClient):
-    response = client.post(
-        "/merchants/",
-        json={"name": "Starbucks", "aliases": ["STARBUCKS COFFEE", "SBUX 1234"]}
-    )
-    assert response.status_code == 201
-    data = response.json()
-    assert data["name"] == "Starbucks"
-    assert len(data["aliases"]) == 2
-    assert any(a["label"] == "STARBUCKS COFFEE" for a in data["aliases"])
 
-def test_auto_normalize(client: TestClient, db_session: Session):
-    # 1. Create a merchant with an alias
-    response = client.post(
-        "/merchants/",
-        json={"name": "Amazon", "aliases": ["AMZN Digital", "AMAZON.FR"]}
-    )
-    merchant_id = response.json()["id"]
-
-    # 2. Create some accounts and transactions
-    from app.models.account import Account
-    account = Account(name="Bank", type="courant", currency="EUR")
-    db_session.add(account)
-    db_session.flush()
-
-    t1 = Transaction(
-        account_id=account.id,
-        date=datetime.now(),
-        month_label="2026-06",
-        type="Sortie",
-        merchant="AMZN Digital",
-        amount=-10.0,
-        original_amount=-10.0,
-        running_balance=100.0
-    )
-    t2 = Transaction(
-        account_id=account.id,
-        date=datetime.now(),
-        month_label="2026-06",
-        type="Sortie",
-        merchant="Other Shop",
-        amount=-20.0,
-        original_amount=-20.0,
-        running_balance=80.0
-    )
-    db_session.add_all([t1, t2])
+@pytest.fixture
+def account(db_session: Session) -> Account:
+    acc = Account(name="Bank", type="courant", currency="EUR", active=True)
+    db_session.add(acc)
     db_session.commit()
+    return acc
 
-    # 3. Run auto-normalize
+
+def _tx(db_session: Session, account: Account, merchant: str, amount: float = 10.0) -> Transaction:
+    """Règle 1 : montant positif, le sens est porté par `type`."""
+    tx = Transaction(account_id=account.id, date=DATE, month_label=month_label_from_date(DATE), type="Sortie",
+                     merchant=merchant, amount=amount, original_amount=amount, currency="EUR", running_balance=0.0)
+    db_session.add(tx)
+    db_session.commit()
+    return tx
+
+
+def test_create_merchant_stores_aliases_and_links_existing_transactions(client: TestClient, db_session, fresh_db,
+                                                                         account):
+    first, second = _tx(db_session, account, "CB CARREFOUR 12"), _tx(db_session, account, "CB CARREFOUR 12")
+
+    response = client.post("/merchants/", json={"name": "Carrefour", "aliases": ["CB CARREFOUR 12", "CARREFOUR MKT"]})
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "Carrefour"
+    with fresh_db() as s:
+        merchant = s.get(Merchant, response.json()["id"])
+        assert sorted(a.label for a in merchant.aliases) == ["CARREFOUR MKT", "CB CARREFOUR 12"]
+        for tx_id in (first.id, second.id):
+            tx = s.get(Transaction, tx_id)
+            assert tx.merchant_id == merchant.id
+            assert tx.merchant == "CB CARREFOUR 12"  # règle 7 : libellé bancaire intact
+
+
+def test_auto_normalize_links_only_matching_transactions(client: TestClient, db_session, fresh_db, account):
+    merchant_id = client.post("/merchants/", json={"name": "Amazon", "aliases": ["AMZN Digital"]}).json()["id"]
+    matching = _tx(db_session, account, "AMZN Digital")
+    other = _tx(db_session, account, "Other Shop", amount=20.0)
+
     response = client.post("/merchants/auto-normalize")
+
     assert response.status_code == 200
     assert response.json()["normalized_count"] == 1
+    with fresh_db() as s:
+        assert s.get(Transaction, matching.id).merchant_id == merchant_id
+        assert s.get(Transaction, other.id).merchant_id is None
 
-    # 4. Verify transaction is normalized
-    db_session.refresh(t1)
-    db_session.refresh(t2)
-    assert t1.merchant_id == merchant_id
-    assert t2.merchant_id is None
 
-def test_suggestions(client: TestClient, db_session: Session):
-    from app.models.account import Account
-    account = Account(name="Bank", type="courant", currency="EUR")
-    db_session.add(account)
-    db_session.flush()
-
-    # Create 6 transactions for the same unnormalized merchant
+def test_suggestions_list_frequent_unnormalized_labels(client: TestClient, db_session, account):
     for _ in range(6):
-        t = Transaction(
-            account_id=account.id,
-            date=datetime.now(),
-            month_label="2026-06",
-            type="Sortie",
-            merchant="POPULAR SHOP",
-            amount=-10.0,
-            original_amount=-10.0,
-            running_balance=100.0
-        )
-        db_session.add(t)
-    db_session.commit()
+        _tx(db_session, account, "POPULAR SHOP")
+    _tx(db_session, account, "RARE SHOP")
 
     response = client.get("/merchants/suggestions/unnormalized?min_count=5")
+
     assert response.status_code == 200
-    data = response.json()
-    assert len(data) == 1
-    assert data[0]["label"] == "POPULAR SHOP"
-    assert data[0]["count"] == 6
+    assert [(s["label"], s["count"]) for s in response.json()] == [("POPULAR SHOP", 6)]

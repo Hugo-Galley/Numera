@@ -1,6 +1,8 @@
+import { FOCUS_RING, pressableProps } from "@/lib/a11y"
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Cell, Pie, PieChart, Tooltip } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { formatAmountWithShare, formatCurrency, formatRate } from "@/lib/utils"
 import { categoryColor } from "@/lib/chartPalette"
@@ -26,7 +28,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
             <div className="grid grid-cols-1 items-center gap-6 md:gap-8 lg:grid-cols-12">
               {/* Donut Chart */}
               <div className="min-w-0 lg:col-span-5 h-[240px] md:h-[300px] flex items-center justify-center relative">
-                <ResponsiveContainer width="100%" height="100%">
+                <ChartContainer label={t("accountsAllocation.detailsDeLAllocation")} width="100%" height="100%">
                   <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                     <Pie
                       data={chartData}
@@ -49,7 +51,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                       contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
                     />
                   </PieChart>
-                </ResponsiveContainer>
+                </ChartContainer>
                 {/* Center Text (Total) */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{t("accountsAllocation.total2")}</span>
@@ -57,7 +59,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                     {formatCurrency(allocation?.total_current_value || 0)}
                   </span>
                   <span className="text-[11px] text-muted-foreground font-medium">
-                    {allocation?.items?.length || 0} {(allocation?.items?.length ?? 0) > 1 ? "comptes" : "compte"}
+                    {t("accountsAllocation.accountsCount", { count: allocation?.items?.length ?? 0 })}
                   </span>
                 </div>
               </div>
@@ -65,10 +67,10 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
               {/* Détails de l'allocation */}
               <div className="min-w-0 lg:col-span-7 space-y-2.5 md:max-h-[300px] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200">
                 {allocation?.items?.map((item, i: number) => (
-                  <div 
-                    key={i} 
-                    className="flex min-h-11 flex-col gap-1 cursor-pointer hover:bg-slate-50/80 p-3 md:p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition-all group"
-                    onClick={() => handleAccountClick(item.account_id)}
+                  <div
+                    key={item.account_id}
+                    className={`flex min-h-11 flex-col gap-1 cursor-pointer hover:bg-slate-50/80 p-3 md:p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition-all group ${FOCUS_RING}`}
+                    {...pressableProps(() => handleAccountClick(item.account_id))}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2.5">

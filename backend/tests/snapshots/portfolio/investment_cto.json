@@ -8,12 +8,14 @@
  "currency": "EUR",
  "totals": {
   "current_value": 8078.77,
+  "euro_fund_value": null,
   "gain_eur": 1078.77,
   "net_invested": 7000.0,
   "performance_pct": 15.41,
   "snapshot_value": 7200.0,
   "total_retire": 0.0,
   "total_verse": 2000.0,
+  "uc_value": null,
   "value_source": "positions"
  },
  "transactions": [

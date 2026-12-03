@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { 
   ArrowUpRight,
   ArrowDownRight,
@@ -12,12 +13,12 @@ import {
 } from "@/components/ui/card"
 import { useTranslation } from "react-i18next"
 import { formatCurrency } from "@/lib/utils"
-import { AreaChart, Area, ResponsiveContainer } from "recharts"
+import { AreaChart, Area } from "recharts"
 import type { BudgetOverview, KpiHistoryPoint } from "./types"
 
 const Sparkline = ({ data, dataKey, color }: { data: object[], dataKey: string, color: string }) => (
   <div className="h-8 sm:h-10 w-full mt-1.5 sm:mt-2">
-    <ResponsiveContainer width="100%" height="100%">
+    <ChartContainer decorative width="100%" height="100%">
       <AreaChart data={data} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
         <Area 
           type="monotone" 
@@ -28,7 +29,7 @@ const Sparkline = ({ data, dataKey, color }: { data: object[], dataKey: string, 
           strokeWidth={2}
         />
       </AreaChart>
-    </ResponsiveContainer>
+    </ChartContainer>
   </div>
 )
 
@@ -71,7 +72,7 @@ export function DashboardKPIs({
             <span className="amount-blur">{formatCurrency(analytics?.revenus_totaux || 0, displayCurrency)}</span>
           </CardTitle>
           <Sparkline data={kpiHistory} dataKey="revenus" color="#10b981" />
-          <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+          <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
 
@@ -89,7 +90,7 @@ export function DashboardKPIs({
             <span className="amount-blur">{formatCurrency((selectedAccountId === "all" ? analytics?.depenses_reelles : analytics?.depenses_totales) || 0, displayCurrency)}</span>
           </CardTitle>
           <Sparkline data={kpiHistory} dataKey={selectedAccountId === "all" ? "depenses_reelles" : "depenses"} color="#f43f5e" />
-          <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+          <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
 
@@ -115,7 +116,7 @@ export function DashboardKPIs({
               {setAside && <span className="amount-blur">{setAside}</span>}
             </p>
           ) : (
-            <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+            <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
           )}
         </CardContent>
       </Card>

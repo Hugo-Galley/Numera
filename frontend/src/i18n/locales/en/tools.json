@@ -22,7 +22,8 @@
     "supprimerCetActif": "Delete this asset",
     "ajouterUneClasseDActifs": "Add an asset class",
     "ponderationTotale": "Total weight:",
-    "activezLeCommutateurCiDessus": "Turn on the switch above to use a customizable asset allocation."
+    "activezLeCommutateurCiDessus": "Turn on the switch above to use a customizable asset allocation.",
+    "weightOf": "Share of {{name}}"
   },
   "assetDialog": {
     "modifierLActif": "Edit asset",
@@ -140,7 +141,8 @@
     "depensesAn": "Spending / year (€)",
     "epargneMois": "Savings / month (€)",
     "rendement": "Return (%)",
-    "inflation": "Inflation (%)"
+    "inflation": "Inflation (%)",
+    "chartLabel": "Wealth projection to financial independence"
   },
   "monthSummaryPanel": {
     "resumeDuMois": "Month summary",
@@ -217,7 +219,8 @@
     "tauxGlobalRetenu": "Overall rate used:",
     "parAnLesComptesLes": "per year (larger accounts weigh more).",
     "ensuiteMoisApresMois": "Then, month after month",
-    "onPartDuPointDe": "We start from the starting point, add what your money earned, then what you set aside"
+    "onPartDuPointDe": "We start from the starting point, add what your money earned, then what you set aside",
+    "rateFor": "Annual rate ({{name}})"
   },
   "forecastSummaryCard": {
     "tuParsDe": "You start from",

@@ -14,7 +14,8 @@
     "fermer": "Cerrar",
     "enregistrer": "Guardar",
     "hint": "{{merchant}} · {{amount}}. Cada parte cuenta en su categoría (presupuesto, distribución, alertas); el total del gasto no cambia.",
-    "remaining": "Quedan {{amount}}"
+    "remaining": "Quedan {{amount}}",
+    "montant": "Importe"
   },
   "drilldownSheet": {
     "aucuneDepenseNeCorrespondLes": "Ningún gasto coincide (las aportaciones de inversión no aparecen aquí).",
@@ -40,6 +41,7 @@
     "ceNEstPasUn": "No es una transferencia",
     "noCandidate": "Ninguna candidata.",
     "createBelow": "Puedes crear la contrapartida a continuación.",
-    "unknownAccount": "Cuenta desconocida"
+    "unknownAccount": "Cuenta desconocida",
+    "filterAccount": "Filtrar por cuenta"
   }
 }

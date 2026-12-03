@@ -14,7 +14,8 @@
     "fermer": "Fermer",
     "enregistrer": "Enregistrer",
     "hint": "{{merchant}} · {{amount}}. Chaque part compte dans sa catégorie (budget, répartition, alertes) ; le total de la dépense ne change pas.",
-    "remaining": "Reste {{amount}}"
+    "remaining": "Reste {{amount}}",
+    "montant": "Montant"
   },
   "drilldownSheet": {
     "aucuneDepenseNeCorrespondLes": "Aucune dépense ne correspond (les versements d'investissement n'apparaissent pas ici).",
@@ -40,6 +41,7 @@
     "ceNEstPasUn": "Ce n'est pas un virement",
     "noCandidate": "Aucune candidate.",
     "createBelow": "Tu peux créer la contrepartie ci-dessous.",
-    "unknownAccount": "Compte inconnu"
+    "unknownAccount": "Compte inconnu",
+    "filterAccount": "Filtrer par compte"
   }
 }

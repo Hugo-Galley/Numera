@@ -42,9 +42,14 @@ interface Props {
 }
 
 interface Row {
+  /** Clé stable de la ligne : retirer une part ne recycle pas le champ d'une autre. */
+  key: number
   categoryId: string
   amount: string
 }
+
+let nextRowKey = 0
+const newRow = (categoryId = "", amount = ""): Row => ({ key: nextRowKey++, categoryId, amount })
 
 // Mêmes exclusions que le backend (core/splits.py) : une part ne change pas la nature de la dépense
 const isSplittableCategory = (c: CategoryOption) =>
@@ -60,11 +65,11 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
   useEffect(() => {
     if (!open || !transaction) return
     if (transaction.splits && transaction.splits.length > 0) {
-      setRows(transaction.splits.map((s) => ({ categoryId: s.category_id ? String(s.category_id) : "", amount: String(s.amount) })))
+      setRows(transaction.splits.map((s) => newRow(s.category_id ? String(s.category_id) : "", String(s.amount))))
     } else {
       setRows([
-        { categoryId: transaction.category_id ? String(transaction.category_id) : "", amount: String(transaction.amount) },
-        { categoryId: "", amount: "" },
+        newRow(transaction.category_id ? String(transaction.category_id) : "", String(transaction.amount)),
+        newRow(),
       ])
     }
   }, [open, transaction])
@@ -130,9 +135,9 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
 
         <div className="space-y-2">
           {rows.map((row, index) => (
-            <div key={index} className="flex items-center gap-2">
+            <div key={row.key} className="flex items-center gap-2">
               <Select value={row.categoryId} onValueChange={(v) => update(index, { categoryId: v })}>
-                <SelectTrigger className="flex-1">
+                <SelectTrigger aria-label={t("splitTransactionDialog.categorie")} className="flex-1">
                   <SelectValue placeholder={t("splitTransactionDialog.categorie")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,6 +147,7 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
                 </SelectContent>
               </Select>
               <Input
+                aria-label={t("splitTransactionDialog.montant")}
                 inputMode="decimal"
                 className="w-28 text-right"
                 value={row.amount}
@@ -162,7 +168,7 @@ export function SplitTransactionDialog({ open, onOpenChange, transaction, catego
             </div>
           ))}
           <div className="flex items-center justify-between pt-1">
-            <Button variant="outline" size="sm" onClick={() => setRows((prev) => [...prev, { categoryId: "", amount: "" }])}>
+            <Button variant="outline" size="sm" onClick={() => setRows((prev) => [...prev, newRow()])}>
               <Plus className="mr-1 h-4 w-4" />
               {t("splitTransactionDialog.ajouterUnePart")}
             </Button>

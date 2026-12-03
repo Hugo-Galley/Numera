@@ -56,6 +56,9 @@ export const getAnalyticsResteAVivre = <T = ApiResponse<"/analytics/reste-a-vivr
 /** GET /analytics/subscriptions */
 export const getAnalyticsSubscriptions = <T = ApiResponse<"/analytics/subscriptions", "get">>(query = "") => api.get<T>(`/analytics/subscriptions${query}`)
 
+/** POST /analytics/insights/dismiss */
+export const postAnalyticsInsightsDismiss = <T = ApiResponse<"/analytics/insights/dismiss", "post">>(body?: ApiBody<"/analytics/insights/dismiss", "post">) => api.post<T>(`/analytics/insights/dismiss`, body)
+
 /** POST /analytics/subscriptions/ignore */
 export const postAnalyticsSubscriptionsIgnore = <T = ApiResponse<"/analytics/subscriptions/ignore", "post">>(body?: ApiBody<"/analytics/subscriptions/ignore", "post">) => api.post<T>(`/analytics/subscriptions/ignore`, body)
 
@@ -100,6 +103,9 @@ export const putAnalyticsBudgetPeriod = <T = ApiResponse<"/analytics/budget-peri
 
 /** GET /analytics/fire */
 export const getAnalyticsFire = <T = ApiResponse<"/analytics/fire", "get">>(query = "") => api.get<T>(`/analytics/fire${query}`)
+
+/** GET /analytics/month-comparison */
+export const getAnalyticsMonthComparison = <T = ApiResponse<"/analytics/month-comparison", "get">>(query = "") => api.get<T>(`/analytics/month-comparison${query}`)
 
 /** GET /analytics/expenses-by-category */
 export const getAnalyticsExpensesByCategory = <T = ApiResponse<"/analytics/expenses-by-category", "get">>(query = "") => api.get<T>(`/analytics/expenses-by-category${query}`)

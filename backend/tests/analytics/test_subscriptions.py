@@ -1,11 +1,15 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models.account import Account
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_subscriptions_analytics(client: TestClient, db_session: Session):
@@ -23,7 +27,7 @@ def test_subscriptions_analytics(client: TestClient, db_session: Session):
         currency="EUR",
         frequency="monthly",
         day_of_month=1,
-        start_date=datetime.now() - timedelta(days=60),
+        start_date=FROZEN_NOW - timedelta(days=60),
         is_active=True,
         logo="si:netflix"
     )
@@ -35,7 +39,7 @@ def test_subscriptions_analytics(client: TestClient, db_session: Session):
     for i in range(2):
         tx = Transaction(
             account_id=account.id,
-            date=datetime.now() - timedelta(days=30 * (i+1)),
+            date=FROZEN_NOW - timedelta(days=30 * (i+1)),
             month_label="Test",
             type="Sortie",
             merchant="Spotify",
@@ -80,7 +84,7 @@ def test_ignore_subscription(client: TestClient, db_session: Session):
     for i in range(2):
         tx = Transaction(
             account_id=account.id,
-            date=datetime.now() - timedelta(days=30 * (i+1)),
+            date=FROZEN_NOW - timedelta(days=30 * (i+1)),
             month_label="Test",
             type="Sortie",
             merchant="Disney+",
@@ -120,7 +124,7 @@ def test_subscriptions_expose_totals_by_kind(client: TestClient, db_session: Ses
     def rec(name, amount, type_="Sortie", **extra):
         db_session.add(RecurringTransaction(
             account_id=account.id, name=name, type=type_, amount=amount, currency="EUR", frequency="monthly",
-            day_of_month=1, start_date=datetime.now() - timedelta(days=60), **extra,
+            day_of_month=1, start_date=FROZEN_NOW - timedelta(days=60), **extra,
         ))
 
     rec("Netflix", 10.0, is_active=True)
@@ -155,7 +159,7 @@ def _essentials_setup(db_session: Session):
     def rec(name, amount, type_="Sortie", frequency="monthly", **extra):
         rd = RecurringTransaction(
             account_id=account.id, name=name, type=type_, amount=amount, currency="EUR", frequency=frequency,
-            day_of_month=1, start_date=datetime.now() - timedelta(days=60), is_active=extra.pop("is_active", True),
+            day_of_month=1, start_date=FROZEN_NOW - timedelta(days=60), is_active=extra.pop("is_active", True),
             **extra,
         )
         db_session.add(rd)

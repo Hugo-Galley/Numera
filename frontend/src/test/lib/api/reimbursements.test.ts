@@ -5,6 +5,7 @@ describeApiCases("reimbursements", reimbursements, [
   { fn: "getReimbursementsClaimsCandidates", args: [7], method: "GET", path: "/reimbursements/claims/7/candidates" },
   { fn: "postReimbursementsClaimsAllocations", args: [7, BODY], method: "POST", path: "/reimbursements/claims/7/allocations", body: BODY },
   { fn: "getReimbursementsClaims", args: ["?a=1"], method: "GET", path: "/reimbursements/claims", query: "?a=1" },
+  { fn: "getReimbursementsExpensesClaims", args: [7], method: "GET", path: "/reimbursements/expenses/7/claims" },
   { fn: "getReimbursementsEntriesClaims", args: [7], method: "GET", path: "/reimbursements/entries/7/claims" },
   { fn: "postReimbursementsClaims", args: [BODY], method: "POST", path: "/reimbursements/claims", body: BODY },
   { fn: "deleteReimbursementsClaimsById", args: [7], method: "DELETE", path: "/reimbursements/claims/7" },

@@ -62,7 +62,7 @@ export function ImportHistoryCard() {
                       <CardTitle className="text-sm truncate" title={log.source_file}>
                         {log.source_file}
                       </CardTitle>
-                      <CardDescription className="text-[10px] uppercase font-bold text-slate-400 mt-1">
+                      <CardDescription className="text-[11px] uppercase font-bold text-slate-400 mt-1">
                         {new Date(log.created_at).toLocaleString(appLocale())}
                       </CardDescription>
                     </div>

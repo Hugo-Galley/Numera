@@ -69,17 +69,24 @@ describe("Échéances : liste", () => {
     expect((await screen.findAllByText("Aucune transaction récurrente configurée.")).length).toBeGreaterThan(0)
   })
 
-  it("chargement en échec : message d'erreur", async () => {
+  it("chargement en échec : état d'erreur avec Réessayer, pas « aucune récurrence »", async () => {
+    let calls = 0
     server.use(
-      http.get(apiUrl("/recurring-transactions/"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
+      http.get(apiUrl("/recurring-transactions/"), () => {
+        calls += 1
+        return calls === 1 ? HttpResponse.json({ detail: "KO" }, { status: 500 }) : HttpResponse.json([rent])
+      }),
       http.get(apiUrl("/accounts"), () => HttpResponse.json([account])),
       http.get(apiUrl("/categories"), () => HttpResponse.json([])),
       http.get(apiUrl("/analytics/subscriptions"), () => HttpResponse.json({ subscriptions: [] })),
       http.get(apiUrl("/analytics/asset-allocation/suggestions"), () => HttpResponse.json(null)),
     )
-    view("list")
+    const { user } = view("list")
 
-    expect(await screen.findByText("Erreur lors du chargement des données")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur lors du chargement des données")
+    expect(screen.queryByText("Aucune transaction récurrente configurée.")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    expect(await table().findByText("Loyer")).toBeInTheDocument()
   })
 
   it("« Modifier » ouvre le formulaire prérempli avec la récurrence", async () => {
@@ -171,6 +178,16 @@ describe("Échéances : analyse des abonnements", () => {
     expect(screen.getByText("Spotify")).toBeInTheDocument()
     expect(screen.getByText("Détections intelligentes")).toBeInTheDocument()
     expect(screen.getAllByText(/12,99/).length).toBeGreaterThan(0)
+  })
+
+  it("un abonnement confirmé s'ouvre au clavier (Entrée)", async () => {
+    serve({ recurrences: [{ ...rent, name: "Netflix", amount: 12.99 }], subscriptions: [confirmed] })
+    const { user } = view("analysis")
+
+    const row = await screen.findByRole("button", { name: /Netflix/ })
+    row.focus()
+    await user.keyboard("{Enter}")
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
   })
 
   it("« Confirmer » une détection ouvre le formulaire prérempli (nom, montant, catégorie)", async () => {

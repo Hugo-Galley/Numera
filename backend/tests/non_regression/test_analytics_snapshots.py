@@ -196,7 +196,7 @@ def _add_action_center_cases(db) -> None:
     holding = db.query(PortfolioHolding).filter(PortfolioHolding.account_id == pea.id).order_by(PortfolioHolding.ticker).first()
     holding.pays_dividends = True
     holding.created_at = datetime(2024, 1, 1)
-    # « reconciliation-gap » exige un Point Zéro, absent de la démo : couvert par tests/test_portfolio.py
+    # « reconciliation-gap » exige un Point Zéro, absent de la démo : couvert par tests/investissement/test_portfolio.py
     db.flush()
     for account in (courant, epargne):
         recalculate_running_balances(db, account.id)

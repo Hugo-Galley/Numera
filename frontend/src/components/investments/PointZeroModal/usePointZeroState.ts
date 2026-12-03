@@ -4,7 +4,8 @@ import { errorMessage } from "@/lib/utils"
 import { toast } from "sonner"
 import { useEffect, useState } from "react"
 import { BaselineRow, PointZeroModalProps } from "./types"
-import { getHoldings, getHoldingsSuggestions, getMarketQuote, getMarketSearch, postEtfProfilesAutoDecompose, postHoldingsBaseline } from "@/lib/api/investments"
+import { getHoldings, getHoldingsSuggestions, getMarketQuote, getMarketSearch, postEtfProfilesAutoDecompose, postHoldingsBaseline, postHoldingsBaselinePreview } from "@/lib/api/investments"
+import { logger } from "@/lib/logger"
 
 /** Lignes du point zéro : suggestions, recherche de titres, édition et enregistrement. */
 export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpenChange: PointZeroModalProps["onOpenChange"]; accountId: PointZeroModalProps["accountId"]; accountName: PointZeroModalProps["accountName"]; onBaselineSaved: PointZeroModalProps["onBaselineSaved"] }) {
@@ -80,7 +81,7 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
           }
         }
       } catch (err) {
-        console.error("Error loading baseline data:", err)
+        logger.error("Error loading baseline data:", err)
       } finally {
         setLoadingSuggestions(false)
       }
@@ -104,7 +105,7 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
         setSearchResults(results || [])
         setShowSearchDropdown(true)
       } catch (err) {
-        console.error("Search error:", err)
+        logger.error("Search error:", err)
       } finally {
         setIsSearching(false)
       }
@@ -214,10 +215,28 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
     }
   }
 
-  const totalCalculatedEur = rows.reduce((acc, r) => {
-    const p = r.current_price_eur || r.buy_price_avg || 0
-    return acc + (r.quantity || 0) * p
-  }, 0)
+  // Valeur estimée de l'inventaire saisi : calculée par le backend (cours EUR, sinon PRU converti dans sa devise),
+  // relue 300 ms après la dernière modification ; une réponse en retard sur la saisie est ignorée
+  const [totalCalculatedEur, setTotalCalculatedEur] = useState(0)
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      const holdings = rows
+        .filter((r) => r.ticker && Number(r.quantity) > 0)
+        .map((r) => ({
+          ticker: r.ticker,
+          quantity: Number(r.quantity),
+          buy_price_avg: r.buy_price_avg ? Number(r.buy_price_avg) : null,
+          currency: r.currency || "EUR",
+          current_price_eur: r.current_price_eur ?? null,
+        }))
+      postHoldingsBaselinePreview({ holdings })
+        .then((res) => { if (!cancelled) setTotalCalculatedEur(res.total_eur) })
+        .catch(() => { if (!cancelled) setTotalCalculatedEur(0) })
+    }, 300)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [rows, open])
 
   return { rows, setRows, loadingSuggestions, setLoadingSuggestions, saving, setSaving, searchQuery, setSearchQuery, searchResults, setSearchResults, isSearching, setIsSearching, showSearchDropdown, setShowSearchDropdown, customEtfOpen, setCustomEtfOpen, pendingEtfSearch, setPendingEtfSearch, handleSelectSearchResult, handleUpdateRow, handleRemoveRow, handleSave, totalCalculatedEur }
 }

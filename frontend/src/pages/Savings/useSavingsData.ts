@@ -11,6 +11,7 @@ import { getAccounts } from "@/lib/api/accounts"
 import { getAnalyticsBudget, getAnalyticsKpiHistory, getAnalyticsResilience } from "@/lib/api/analytics"
 import { getCategories } from "@/lib/api/classement"
 import { deleteGoalsById, getGoals, patchGoalsById, postGoals } from "@/lib/api/savings"
+import { logger } from "@/lib/logger"
 
 /** Chargement (période, résilience, historique, objectifs) et actions sur les objectifs d'épargne. */
 export function useSavingsData() {
@@ -76,7 +77,7 @@ export function useSavingsData() {
       setCategories(cats)
     } catch (error) {
       if (!isCurrent()) return
-      console.error("Failed to load savings data", error)
+      logger.error("Failed to load savings data", error)
       setLoadFailed(true)
       toast.error(i18n.t("useSavingsData.impossibleDeChargerLesDonnees", { ns: "savings" }))
     } finally {
@@ -119,7 +120,7 @@ export function useSavingsData() {
       setGoalForm({ name: "", target_amount: "", keyword: "", color: GOAL_COLORS[0], deadline: "", account_id: "none", category_id: "none" })
       loadData()
     } catch (error) {
-      console.error("Error saving goal:", error)
+      logger.error("Error saving goal:", error)
       toast.error(errorMessage(error, i18n.t("useSavingsData.uneErreurEstSurvenueLors", { ns: "savings" })))
     }
   })

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { Route, Routes } from "react-router-dom"
 import { formatCurrency } from "@/lib/utils"
 import { makeAccount, makeTransaction } from "@/test/support/factories"
@@ -119,20 +119,40 @@ describe("Omnibox : saisie rapide", () => {
 })
 
 describe("Omnibox : logos", () => {
-  it("affiche le logo choisi d'un compte", async () => {
-    const { user } = renderOmnibox([{ ...mainAccount, logo: "si:revolut" }])
+  it("affiche le logo choisi d'un compte, décoratif : le nom n'est pas annoncé deux fois", async () => {
+    const { user } = renderOmnibox([{ ...mainAccount, institution: "Revolut", logo: "si:revolut" }])
     await user.type(await openWithShortcut(user), "joint")
 
     const button = await screen.findByRole("button", { name: /Compte joint/ })
-    expect(button.querySelector("img")).toHaveAttribute("src", expect.stringContaining("/logos/img/si:revolut"))
+    expect(within(button).getByRole("presentation")).toHaveAttribute("src", expect.stringContaining("/logos/img/si:revolut"))
+    expect(within(button).queryByRole("img")).not.toBeInTheDocument()
+    expect(button).not.toHaveAccessibleName(/Revolut/)
   })
 
-  it("affiche le logo de la récurrence d'une transaction", async () => {
+  it("logo du compte introuvable : repli d'origine (badge du type), pas les initiales", async () => {
+    const { user } = renderOmnibox([{ ...mainAccount, institution: "Revolut", logo: "si:revolut" }])
+    await user.type(await openWithShortcut(user), "joint")
+
+    const button = await screen.findByRole("button", { name: /Compte joint/ })
+    fireEvent.error(within(button).getByRole("presentation"))
+    expect(within(button).queryByRole("presentation")).not.toBeInTheDocument()
+    // Badge des deux premières lettres du type, au style de la ligne active (pas les initiales « R » du logo)
+    expect(within(button).getByText(/^[a-z]{2}$/)).toHaveClass("bg-white", "text-blue-600")
+    expect(within(button).queryByText("R")).not.toBeInTheDocument()
+  })
+
+  it("affiche le logo de la récurrence d'une transaction ; s'il échoue, l'icône reçu revient", async () => {
     const tx = makeTransaction({ id: 42, merchant: "Netflix", recurring_logo: "si:netflix" })
     const { user } = renderOmnibox([mainAccount], [tx])
     await user.type(await openWithShortcut(user), "netflix")
 
     const button = await screen.findByRole("button", { name: /Netflix/ })
-    expect(button.querySelector("img")).toHaveAttribute("src", expect.stringContaining("/logos/img/si:netflix"))
+    const logo = within(button).getByRole("presentation")
+    expect(logo).toHaveAttribute("src", expect.stringContaining("/logos/img/si:netflix"))
+    expect(button).not.toHaveAccessibleName(/Netflix.*Netflix/)
+
+    fireEvent.error(logo)
+    expect(within(button).queryByRole("presentation")).not.toBeInTheDocument()
+    expect(within(button).queryByText("NE")).not.toBeInTheDocument()
   })
 })

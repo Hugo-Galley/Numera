@@ -28,3 +28,19 @@ function rgb(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   return `rgb(${r}, ${g}, ${b})`
 }
+
+describe("Investissements : répartition par compte au clavier", () => {
+  it("chaque compte est un bouton : Entrée et Espace ouvrent le compte ; le nombre de comptes est traduit", async () => {
+    const onClick = vi.fn()
+    const { user } = renderWithProviders(<AccountsAllocation ctx={{ ...ctx, handleAccountClick: onClick } as InvestmentsCtx} />)
+
+    const pea = screen.getByRole("button", { name: /PEA/ })
+    pea.focus()
+    await user.keyboard("{Enter}")
+    expect(onClick).toHaveBeenCalledWith(1)
+    screen.getByRole("button", { name: /CTO/ }).focus()
+    await user.keyboard(" ")
+    expect(onClick).toHaveBeenLastCalledWith(2)
+    expect(screen.getByText("2 comptes")).toBeInTheDocument()
+  })
+})

@@ -1,5 +1,6 @@
 import i18n from "i18next"
 import { toast } from "sonner"
+import { resetApiCache } from "@/lib/apiCache"
 import { useEffect, useState } from "react"
 import { AnnualReport, KIND_LABELS, TaxOverview, TaxSettings, WrapperSuggestion } from "./types"
 import { patchAccountsById } from "@/lib/api/accounts"
@@ -13,6 +14,9 @@ export function useTaxData() {
   const [year, setYear] = useState(currentYear)
   const [loadingOverview, setLoadingOverview] = useState(true)
   const [loadingReport, setLoadingReport] = useState(true)
+  const [overviewFailed, setOverviewFailed] = useState(false)
+  const [reportFailed, setReportFailed] = useState(false)
+  const [reportAttempt, setReportAttempt] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [draft, setDraft] = useState<TaxSettings | null>(null)
 
@@ -21,8 +25,9 @@ export function useTaxData() {
       const data = await getTaxOverview<TaxOverview>()
       setOverview(data)
       setDraft(data.settings)
+      setOverviewFailed(false)
     } catch {
-      toast.error(i18n.t("useTaxData.impossibleDeChargerLesEnveloppes", { ns: "tax" }))
+      setOverviewFailed(true)
     } finally {
       setLoadingOverview(false)
     }
@@ -35,14 +40,26 @@ export function useTaxData() {
   useEffect(() => {
     let cancelled = false
     setLoadingReport(true)
+    setReportFailed(false)
     getTaxAnnualReport<AnnualReport>(`?year=${year}`)
-      .then((data) => !cancelled && setReport(data))
-      .catch(() => !cancelled && toast.error(i18n.t("useTaxData.impossibleDeChargerLeRecapitulatif", { ns: "tax" })))
-      .finally(() => !cancelled && setLoadingReport(false))
+      .then((data) => { if (!cancelled) setReport(data) })
+      .catch(() => { if (!cancelled) setReportFailed(true) })
+      .finally(() => { if (!cancelled) setLoadingReport(false) })
     return () => {
       cancelled = true
     }
-  }, [year])
+  }, [year, reportAttempt])
+
+  /** « Réessayer » : relit sans resservir la réponse en cache. */
+  const retryOverview = () => {
+    resetApiCache()
+    setLoadingOverview(true)
+    void loadOverview()
+  }
+  const retryReport = () => {
+    resetApiCache()
+    setReportAttempt((n) => n + 1)
+  }
 
   const saveSettings = async () => {
     if (!draft) return
@@ -70,5 +87,5 @@ export function useTaxData() {
   const advice = overview?.allocation_advice ?? []
   const years = Array.from({ length: 6 }, (_, i) => currentYear - i)
 
-  return { currentYear, overview, setOverview, report, setReport, year, setYear, loadingOverview, setLoadingOverview, loadingReport, setLoadingReport, settingsOpen, setSettingsOpen, draft, setDraft, loadOverview, saveSettings, applySuggestion, cards, suggestions, advice, years }
+  return { currentYear, overview, setOverview, report, setReport, year, setYear, loadingOverview, setLoadingOverview, loadingReport, setLoadingReport, overviewFailed, reportFailed, retryOverview, retryReport, settingsOpen, setSettingsOpen, draft, setDraft, loadOverview, saveSettings, applySuggestion, cards, suggestions, advice, years }
 }

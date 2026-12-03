@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/utils"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
@@ -32,7 +33,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               {t("formSecurityFields.actifBoursierTitreEtfAction")}
             </span>
           </div>
-          <Badge variant="outline" className="text-[10px] font-normal">
+          <Badge variant="outline" className="text-[11px] font-normal">
             {t("formSecurityFields.optionnel")}
           </Badge>
         </div>
@@ -70,18 +71,18 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                   <span>{t("formSecurityFields.calculAutomatiqueDesPartsDca")}</span>
                 </div>
-                <Badge variant="outline" className="text-[10px] bg-white text-blue-700 border-blue-200 font-semibold">
+                <Badge variant="outline" className="text-[11px] bg-white text-blue-700 border-blue-200 font-semibold">
                   {t("formSecurityFields.auto")}
                 </Badge>
               </div>
               <p className="text-[11px] text-blue-800/80 leading-relaxed">
-                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[10px] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
+                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[11px] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
               </p>
               {formData.amount && formData.unit_price && Number(formData.unit_price) > 0 && (
                 <div className="pt-1.5 text-[11px] font-semibold text-blue-900 flex items-center justify-between border-t border-blue-200/40">
-                  <span className="text-blue-700/80">Estimation au cours actuel ({Number(formData.unit_price).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €) :</span>
+                  <span className="text-blue-700/80">{t("misc.estimateAtPrice", { price: formatCurrency(Number(formData.unit_price)) })}</span>
                   <span className="font-mono font-bold text-blue-950 bg-white px-2 py-0.5 rounded shadow-2xs">
-                    ~ {(Number(formData.amount) / Number(formData.unit_price)).toFixed(4)} parts
+                    {t("misc.unitsApprox", { value: (Number(formData.amount) / Number(formData.unit_price)).toLocaleString(appLocale(), { maximumFractionDigits: 4 }) })}
                   </span>
                 </div>
               )}
@@ -116,7 +117,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                     setFormData(prev => ({ ...prev, quantity: "" }))
                     setIsManualQuantityOpen(false)
                   }}
-                  className="text-[10px] text-red-500 hover:underline"
+                  className="text-[11px] text-red-500 hover:underline"
                 >
                   {t("formSecurityFields.revenirAuCalculAuto")}
                 </button>
@@ -199,7 +200,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
           <div className="grid gap-2">
             <Label htmlFor="azone" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.zoneGeoPays")}</Label>
             <Select value={formData.geographic_zone} onValueChange={(v) => setFormData({ ...formData, geographic_zone: v })}>
-              <SelectTrigger className="bg-white border-slate-200">
+              <SelectTrigger id="azone" className="bg-white border-slate-200">
                 <SelectValue placeholder={t("formSecurityFields.selectionnerUnPays")} />
               </SelectTrigger>
               <SelectContent>

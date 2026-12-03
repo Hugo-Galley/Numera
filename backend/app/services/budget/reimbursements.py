@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import tr
-from app.models.account import Account
 from app.models.reimbursement import ReimbursementAllocation, ReimbursementClaim
 from app.models.transaction import Transaction
 from app.repositories.budget import reimbursements as repo
@@ -32,7 +31,7 @@ def _refuse(detail: str) -> None:
 
 
 def get_transaction(db: Session, tx_id: int) -> Transaction:
-    tx = db.get(Transaction, tx_id)
+    tx = repo.transaction(db, tx_id)
     if tx is None:
         raise NotFoundError(tr("reimbursements.transaction_not_found"))
     return tx
@@ -53,7 +52,7 @@ def require_allocation(db: Session, allocation_id: int) -> ReimbursementAllocati
 
 
 def account_currency(db: Session, tx: Transaction) -> str:
-    account = db.get(Account, tx.account_id)
+    account = repo.account(db, tx.account_id)
     return account.currency if account else "EUR"
 
 
@@ -69,21 +68,17 @@ def sortie_expected(db: Session, sortie_id: int, exclude_claim_id: int | None = 
     return cents(repo.sortie_expected_total(db, sortie_id, exclude_claim_id))
 
 
-def sortie_received(db: Session, sortie_id: int) -> float:
-    return cents(repo.sortie_received_total(db, sortie_id))
-
-
 def sync_offsets(db: Session, tx_ids: set[int]) -> None:
     """Recalcule `reimbursement_offset` des transactions données (sans commit)."""
     db.flush()
-    for tx_id in tx_ids:
-        tx = db.get(Transaction, tx_id)
-        if tx is None:
-            continue
+    txs = repo.transactions_by_ids(db, tx_ids)
+    received = repo.sortie_received_totals(db, [tx.id for tx in txs if tx.type == "Sortie"])
+    allocated = repo.entree_allocated_totals(db, [tx.id for tx in txs if tx.type == "Entree"])
+    for tx in txs:
         if tx.type == "Sortie":
-            tx.reimbursement_offset = sortie_received(db, tx_id)
+            tx.reimbursement_offset = cents(received.get(tx.id))
         elif tx.type == "Entree":
-            tx.reimbursement_offset = entree_allocated(db, tx_id)
+            tx.reimbursement_offset = cents(allocated.get(tx.id))
         else:
             tx.reimbursement_offset = 0.0
 
@@ -273,7 +268,7 @@ def summary(db: Session) -> dict[str, Any]:
 
 def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
     """Entrées qui peuvent solder la créance : débiteur dans le libellé, puis montant exact, puis date."""
-    sortie = db.get(Transaction, claim.transaction_id)
+    sortie = repo.transaction(db, claim.transaction_id)
     if sortie is None:
         raise NotFoundError(tr("errors.transaction_not_found"))
     currency = account_currency(db, sortie)
@@ -299,6 +294,21 @@ def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
         })
     out.sort(key=lambda c: (not c["debtor_match"], abs(c["available"] - remaining) > EPS, c["day_gap"], c["id"]))
     return out[:CANDIDATE_LIMIT]
+
+
+def claims_for_expense(db: Session, sortie: Transaction) -> dict[str, Any]:
+    """Créances d'une dépense et total déclaré (la fenêtre de remboursement n'additionne rien)."""
+    if sortie.type != "Sortie":
+        _refuse(tr("reimbursements.claim_on_expense_only"))
+    claims = claim_views(db, repo.claims_of(db, sortie.id))
+    declared = cents(sum(c["expected_amount"] for c in claims))
+    return {
+        "expense_id": sortie.id,
+        "amount": cents(sortie.amount),
+        "declared": declared,
+        "undeclared": cents(sortie.amount - declared),
+        "claims": claims,
+    }
 
 
 def claims_for_entree(db: Session, entree: Transaction) -> dict[str, Any]:

@@ -412,3 +412,36 @@ def test_drop_system_etf_profiles_applies_the_runtime_rule():
     assert tuple(migration.plan_attachments(holdings, profiles)) == tuple(expected)
     # Garde-fou du test lui-même : les cas couvrent toutes les issues
     assert expected.moves and expected.create_isins and expected.pending and expected.detach
+
+
+def test_single_zero_point_migration_keeps_the_latest_and_enforces_it(tmp_path):
+    """Doublons de point zéro hérités : seul le plus récent (date, puis id) garde le drapeau ; ensuite la base
+    refuse un second point zéro pour le même compte."""
+    url = f"sqlite:///{tmp_path / 'zero.db'}"
+    assert _alembic(url, "upgrade", "e1b7c4a9f2d6").returncode == 0
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO accounts (id, name, type, currency, active, created_at) VALUES (1, 'AV', 'assurance_vie', 'EUR', 1, '2026-01-01')"))
+        for snap_id, day in ((1, "2026-01-01"), (2, "2026-03-01"), (3, "2026-02-01")):
+            conn.execute(text("INSERT INTO balance_snapshots (id, account_id, date, current_value, is_zero_point) "
+                              "VALUES (:i, 1, :d, 100, 1)"), {"i": snap_id, "d": day})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        flags = conn.execute(text("SELECT id, is_zero_point FROM balance_snapshots ORDER BY id")).fetchall()
+        assert flags == [(1, 0), (2, 1), (3, 0)]
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO balance_snapshots (account_id, date, current_value, is_zero_point) "
+                          "VALUES (1, '2026-04-01', 50, 0)"))  # relevé ordinaire : accepté
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO balance_snapshots (account_id, date, current_value, is_zero_point) "
+                              "VALUES (1, '2026-05-01', 50, 1)"))
+        raised = False
+    except Exception:  # IntegrityError de SQLite
+        raised = True
+    engine.dispose()
+    assert raised, "un second point zéro pour le même compte doit être refusé"

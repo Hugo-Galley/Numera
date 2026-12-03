@@ -12,6 +12,7 @@ from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
 from app.repositories.analytics.common import ticket_restaurant_account_ids
+from app.repositories.types import QueryT
 from app.schemas.transaction_filters import TransactionFilters
 
 
@@ -50,19 +51,24 @@ def _column_filters(db: Session, query: Query[Any], f: TransactionFilters) -> Qu
     return query
 
 
+def with_search(query: QueryT, search: str) -> QueryT:
+    """Recherche texte de la liste des transactions : marchand, note, type ou nom de catégorie (source unique)."""
+    pattern = f"%{search}%"
+    return query.outerjoin(Category, Transaction.category_id == Category.id).filter(
+        or_(
+            Transaction.merchant.ilike(pattern),
+            Transaction.note.ilike(pattern),
+            Transaction.type.ilike(pattern),
+            Category.name.ilike(pattern),
+        )
+    )
+
+
 def _join_filters(db: Session, query: Query[Any], f: TransactionFilters) -> Query[Any]:
     if f.tag_ids:
         query = query.join(Transaction.tags).filter(Tag.id.in_(f.tag_ids))
     if f.search:
-        search_filter = f"%{f.search}%"
-        query = query.outerjoin(Category, Transaction.category_id == Category.id).filter(
-            or_(
-                Transaction.merchant.ilike(search_filter),
-                Transaction.note.ilike(search_filter),
-                Transaction.type.ilike(search_filter),
-                Category.name.ilike(search_filter),
-            )
-        )
+        query = with_search(query, f.search)
     if f.merchant_name is not None:
         query = query.outerjoin(Merchant, Transaction.merchant_id == Merchant.id).filter(
             func.coalesce(Merchant.name, Transaction.merchant) == f.merchant_name
@@ -93,10 +99,17 @@ def _filtered_query(db: Session, f: TransactionFilters, *entities: Any) -> Query
     return _month_filter(db, query, f)
 
 
-def amounts_filtered(db: Session, f: TransactionFilters) -> list[tuple[int, float, float]]:
-    """(id, montant, remboursement imputé) des transactions filtrées, sans doublon (lecture par colonnes)."""
-    query = _filtered_query(db, f, Transaction.id, Transaction.amount, Transaction.reimbursement_offset)
-    return [(tx_id, float(amount), float(offset or 0.0)) for tx_id, amount, offset in query.distinct().all()]
+def amounts_filtered(db: Session, f: TransactionFilters) -> list[tuple[int, float, float, int]]:
+    """(id, montant, remboursement imputé, compte) des transactions filtrées, sans doublon (lecture par colonnes)."""
+    query = _filtered_query(db, f, Transaction.id, Transaction.amount, Transaction.reimbursement_offset, Transaction.account_id)
+    return [(tx_id, float(amount), float(offset or 0.0), account_id) for tx_id, amount, offset, account_id in query.distinct().all()]
+
+
+def account_currencies(db: Session, account_ids: set[int]) -> set[str]:
+    """Devises distinctes des comptes donnés."""
+    if not account_ids:
+        return set()
+    return {c for (c,) in db.query(Account.currency).filter(Account.id.in_(account_ids)).distinct().all()}
 
 
 def split_parts(db: Session, tx_ids: list[int], category_id: int) -> dict[int, float]:

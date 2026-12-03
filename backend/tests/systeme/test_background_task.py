@@ -58,9 +58,62 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
     monkeypatch.setattr(main, "rebuild_due_holdings", ok_async("holdings"))
     monkeypatch.setattr(main, "refresh_held_prices", ok_async("prices"))
     monkeypatch.setattr(main, "resolve_missing_isins", ok_async("isin"))
+    monkeypatch.setattr(main, "enrich_diversity", ok_async("diversification"))
     monkeypatch.setattr(main, "refresh_held_etf_profiles", ok_async("etf"))
     monkeypatch.setattr(main, "run_notifications", ok_async("notifications"))
 
     _run_one_cycle(monkeypatch)
 
-    assert ran == ["recurring", "rollback", "salaries", "aides", "aides-generation", "holdings", "prices", "isin", "etf", "notifications"]
+    assert ran == ["recurring", "rollback", "salaries", "aides", "aides-generation", "holdings", "prices", "isin", "diversification", "etf", "notifications"]
+
+
+def test_etapes_hors_de_la_boucle_principale(monkeypatch):
+    """Le SQL synchrone des étapes ne doit pas figer la boucle de l'API (`/health` compris)."""
+    import threading
+
+    monkeypatch.setattr(main.settings, "DEMO_MODE", False)
+
+    class FakeSession:
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(main, "SessionLocal", FakeSession)
+    seen: dict[str, object] = {}
+
+    def sync_step(_db):
+        seen["sync_thread"] = threading.current_thread()
+
+    async def async_step(_db, **_options):
+        seen["async_thread"] = threading.current_thread()
+        seen["async_loop"] = asyncio.get_running_loop()
+
+    for name in ("generate_recurring_transactions", "check_and_generate_pending_salaries", "reconcile_provisional",
+                 "generate_benefit_transactions"):
+        monkeypatch.setattr(main, name, sync_step)
+    for name in ("rebuild_due_holdings", "refresh_held_prices", "resolve_missing_isins", "enrich_diversity",
+                 "refresh_held_etf_profiles", "run_notifications"):
+        monkeypatch.setattr(main, name, async_step)
+
+    outer: dict[str, object] = {}
+
+    async def runner():
+        outer["loop"] = asyncio.get_running_loop()
+        await main.recurring_transactions_task()
+
+    calls = {"sleep": 0}
+
+    async def fake_sleep(_):
+        calls["sleep"] += 1
+        if calls["sleep"] >= 2:
+            raise _Stop
+
+    monkeypatch.setattr(main.asyncio, "sleep", fake_sleep)
+    with pytest.raises(_Stop):
+        asyncio.run(runner())
+
+    assert seen["sync_thread"] is not threading.main_thread()
+    assert seen["async_thread"] is not threading.main_thread()
+    assert seen["async_loop"] is not outer["loop"]

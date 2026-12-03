@@ -1,10 +1,15 @@
 from datetime import datetime, timedelta
 
+import pytest
+
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _setup(db):
@@ -17,7 +22,7 @@ def _setup(db):
 
 
 def _tx(db, acc, merchant, category=None, days_ago=10, **extra):
-    date = datetime.now() - timedelta(days=days_ago)
+    date = FROZEN_NOW - timedelta(days=days_ago)
     db.add(Transaction(
         account_id=acc.id, date=date, month_label=month_label_from_date(date), type="Sortie", merchant=merchant,
         amount=5.0, original_amount=5.0, currency="EUR", running_balance=0.0,

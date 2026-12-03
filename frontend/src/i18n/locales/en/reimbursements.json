@@ -37,7 +37,9 @@
     "disponible": "Available:",
     "retirer": "Remove",
     "affecter": "Assign",
-    "aucuneCreanceOuverteDeclarezLa": "No open claim. Declare it first on the expense."
+    "aucuneCreanceOuverteDeclarezLa": "No open claim. Declare it first on the expense.",
+    "debtorName": "Debtor name",
+    "allocateAmount": "Amount to allocate ({{debtor}})"
   },
   "reimbursements": {
     "erreurLorsDuChargementDes": "Error loading reimbursements",

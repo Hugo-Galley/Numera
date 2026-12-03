@@ -9,6 +9,7 @@ import { NAVIGATION, navigationName } from "./types"
 import { getAccounts } from "@/lib/api/accounts"
 import type { ApiResponse } from "@/lib/api/types"
 import { getTransactions } from "@/lib/api/transactions"
+import { logger } from "@/lib/logger"
 
 /** Recherche (comptes, transactions, saisie rapide), résultats et navigation clavier. */
 export function useOmniboxSearch() {
@@ -68,7 +69,7 @@ export function useOmniboxSearch() {
         }
       } catch (error) {
         if (isCurrent) {
-          console.error("Failed to search transactions", error)
+          logger.error("Failed to search transactions", error)
           setTransactions([])
           setSearchFailed(true)
         }
@@ -90,7 +91,7 @@ export function useOmniboxSearch() {
       const data = await getAccounts()
       setAccounts(data || [])
     } catch (error) {
-      console.error("Failed to load accounts for search", error)
+      logger.error("Failed to load accounts for search", error)
     }
   }
 

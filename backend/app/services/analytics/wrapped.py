@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import InvalidOperationError
 from app.core.i18n import tr
 from app.core.time import today_local
-from app.domain.budget import to_eur
+from app.domain.currency import sum_eur, to_eur
 from app.domain.finance import is_lapsed
 from app.domain.wrapped import MONTHLY_FACTOR, NON_EXPENSE_CATEGORIES, hours, pct_change, period
 from app.integrations.currency import get_exchange_rates
@@ -117,13 +117,13 @@ async def _totals(db: Session, year: int, last_month: int, rates: dict[str, floa
     real_expenses = sum(m.real_expenses for m in months)
     saved = income - real_expenses
     savings_rate = max(min(saved / income * 100.0, 100.0), -100.0) if income > 0 else 0.0
-    dividends = to_eur(repo.dividend_rows(db, start, end), rates)
+    dividends = sum_eur(repo.dividend_rows(db, start, end), rates)
 
     tr_accounts = ticket_restaurant_account_ids(db)
     subscription_ids = [rd.id for rd in repo.subscription_recurrings(db)]
     subscriptions_cost = 0.0
     if subscription_ids:
-        subscriptions_cost = to_eur(repo.subscription_expense_rows(db, start, end, tr_accounts, subscription_ids), rates)
+        subscriptions_cost = sum_eur(repo.subscription_expense_rows(db, start, end, tr_accounts, subscription_ids), rates)
 
     totals = WrappedTotals(
         income=round(income, 2),
@@ -184,7 +184,7 @@ def _biggest_expense(
     best = None
     for row in repo.biggest_expense_candidates(db, start, end, ticket_restaurant_account_ids(db)):
         tx = row.Transaction
-        amount_eur = (tx.amount - (tx.reimbursement_offset or 0.0)) / rates.get(row.currency, 1.0)
+        amount_eur = to_eur(tx.amount - (tx.reimbursement_offset or 0.0), row.currency, rates)
         if best is None or amount_eur > best[0]:
             best = (amount_eur, tx, row.category_name)
     if best is None or best[0] <= 0:

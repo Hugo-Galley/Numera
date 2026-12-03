@@ -57,6 +57,7 @@ class PortfolioHoldingRead(PortfolioHoldingBase):
     price_date: str | None = None
     price_stale: bool = False
     current_value_eur: float | None = None
+    weight_pct: float = 0.0  # part de current_value_eur dans les positions listées (même compte ou tous)
     total_invested_eur: float | None = None
     gain_eur: float | None = None
     gain_pct: float | None = None
@@ -90,6 +91,31 @@ class BaselineInventoryRequest(BaseModel):
     account_id: int
     date: BoundedDatetime | None = None
     holdings: list[BaselineHoldingItem]
+
+
+class BaselinePreviewLine(BaseModel):
+    ticker: str
+    quantity: Quantity
+    buy_price_avg: Quantity | None = None
+    currency: str = "EUR"
+    current_price_eur: Quantity | None = None
+
+
+class BaselinePreviewRequest(BaseModel):
+    holdings: list[BaselinePreviewLine]
+
+
+class BaselinePreviewLineRead(BaseModel):
+    ticker: str
+    value_eur: float
+    source: str  # price (cours EUR) | cost (PRU converti) | none
+
+
+class BaselinePreview(BaseModel):
+    """Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie (rien n'est enregistré)."""
+
+    total_eur: float
+    lines: list[BaselinePreviewLineRead]
 
 
 class CostEstimateRead(BaseModel):

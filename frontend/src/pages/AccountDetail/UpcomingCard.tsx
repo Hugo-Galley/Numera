@@ -80,10 +80,10 @@ export function UpcomingCard({ accountId, currency, refreshKey }: { accountId: n
                 <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   <span className="truncate font-medium text-slate-900">{ev.name}</span>
                   {ev.type === "recurring" && (
-                    <Badge variant="outline" className="gap-1 border-none bg-indigo-50 px-1.5 py-0 text-[10px] text-indigo-700"><Repeat className="h-3 w-3" />Récurrent</Badge>
+                    <Badge variant="outline" className="gap-1 border-none bg-indigo-50 px-1.5 py-0 text-[11px] text-indigo-700"><Repeat className="h-3 w-3" />Récurrent</Badge>
                   )}
                   {ev.possible_duplicate && (
-                    <Badge variant="outline" className="border-none bg-amber-50 px-1.5 py-0 text-[10px] text-amber-700">Doublon possible</Badge>
+                    <Badge variant="outline" className="border-none bg-amber-50 px-1.5 py-0 text-[11px] text-amber-700">Doublon possible</Badge>
                   )}
                 </span>
                 <span className={cn("amount-blur shrink-0 font-bold", ev.is_income ? "text-emerald-600" : "text-rose-600")}>

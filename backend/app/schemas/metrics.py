@@ -1,4 +1,4 @@
-"""Réponses de `/analytics/{tags,expenses-by-category,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
+"""Réponses de `/analytics/{tags,expenses-by-category,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
 from pydantic import BaseModel
 
 
@@ -22,6 +22,38 @@ class CategoryExpense(BaseModel):
     category: CategoryRef
     total: float
     percentage: float
+
+
+class ComparisonPeriod(BaseModel):
+    """Chiffres d'un mois tels que `/analytics/budget` les donne (revenus, dépenses réelles, épargne réalisée)."""
+
+    month: int
+    year: int
+    income: float
+    expenses: float
+    savings: float
+
+
+class ComparisonGap(BaseModel):
+    diff: float  # période A − période B
+    diff_pct: float | None  # par rapport à la valeur absolue de B ; None sans montant en B
+
+
+class CategoryComparison(BaseModel):
+    category: CategoryRef
+    total_a: float
+    total_b: float
+    diff: float
+    diff_pct: float | None
+
+
+class MonthComparison(BaseModel):
+    period_a: ComparisonPeriod
+    period_b: ComparisonPeriod
+    income: ComparisonGap
+    expenses: ComparisonGap
+    savings: ComparisonGap
+    categories: list[CategoryComparison]  # écart décroissant
 
 
 class ExpensesByCategory(BaseModel):

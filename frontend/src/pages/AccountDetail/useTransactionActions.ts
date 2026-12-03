@@ -2,7 +2,7 @@ import { nowLocalInput, toInputValue, toNaiveLocal } from "@/lib/dates"
 import { errorMessage, parseDecimal, parsePositiveAmount } from "@/lib/utils"
 import i18n from "i18next"
 import { toast } from "sonner"
-import { useEffect } from "react"
+import { useEffect, useEffectEvent } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { useSubmit } from "@/hooks/useSubmit"
 import { Transaction } from "./types"
@@ -129,7 +129,8 @@ export function useTransactionActions(p: ReturnType<typeof useAccountDetailState
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  useEffect(() => {
+  // Lancé quand le compte chargé ou l'entrée d'historique change ; les formulaires et l'URL sont lus au moment de l'appel
+  const openFromLocation = useEffectEvent(() => {
     if (!account) return
     const openTransaction = (location.state as { openTransaction?: Transaction } | null)?.openTransaction
     if (openTransaction && openTransaction.account_id === account.id) {
@@ -146,7 +147,9 @@ export function useTransactionActions(p: ReturnType<typeof useAccountDetailState
       return
     }
     navigate(location.pathname, { replace: true, state: null })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+  useEffect(() => {
+    openFromLocation()
   }, [account?.id, location.key])
 
   const handleDeleteTransaction = async (txId: number) => {

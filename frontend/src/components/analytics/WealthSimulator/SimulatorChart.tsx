@@ -1,5 +1,6 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
-import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { Info, LineChart as LucideLineChart } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -52,7 +53,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
 
       {/* GRAPHIQUE RECHARTS PRINCIPAL */}
       <div className="h-[260px] md:h-[360px] w-full bg-white rounded-xl border border-slate-50 p-2 shadow-inner">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer label={t("simulatorChart.courbeDeProjectionPatrimoniale")} width="100%" height="100%">
           {isVolatile && showMonteCarlo ? (
             <LineChart data={data?.items || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f8fafc" />
@@ -60,16 +61,16 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 10 }} />
+              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
               <Line
                 type="monotone"
                 dataKey={showInflationAdjusted ? "total_value_p90_real" : "total_value_p90"}
@@ -114,16 +115,16 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 10 }} />
+              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
               <Area
                 type="monotone"
                 dataKey="initial_capital"
@@ -162,11 +163,11 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
               )}
             </AreaChart>
           )}
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
 
       {/* PETIT DECHARGE LEGAL / NOTES TECHNIQUE */}
-      <div className="flex items-start gap-2 text-[10px] text-slate-400 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100 border-dashed">
+      <div className="flex items-start gap-2 text-[11px] text-slate-400 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100 border-dashed">
         <Info className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
         <p className="leading-relaxed">
           {t("simulatorChart.calculsFinanciersSousJacentsBases")}

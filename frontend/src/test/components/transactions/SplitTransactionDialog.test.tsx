@@ -153,8 +153,30 @@ describe("SplitTransactionDialog", () => {
     const { user, onOpenChange } = setup()
     expect(screen.queryByRole("button", { name: "Annuler le découpage" })).not.toBeInTheDocument()
 
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fermer" }))
+    // Le bouton du pied et la croix du dialogue s'appellent tous deux « Fermer » : on prend celui du pied (le premier)
+    await user.click(within(screen.getByRole("dialog")).getAllByRole("button", { name: "Fermer" })[0])
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+describe("SplitTransactionDialog : lignes éditables", () => {
+  it("retirer une part du milieu garde l'identité des autres (montant, catégorie et focus)", async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole("button", { name: "Ajouter une part" }))
+    const [first, second, third] = amountInputs()
+    await user.clear(first)
+    await user.type(first, "50")
+    await user.type(second, "30")
+    await user.type(third, "20")
+    third.focus()
+
+    const removeButtons = screen.getAllByTitle("Retirer la part")
+    await user.click(removeButtons[1])
+
+    const remaining = amountInputs()
+    expect(remaining.map((input) => (input as HTMLInputElement).value)).toEqual(["50", "20"])
+    // Le champ « 20 » est le même élément qu'avant : une clé stable ne recycle pas la ligne supprimée
+    expect(remaining[1]).toBe(third)
   })
 })

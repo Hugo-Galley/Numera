@@ -609,6 +609,37 @@
     "type": "object"
    }
   },
+  "get_month_comparison": {
+   "description": "Compare deux mois choisis librement (A face à B) : revenus, dépenses réelles, épargne réalisée,\n    écart A − B et variation en % de B (null sans montant en B), puis dépenses par catégorie triées\n    par écart décroissant. Mêmes chiffres que la page Comparaison.\n\n    Args:\n        month_a: Mois de la période A (1-12)\n        year_a: Année de la période A\n        month_b: Mois de la période B, la référence (1-12)\n        year_b: Année de la période B\n    ",
+   "inputSchema": {
+    "properties": {
+     "month_a": {
+      "title": "Month A",
+      "type": "integer"
+     },
+     "month_b": {
+      "title": "Month B",
+      "type": "integer"
+     },
+     "year_a": {
+      "title": "Year A",
+      "type": "integer"
+     },
+     "year_b": {
+      "title": "Year B",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month_a",
+     "year_a",
+     "month_b",
+     "year_b"
+    ],
+    "title": "get_month_comparisonArguments",
+    "type": "object"
+   }
+  },
   "get_month_review": {
    "description": "Revue de fin de mois : points à traiter (dépenses sans catégorie, comptes non vérifiés),\n    comparaison au budget avec et sans dépenses exceptionnelles, et statut de clôture.\n\n    Args:\n        month: Mois (1-12, optionnel, défaut: mois budgétaire précédent)\n        year: Année (optionnel, défaut: année du mois précédent)\n    ",
    "inputSchema": {
@@ -676,7 +707,7 @@
    }
   },
   "get_patrimoine_allocation": {
-   "description": "Répartition complète du patrimoine global : courant, épargne, investissements, assurance-vie.\n\n    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine.\n    Complément idéal à get_diversity_scanner pour avoir une vue d'ensemble.\n    ",
+   "description": "Répartition complète du patrimoine global : courant, épargne, investissements, assurance-vie.\n\n    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine,\n    plus les sous-totaux calculés par type (`by_type`) et par établissement (`by_institution`).\n    Complément idéal à get_diversity_scanner pour avoir une vue d'ensemble.\n    ",
    "inputSchema": {
     "properties": {},
     "title": "get_patrimoine_allocationArguments",
@@ -1023,7 +1054,7 @@
    }
   },
   "list_holdings": {
-   "description": "Liste toutes les positions du portefeuille (actions et ETF) avec prix live, performance et gain.\n\n    Chaque position inclut :\n    - ticker, ISIN, nom de l'actif\n    - quantité et prix moyen d'achat (buy_price_avg, dans la devise de la position : colonne devise)\n    - prix actuel et valeur actuelle en EUR\n    - gain en EUR et pourcentage de performance\n    - si c'est un ETF (is_etf)\n\n    Args:\n        account_id: Filtrer par compte d'investissement (optionnel)\n    ",
+   "description": "Liste toutes les positions du portefeuille (actions et ETF) avec prix live, performance et gain.\n\n    Chaque position inclut :\n    - ticker, ISIN, nom de l'actif\n    - quantité et prix moyen d'achat (buy_price_avg, dans la devise de la position : colonne devise)\n    - prix actuel et valeur actuelle en EUR, poids dans les positions listées (calculé par le backend)\n    - gain en EUR et pourcentage de performance\n    - si c'est un ETF (is_etf)\n\n    Args:\n        account_id: Filtrer par compte d'investissement (optionnel)\n    ",
    "inputSchema": {
     "properties": {
      "account_id": {
@@ -1110,7 +1141,7 @@
    }
   },
   "list_reimbursement_claims": {
-   "description": "Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.\n    `status` : open (reste dû > 0, défaut), settled ou all.",
+   "description": "Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.\n    `status` : open (reste dû > 0, défaut), settled ou all. `expense_id` : toutes les créances d'une dépense\n    et le total déclaré calculé par le backend (`status` et `debtor` sont alors ignorés).",
    "inputSchema": {
     "properties": {
      "debtor": {
@@ -1124,6 +1155,18 @@
       ],
       "default": null,
       "title": "Debtor"
+     },
+     "expense_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Expense Id"
      },
      "status": {
       "default": "open",

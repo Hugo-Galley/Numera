@@ -214,6 +214,28 @@ def get_monthly_report(month: int | None = None, year: int | None = None) -> str
         return f"❌ Erreur : {e}"
 
 
+def get_month_comparison(month_a: int, year_a: int, month_b: int, year_b: int) -> str:
+    """Compare deux mois choisis librement (A face à B) : revenus, dépenses réelles, épargne réalisée,
+    écart A − B et variation en % de B (null sans montant en B), puis dépenses par catégorie triées
+    par écart décroissant. Mêmes chiffres que la page Comparaison.
+
+    Args:
+        month_a: Mois de la période A (1-12)
+        year_a: Année de la période A
+        month_b: Mois de la période B, la référence (1-12)
+        year_b: Année de la période B
+    """
+    try:
+        params = {"month_a": month_a, "year_a": year_a, "month_b": month_b, "year_b": year_b}
+        resp = api.get("/analytics/month-comparison", params=params)
+        error = handle_response(resp)
+        if error:
+            return error
+        return f"⚖️ Comparaison {month_a}/{year_a} face à {month_b}/{year_b} :\n\n{serialize(resp.json())}"
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 def get_budget_period(month: int | None = None, year: int | None = None) -> str:
     """Découpage des mois : mode (mois de paie ou mois civil), mois en cours et fenêtre de dates.
 
@@ -283,6 +305,7 @@ TOOLS = [
     get_budget_alerts,
     get_insights,
     get_monthly_report,
+    get_month_comparison,
     get_budget_period,
     get_resilience,
     get_wrapped,

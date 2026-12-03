@@ -108,7 +108,9 @@
     "selectionnezDeuxPeriodesPourComparer": "Select two periods to compare.",
     "categorie": "Category",
     "ecart": "Gap",
-    "versus": "vs"
+    "versus": "vs",
+    "monthOf": "Month – {{period}}",
+    "yearOf": "Year – {{period}}"
   },
   "monthHub": {
     "bilan": "Report",

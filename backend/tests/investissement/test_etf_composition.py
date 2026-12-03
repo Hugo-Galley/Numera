@@ -230,7 +230,8 @@ def test_scanner_enriches_direct_stock_once_from_yahoo(client: TestClient, db_se
 
     monkeypatch.setattr(yahoo_finance, "fetch_asset_profile", fake_profile)
     for _ in range(2):
-        data = client.get("/analytics/diversity-scanner").json()
+        client.post("/analytics/diversity-scanner/refresh")
+    data = client.get("/analytics/diversity-scanner").json()
     assert calls == ["AAPL"]
     assert {c["name"] for c in data["countries"]} == {"USA"}
     assert {s["name"] for s in data["sectors"]} == {"Technologie"}
@@ -246,6 +247,7 @@ def test_scanner_survives_yahoo_outage_for_direct_stock(client: TestClient, db_s
         raise yahoo_finance.YahooUnavailable("hors ligne")
 
     monkeypatch.setattr(yahoo_finance, "fetch_asset_profile", down)
+    assert client.post("/analytics/diversity-scanner/refresh").status_code == 200
     data = client.get("/analytics/diversity-scanner").json()
     assert [c["name"] for c in data["countries"]] == ["Non renseigné"]
     assert [s["name"] for s in data["sectors"]] == ["Non renseigné"]
@@ -262,6 +264,7 @@ def test_scanner_never_calls_yahoo_without_isin(client: TestClient, db_session: 
         raise AssertionError("pas d'appel Yahoo sans ISIN")
 
     monkeypatch.setattr(yahoo_finance, "fetch_asset_profile", boom)
+    client.post("/analytics/diversity-scanner/refresh")
     data = client.get("/analytics/diversity-scanner").json()
     assert [c["name"] for c in data["countries"]] == ["USA"]  # un seul titre porte ce ticker
 
@@ -320,12 +323,12 @@ def test_scanner_remembers_symbol_unknown_to_yahoo(client: TestClient, db_sessio
         calls.append(symbol)
 
     monkeypatch.setattr(yahoo_finance, "fetch_asset_profile", unknown)
-    client.get("/analytics/diversity-scanner")
-    client.get("/analytics/diversity-scanner")
+    client.post("/analytics/diversity-scanner/refresh")
+    client.post("/analytics/diversity-scanner/refresh")
     assert calls == ["AAPL"]
     marker = db_session.get(Security, "US0378331005")
     assert (marker.source, marker.country, marker.sector) == ("yahoo", None, None)
     marker.updated_at = utcnow_naive() - timedelta(days=8)
     db_session.commit()
-    client.get("/analytics/diversity-scanner")
+    client.post("/analytics/diversity-scanner/refresh")
     assert calls == ["AAPL", "AAPL"]

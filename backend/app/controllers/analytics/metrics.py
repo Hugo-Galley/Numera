@@ -11,6 +11,7 @@ from app.schemas.metrics import (
     Calendar,
     ExpensesByCategory,
     KpiHistoryPoint,
+    MonthComparison,
     TagSpending,
     Timeseries,
     TopMerchants,
@@ -42,6 +43,18 @@ def expenses_by_category(
     return run_async(service.compute_expenses_by_category(db, month, year, account_id))
 
 
+@router.get("/month-comparison", response_model=MonthComparison)
+def month_comparison(
+    month_a: int = Query(ge=1, le=12),
+    year_a: int = Query(ge=2000, le=2200),
+    month_b: int = Query(ge=1, le=12),
+    year_b: int = Query(ge=2000, le=2200),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Mois A comparé au mois B : revenus, dépenses, épargne et dépenses par catégorie (écart et variation)."""
+    return run_async(service.compute_month_comparison(db, month_a, year_a, month_b, year_b))
+
+
 @router.get("/top-merchants", response_model=TopMerchants)
 def top_merchants(
     month: int = Query(ge=1, le=12),
@@ -58,10 +71,11 @@ def account_flow_summary(
     account_id: int = Query(...),
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
+    search: str | None = Query(default=None, description="Recherche texte de la liste : dépense moyenne des lignes trouvées"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Flux net du mois (de paie) courant et du précédent d'un compte + dépense moyenne."""
-    return service.compute_account_flow_summary(db, account_id, start_date, end_date)
+    return service.compute_account_flow_summary(db, account_id, start_date, end_date, search)
 
 
 @router.get("/kpi-history", response_model=list[KpiHistoryPoint])

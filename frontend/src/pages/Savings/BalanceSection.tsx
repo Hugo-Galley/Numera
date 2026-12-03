@@ -70,7 +70,7 @@ export function BalanceSection({ ctx }: { ctx: SavingsCtx }) {
                     style={{ width: `${Math.min(100, savingsRate)}%` }} 
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 font-medium">{t("balanceSection.objectif20")}</span>
+                <span className="text-[11px] text-slate-400 font-medium">{t("balanceSection.objectif20")}</span>
               </div>
             </CardContent>
           </Card>

@@ -1,5 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -7,6 +8,9 @@ from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_cashflow_projection(client: TestClient, db_session: Session):
@@ -15,7 +19,7 @@ def test_cashflow_projection(client: TestClient, db_session: Session):
     db_session.add(account)
     db_session.commit()
 
-    now = datetime.now()
+    now = FROZEN_NOW
     tx = Transaction(
         account_id=account.id,
         date=now - timedelta(days=1),

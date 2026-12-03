@@ -15,11 +15,11 @@ MONTHS_PER_PERIOD_FACTOR = {
 }
 
 
-def recurring_costs(amount: float, frequency: str, rate: float) -> tuple[float, float]:
-    """Coût mensuel et annuel en EUR d'une récurrence (montant dans sa devise, `rate` = taux EUR→devise)."""
+def recurring_costs(amount_eur: float, frequency: str) -> tuple[float, float]:
+    """Coût mensuel et annuel en EUR d'une récurrence (montant déjà converti : `domain/currency.py::to_eur`)."""
     factor = MONTHS_PER_PERIOD_FACTOR.get(frequency)
-    monthly_cost = float(amount) * factor["monthly"] / rate if factor else 0.0
-    annual_cost = float(amount) * factor["annual"] / rate if factor else 0.0
+    monthly_cost = float(amount_eur) * factor["monthly"] if factor else 0.0
+    annual_cost = float(amount_eur) * factor["annual"] if factor else 0.0
     return monthly_cost, annual_cost
 
 

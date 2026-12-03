@@ -1,4 +1,38 @@
 {
+ "by_institution": [
+  {
+   "institution": "Banque Démo",
+   "percentage": 38.18,
+   "total_eur": 14488.45
+  },
+  {
+   "institution": "Courtier Démo",
+   "percentage": 34.22,
+   "total_eur": 12986.07
+  },
+  {
+   "institution": "Assureur Démo",
+   "percentage": 27.59,
+   "total_eur": 10470.29
+  }
+ ],
+ "by_type": [
+  {
+   "percentage": 10.21,
+   "total_eur": 3874.65,
+   "type": "courant"
+  },
+  {
+   "percentage": 39.01,
+   "total_eur": 14801.92,
+   "type": "epargne"
+  },
+  {
+   "percentage": 50.78,
+   "total_eur": 19268.24,
+   "type": "investissement"
+  }
+ ],
  "items": [
   {
    "account_id": 3,

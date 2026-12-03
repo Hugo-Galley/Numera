@@ -7,11 +7,13 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFoundError
 from app.core.i18n import tr
 from app.core.time import end_of_today, now_local
+from app.domain.currency import convert, to_eur
 from app.domain.finance import get_recurring_occurrences, is_lapsed
 from app.domain.recurring import transfer_credit_date
 from app.domain.reports import flag_possible_duplicates, simulate_cashflow
 from app.integrations.currency import get_exchange_rates
 from app.models.recurring_transaction import RecurringTransaction
+from app.models.salary_config import SalaryConfig
 from app.repositories.analytics import metrics as salary_repo
 from app.repositories.analytics import reports as repo
 from app.repositories.analytics.common import active_recurrings, ticket_restaurant_account_ids
@@ -74,7 +76,7 @@ def _scheduled_events(db: Session, account_id: int | None, rates: dict[str, Any]
     entered: set[tuple[int, date]] = set()
     for tx in repo.upcoming_transactions(db, account_id, tr_accounts, end_of_today(), end_date):
         # Vue globale : montant converti en EUR (le montant stocké est dans la devise du compte)
-        amount = float(tx.amount) if account_id else float(tx.amount) / rates.get(currencies.get(tx.account_id, "EUR"), 1.0)
+        amount = float(tx.amount) if account_id else to_eur(float(tx.amount), currencies.get(tx.account_id, "EUR"), rates)
         events.append(ProjectionEvent(date=tx.date.isoformat(), name=tx.merchant, amount=amount, type="scheduled",
                                       is_income=tx.type in INCOME_TYPES, transaction_id=tx.id))
         if tx.recurring_transaction_id is not None:
@@ -87,23 +89,27 @@ def _projected_events(db: Session, account_id: int | None, counted_ids: set[int]
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
     events: list[ProjectionEvent] = []
     dest = repo.get_account(db, account_id) if account_id else None
-    for rd in active_recurrings(db, account_id, tr_accounts):
+    recurrings = active_recurrings(db, account_id, tr_accounts)
+    # Dernière occurrence et configuration salaire du lot, lues une fois (jamais une requête par récurrence)
+    last_seen = repo.last_occurrences(db, [rd.id for rd in recurrings])
+    salary_configs = salary_repo.salary_configs_by_recurring(db)
+    for rd in recurrings:
         incoming = dest is not None and rd.account_id != account_id  # virement récurrent qui arrive sur ce compte
         # Vue globale : un virement vers un compte déjà compté dans le solde ne change pas le total
         if not account_id and rd.transfer_to_account_id in counted_ids:
             continue
         # Récurrence plus prélevée depuis deux périodes (abonnement arrêté sans être désactivé)
-        if is_lapsed(rd.frequency, repo.last_occurrence(db, rd.id), now):
+        if is_lapsed(rd.frequency, last_seen.get(rd.id), now):
             continue
         for occ in get_recurring_occurrences(rd, now, end_date):
             when = transfer_credit_date(occ, rd.transfer_credit_day) if incoming else occ
             if when >= end_date or (rd.id, when.date()) in entered:  # déjà saisie à la main : ne pas la compter deux fois
                 continue
-            amount_target = float(_projected_amount(db, rd, occ))
+            amount_target = float(_projected_amount(db, rd, occ, salary_configs.get(rd.id)))
             if incoming and dest is not None:  # entrée dans la devise du compte de destination
-                amount_target = amount_target / rates.get(rd.currency, 1.0) * rates.get(dest.currency, 1.0)
+                amount_target = convert(amount_target, rd.currency, dest.currency, rates)
             elif not account_id and rd.currency != "EUR":  # vue globale : montant converti en EUR
-                amount_target = amount_target / rates.get(rd.currency, 1.0)
+                amount_target = to_eur(amount_target, rd.currency, rates)
             events.append(ProjectionEvent(
                 date=when.isoformat(),
                 name=rd.name,
@@ -114,9 +120,8 @@ def _projected_events(db: Session, account_id: int | None, counted_ids: set[int]
     return events
 
 
-def _projected_amount(db: Session, rd: RecurringTransaction, occ: datetime) -> float:
+def _projected_amount(db: Session, rd: RecurringTransaction, occ: datetime, config: SalaryConfig | None) -> float:
     """Montant d'une occurrence ; salaire et tickets restaurant dépendent des jours de télétravail du mois."""
-    config = salary_repo.salary_config_for_recurring(db, rd.id)
     if not config:
         return rd.amount
     if rd.id == config.ticket_recurring_id and occ.day < 15:

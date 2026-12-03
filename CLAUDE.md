@@ -43,12 +43,14 @@ make setup                 # premier lancement (setup.sh), crée .env depuis .en
 make dev                   # Docker : docker compose -f infra/docker-compose.yml up --build
 make prod                  # infra/docker-compose.prod.yml
 make test                  # pytest backend (backend/.venv si présent, sinon python3.12/3.11 ; PYTHON=... pour forcer)
-make coverage              # tests + couverture avec seuil à cliquet : backend (backend/.coveragerc, 93 %) et frontend (frontend/vitest.config.ts, v8) ; ne jamais baisser un seuil
+make coverage              # tests + couverture avec seuil à cliquet : backend (backend/.coveragerc, 94 % lignes + branches) et frontend (frontend/vitest.config.ts, v8) ; ne jamais baisser un seuil
 make lint / lint-fix       # ruff sur backend/ (règles : backend/ruff.toml), lint-fix corrige ce qui est sûr
 make lint-front             # ESLint frontend (rules-of-hooks, exhaustive-deps, variables inutilisées) ; baseline frontend/eslint-baseline.json vide : zéro avertissement toléré
-make typecheck             # mypy strict sur tout backend/app (backend/mypy.ini), zéro erreur tolérée
+make typecheck             # mypy strict (toutes les options de --strict) sur backend/app et backend/scripts (backend/mypy.ini), zéro erreur tolérée
 make check-size            # plafonds de taille (fichier/fonction), baseline à cliquet scripts/quality/baselines/code_size_baseline.json
-make validate              # lint + lint-front + typecheck + check-size + coverage (tests backend et frontend avec seuils) + build frontend
+make ratchets              # cliquets vs origin/main (BASE=...) : baselines, seuils de couverture, réglages Ruff/mypy/ESLint/tailles, fichiers supprimés
+make check-bundle          # après le build : taille gzip de chaque chunk sous son budget (scripts/quality/baselines/bundle_size_budget.json, à cliquet)
+make validate              # lint + lint-front + knip + typecheck + check-size + ratchets + dead-code + test-mcp + coverage (tests backend et frontend avec seuils) + build frontend + check-bundle
 make backend-seed-demo     # données de démo (backend/data/demo.db, jamais la vraie base)
 make demo / demo-down      # instance de démo publique (infra/docker-compose.demo.yml, port 8090, demo/demo)
 make test-e2e              # E2E Playwright (parcours utilisateur sur base de démo jetable + profil `security` sur base non démo : 2FA, passkeys, jetons MCP, sauvegarde, notifications ; ~5 min) ; frontend/e2e/README.md
@@ -66,7 +68,7 @@ cd frontend && npm run typecheck    # tsc seul
 # Un seul test
 cd backend && PYTHONPATH=. python3.11 -m pytest tests/budget/test_tags.py -v   # PYTHONPATH=. requis
 cd backend && PYTHONPATH=. python3.11 -m pytest tests/budget/test_tags.py::test_name -v
-cd backend && PYTHONPATH=. python3.11 -m pytest tests -q     # suite complète : ~1240 tests, ~90 s en parallèle (xdist, -n auto), ~2 min 40 en série
+cd backend && PYTHONPATH=. python3.11 -m pytest tests -q     # suite complète : ~1950 tests, ~2 min 45 en parallèle en CI (xdist, -n auto) ; frontend : ~1500 tests Vitest (npm test)
 
 # Mot de passe admin (hash à mettre dans ADMIN_PASSWORD_HASH ; doubler les $ dans docker-compose)
 python scripts/ops/change_password.py <mot-de-passe>
@@ -87,7 +89,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 - `pages/` (une par route, react-router v7 dans `App.tsx`, protégé par `components/layout/ProtectedRoute`) ; composants par domaine dans `components/{analytics,dashboard,investments,settings,tools,layout}` ; primitives shadcn/Radix dans `components/ui`. `Dashboard` est découpé via `components/dashboard/tabs` et le hook `useDashboardData`.
 
 ### Serveur MCP (`mcp-server/`)
-**Lecture seule.** Point d'entrée `server.py`, code dans le package `numera_mcp/` : `tools/<domaine>.py` (un module par domaine du backend, chacun expose `register(mcp)`), `resources.py`, `prompts.py`, `api_client.py` (proxy de l'API FastAPI authentifié par token MCP généré dans Paramètres → Sécurité, exposé sur `/mcp` par Nginx ; 51 outils, KPI calculés par le backend), `auth.py`, `config.py`, `formatting.py`. Plus de mode SQLite direct. L'API refuse toute méthode autre que `GET` avec un token MCP : ne pas ajouter d'outil d'écriture. Clients : Claude Code (`claude mcp add --transport http`) et Claude Desktop (pont `mcp-remote`). Détails : `mcp-server/README.md`. Toute nouvelle route de lecture exposable doit être répercutée dans `numera_mcp/tools/<domaine>.py` puis le snapshot `mcp-server/tests/surface_snapshot.json` régénéré (`python -m tests.regen_snapshot`). Tests et lint : `cd mcp-server && uv run --with pytest python -m pytest tests -q` ; `make lint` couvre aussi `mcp-server/` ; `check_code_size.py` aussi.
+**Lecture seule.** Point d'entrée `server.py`, code dans le package `numera_mcp/` : `tools/<domaine>.py` (un module par domaine du backend, chacun expose `register(mcp)`), `resources.py`, `prompts.py`, `api_client.py` (proxy de l'API FastAPI authentifié par token MCP généré dans Paramètres → Sécurité, exposé sur `/mcp` par Nginx ; 52 outils, KPI calculés par le backend), `auth.py`, `config.py`, `formatting.py`. Plus de mode SQLite direct. L'API refuse toute méthode autre que `GET` avec un token MCP : ne pas ajouter d'outil d'écriture. Clients : Claude Code (`claude mcp add --transport http`) et Claude Desktop (pont `mcp-remote`). Détails : `mcp-server/README.md`. Toute nouvelle route de lecture exposable doit être répercutée dans `numera_mcp/tools/<domaine>.py` puis le snapshot `mcp-server/tests/surface_snapshot.json` régénéré (`python -m tests.regen_snapshot`). Tests et lint : `cd mcp-server && uv run --with pytest python -m pytest tests -q` ; `make lint` couvre aussi `mcp-server/` ; `check_code_size.py` aussi.
 
 ## Modèle de données
 
@@ -101,8 +103,8 @@ python scripts/ops/change_password.py <mot-de-passe>
 1. Montants **toujours positifs** ; le sens est porté par `type`.
 2. **KPI calculés côté backend uniquement** (`controllers/analytics/`), jamais côté frontend.
 3. `running_balance` recalculé intégralement après toute création/modification/suppression (`recalculate_running_balances` dans `services/budget/balances.py`).
-4. Import CSV **idempotent** : doublon = `(account_id, date, amount, merchant, type)`. Le commit insère avec un solde courant partant de la dernière transaction, puis appelle `recalculate_running_balances` si au moins une ligne est importée (les soldes sont donc corrects même pour des données antérieures).
-5. Un seul `is_zero_point = True` par compte investissement.
+4. Import CSV **idempotent** : doublon = `(account_id, date, amount, merchant, type)`. Le commit insère avec un solde courant partant de la dernière transaction, puis appelle `recalculate_running_balances` si au moins une ligne est importée, avec un seul commit après le recalcul (les soldes sont donc corrects même pour des données antérieures). Un `Solde Initial` importé doit être la première transaction du compte.
+5. Un seul `is_zero_point = True` par compte investissement, garanti en base par l'index unique partiel `uq_balance_snapshots_zero_point` (`clear_zero_points` écrit avant le nouveau point zéro).
 6. Salaire (`services/budget/salary_generation.py`, montant `domain/salary.py::salary_amount`) : **une seule** transaction `Entree` « Salaire » = `net_salary − (nb jours TT × ticket_employee_share)`, rattachée à la récurrence salaire. Les tickets restaurant sont informatifs, aucune transaction TR n'est créée. Génération idempotente (`SalaryMonth.is_generated`).
 7. Normalisation marchands : `merchant_id` relie à un marchand canonique sans modifier le libellé bancaire `merchant`.
 8. Vérification de compte : `last_verified_at` mis à jour par validation explicite.
@@ -111,11 +113,11 @@ python scripts/ops/change_password.py <mot-de-passe>
 
 11. **Revenu** = entrées sur un compte `courant` (+ intérêts) ; une entrée sur un autre compte n'en est un que si sa catégorie est de type `revenu` (`income_criterion`, `repositories/analytics/common.py`). Même définition dans budget, money-flow, Sankey, kpi-history, timeseries. **Patrimoine** = tous les comptes actifs, tous types, via `services/comptes/wealth.py::account_values` (source unique).
 
-12. **Transaction à venir** (datée après aujourd'hui) : elle est stockée avec son `running_balance` chronologique, mais ne compte qu'à sa date. Tout solde « courant » lit la dernière transaction **avant `core.time.end_of_today()`** (demain 00:00, granularité au jour) ; tout total de période passe par `budget_period.period_bounds` (fenêtre arrêtée à aujourd'hui) et non `period_window` (fenêtre entière, pour l'affichage des dates). Jamais de `datetime.now()` ni de « dernier `running_balance` » brut pour un solde courant. `end` d'une période et `end_of_today()` sont des bornes **exclusives** : toujours `date < end`, jamais `<=` (garde-fou `tests/garde_fous/test_end_bounds_guard.py`) ; `account_values(at=…)` suit la même convention (défaut `end_of_today()`).
+12. **Transaction à venir** (datée après aujourd'hui) : elle est stockée avec son `running_balance` chronologique, mais ne compte qu'à sa date. Tout solde « courant » lit la dernière transaction **avant `core.time.end_of_today()`** (demain 00:00, granularité au jour) ; tout total de période passe par `budget_period.period_bounds` (fenêtre arrêtée à aujourd'hui) et non `period_window` (fenêtre entière, pour l'affichage des dates). Jamais de `datetime.now()` ni de « dernier `running_balance` » brut pour un solde courant. `end` d'une période et `end_of_today()` sont des bornes **exclusives** : toujours `date < end`, jamais `<=` (garde-fou `tests/garde_fous/test_end_bounds_guard.py`, exemptions par fonction, jamais par fichier) ; `account_values(at=…)` suit la même convention (défaut `end_of_today()`).
 
 Pipeline import : détection du délimiteur (`,` `;` `\t`) → en-têtes normalisés via `HEADER_ALIASES` → mapping catégories (manuel puis auto-création si `create_missing_categories=True`) → détection doublons → insert + log dans `imports_log`.
 
-Multi-devises : Frankfurter, taux courants cachés 6 h en mémoire, historiques en base (`historical_exchange_rates`), fallback offline `EUR=1.0, USD=1.08, GBP=0.84, CHF=0.95`. Passer par `services/comptes/exchange_rates.py::convert_amount` (taux datés mis en cache en base, sans commit : l'appelant valide) / `integrations/currency.py::get_exchange_rates` (async). Stocker `amount` (devise du compte) + `original_amount` et `currency` (saisie d'origine).
+Multi-devises : Frankfurter, taux courants cachés 6 h en mémoire, historiques en base (`historical_exchange_rates`), fallback offline `EUR=1.0, USD=1.08, GBP=0.84, CHF=0.95`. Conversion aux taux courants : `domain/currency.py` seulement (devise sans taux jamais comptée au pair, garde-fou `test_currency_guard.py`) ; datée : `services/comptes/exchange_rates.py::convert_amount` (taux datés mis en cache en base, sans commit : l'appelant valide) / `integrations/currency.py::get_exchange_rates` (async). Stocker `amount` (devise du compte) + `original_amount` et `currency` (saisie d'origine).
 
 ## Outils MCP Distill (préférences du projet)
 

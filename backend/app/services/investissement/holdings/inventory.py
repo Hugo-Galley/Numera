@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, ConflictError, NotFoundError
 from app.core.i18n import tr
 from app.core.time import utcnow_naive
-from app.domain.holdings import normalize_ticker
+from app.domain.holdings import baseline_line_value_eur, normalize_ticker
+from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.models.holding_baseline_item import HoldingBaselineItem
 from app.repositories.comptes import accounts as accounts_repo
@@ -20,6 +21,9 @@ from app.schemas.holding import (
     ApplyCostsRequest,
     BaselineHoldingItem,
     BaselineInventoryRequest,
+    BaselinePreview,
+    BaselinePreviewLineRead,
+    BaselinePreviewRequest,
     CostEstimateRead,
     PortfolioHoldingCreate,
     PortfolioHoldingRead,
@@ -59,6 +63,18 @@ def _baseline_item(
 
 async def list_holdings(db: Session, account_id: int | None) -> list[PortfolioHoldingRead]:
     return await enrich_all(db, repo.list_all(db, account_id))
+
+
+async def baseline_preview(payload: BaselinePreviewRequest) -> BaselinePreview:
+    """Valeur EUR de l'inventaire saisi, ligne par ligne (`domain/holdings.py::baseline_line_value_eur`)."""
+    rates = await get_exchange_rates("EUR")
+    lines = []
+    for line in payload.holdings:
+        value, source = baseline_line_value_eur(
+            line.quantity, line.current_price_eur, line.buy_price_avg, rates.get(line.currency.upper(), 0.0) or 0.0
+        )
+        lines.append(BaselinePreviewLineRead(ticker=line.ticker, value_eur=value, source=source))
+    return BaselinePreview(total_eur=round(sum(line.value_eur for line in lines), 2), lines=lines)
 
 
 async def suggestions(db: Session, account_id: int) -> list[dict[str, Any]]:

@@ -14,10 +14,13 @@ import { getAnalyticsAssetAllocationSuggestions, getAnalyticsInvestmentsById, ge
 import { getCategories, getTags } from "@/lib/api/classement"
 import { getHoldings } from "@/lib/api/investments"
 import { getTransactions, getTransactionsMerchants } from "@/lib/api/transactions"
+import { logger } from "@/lib/logger"
 
 /** Chargement du compte et de ses listes (complet au changement de compte, liste seule au changement de filtre). */
 export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState> & ReturnType<typeof useAccountForms>) {
   const { id, account, setAccount, setTransferTx, allAccounts, setAllAccounts, transactions, setTransactions, setHasMoreTx, setLoadingMoreTx, setKnownMerchants, setTimeseries, setInvestmentData, setPerfHistory, setHoldings, setCategories, setAvailableTags, setTagTotals, setLoading, search, debouncedSearch, setDebouncedSearch, dateStart, dateEnd, filterType, filterCategory, filterMerchant, filterTags, setTxCurrency, setInvTxCurrency, setSuggestions } = p
+  /** Change à chaque rechargement complet de la liste (pas au « Charger plus ») : relance les KPI du compte. */
+  const [txVersion, setTxVersion] = useState(0)
   const buildTransactionParams = (skip = 0, limit = TX_PAGE_SIZE) => {
     const params = new URLSearchParams()
     params.append("account_id", id!)
@@ -53,6 +56,7 @@ export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState>
       const txData = await getTransactions<Transaction[]>(`?${buildTransactionParams(0, limit).toString()}`)
       if (requestId !== txRequestId.current) return
       setTransactions(txData)
+      setTxVersion((v) => v + 1)
       setHasMoreTx(txData.length === limit)
     } catch (error) {
       if (requestId === txRequestId.current) toast.error(errorMessage(error, i18n.t("load.searchError", { ns: "accountDetail" })))
@@ -152,6 +156,7 @@ export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState>
         ])
         if (!isCurrent()) return
         setTransactions(txData)
+        setTxVersion((v) => v + 1)
         setHasMoreTx(txData.length === TX_PAGE_SIZE)
         setTimeseries(timeData)
         setCategories(catData)
@@ -166,7 +171,7 @@ export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState>
         toast.error(errorMessage(error, i18n.t("load.dataError", { ns: "accountDetail" })))
       } else {
         // Page entière en erreur (avec « Réessayer ») : jamais confondue avec un compte inexistant
-        console.error("Failed to load account", error)
+        logger.error("Failed to load account", error)
         setLoadError(errorMessage(error, i18n.t("load.accountError", { ns: "accountDetail" })))
       }
     } finally {
@@ -209,5 +214,5 @@ export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState>
     reloadTagTotals()
   }, [dateStart, dateEnd])
 
-  return { buildTransactionParams, txRequestId, txLoading, setTxLoading, loadTransactions, loadTagTotals, loadMoreTransactions, openTransferDialog, loadData, loadError }
+  return { txVersion, buildTransactionParams, txRequestId, txLoading, setTxLoading, loadTransactions, loadTagTotals, loadMoreTransactions, openTransferDialog, loadData, loadError }
 }

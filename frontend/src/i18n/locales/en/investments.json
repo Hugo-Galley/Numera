@@ -175,7 +175,8 @@
     "rechercheSurLesMarchesEn": "Searching the markets...",
     "action": "Stock",
     "profilEtfInclus": "ETF profile included",
-    "definirCetEtfPersonnalise": "Define this custom ETF"
+    "definirCetEtfPersonnalise": "Define this custom ETF",
+    "ajouterUnTitre": "Add a security"
   },
   "usePointZeroState": {
     "veuillezRenseignerUnNombreDe": "Enter a number of shares (> 0) for at least one asset",
@@ -223,7 +224,9 @@
     "detailsDeLAllocation": "Allocation details",
     "total2": "Total",
     "aucuneValorisationPosterieureAuxDerniers": "No valuation after the period's last flows",
-    "valeurAActualiser": "Value to update"
+    "valeurAActualiser": "Value to update",
+    "accountsCount_one": "{{count}} account",
+    "accountsCount_other": "{{count}} accounts"
   },
   "advancedCharts": {
     "parClasseDActif": "By Asset Class",
@@ -250,8 +253,7 @@
     "effectiveBets_other": "{{bets}} independent bets across {{count}} lines"
   },
   "useInvestmentsData": {
-    "impossibleDActualiserLesCompositions": "Couldn't refresh the compositions",
-    "erreurLorsDuChargementDe": "Error loading the allocation"
+    "impossibleDActualiserLesCompositions": "Couldn't refresh the compositions"
   },
   "misc": {
     "groupShare": "{{pct}} of the group",
@@ -346,7 +348,8 @@
     "xirrColumn": "Return / ref.",
     "missingPrice": "Missing price",
     "subtitleNoDate": "Your stocks (ETFs excluded) against the same money invested on the same dates in the reference.",
-    "titleNoReference": "Stock picking vs an index"
+    "titleNoReference": "Stock picking vs an index",
+    "linesList": "Breakdown by stock"
   },
   "drawdown": {
     "title": "Worst drawdown",

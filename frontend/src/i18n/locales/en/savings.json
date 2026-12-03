@@ -106,7 +106,8 @@
     "mensuel": "Monthly",
     "toutLeTemps": "All time",
     "mois": "Month",
-    "annee": "Year"
+    "annee": "Year",
+    "periode": "Period"
   },
   "index": {
     "analyseEnCours": "Analyzing..."
