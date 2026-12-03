@@ -11,6 +11,8 @@ export default tseslint.config(
     files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "*.ts", "*.js"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    // Directive `eslint-disable` devenue inutile = erreur ; son motif après `--` est exigé par src/test/lint/eslintDirectives.test.ts
+    linterOptions: { reportUnusedDisableDirectives: "error" },
     plugins: { "react-hooks": reactHooks },
     rules: {
       "react-hooks/rules-of-hooks": "error",
