@@ -704,6 +704,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/month-comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Month Comparison
+         * @description Mois A comparé au mois B : revenus, dépenses, épargne et dépenses par catégorie (écart et variation).
+         */
+        get: operations["month_comparison_analytics_month_comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/monthly-report": {
         parameters: {
             query?: never;
@@ -4464,6 +4484,18 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** CategoryComparison */
+        CategoryComparison: {
+            category: components["schemas"]["CategoryRef"];
+            /** Diff */
+            diff: number;
+            /** Diff Pct */
+            diff_pct: number | null;
+            /** Total A */
+            total_a: number;
+            /** Total B */
+            total_b: number;
+        };
         /** CategoryCreate */
         CategoryCreate: {
             /** Annual Limit */
@@ -4632,6 +4664,29 @@ export interface components {
         CodeBody: {
             /** Code */
             code: string;
+        };
+        /** ComparisonGap */
+        ComparisonGap: {
+            /** Diff */
+            diff: number;
+            /** Diff Pct */
+            diff_pct: number | null;
+        };
+        /**
+         * ComparisonPeriod
+         * @description Chiffres d'un mois tels que `/analytics/budget` les donne (revenus, dépenses réelles, épargne réalisée).
+         */
+        ComparisonPeriod: {
+            /** Expenses */
+            expenses: number;
+            /** Income */
+            income: number;
+            /** Month */
+            month: number;
+            /** Savings */
+            savings: number;
+            /** Year */
+            year: number;
         };
         /** CostEstimateRead */
         CostEstimateRead: {
@@ -6538,6 +6593,16 @@ export interface components {
             variable_expenses: components["schemas"]["MoneyFlowBlock"];
             /** Year */
             year: number;
+        };
+        /** MonthComparison */
+        MonthComparison: {
+            /** Categories */
+            categories: components["schemas"]["CategoryComparison"][];
+            expenses: components["schemas"]["ComparisonGap"];
+            income: components["schemas"]["ComparisonGap"];
+            period_a: components["schemas"]["ComparisonPeriod"];
+            period_b: components["schemas"]["ComparisonPeriod"];
+            savings: components["schemas"]["ComparisonGap"];
         };
         /** MonthRef */
         MonthRef: {
@@ -10592,6 +10657,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MoneyFlowReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_comparison_analytics_month_comparison_get: {
+        parameters: {
+            query: {
+                month_a: number;
+                year_a: number;
+                month_b: number;
+                year_b: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthComparison"];
                 };
             };
             /** @description Validation Error */

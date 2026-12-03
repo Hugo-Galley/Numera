@@ -52,6 +52,7 @@
  "GET /analytics/investments/{account_id}/performance-history",
  "GET /analytics/kpi-history",
  "GET /analytics/money-flow",
+ "GET /analytics/month-comparison",
  "GET /analytics/monthly-report",
  "GET /analytics/patrimoine-allocation",
  "GET /analytics/portfolio",
