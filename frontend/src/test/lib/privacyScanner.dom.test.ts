@@ -128,3 +128,37 @@ describe("startPrivacyScanner", () => {
     expect(late).not.toHaveClass(MASK)
   })
 })
+
+describe("startPrivacyScanner : textes longs et attributs", () => {
+  it("masque un paragraphe long qui contient un montant", () => {
+    const host = add(`<p id="long">${"Conseil détaillé ".repeat(20)}: épargne 1 250,00 € par mois.</p>`)
+    stop = startPrivacyScanner()
+
+    expect(host.querySelector("#long")).toHaveClass(MASK)
+  })
+
+  it("remplace un montant dans title et aria-label, puis le rend à l'arrêt", () => {
+    const host = add(`<span id="t" title="Solde fin de journée : 1 234,00 €">20</span><button id="a" aria-label="Ventes : 3 400,00 €">i</button><span id="ok" title="Courses">x</span>`)
+    stop = startPrivacyScanner()
+
+    const t = host.querySelector("#t")!
+    const a = host.querySelector("#a")!
+    expect(t.getAttribute("title")).not.toMatch(/1 234/)
+    expect(a.getAttribute("aria-label")).not.toMatch(/3 400/)
+    expect(host.querySelector("#ok")).toHaveAttribute("title", "Courses")
+
+    stop()
+    stop = null
+    expect(t).toHaveAttribute("title", "Solde fin de journée : 1 234,00 €")
+    expect(a).toHaveAttribute("aria-label", "Ventes : 3 400,00 €")
+  })
+
+  it("masque un title modifié après coup (React qui met à jour l'attribut)", async () => {
+    const host = add(`<span id="t" title="Courses">x</span>`)
+    stop = startPrivacyScanner()
+
+    const t = host.querySelector("#t")!
+    t.setAttribute("title", "Total : 99,00 €")
+    await waitFor(() => expect(t.getAttribute("title")).not.toMatch(/99/))
+  })
+})
