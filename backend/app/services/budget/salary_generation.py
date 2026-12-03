@@ -44,6 +44,11 @@ def generate_salary_transactions(
 
     nb_tickets = tt_days
     real_salary = salary_amount(config.net_salary, nb_tickets, config.ticket_employee_share)
+    if real_salary <= 0:
+        # Montants toujours positifs : le mois reste à générer jusqu'à ce que la configuration soit corrigée
+        logger.warning(f"Salary for {month_label} not generated: telework deduction exceeds net salary")
+        db.commit()
+        return False
 
     # Create salary transaction ONLY (no TR transaction — TR is informational only)
     tx_salary = Transaction(
@@ -66,12 +71,10 @@ def generate_salary_transactions(
     # Update month record
     month_record.is_generated = True
     month_record.generated_at = utcnow_naive()
+    db.flush()  # autoflush désactivé : la ligne doit être en base pour que le recalcul la voie
 
-    db.commit()
-
-    # Recalculate balances for salary account only
     recalculate_running_balances(db, config.salary_account_id)
-    db.commit()
+    db.commit()  # un seul commit, après le recalcul
 
     logger.info(f"Generated salary transaction for {month_label}")
     return True

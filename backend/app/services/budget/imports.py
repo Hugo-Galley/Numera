@@ -8,6 +8,7 @@ import json
 from collections import Counter
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -109,7 +110,8 @@ class _ImportRun:
     mapping: dict[str, Any]
     create_missing_categories: bool
     existing_counts: Counter[Any]
-    has_initial_balance: bool
+    initial_balance_date: datetime | None  # Solde Initial du compte ou du fichier
+    earliest_date: datetime | None  # plus ancienne transaction du compte ou déjà importée
     running_balance: float
     rules: list[Any] = field(default_factory=list)
     imported: int = 0
@@ -186,11 +188,7 @@ def _import_row(db: Session, run: _ImportRun, parsed: ParsedRow, raw_date: str |
         return
     if not category_id and parsed.category_name:
         category_id = _resolve_category(db, run, parsed.category_name)
-    if tx_type == "Solde Initial":
-        # Un seul Solde Initial par compte (il remet le solde à zéro à sa date)
-        if run.has_initial_balance:
-            raise ValueError(tr("import.row_initial_exists", value=raw_date))
-        run.has_initial_balance = True
+    _check_initial_balance_order(run, tx_type, parsed.date, raw_date)
 
     run.running_balance = apply_transaction_to_balance(run.running_balance, tx_type, parsed.amount)
     db.add(Transaction(
@@ -210,6 +208,20 @@ def _import_row(db: Session, run: _ImportRun, parsed: ParsedRow, raw_date: str |
         note=parsed.note or "Imported CSV",
     ))
     run.imported += 1
+    run.earliest_date = min(run.earliest_date or parsed.date, parsed.date)
+
+
+def _check_initial_balance_order(run: _ImportRun, tx_type: str, date: datetime, raw_date: str | None) -> None:
+    """Le Solde Initial remet le solde à zéro à sa date : il est unique et c'est la première transaction
+    du compte (même règle que `validate_solde_initial`), qu'il soit déjà en base ou dans le fichier."""
+    if tx_type == "Solde Initial":
+        if run.initial_balance_date is not None:
+            raise ValueError(tr("import.row_initial_exists", value=raw_date))
+        if run.earliest_date is not None and date >= run.earliest_date:
+            raise ValueError(tr("errors.initial_balance_first"))
+        run.initial_balance_date = date
+    elif run.initial_balance_date is not None and date <= run.initial_balance_date:
+        raise ValueError(tr("import.row_before_initial", value=raw_date))
 
 
 def _log_import(db: Session, run: _ImportRun, filename: str | None, delimiter: str, raw_headers: list[str]) -> None:
@@ -239,7 +251,8 @@ def _start_run(db: Session, account: Account, mapping: dict[str, Any], create_mi
         mapping=mapping,
         create_missing_categories=create_missing_categories,
         existing_counts=repo.existing_keys(db, account.id),
-        has_initial_balance=repo.has_initial_balance(db, account.id),
+        initial_balance_date=repo.initial_balance_date(db, account.id),
+        earliest_date=repo.earliest_date(db, account.id),
         running_balance=last.running_balance if last else 0.0,
         rules=rule_repo.list_for_application(db),
     )
@@ -267,11 +280,12 @@ async def commit_import(db: Session, account_id: int, read_content: Callable[[],
             run.record_error(line, str(exc))
 
     _log_import(db, run, filename, delimiter, raw_headers)
-    db.commit()
+    db.flush()  # autoflush désactivé : les lignes doivent être en base pour que le recalcul les voie
     if run.imported > 0:
         logger.info(f"Recalculating running balances for account_id={account_id}")
         recalculate_running_balances(db, account_id)
-        db.commit()
+    db.commit()  # un seul commit, après le recalcul : jamais de lignes enregistrées avec un solde faux
+    if run.imported > 0:
         reconcile_provisional(db)  # un vrai versement d'aide remplace son entrée provisoire
         await auto_link_transfers(db)
 

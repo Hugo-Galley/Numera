@@ -335,6 +335,7 @@
   "import.row_zero_amount": "Importe nulo",
   "import.row_date_range": "Fecha fuera del rango 1900-2200 «{value}»",
   "import.row_initial_exists": "Ya existe un Saldo Inicial para esta cuenta ({value})",
+  "import.row_before_initial": "Línea anterior o igual al Saldo Inicial de la cuenta ({value})",
   "auth.mcp_read_only": "Acceso MCP de solo lectura",
   "auth.web_only": "Acción reservada a la interfaz web",
   "validation.pattern_empty": "pattern no puede estar vacío (coincidiría con todas las transacciones)",

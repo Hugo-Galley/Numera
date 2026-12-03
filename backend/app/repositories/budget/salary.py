@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import ColumnElement, and_, or_
+from sqlalchemy import ColumnElement, and_, func, or_
 from sqlalchemy.orm import Query, Session
 
 from app.models.category import Category
@@ -56,6 +56,20 @@ def telecommuting_days(db: Session, config_id: int, month_label: str) -> list[Te
 
 def count_telecommuting_days(db: Session, config_id: int, month_label: str) -> int:
     return _telecommuting(db, config_id, month_label).count()
+
+
+def max_pending_telecommuting_days(db: Session, config_id: int) -> int:
+    """Plus grand nombre de jours de télétravail d'un mois dont le salaire n'est pas encore généré."""
+    generated = db.query(SalaryMonth.month_label).filter(
+        SalaryMonth.salary_config_id == config_id, SalaryMonth.is_generated.is_(True)
+    )
+    counts = (
+        db.query(func.count(TelecommutingDay.id))
+        .filter(TelecommutingDay.salary_config_id == config_id, TelecommutingDay.month_label.not_in(generated))
+        .group_by(TelecommutingDay.month_label)
+        .all()
+    )
+    return max((count for (count,) in counts), default=0)
 
 
 def replace_telecommuting_days(db: Session, config_id: int, month_label: str, dates: list[date]) -> None:
