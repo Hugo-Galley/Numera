@@ -7,6 +7,9 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _account(db, name, type_):
@@ -28,13 +31,13 @@ def _tx(db, acc, type_, amount, date, merchant="X", category=None, balance=0.0, 
 
 
 def _month_start(months_ago: int) -> datetime:
-    now = datetime.now()
+    now = FROZEN_NOW
     index = now.year * 12 + (now.month - 1) - months_ago
     return datetime(index // 12, index % 12 + 1, 1)
 
 
 def _current_month_row(client):
-    now = datetime.now()
+    now = FROZEN_NOW
     rows = client.get("/analytics/kpi-history", params={"months_count": 3}).json()
     return next(r for r in rows if r["month"] == now.month and r["year"] == now.year)
 
@@ -83,7 +86,7 @@ def test_resilience_uses_complete_months_not_the_current_one(client, db_session)
         _tx(db_session, courant, "Sortie", 1000.0, _month_start(months_ago) + timedelta(days=3), "LOYER", courses)
     _tx(db_session, courant, "Sortie", 10.0, _month_start(0), "CAFE", courses)  # mois en cours : ignoré
 
-    now = datetime.now()
+    now = FROZEN_NOW
     data = client.get("/analytics/resilience", params={"month": now.month, "year": now.year}).json()
     assert data["avg_monthly_real_expenses"] == pytest.approx(1000.0)
     assert data["months_used"] == 3

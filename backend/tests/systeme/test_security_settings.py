@@ -2,7 +2,7 @@
 import json
 import os
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, timedelta
 
 import pytest
 
@@ -11,6 +11,9 @@ from app.db.system_settings import get_setting
 from app.integrations import backup as backup_core
 from app.models.login_event import LoginEvent
 from app.services.systeme.login_events import MAX_EVENTS
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _login(client, password: str = "admin", agent: str = "Mozilla/5.0 (iPhone) Safari"):
@@ -69,7 +72,9 @@ def test_logout_all_invalidates_existing_sessions(client, db_session):
     with pytest.raises(HTTPException) as exc:
         deps.get_current_user(request=request, db=db_session, token=old_token)
     assert exc.value.status_code == 401
-    new_token = security.create_access_token(settings.ADMIN_USERNAME, auth_time=before + 2)
+    # Connexion postérieure à la déconnexion générale (horodatée par la route, hors de l'horloge gelée du test)
+    after = int(get_setting(db_session, "auth_valid_after")) + 1
+    new_token = security.create_access_token(settings.ADMIN_USERNAME, auth_time=after)
     assert deps.get_current_user(request=request, db=db_session, token=new_token) == settings.ADMIN_USERNAME
 
 
@@ -82,7 +87,7 @@ def test_privacy_on_start_is_stored_on_profile(client, db_session):
 def _make_backup(directory, name: str, age: timedelta) -> None:
     path = directory / name
     path.write_bytes(b"x")
-    ts = (datetime.now(UTC) - age).timestamp()
+    ts = (FROZEN_NOW.replace(tzinfo=UTC) - age).timestamp()
     os.utime(path, (ts, ts))
 
 
@@ -119,7 +124,7 @@ def test_stale_or_failing_backup_raises_an_action(client, monkeypatch, tmp_path)
     _make_backup(tmp_path, "suivi_budget_20261020_010000.db.enc", timedelta(days=4))
     (tmp_path / "status.json").write_text(json.dumps({
         "last_error": "Database not found",
-        "last_error_at": datetime.now(UTC).isoformat(),
+        "last_error_at": FROZEN_NOW.replace(tzinfo=UTC).isoformat(),
     }))
 
     status = backup_core.backup_status()
@@ -137,7 +142,7 @@ def test_old_error_is_hidden_after_a_successful_backup(monkeypatch, tmp_path):
     monkeypatch.setenv("BACKUP_DIR", str(tmp_path))
     (tmp_path / "status.json").write_text(json.dumps({
         "last_error": "boom",
-        "last_error_at": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
+        "last_error_at": (FROZEN_NOW.replace(tzinfo=UTC) - timedelta(days=1)).isoformat(),
     }))
     _make_backup(tmp_path, "suivi_budget_20261026_010000.db", timedelta(hours=1))
     status = backup_core.backup_status()

@@ -8,10 +8,13 @@ from app.models.account import Account
 from app.models.loan import Loan, LoanPrepayment
 from app.models.transaction import Transaction
 from app.services.comptes.wealth import account_values
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _start_months_ago(months: int) -> date:
-    return add_months(date.today().replace(day=1), -months)
+    return add_months(FROZEN_NOW.date().replace(day=1), -months)
 
 
 def _create(client, **overrides):
@@ -43,8 +46,10 @@ def test_create_loan_creates_credit_account(client, db_session):
     assert loan["total_interest"] > 0
 
 
-def test_credit_type_cannot_be_created_through_accounts(client):
+def test_credit_type_cannot_be_created_through_accounts(client, fresh_db):
     assert client.post("/accounts", json={"name": "X", "type": "credit", "currency": "EUR"}).status_code == 422
+    with fresh_db() as s:
+        assert s.query(Account).count() == 0
 
 
 def test_account_balance_is_negative_remaining(client):
@@ -84,7 +89,7 @@ def test_schedule_and_simulation_endpoints(client):
     assert schedule[-1]["remaining"] == 0
     sim = client.post(
         f"/loans/{loan['id']}/simulate-prepayment",
-        json={"amount": 20_000, "date": date.today().isoformat(), "mode": "reduce_duration"},
+        json={"amount": 20_000, "date": FROZEN_NOW.date().isoformat(), "mode": "reduce_duration"},
     ).json()
     assert sim["interest_saved"] > 0
     assert sim["months_saved"] > 0
@@ -94,7 +99,7 @@ def test_prepayment_persists_and_changes_summary(client, db_session):
     loan = _create(client)
     response = client.post(
         f"/loans/{loan['id']}/prepayments",
-        json={"amount": 10_000, "date": date.today().isoformat(), "mode": "reduce_duration"},
+        json={"amount": 10_000, "date": FROZEN_NOW.date().isoformat(), "mode": "reduce_duration"},
     )
     assert response.status_code == 201
     assert db_session.query(LoanPrepayment).count() == 1
@@ -117,7 +122,7 @@ def test_update_loan_terms(client, db_session):
 
 def test_delete_loan_deletes_account(client, db_session):
     loan = _create(client)
-    client.post(f"/loans/{loan['id']}/prepayments", json={"amount": 1_000, "date": date.today().isoformat(), "mode": "reduce_duration"})
+    client.post(f"/loans/{loan['id']}/prepayments", json={"amount": 1_000, "date": FROZEN_NOW.date().isoformat(), "mode": "reduce_duration"})
     assert client.delete(f"/loans/{loan['id']}").status_code == 204
     assert db_session.query(Loan).count() == 0
     assert db_session.query(LoanPrepayment).count() == 0
@@ -131,7 +136,7 @@ def test_loan_by_account_and_list(client):
     assert client.get("/loans/by-account/999").status_code == 404
 
 
-def test_invalid_loan_rejected(client):
+def test_invalid_loan_rejected(client, fresh_db):
     assert client.post("/loans", json={
         "name": "X", "kind": "auto", "principal": 0, "annual_rate_pct": 3, "duration_months": 12,
         "start_date": "2025-01-01",
@@ -140,6 +145,8 @@ def test_invalid_loan_rejected(client):
         "name": "X", "kind": "auto", "principal": 1000, "annual_rate_pct": 3, "duration_months": 0,
         "start_date": "2025-01-01",
     }).status_code == 422
+    with fresh_db() as s:
+        assert (s.query(Loan).count(), s.query(Account).count()) == (0, 0)
 
 
 def test_no_debt_before_disbursement(client, db_session):

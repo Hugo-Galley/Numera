@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { Briefcase } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PriceChangesNotice } from "@/components/recurring/PriceChangesNotice"
@@ -13,7 +14,6 @@ import { useIsMobile } from "@/hooks/useIsMobile"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { WorkHours } from "@/components/ui/work-hours"
 import {
-  ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
@@ -94,14 +94,14 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
         </CardHeader>
         <CardContent className="p-3 md:p-6 md:h-[400px]">
           <div className="h-[220px] md:h-full">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("subscriptions.splitTitle")} width="100%" height="100%">
             <PieChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
               <Pie data={items} cx="50%" cy="50%" innerRadius={isMobile ? 60 : 80} outerRadius={isMobile ? 85 : 110} paddingAngle={4} dataKey="monthly_cost" nameKey="name">
                 {items.map((_, i: number) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
               </Pie>
               <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0), displayCurrency))} />
             </PieChart>
-          </ResponsiveContainer>
+          </ChartContainer>
           </div>
           <ul className="mt-3 space-y-1.5 md:hidden">
             {items.map((sub, i: number) => (

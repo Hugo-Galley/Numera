@@ -67,15 +67,22 @@ describe("page Remboursements", () => {
     expect(lists.some((q) => q.includes("status=settled"))).toBe(true)
   })
 
-  it("chargement en échec : message d'erreur", async () => {
+  it("chargement en échec : état d'erreur avec Réessayer, pas « personne ne te doit rien »", async () => {
+    let calls = 0
     server.use(
-      http.get(apiUrl("/reimbursements/claims"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
+      http.get(apiUrl("/reimbursements/claims"), () => {
+        calls += 1
+        return calls === 1 ? HttpResponse.json({ detail: "KO" }, { status: 500 }) : HttpResponse.json([denis])
+      }),
       http.get(apiUrl("/reimbursements/summary"), () => HttpResponse.json({ total_due: 0, debtors: [] })),
       http.get(apiUrl("/accounts"), () => HttpResponse.json([])),
     )
-    view()
+    const { user } = view()
 
-    expect(await screen.findByText("Erreur lors du chargement des remboursements")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur lors du chargement des remboursements")
+    expect(screen.queryByText(/Personne ne te doit rien/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    expect((await ready()).length).toBeGreaterThan(0)
   })
 
   it("cliquer un débiteur filtre la liste ; le bouton du filtre le retire", async () => {

@@ -1,13 +1,18 @@
 """N+1 de la valorisation (audit A10) : /tax/overview, Centre d'Actions, créances, provisions."""
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
+
+import pytest
 
 from app.models.account import Account
 from app.models.category import Category
 from app.models.provision import Provision
 from app.models.reimbursement import ReimbursementAllocation, ReimbursementClaim
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
 
-NOW = datetime.now()
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
+NOW = FROZEN_NOW
 
 
 def _tx(account_id: int, when: datetime, kind: str, amount: float, balance: float = 0.0, category_id=None) -> Transaction:
@@ -93,7 +98,7 @@ def test_provisions_last_payment_uses_constant_queries(client, db_session, measu
     cats = [Category(name=f"Cat {i}", type="depense") for i in range(30)]
     db_session.add_all(cats)
     db_session.flush()
-    today = date.today()
+    today = FROZEN_NOW.date()
     db_session.add_all([_tx(acc.id, datetime.combine(today - timedelta(days=20), datetime.min.time()), "Sortie", 100.0 + i, category_id=c.id)
                         for i, c in enumerate(cats)])
     db_session.add_all([_tx(acc.id, NOW - timedelta(days=400 + i % 100), "Entree", 1.0 + i) for i in range(1000)])

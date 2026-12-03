@@ -47,7 +47,8 @@
     "saving": "Guardando…",
     "none": "Ninguno",
     "date": "Fecha",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "close": "Cerrar"
   },
   "accountTypes": {
     "courant": "Cuenta corriente",
@@ -73,5 +74,8 @@
   },
   "pwaExtras": {
     "horsLigneLesDonneesAffichees": "Sin conexión — los datos mostrados pueden estar desactualizados"
+  },
+  "labels": {
+    "companyLogo": "Logotipo de la empresa"
   }
 }

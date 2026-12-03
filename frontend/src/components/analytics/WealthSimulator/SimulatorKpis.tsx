@@ -15,7 +15,7 @@ export function SimulatorKpis({ ctx }: { ctx: WealthSimulatorCtx }) {
         {/* KPI 1 : PATRIMOINE TOTAL FINAL */}
         <div className="bg-slate-50/40 p-4 rounded-xl border border-slate-100 flex flex-col justify-between shadow-xs relative overflow-hidden">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.patrimoineFinal")}</span>
+            <span className="text-[11px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.patrimoineFinal")}</span>
             <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 text-[11px] hover:bg-indigo-50 border-none font-bold">{t("simulatorKpis.median")}</Badge>
           </div>
           <div className="flex flex-col">
@@ -35,7 +35,7 @@ export function SimulatorKpis({ ctx }: { ctx: WealthSimulatorCtx }) {
         {/* KPI 2 : TOTAL VERSEMENTS (EPARGNE CUMULEE) */}
         <div className="bg-slate-50/40 p-4 rounded-xl border border-slate-100 flex flex-col justify-between shadow-xs">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.cumulEpargne")}</span>
+            <span className="text-[11px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.cumulEpargne")}</span>
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
           </div>
           <div className="flex flex-col">
@@ -51,7 +51,7 @@ export function SimulatorKpis({ ctx }: { ctx: WealthSimulatorCtx }) {
         {/* KPI 3 : PLUS-VALUES ET GAINS GENERES */}
         <div className="bg-slate-50/40 p-4 rounded-xl border border-slate-100 flex flex-col justify-between shadow-xs">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.plusValuesNettes")}</span>
+            <span className="text-[11px] text-slate-500 uppercase font-bold tracking-wider">{t("simulatorKpis.plusValuesNettes")}</span>
             <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-1 rounded border border-emerald-100">{t("simulatorKpis.gains")}</span>
           </div>
           <div className="flex flex-col">

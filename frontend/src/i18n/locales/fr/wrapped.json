@@ -36,7 +36,8 @@
     "outroTitle": "{{year}} en un coup d'œil",
     "outroNext": "À l'année prochaine pour {{next}}.",
     "expensesLabel": "Dépenses",
-    "perMonth": "/mois"
+    "perMonth": "/mois",
+    "monthsChart": "Dépenses mois par mois"
   },
   "wrapped": {
     "impossibleDeChargerLeBilan": "Impossible de charger le bilan annuel",
@@ -61,7 +62,8 @@
     "abonnements": "Abonnements",
     "nouveaux": "Nouveaux",
     "aucun": "Aucun",
-    "arretes": "Arrêtés"
+    "arretes": "Arrêtés",
+    "annee": "Année"
   },
   "format": {
     "ofWork": "≈ {{duration}} de travail",

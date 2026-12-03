@@ -43,9 +43,9 @@ export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
                 />
               </div>
               <div className="grid gap-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("newCategoryDialog.nature")}</Label>
+                <Label htmlFor="new-category-dialog-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("newCategoryDialog.nature")}</Label>
                 <Select value={newCatType} onValueChange={(v) => setNewCatType(v as typeof newCatType)}>
-                  <SelectTrigger className="bg-slate-50 border-slate-200">
+                  <SelectTrigger id="new-category-dialog-1" className="bg-slate-50 border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -131,7 +131,7 @@ export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
               </div>
               <div>
                 <p className="text-sm font-bold">{newCatName || i18n.t("misc.categoryNamePreview", { ns: "classement" })}</p>
-                <p className="text-[10px] uppercase font-black opacity-50 tracking-widest">{newCatType}</p>
+                <p className="text-[11px] uppercase font-black opacity-50 tracking-widest">{newCatType}</p>
               </div>
             </div>
           </div>

@@ -24,7 +24,7 @@ export function Omnibox() {
           <DialogTitle className="sr-only">{t("ui.title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("ui.description")}</DialogDescription>
           <Search className="h-5 w-5 text-slate-400 shrink-0" />
-          <Input
+          <Input aria-label={t("ui.placeholder")}
             placeholder={t("ui.placeholder")}
             className="border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 text-lg p-0 h-11 sm:h-10"
             inputMode="search"
@@ -52,7 +52,7 @@ export function Omnibox() {
             <TransactionResults ctx={ctx} />
           </div>
         </ScrollArea>
-        <div className="hidden shrink-0 px-4 py-3 border-t bg-slate-50 text-[10px] text-slate-400 justify-between items-center sm:flex">
+        <div className="hidden shrink-0 px-4 py-3 border-t bg-slate-50 text-[11px] text-slate-400 justify-between items-center sm:flex">
           <div className="flex gap-4">
             <span className="flex items-center gap-1"><kbd className="bg-white border rounded px-1 text-slate-500 font-sans shadow-xs">↑↓</kbd> {t("ui.navigate")}</span>
             <span className="flex items-center gap-1"><kbd className="bg-white border rounded px-1 text-slate-500 font-sans shadow-xs">Enter</kbd> {t("ui.select")}</span>

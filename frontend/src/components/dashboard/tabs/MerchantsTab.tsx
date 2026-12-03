@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { 
@@ -13,7 +14,6 @@ import { useIsMobile } from "@/hooks/useIsMobile"
 import { useWorkTime } from "@/providers/WorkTimeProvider"
 import { useDrilldown, type DrilldownScope } from "@/hooks/useDrilldown"
 import {
-  ResponsiveContainer,
   BarChart,
   Bar,
   XAxis,
@@ -51,7 +51,7 @@ export function MerchantsTab({ topMerchants, displayCurrency, drilldownScope }: 
         <CardDescription>{t("merchants.subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="p-2 pt-4 sm:p-6" style={{ height: isMobile ? Math.max(240, topMerchants.length * 36 + 24) : 500 }}>
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer label={t("merchants.title")} width="100%" height="100%">
           <BarChart data={topMerchants} layout="vertical" margin={isMobile ? { top: 4, right: 12, left: 0, bottom: 4 } : { top: 40, right: 50, left: 50, bottom: 20 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
             <XAxis type="number" hide />
@@ -69,7 +69,7 @@ export function MerchantsTab({ topMerchants, displayCurrency, drilldownScope }: 
               }}
             />
           </BarChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </CardContent>
     </Card>
   )

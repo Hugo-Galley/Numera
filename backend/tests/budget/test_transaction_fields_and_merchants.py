@@ -44,7 +44,7 @@ def test_create_transaction_persists_optional_fields(client, db_session, account
         "/transactions",
         json=_payload(account.id, merchant_id=merchant.id, is_recurring=True, custom_icon="Utensils", custom_color="#ff0000"),
     )
-    assert r.status_code in (200, 201)
+    assert r.status_code == 201
     db_session.expire_all()
     tx = db_session.query(Transaction).one()
     assert tx.merchant_id == merchant.id
@@ -68,7 +68,7 @@ def test_bulk_update_sets_merchant_id(client, db_session, account):
 @pytest.mark.parametrize("field", ["category_id", "merchant_id"])
 def test_create_transaction_unknown_reference_is_4xx(client, db_session, account, field):
     r = client.post("/transactions", json=_payload(account.id, **{field: 99999}))
-    assert r.status_code in (404, 422)
+    assert r.status_code == 422
     db_session.rollback()
     assert db_session.query(Transaction).count() == 0
 
@@ -78,7 +78,7 @@ def test_bulk_update_unknown_reference_is_4xx(client, db_session, account, field
     tx = _db_tx(db_session, account)
     db_session.commit()
     r = client.patch("/transactions/bulk", json={"ids": [tx.id], field: 99999})
-    assert r.status_code in (404, 422)
+    assert r.status_code == 422
 
 
 @pytest.mark.parametrize("extra", [{"account_id": 99999}, {"category_id": 99999}])
@@ -86,7 +86,7 @@ def test_create_goal_unknown_reference_is_4xx(client, db_session, account, extra
     body = {"name": "Vacances", "target_amount": 1000.0, "account_id": account.id}
     body.update(extra)
     r = client.post("/goals", json=body)
-    assert r.status_code in (404, 422), r.text
+    assert r.status_code == 422, r.text
 
 
 # --- B8 -----------------------------------------------------------------------------------
@@ -96,9 +96,9 @@ def test_merchant_name_must_not_be_empty(client):
 
 
 def test_duplicate_aliases_are_rejected_not_500(client, db_session):
-    assert client.post("/merchants", json={"name": "A", "aliases": ["x", "x"]}).status_code in (400, 409, 422)
+    assert client.post("/merchants", json={"name": "A", "aliases": ["x", "x"]}).status_code == 422
     assert client.post("/merchants", json={"name": "B", "aliases": ["same"]}).status_code == 201
-    assert client.post("/merchants", json={"name": "C", "aliases": ["same"]}).status_code in (400, 409, 422)
+    assert client.post("/merchants", json={"name": "C", "aliases": ["same"]}).status_code == 409
     db_session.rollback()
     assert db_session.query(Merchant).filter_by(name="C").count() == 0
 
@@ -107,7 +107,7 @@ def test_rename_merchant_to_existing_name_is_conflict(client):
     client.post("/merchants", json={"name": "Alpha"})
     beta = client.post("/merchants", json={"name": "Beta"}).json()
     r = client.put(f"/merchants/{beta['id']}", json={"name": "Alpha"})
-    assert r.status_code in (400, 409, 422)
+    assert r.status_code == 409
 
 
 def test_merchant_list_is_not_silently_truncated(client, db_session):

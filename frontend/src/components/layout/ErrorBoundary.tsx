@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react"
 import { AlertTriangle } from "lucide-react"
 import i18n from "i18next"
 import { Button } from "@/components/ui/button"
+import { logger } from "@/lib/logger"
 
 interface Props {
   children: ReactNode
@@ -22,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Erreur de rendu :", error, info.componentStack)
+    logger.error("Erreur de rendu :", error, info.componentStack)
   }
 
   render() {

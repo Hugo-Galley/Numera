@@ -11,7 +11,7 @@ from cryptography.fernet import Fernet, InvalidToken
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
-def _remove_stale_wal_files(dest_db):
+def _remove_stale_wal_files(dest_db: str) -> None:
     """Un -wal/-shm résiduel serait rejoué sur la base restaurée et la corromprait."""
     for suffix in ("-wal", "-shm"):
         stale = f"{dest_db}{suffix}"
@@ -20,19 +20,19 @@ def _remove_stale_wal_files(dest_db):
             logging.info(f"Removed stale {stale}")
 
 
-def _integrity_ok(path):
+def _integrity_ok(path: str) -> bool:
     """Le fichier est une base SQLite lisible et cohérente."""
     try:
         con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         try:
-            return con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            return bool(con.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
         finally:
             con.close()
     except sqlite3.DatabaseError:
         return False
 
 
-def restore_backup(backup_file, dest_db, key):
+def restore_backup(backup_file: str, dest_db: str, key: str | None) -> bool:
     """Restaure `backup_file` dans `dest_db`. Retourne True en cas de succès, False sinon.
 
     La base de destination n'est jamais touchée avant que la sauvegarde ait été déchiffrée et vérifiée
@@ -46,6 +46,7 @@ def restore_backup(backup_file, dest_db, key):
     dest_dir = os.path.dirname(os.path.abspath(dest_db))
     os.makedirs(dest_dir, exist_ok=True)
     temp_path = f"{dest_db}.restore.tmp"
+    moved = False  # le fichier temporaire a pris sa place définitive : rien à nettoyer
 
     try:
         if backup_file.endswith(".enc"):
@@ -70,7 +71,7 @@ def restore_backup(backup_file, dest_db, key):
             logging.info(f"Previous database kept as {saved}")
         _remove_stale_wal_files(dest_db)
         os.replace(temp_path, dest_db)
-        temp_path = None
+        moved = True
         logging.info(f"Backup restored to {dest_db}")
         return True
 
@@ -81,7 +82,7 @@ def restore_backup(backup_file, dest_db, key):
         logging.error(f"Restore failed: {e}")
         return False
     finally:
-        if temp_path and os.path.exists(temp_path):
+        if not moved and os.path.exists(temp_path):
             os.remove(temp_path)
 
 

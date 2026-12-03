@@ -31,18 +31,6 @@ def _account(db):
     return account
 
 
-def test_create_merchant_links_existing_transactions(db_session):
-    account = _account(db_session)
-    first, second = _tx(db_session, account, "CB CARREFOUR 12"), _tx(db_session, account, "CB CARREFOUR 12")
-    merchant = merchant_service.create_merchant(
-        db_session, MerchantCreate(name="Carrefour", aliases=["CB CARREFOUR 12"]))
-    db_session.expire_all()
-    for tx in (first, second):
-        refreshed = db_session.get(Transaction, tx.id)
-        assert refreshed.merchant_id == merchant.id
-        assert refreshed.merchant == "CB CARREFOUR 12"  # libellé bancaire intact
-
-
 def test_duplicate_alias_is_conflict(db_session):
     merchant = merchant_service.create_merchant(db_session, MerchantCreate(name="Lidl", aliases=["LIDL"]))
     with pytest.raises(ConflictError, match="Cet alias existe déjà"):

@@ -2,6 +2,8 @@
 from datetime import datetime, timedelta
 from typing import Any
 
+from app.core.i18n import tr
+from app.domain.metrics import variation_pct
 from app.schemas.insight import MoneyFlowBlock, ProjectionPoint
 
 
@@ -70,20 +72,20 @@ def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, inve
                  cat_expenses: dict[Any, dict[str, Any]]) -> dict[str, Any]:
     """Revenus → Budget → (investissements, épargne, groupes → catégories) ; le nœud Budget est équilibré."""
     g = _Graph()
-    budget = g.node("Budget", "#94a3b8")
+    budget = g.node(tr("reports.sankey.budget"), "#94a3b8")
     for src in income_sources:
         g.link(g.node(src["name"], src["color"]), budget, src["total"], src["color"])
     if invest_total > 0:
-        g.link(budget, g.node("Investissements", "#6366f1"), invest_total, "#6366f1")
+        g.link(budget, g.node(tr("reports.sankey.investments"), "#6366f1"), invest_total, "#6366f1")
 
     # Épargne : ce qui reste une fois dépenses et investissements sortis, sur les mêmes flux que le diagramme
     spent_total = sum(data["total"] for data in cat_expenses.values() if data["total"] > 0)
     savings_total = total_income - spent_total - max(invest_total, 0.0)
     if savings_total > 0:
-        g.link(budget, g.node("Épargne", "#10b981"), savings_total, "#10b981")
+        g.link(budget, g.node(tr("reports.sankey.savings"), "#10b981"), savings_total, "#10b981")
     elif savings_total < 0:
         # Dépenses supérieures aux revenus : un flux « Déficit » entre dans le Budget
-        g.link(g.node("Déficit / Trésorerie", "#f43f5e"), budget, abs(savings_total), "#fecdd3")
+        g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, abs(savings_total), "#fecdd3")
         total_income += abs(savings_total)
 
     sorted_groups, grouped, group_totals, ungrouped = _group_expenses(cat_expenses)
@@ -101,7 +103,7 @@ def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, inve
     total_out = sum(link["value"] for link in g.links if link["source"] == budget)
     diff = total_income - total_out
     if diff > 1.0:
-        g.link(budget, g.node("Reliquat / Ajustement", "#94a3b8"), diff, "#cbd5e1")
+        g.link(budget, g.node(tr("reports.sankey.adjustment"), "#94a3b8"), diff, "#cbd5e1")
     return {"nodes": g.nodes, "links": g.links}
 
 
@@ -149,3 +151,31 @@ def flag_possible_duplicates(events: list[Any]) -> None:
             near = abs((datetime.fromisoformat(other.date).date() - day).days) <= DUPLICATE_WINDOW_DAYS
             if same_amount and near and other.is_income == scheduled.is_income:
                 scheduled.possible_duplicate = other.possible_duplicate = True
+
+
+def compare_values(a: float, b: float) -> dict[str, Any]:
+    """Écart de la période A sur la période B et variation en % de B (`None` sans montant en B)."""
+    pct = variation_pct(a, b)
+    return {"diff": round(a - b, 2), "diff_pct": round(pct, 2) if pct is not None else None}
+
+
+def compare_categories(items_a: list[dict[str, Any]], items_b: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Dépenses par catégorie de deux périodes appariées (par id, puis nom pour « Sans catégorie ») ;
+    une catégorie absente d'une période y vaut 0. Tri par écart décroissant, puis par nom."""
+    def key(item: dict[str, Any]) -> tuple[Any, str]:
+        return item["category"]["id"], item["category"]["name"]
+
+    by_a = {key(i): i for i in items_a}
+    by_b = {key(i): i for i in items_b}
+    rows = []
+    for k in by_a | by_b:
+        a, b = by_a.get(k), by_b.get(k)
+        total_a = a["total"] if a else 0.0
+        total_b = b["total"] if b else 0.0
+        rows.append({
+            "category": (a or b or {})["category"],
+            "total_a": round(total_a, 2),
+            "total_b": round(total_b, 2),
+            **compare_values(total_a, total_b),
+        })
+    return sorted(rows, key=lambda r: (-r["diff"], r["category"]["name"]))

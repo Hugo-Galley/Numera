@@ -11,10 +11,10 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ApiError } from "@/lib/api"
 import { formatCurrency } from "@/lib/utils"
-import type { Claim, EntryClaims, ReimbursableTransaction } from "@/types/reimbursements"
+import type { Claim, EntryClaims, ExpenseClaims, ReimbursableTransaction } from "@/types/reimbursements"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { useSubmit } from "@/hooks/useSubmit"
-import { deleteReimbursementsAllocationsById, deleteReimbursementsClaimsById, getReimbursementsClaims, getReimbursementsEntriesClaims, patchReimbursementsClaimsById, postReimbursementsClaims, postReimbursementsClaimsAllocations } from "@/lib/api/reimbursements"
+import { deleteReimbursementsAllocationsById, deleteReimbursementsClaimsById, getReimbursementsEntriesClaims, getReimbursementsExpensesClaims, patchReimbursementsClaimsById, postReimbursementsClaims, postReimbursementsClaimsAllocations } from "@/lib/api/reimbursements"
 
 interface Props {
   open: boolean
@@ -30,6 +30,8 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
   const { t } = useTranslation("reimbursements")
   const confirm = useConfirm()
   const [claims, setClaims] = useState<Claim[]>([])
+  // Total déclaré sur la dépense : calculé par le backend
+  const [declared, setDeclared] = useState(0)
   const [entry, setEntry] = useState<EntryClaims | null>(null)
   const [debtor, setDebtor] = useState("")
   const [expected, setExpected] = useState("")
@@ -42,8 +44,9 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
     if (!transaction) return
     try {
       if (transaction.type === "Sortie") {
-        const all = await getReimbursementsClaims<Claim[]>("?status=all")
-        setClaims(all.filter((c) => c.expense.id === transaction.id))
+        const expense = await getReimbursementsExpensesClaims<ExpenseClaims>(transaction.id)
+        setClaims(expense.claims)
+        setDeclared(expense.declared)
       } else {
         setEntry(await getReimbursementsEntriesClaims<EntryClaims>(transaction.id))
       }
@@ -58,12 +61,11 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
       setExpected("")
       setAllocInputs({})
       setClaims([])
+      setDeclared(0)
       setEntry(null)
       load()
     }
   }, [open, load])
-
-  const declared = claims.reduce((sum, c) => sum + c.expected_amount, 0)
 
   // « Ajouter » et « Répartir » partagent un verrou : un double clic ne crée pas deux fois les créances
   const [submit, submitting] = useSubmit((action: () => Promise<void>) => action())
@@ -181,7 +183,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
               {claims.map((c) => (
                 <div key={c.id} className="space-y-1 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                    <Input defaultValue={c.debtor} className="h-10 min-w-0 flex-1 text-base sm:h-8 sm:max-w-48 sm:flex-none sm:text-sm" onBlur={(e) => handleRename(c, e.target.value)} />
+                    <Input aria-label={t("reimbursementDialog.debtorName")} defaultValue={c.debtor} className="h-10 min-w-0 flex-1 text-base sm:h-8 sm:max-w-48 sm:flex-none sm:text-sm" onBlur={(e) => handleRename(c, e.target.value)} />
                     <span className="whitespace-nowrap text-sm text-slate-600">
                       <span className="amount-blur font-semibold text-emerald-600">{formatCurrency(c.received, c.currency)}</span>
                       {" / "}
@@ -256,6 +258,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
                   </div>
                   <div className="flex items-center gap-2">
                     <Input
+                      aria-label={t("reimbursementDialog.allocateAmount", { debtor: c.debtor })}
                       inputMode="decimal"
                       className="h-10 flex-1 text-base sm:h-8 sm:w-24 sm:flex-none sm:text-sm"
                       placeholder={String(Math.min(c.remaining, entry.available))}

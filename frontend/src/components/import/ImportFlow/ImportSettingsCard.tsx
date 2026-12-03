@@ -21,14 +21,14 @@ export function ImportSettingsCard({ ctx }: { ctx: ImportFlowCtx }) {
         </CardHeader>
         <CardContent className="p-4 sm:p-6 space-y-4">
           <div className="space-y-2">
-            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("destination")}</Label>
+            <Label htmlFor="import-settings-card-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("destination")}</Label>
             {accountId ? (
               <p className="flex h-11 items-center rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-900 sm:h-10">
                 {accounts.find((acc) => acc.id === accountId)?.name ?? "…"}
               </p>
             ) : (
             <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
-              <SelectTrigger className="h-11 bg-slate-50 border-slate-200 sm:h-10">
+              <SelectTrigger id="import-settings-card-1" className="h-11 bg-slate-50 border-slate-200 sm:h-10">
                 <SelectValue placeholder={t("pickAccount")} />
               </SelectTrigger>
               <SelectContent>

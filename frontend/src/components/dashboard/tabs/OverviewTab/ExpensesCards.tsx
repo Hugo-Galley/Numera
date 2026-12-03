@@ -1,5 +1,6 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { IconComponent } from "../../IconComponent"
@@ -20,7 +21,7 @@ export function ExpensesCards({ ctx }: { ctx: OverviewTabCtx }) {
             <CardDescription>{t("overview.expensesSubtitle")}</CardDescription>
           </CardHeader>
           <CardContent className="p-2 sm:p-6" style={{ height: isMobile ? Math.max(220, expensesByCategory.length * 34 + 30) : 400 }}>
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer label={t("overview.expensesTitle")} width="100%" height="100%">
               <BarChart data={expensesByCategory} layout="vertical" margin={isMobile ? { top: 8, right: 16, left: 0, bottom: 8 } : { top: 40, right: 40, left: 40, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis type="number" hide />
@@ -32,7 +33,7 @@ export function ExpensesCards({ ctx }: { ctx: OverviewTabCtx }) {
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
 
@@ -43,14 +44,14 @@ export function ExpensesCards({ ctx }: { ctx: OverviewTabCtx }) {
           </CardHeader>
           <CardContent className="p-4 md:p-6 flex flex-col items-center">
             <div className="h-[220px] md:h-[250px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartContainer label={t("overview.splitTitle")} width="100%" height="100%">
                 <PieChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
                   <Pie data={expensesByCategory} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={4} dataKey="total" nameKey="category.name">
                     {expensesByCategory.map((item, i) => <Cell key={i} fill={item.category.color || COLORS[i % COLORS.length]} />)}
                   </Pie>
                   <Tooltip itemSorter={keepSeriesOrder} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} formatter={numberFormatter((v: number) => formatAmountWithShare(v, expensesByCategory.reduce((s, i) => s + (i.total || 0), 0), displayCurrency))} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </div>
             {/* Toutes les catégories (la liste s'arrêtait à 4 sur 9) */}
             <ul className="w-full space-y-3 mt-2 md:mt-4" aria-label={t("overview.splitTitle")}>

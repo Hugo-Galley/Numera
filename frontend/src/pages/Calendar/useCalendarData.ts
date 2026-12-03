@@ -10,6 +10,7 @@ import { getAnalyticsCalendar } from "@/lib/api/analytics"
 import { postInvestmentTransactions } from "@/lib/api/investments"
 import { getRecurringTransactions } from "@/lib/api/recurring"
 import { postTransactions } from "@/lib/api/transactions"
+import { logger } from "@/lib/logger"
 
 /** Mois affiché, chargement des événements et soldes, sélection d'un jour et validation d'une échéance. */
 export function useCalendarData() {
@@ -33,7 +34,7 @@ export function useCalendarData() {
         const accs = await getAccounts<Account[]>()
         setAccounts(accs)
       } catch (error) {
-        console.error("Failed to fetch accounts", error)
+        logger.error("Failed to fetch accounts", error)
         toast.error(i18n.t("useCalendarData.impossibleDeChargerLesComptes", { ns: "recurring" }))
       }
     }
@@ -51,7 +52,7 @@ export function useCalendarData() {
         const res = await getAnalyticsCalendar<CalendarData>(`?${query}`)
         if (!cancelled) setData(res)
       } catch (error) {
-        console.error("Failed to fetch calendar data", error)
+        logger.error("Failed to fetch calendar data", error)
         if (!cancelled) {
           setLoadFailed(true)
           toast.error(i18n.t("useCalendarData.impossibleDeChargerLeCalendrier", { ns: "recurring" }))
@@ -159,7 +160,7 @@ export function useCalendarData() {
       const res = await getAnalyticsCalendar<CalendarData>(`?${query}`)
       setData(res)
     } catch (error) {
-      console.error("Failed to validate transaction", error)
+      logger.error("Failed to validate transaction", error)
       toast.error(i18n.t("useCalendarData.erreurLorsDeLaValidation", { ns: "recurring" }))
     }
   })
@@ -168,5 +169,8 @@ export function useCalendarData() {
     ? data?.events.filter(e => e.date.startsWith(selectedDay)) || []
     : []
 
-  return { isPrivacyMode, date, setDate, data, setData, loading, setLoading, loadFailed, setLoadFailed, reloadToken, setReloadToken, accounts, setAccounts, selectedAccountId, setSelectedAccountId, selectedDay, setSelectedDay, isDayDetailOpen, setIsDayDetailOpen, month, year, nextMonth, prevMonth, firstDayOfMonth, daysInMonth, startingDay, calendarDays, getEventsForDay, getBalanceForDay, handleDayClick, handleValidate, validating, selectedDayEvents }
+  /** Solde du jour : dans la devise du compte choisi, en euros en vue « tous les comptes » (le backend convertit). */
+  const balanceCurrency = accounts.find((a) => String(a.id) === selectedAccountId)?.currency ?? "EUR"
+
+  return { balanceCurrency, isPrivacyMode, date, setDate, data, setData, loading, setLoading, loadFailed, setLoadFailed, reloadToken, setReloadToken, accounts, setAccounts, selectedAccountId, setSelectedAccountId, selectedDay, setSelectedDay, isDayDetailOpen, setIsDayDetailOpen, month, year, nextMonth, prevMonth, firstDayOfMonth, daysInMonth, startingDay, calendarDays, getEventsForDay, getBalanceForDay, handleDayClick, handleValidate, validating, selectedDayEvents }
 }

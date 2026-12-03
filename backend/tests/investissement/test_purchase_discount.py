@@ -1,11 +1,14 @@
 """Achat décoté (actions salarié) : le cours de référence sépare le gain de décote du gain de marché."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
 import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -24,12 +27,12 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _account(client, db_session, price=30.0):
     account_id = client.post("/accounts", json={"name": "AXA", "type": "investissement", "currency": "EUR"}).json()["id"]
-    security_prices.store_price(db_session, "CS.PA", datetime.now().date(), price, "EUR")
+    security_prices.store_price(db_session, "CS.PA", FROZEN_NOW.date(), price, "EUR")
     db_session.commit()
     return account_id
 
@@ -132,7 +135,7 @@ def test_reference_price_at_or_below_the_paid_price_is_no_discount(client, db_se
 
 def test_discount_in_foreign_currency_is_converted_at_the_purchase_rate(client, db_session):
     account_id = client.post("/accounts", json={"name": "US", "type": "investissement", "currency": "EUR"}).json()["id"]
-    security_prices.store_price(db_session, "CS.PA", datetime.now().date(), 30.0, "USD")
+    security_prices.store_price(db_session, "CS.PA", FROZEN_NOW.date(), 30.0, "USD")
     db_session.commit()
     resp = client.post("/investment-transactions", json={
         "account_id": account_id, "date": _iso(30), "type": "achat", "amount": 375.0, "currency": "EUR",

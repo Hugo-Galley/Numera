@@ -1,15 +1,10 @@
-"""Formules du budget (sans base) : conversion EUR, taux d'épargne, jours écoulés, alertes de plafond."""
-from collections.abc import Iterable, Mapping
+"""Formules du budget (sans base) : taux d'épargne, jours écoulés, alertes de plafond."""
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
 
+from app.domain.currency import to_eur
 from app.schemas.category import BudgetAlert
-
-
-def to_eur(rows_by_currency: Mapping[str, float] | Iterable[tuple[str, float]], rates: dict[str, float]) -> float:
-    """Somme de montants par devise convertis en EUR (devise sans taux : comptée au pair)."""
-    pairs = rows_by_currency.items() if isinstance(rows_by_currency, Mapping) else rows_by_currency
-    return sum(total / rates.get(currency, 1.0) for currency, total in pairs)
 
 
 def savings_rate(revenus: float, depenses_reelles: float) -> float:
@@ -31,7 +26,7 @@ def spending_by_category(rows: Iterable[tuple[int | None, str, float]], rates: d
     for cat_id, currency, amount in rows:
         if cat_id not in totals:
             totals[cat_id] = 0.0
-        totals[cat_id] += amount / rates.get(currency, 1.0)
+        totals[cat_id] += to_eur(amount, currency, rates)
     return totals
 
 

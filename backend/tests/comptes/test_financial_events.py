@@ -36,9 +36,11 @@ def test_account_link_and_deleted_account(client, db_session):
     assert db_session.get(FinancialEvent, event["id"]).account_id is None
 
 
-def test_unknown_account_and_blank_title_are_rejected(client):
+def test_unknown_account_and_blank_title_are_rejected(client, fresh_db):
     assert client.post("/financial-events", json={"date": "2026-09-15", "title": "x", "account_id": 999}).status_code == 404
     assert client.post("/financial-events", json={"date": "2026-09-15", "title": "   "}).status_code == 422
+    with fresh_db() as s:
+        assert s.query(FinancialEvent).count() == 0
 
 
 def test_update_and_delete(client, db_session):

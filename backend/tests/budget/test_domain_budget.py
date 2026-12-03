@@ -4,17 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.domain.budget import budget_alert, elapsed_days, savings_rate, sort_alerts, spending_by_category, to_eur
+from app.domain.budget import budget_alert, elapsed_days, savings_rate, sort_alerts, spending_by_category
 
 RATES = {"EUR": 1.0, "USD": 1.08}
-
-
-def test_to_eur_sums_per_currency():
-    assert to_eur({"EUR": 100, "USD": 108}, RATES) == pytest.approx(200.0)
-
-
-def test_to_eur_accepts_query_rows_and_unknown_currency_counts_at_par():
-    assert to_eur([("EUR", 10.0), ("CHF", 5.0)], RATES) == pytest.approx(15.0)
 
 
 def test_savings_rate_zero_income_is_zero():

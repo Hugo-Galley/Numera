@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core import security
@@ -20,13 +19,13 @@ from app.core.logging import get_logger
 from app.core.mcp_tokens import generate_token, hash_token
 from app.core.migrations import run_migrations
 from app.core.totp import check_second_factor, is_enabled
-from app.db.base import Base
 from app.db.session import SessionLocal, engine
 from app.db.system_settings import get_setting, set_setting
 from app.integrations.backup import backup_status, snapshot_database
 from app.models.login_event import LoginEvent
 from app.models.mcp_token import McpToken
 from app.repositories.systeme import admin as repo
+from app.repositories.systeme import maintenance
 from app.schemas.admin import AdminProfile, AdminProfileUpdate, BackupStatus, McpTokenCreate, McpTokenCreated, McpTokenRead
 from app.services.systeme.seeds import seed_default_categories
 
@@ -150,11 +149,7 @@ def reset_database(db: Session, confirm: bool, confirmation_code: str | None, cu
 
     db.close()
     with engine.connect() as connection:
-        # Les FK circulaires (transactions <-> investment_transactions) empêchent un DROP
-        # ordonné quand les FK sont actives ; on les suspend le temps du reset.
-        connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
-        Base.metadata.drop_all(bind=connection)
-        connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
+        maintenance.drop_schema(connection)
         connection.commit()
 
     run_migrations()
@@ -180,7 +175,7 @@ def run_backup_now() -> dict[str, Any]:
         raise ExternalTimeoutError(tr("errors.backup_timeout")) from None
     if result.returncode != 0:
         errors = [line for line in result.stderr.splitlines() if "ERROR" in line]
-        detail = errors[-1].split("ERROR - ", 1)[-1] if errors else "Échec de la sauvegarde"
+        detail = errors[-1].split("ERROR - ", 1)[-1] if errors else tr("errors.backup_failed")
         logger.error("Sauvegarde manuelle en échec (code %s) : %s", result.returncode, detail)
         raise InternalError(detail)  # 500 et non 401/403 : le client API déconnecte sur ces codes
     return {"ok": True, "github": bool(os.getenv("GITHUB_BACKUP_REPO", "").strip())}

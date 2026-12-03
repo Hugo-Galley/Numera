@@ -5,6 +5,7 @@ import i18n from "i18next"
 import { toast } from "sonner"
 import { useEffect, useEffectEvent, useMemo } from "react"
 import { useSubmit } from "@/hooks/useSubmit"
+import { resetApiCache } from "@/lib/apiCache"
 import { Account } from "./types"
 import type { useAccountsState } from "./useAccountsState"
 import { accountGroup } from "./AccountTypeTabs"
@@ -16,7 +17,7 @@ type NewAccount = ApiBody<"/accounts", "post">
 
 /** Chargement, tri et actions sur les comptes (création, modification, archivage, compte principal). */
 export function useAccountsActions(p: ReturnType<typeof useAccountsState>) {
-  const { accounts, setAccounts, setLoading, setIsDialogOpen, setIsEditDialogOpen, editingAccount, setEditingAccount, newName, setNewName, newType, newCurrency, setNewCurrency, newInstitution, setNewInstitution, newLogo, setNewLogo, newAssetClass, setNewAssetClass, newSector, setNewSector, newZone, setNewZone, newValuationMode, setNewValuationMode, newTaxWrapper, setNewTaxWrapper, newOpenedAt, setNewOpenedAt, newHeldFor, setNewHeldFor, newEurosPct, setNewEurosPct, newInvestisPct, setNewInvestisPct, sortField, setSortField, sortOrder, setSortOrder, typeFilter, setSuggestions, confirm, setArchivedAccounts } = p
+  const { accounts, setAccounts, setLoading, setLoadFailed, setIsDialogOpen, setIsEditDialogOpen, editingAccount, setEditingAccount, newName, setNewName, newType, newCurrency, setNewCurrency, newInstitution, setNewInstitution, newLogo, setNewLogo, newAssetClass, setNewAssetClass, newSector, setNewSector, newZone, setNewZone, newValuationMode, setNewValuationMode, newTaxWrapper, setNewTaxWrapper, newOpenedAt, setNewOpenedAt, newHeldFor, setNewHeldFor, newEurosPct, setNewEurosPct, newInvestisPct, setNewInvestisPct, sortField, setSortField, sortOrder, setSortOrder, typeFilter, setSuggestions, confirm, setArchivedAccounts } = p
   const loadAccounts = async () => {
     setLoading(true)
     try {
@@ -27,10 +28,9 @@ export function useAccountsActions(p: ReturnType<typeof useAccountsState>) {
       } else {
         setAccounts([])
       }
-    } catch (error) {
-      console.error("Error loading accounts:", error)
-      toast.error(i18n.t("toast.loadError", { ns: "accounts" }))
-      setAccounts([])
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -40,10 +40,15 @@ export function useAccountsActions(p: ReturnType<typeof useAccountsState>) {
     try {
       const data = await getAnalyticsAssetAllocationSuggestions()
       if (data) setSuggestions(data)
-    } catch (error) {
-      console.error("Error loading suggestions:", error)
+    } catch {
       toast.error(i18n.t("toast.suggestionsError", { ns: "accounts" }))
     }
+  }
+
+  /** « Réessayer » : relit la liste sans resservir la réponse en cache. */
+  const retryLoadAccounts = () => {
+    resetApiCache()
+    void loadAccounts()
   }
 
   const handleSort = (field: typeof sortField) => {
@@ -221,5 +226,5 @@ export function useAccountsActions(p: ReturnType<typeof useAccountsState>) {
 
   const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD"]
 
-  return { loadAccounts, loadSuggestions, handleSort, sortedAccounts, visibleAccounts, handleCreateAccount, handleCreateAccountBusy, handleUpdateAccount, handleUpdateAccountBusy, handleDeleteAccount, handleRestoreAccount, handleToggleMain, getTypeIcon, getTypeLabel, CURRENCIES }
+  return { loadAccounts, retryLoadAccounts, loadSuggestions, handleSort, sortedAccounts, visibleAccounts, handleCreateAccount, handleCreateAccountBusy, handleUpdateAccount, handleUpdateAccountBusy, handleDeleteAccount, handleRestoreAccount, handleToggleMain, getTypeIcon, getTypeLabel, CURRENCIES }
 }

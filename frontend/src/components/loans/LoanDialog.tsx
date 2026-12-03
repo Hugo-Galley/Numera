@@ -134,9 +134,9 @@ export function LoanDialog({ open, onOpenChange, loan, onSaved }: LoanDialogProp
               <Input id="loan-institution" placeholder={t("dialog.bankPlaceholder")} value={form.institution} onChange={(e) => set("institution", e.target.value)} />
             </div>
             <div className="grid gap-2">
-              <Label>{t("dialog.type")}</Label>
+              <Label htmlFor="loan-dialog-1">{t("dialog.type")}</Label>
               <Select value={form.kind} onValueChange={(v) => set("kind", v as LoanKind)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="loan-dialog-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {LOAN_KINDS.map((kind) => (
                     <SelectItem key={kind} value={kind}>{loanKindLabel(kind)}</SelectItem>

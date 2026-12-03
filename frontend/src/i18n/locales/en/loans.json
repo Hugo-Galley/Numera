@@ -86,6 +86,8 @@
     "scheduleCount_one": "{{count}} payment. Tap a year for details.",
     "scheduleCount_other": "{{count}} payments. Tap a year for details.",
     "principalOf": "of {{amount}} borrowed",
-    "interestOf": "{{amount}} in interest"
+    "interestOf": "{{amount}} in interest",
+    "repaid": "Repaid: {{pct}}",
+    "remainingChart": "Outstanding principal over time"
   }
 }

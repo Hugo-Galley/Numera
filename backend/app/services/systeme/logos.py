@@ -1,7 +1,7 @@
 """Logos de comptes : recherche d'icônes Simple Icons, favicon d'un domaine, lecture d'une image."""
 from typing import Any
 
-from app.core.errors import BusinessRuleError, NotFoundError
+from app.core.errors import BusinessRuleError, ExternalServiceError, NotFoundError
 from app.core.i18n import tr
 from app.integrations import logos
 
@@ -18,7 +18,9 @@ async def logo_from_domain(domain: str) -> dict[str, Any]:
     try:
         return {"ref": await logos.fetch_favicon_ref(normalized)}
     except logos.LogoError as exc:
-        raise NotFoundError(str(exc)) from exc
+        if exc.reason == logos.LogoError.UNREACHABLE:
+            raise ExternalServiceError(tr("errors.logo_unreachable")) from exc
+        raise NotFoundError(tr("errors.logo_not_found")) from exc
 
 
 def get_logo_image(ref: str) -> tuple[bytes | str, str]:

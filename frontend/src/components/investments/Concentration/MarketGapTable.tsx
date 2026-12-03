@@ -43,7 +43,20 @@ export function MarketGapTable({ market }: { market: MarketComparison }) {
       ) : rows.length === 0 ? (
         <p className="text-sm text-slate-500">{t("concentration.table.empty")}</p>
       ) : (
-        <table className="w-full text-sm">
+        <>
+        {/* Mobile : une carte par ligne */}
+        <ul aria-label={t("concentration.table.title")} className="divide-y divide-slate-100 md:hidden">
+          {rows.map((row) => (
+            <li key={row.name} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0 wrap-break-word font-medium text-slate-900">{row.name}</span>
+              <span className="shrink-0 text-right text-xs tabular-nums text-slate-600">
+                {t("concentration.table.you")} {formatRate(row.portfolio_pct, 0)} · {t("concentration.table.market")} {row.market_pct_is_upper_bound ? "≤ " : ""}{formatRate(row.market_pct, row.market_pct < 1 ? 1 : 0)}
+                <span className={`block font-semibold ${row.gap_pts > 0 ? "text-amber-700" : "text-slate-500"}`}>{t("concentration.table.gapPts", { value: formatPoints(row.gap_pts) })}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <table className="hidden w-full text-sm md:table">
           <thead>
             <tr className="border-b text-left text-xs text-slate-500">
               <th className="py-2 pr-2 font-medium">{t("concentration.table.line")}</th>
@@ -74,6 +87,7 @@ export function MarketGapTable({ market }: { market: MarketComparison }) {
             ))}
           </tbody>
         </table>
+        </>
       )}
       <p className="text-xs text-slate-500">
         {t("concentration.activeShare")} ({t(`concentration.dimensions.${dimension}`)}) : {activeShare(current)}

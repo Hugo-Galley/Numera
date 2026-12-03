@@ -60,12 +60,12 @@ export function RuleCreatorModal({
         <div className="space-y-4 py-4">
           <div className="space-y-2">
             <p className="text-sm font-medium">{t("creatorModals.motClePattern")}</p>
-            <Input value={draft.pattern} onChange={(e) => setDraft({...draft, pattern: e.target.value})} />
+            <Input aria-label={t("creatorModals.motClePattern")} value={draft.pattern} onChange={(e) => setDraft({...draft, pattern: e.target.value})} />
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">{t("creatorModals.categorieCible")}</p>
             <Select value={draft.category_id} onValueChange={(v) => setDraft({...draft, category_id: v})}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("creatorModals.categorieCible")}>
                 <SelectValue placeholder={t("creatorModals.choisirUneCategorie")} />
               </SelectTrigger>
               <SelectContent>
@@ -141,12 +141,12 @@ export function MerchantCreatorModal({
         <div className="space-y-4 py-4">
           <div className="space-y-2">
             <p className="text-sm font-medium">{t("creatorModals.nomCanonique")}</p>
-            <Input value={draft.name} onChange={(e) => setDraft({...draft, name: e.target.value})} />
+            <Input aria-label={t("creatorModals.nomCanonique")} value={draft.name} onChange={(e) => setDraft({...draft, name: e.target.value})} />
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">{t("creatorModals.categorieParDefaut")}</p>
             <Select value={draft.category_id} onValueChange={(v) => setDraft({...draft, category_id: v})}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("creatorModals.categorieParDefaut")}>
                 <SelectValue placeholder={t("creatorModals.choisirUneCategorie")} />
               </SelectTrigger>
               <SelectContent>

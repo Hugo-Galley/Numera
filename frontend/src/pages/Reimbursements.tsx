@@ -9,6 +9,8 @@ import { ClaimCandidatesDialog } from "@/components/reimbursements/ClaimCandidat
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ApiError } from "@/lib/api"
 import { formatCurrency, parsePositiveAmount } from "@/lib/utils"
@@ -30,6 +32,7 @@ export default function Reimbursements() {
   const [summary, setSummary] = useState<ReimbursementSummary | null>(null)
   const [accounts, setAccounts] = useState<AccountLite[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [linking, setLinking] = useState<Claim | null>(null)
 
   const load = useCallback(async () => {
@@ -45,12 +48,13 @@ export default function Reimbursements() {
       setClaims(c)
       setSummary(s)
       setAccounts(a)
+      setLoadFailed(false)
     } catch {
-      toast.error(t("reimbursements.erreurLorsDuChargementDes"))
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [status, debtor, t])
+  }, [status, debtor])
 
   useEffect(() => {
     load()
@@ -149,7 +153,9 @@ export default function Reimbursements() {
         )}
       </div>
 
-      {loading ? (
+      {loadFailed ? (
+        <ErrorState message={t("reimbursements.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void load() }} />
+      ) : loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
         </div>

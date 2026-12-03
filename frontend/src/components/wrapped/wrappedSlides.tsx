@@ -1,7 +1,8 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { Trans } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { Bar, BarChart, Cell, Tooltip, XAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Delta, hoursLabel, monthName, monthShort } from "./format"
 import { type ReactNode } from "react"
@@ -171,7 +172,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
             .
           </Sub>
           <div className="mt-6 h-40 w-full max-w-lg">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer label={i18n.t("wrappedSlides.monthsChart", { ns: "wrapped" })} width="100%" height="100%">
               <BarChart data={report.months}>
                 <XAxis dataKey="month" tickFormatter={monthShort} tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip itemSorter={keepSeriesOrder}
@@ -186,7 +187,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </div>
         </>
       ),

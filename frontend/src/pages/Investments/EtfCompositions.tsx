@@ -72,7 +72,7 @@ export function EtfCompositions({ ctx }: { ctx: InvestmentsCtx }) {
                         <Badge
                           key={key}
                           variant="outline"
-                          className={`text-[10px] font-medium shadow-none ${source ? SOURCE_LABELS[source].className : "text-slate-400 border-dashed"}`}
+                          className={`text-[11px] font-medium shadow-none ${source ? SOURCE_LABELS[source].className : "text-slate-400 border-dashed"}`}
                         >
                           {label} : {source ? i18n.t(`misc.sources.${source}`, { ns: "investments" }) : "—"}
                         </Badge>

@@ -64,14 +64,16 @@ describe("TransferRulesSection : liste", () => {
     expect(screen.getByRole("button", { name: "Rattraper le passé" })).toBeDisabled()
   })
 
-  it("chargement en échec : message d'erreur", async () => {
+  it("chargement en échec : état d'erreur avec Réessayer", async () => {
     server.use(
       http.get(apiUrl("/transfer-rules"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
       http.get(apiUrl("/accounts"), () => HttpResponse.json([])),
     )
     view()
 
-    expect(await screen.findByText("Erreur lors du chargement des règles de virement")).toBeInTheDocument()
+    // État d'erreur persistant (pas un toast fugace suivi d'une liste vide) avec « Réessayer »
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur lors du chargement des règles de virement")
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument()
   })
 })
 

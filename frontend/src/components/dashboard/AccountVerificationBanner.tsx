@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { errorMessage } from "@/lib/utils"
 import { useNavigate } from "react-router-dom"
 import { postAccountsVerify } from "@/lib/api/accounts"
+import { logger } from "@/lib/logger"
 
 interface Account {
   id: number
@@ -52,7 +53,7 @@ export function AccountVerificationBanner({
       await postAccountsVerify(id)
       onAccountVerified()
     } catch (e) {
-      console.error(e)
+      logger.error(e)
       toast.error(errorMessage(e, t("verification.verifyError")))
     } finally {
       setVerifying(null)

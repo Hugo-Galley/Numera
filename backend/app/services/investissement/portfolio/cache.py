@@ -12,6 +12,8 @@ from typing import Any
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app.core.i18n import get_language
+
 TTL_SECONDS = 20.0
 
 _entries: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
@@ -29,7 +31,8 @@ def generation() -> int:
 
 
 def key(db: Session, account_id: int, fetch: bool, history: bool) -> tuple[Any, ...]:
-    return (id(db.get_bind()), account_id, fetch, history)
+    # La langue en fait partie : les avertissements de la valorisation sont rédigés avec tr()
+    return (id(db.get_bind()), account_id, fetch, history, get_language())
 
 
 def get(entry_key: tuple[Any, ...]) -> dict[str, Any] | None:

@@ -2,6 +2,7 @@ import i18n from "i18next"
 import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { useEffect, useState } from "react"
+import { resetApiCache } from "@/lib/apiCache"
 import { Category, Merchant, Suggestion } from "./types"
 import { deleteMerchantsAliasesById, deleteMerchantsById, getCategories, getMerchants, getMerchantsById, getMerchantsSuggestionsUnnormalized, postMerchants, postMerchantsAliases, postMerchantsAutoNormalize, putMerchantsById } from "@/lib/api/classement"
 
@@ -12,6 +13,7 @@ export function useMerchantsData() {
   const [categories, setCategories] = useState<Category[]>([])
   const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [search, setSearch] = useState("")
 
   // -- New Merchant Form --
@@ -40,11 +42,19 @@ export function useMerchantsData() {
       setMerchants(merchantsData)
       setCategories(categoriesData)
       setSuggestions(suggestionsData)
+      setLoadFailed(false)
     } catch {
-      toast.error(i18n.t("useMerchantsData.erreurChargementDonnees", { ns: "classement" }))
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
+  }
+
+  /** « Réessayer » : relit sans resservir la réponse en cache. */
+  const retryLoad = () => {
+    resetApiCache()
+    setLoading(true)
+    void loadData()
   }
 
   useEffect(() => {
@@ -153,5 +163,5 @@ export function useMerchantsData() {
     m.aliases.some(a => a.label.toLowerCase().includes(search.toLowerCase()))
   )
 
-  return { confirm, merchants, setMerchants, categories, setCategories, suggestions, setSuggestions, loading, setLoading, search, setSearch, newOpen, setNewOpen, newName, setNewName, newCategoryId, setNewCategoryId, newColor, setNewColor, newAliases, setNewAliases, editOpen, setEditOpen, editingMerchant, setEditingMerchant, editName, setEditName, editCategoryId, setEditCategoryId, editColor, setEditColor, newAliasLabel, setNewAliasLabel, loadData, handleAddMerchant, handleEditClick, handleUpdateMerchant, handleDeleteMerchant, handleAddAlias, handleRemoveAlias, handleAutoNormalize, filteredMerchants }
+  return { confirm, merchants, setMerchants, categories, setCategories, suggestions, setSuggestions, loading, setLoading, loadFailed, retryLoad, search, setSearch, newOpen, setNewOpen, newName, setNewName, newCategoryId, setNewCategoryId, newColor, setNewColor, newAliases, setNewAliases, editOpen, setEditOpen, editingMerchant, setEditingMerchant, editName, setEditName, editCategoryId, setEditCategoryId, editColor, setEditColor, newAliasLabel, setNewAliasLabel, loadData, handleAddMerchant, handleEditClick, handleUpdateMerchant, handleDeleteMerchant, handleAddAlias, handleRemoveAlias, handleAutoNormalize, filteredMerchants }
 }

@@ -69,7 +69,7 @@ export function EditAccountDialog({ ctx }: { ctx: AccountsCtx }) {
                   value={editingAccount.type} 
                   onValueChange={(v) => setEditingAccount({...editingAccount, type: v as typeof editingAccount.type})}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("form.type")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -133,7 +133,7 @@ export function EditAccountDialog({ ctx }: { ctx: AccountsCtx }) {
                   value={editingAccount.currency} 
                   onValueChange={(v) => setEditingAccount({...editingAccount, currency: v})}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("form.currency")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

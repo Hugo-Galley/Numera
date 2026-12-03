@@ -62,13 +62,13 @@ export function CreateAccountDialog({ ctx }: { ctx: AccountsCtx }) {
               </datalist>
             </div>
             <div className="grid gap-2">
-              <Label>{t("form.logo")}</Label>
+              <Label htmlFor="create-account-dialog-1">{t("form.logo")}</Label>
               <LogoPicker value={newLogo} onChange={setNewLogo} suggestFor={newInstitution || newName} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="type">{t("form.type")}</Label>
               <Select value={newType} onValueChange={(v) => { setNewType(v); setNewValuationMode(v === "assurance_vie" ? "snapshot" : "positions") }}>
-                <SelectTrigger>
+                <SelectTrigger id="create-account-dialog-1">
                   <SelectValue placeholder={t("form.typePlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -125,7 +125,7 @@ export function CreateAccountDialog({ ctx }: { ctx: AccountsCtx }) {
             <div className="grid gap-2">
               <Label htmlFor="currency">{t("form.currency")}</Label>
               <Select value={newCurrency} onValueChange={setNewCurrency}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("form.currency")}>
                   <SelectValue placeholder="EUR" />
                 </SelectTrigger>
                 <SelectContent>

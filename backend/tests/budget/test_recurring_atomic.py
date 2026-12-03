@@ -1,7 +1,8 @@
 """Génération récurrente : positions et soldes recalculés avant le commit d'une règle."""
 import asyncio
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+import pytest
 from sqlalchemy.orm import sessionmaker
 
 from app.models.account import Account
@@ -9,12 +10,15 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.services.budget import recurring
 from app.services.budget.recurring import generate_recurring_transactions
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _rule(db, account, name):
     db.add(RecurringTransaction(
         account_id=account.id, name=name, type="Sortie", amount=10.0, currency="EUR", frequency="monthly",
-        start_date=datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40),
+        start_date=FROZEN_NOW.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40),
         is_active=True, auto_generate=True))
 
 

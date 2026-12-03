@@ -1,6 +1,8 @@
 from collections import Counter
+from datetime import datetime
 from typing import Any
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.domain.csv_import import duplicate_key
@@ -31,13 +33,17 @@ def existing_keys(db: Session, account_id: int) -> Counter[Any]:
     )
 
 
-def has_initial_balance(db: Session, account_id: int) -> bool:
-    return (
-        db.query(Transaction.id)
-        .filter(Transaction.account_id == account_id, Transaction.type == "Solde Initial")
-        .first()
-        is not None
+def initial_balance_date(db: Session, account_id: int) -> datetime | None:
+    """Date du Solde Initial du compte, s'il en a un (une base ancienne peut en avoir plusieurs : le plus ancien)."""
+    return db.scalar(
+        select(func.min(Transaction.date))
+        .where(Transaction.account_id == account_id, Transaction.type == "Solde Initial")
     )
+
+
+def earliest_date(db: Session, account_id: int) -> datetime | None:
+    """Date de la plus ancienne transaction du compte."""
+    return db.scalar(select(func.min(Transaction.date)).where(Transaction.account_id == account_id))
 
 
 def add(db: Session, obj: Category | Transaction | ImportLog) -> None:

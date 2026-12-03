@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { useSearchParams } from "react-router-dom"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useInvestments } from "./useInvestments"
 import { InvestmentsKpis } from "./InvestmentsKpis"
@@ -35,13 +37,17 @@ export default function Investments() {
   }
 
   if (ctx.loading) return (
-    <div className="flex items-center justify-center h-[60vh]">
-      <div className="flex flex-col items-center gap-4">
-        <div className="h-12 w-12 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin" />
-        <p className="text-slate-500 font-medium">{t("index.chargementDeVosInvestissements")}</p>
+    <div className="space-y-6" role="status" aria-label={t("index.chargementDeVosInvestissements")}>
+      <Skeleton className="h-9 w-64" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}
       </div>
+      <Skeleton className="h-10 w-80 max-w-full" />
+      <Skeleton className="h-72 w-full" />
     </div>
   )
+
+  if (ctx.failed) return <ErrorState onRetry={ctx.retry} className="mt-8" />
 
   const hasFunds = (ctx.diversity?.etf_compositions.length ?? 0) > 0
 
@@ -82,6 +88,8 @@ export default function Investments() {
               <PortfolioBreakdown data={ctx.diversity} scope="portfolio" />
               <Concentration data={ctx.diversity} onReferenceChange={() => void ctx.reloadDiversity()} />
             </>
+          ) : ctx.diversityFailed ? (
+            <ErrorState onRetry={ctx.retryDiversity} />
           ) : (
             <p className="text-sm text-muted-foreground">{t("index.exposureUnavailable")}</p>
           )}

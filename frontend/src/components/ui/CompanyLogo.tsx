@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react"
+import React, { useState, useEffect, useMemo, type ReactNode } from "react"
+import i18n from "i18next"
 import { API_BASE } from "@/lib/api"
 
 /** URL d'un logo choisi (`si:claude`, `file:<hash>.png`), servi par le backend. */
@@ -294,9 +295,13 @@ interface CompanyLogoProps {
   logo?: string | null
   className?: string
   alt?: string
+  /** Logo posé à côté du nom qu'il illustre : `alt=""`, pour ne pas annoncer le nom deux fois. */
+  decorative?: boolean
+  /** Rendu quand aucune image ne charge, à la place des initiales (ex. icône d'origine de l'appelant). */
+  fallback?: ReactNode
 }
 
-export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", alt }: CompanyLogoProps) {
+export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", alt, decorative = false, fallback }: CompanyLogoProps) {
   const candidates = useMemo(
     () => (logo ? [logoUrl(logo)] : resolveCandidates(ticker, name, isin)),
     [logo, ticker, name, isin],
@@ -313,11 +318,13 @@ export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", a
   const currentUrl = candidates[candidateIndex]
 
   if (hasError || !currentUrl) {
+    if (fallback !== undefined) return <>{fallback}</>
     const initials = getInitials(name, ticker)
     return (
       <div
-        className={`flex items-center justify-center font-bold text-[10px] tracking-tight bg-slate-100 text-slate-700 rounded-md border border-slate-200 select-none shrink-0 ${className}`}
-        title={name || ticker}
+        className={`flex items-center justify-center font-bold text-[11px] tracking-tight bg-slate-100 text-slate-700 rounded-md border border-slate-200 select-none shrink-0 ${className}`}
+        title={decorative ? undefined : name || ticker}
+        aria-hidden={decorative || undefined}
       >
         {initials}
       </div>
@@ -329,7 +336,7 @@ export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", a
       <img
         key={currentUrl}
         src={currentUrl}
-        alt={alt || name || ticker || "Company logo"}
+        alt={decorative ? "" : alt || name || ticker || i18n.t("labels.companyLogo", { ns: "common" })}
         className="w-full h-full object-contain p-0.5"
         onError={() => {
           if (candidateIndex + 1 < candidates.length) {

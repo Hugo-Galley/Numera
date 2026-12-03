@@ -67,7 +67,7 @@ export function ForecastSummaryCard({ ctx }: { ctx: WealthForecastView }) {
                 {v === 0 ? t("forecastSummaryCard.rien") : `+${formatCurrency(v, "EUR", { maximumFractionDigits: 0 })}`}
               </Button>
             ))}
-            <Input
+            <Input aria-label={t("forecastSummaryCard.autre")}
               type="number" inputMode="decimal"
               className="h-10 w-28 md:h-9"
               placeholder={t("forecastSummaryCard.autre")}

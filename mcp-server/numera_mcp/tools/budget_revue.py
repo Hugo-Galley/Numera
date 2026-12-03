@@ -175,10 +175,19 @@ def list_transfer_rules() -> str:
         return f"❌ Erreur : {e}"
 
 
-def list_reimbursement_claims(status: str = "open", debtor: str | None = None) -> str:
+def list_reimbursement_claims(status: str = "open", debtor: str | None = None, expense_id: int | None = None) -> str:
     """Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.
-    `status` : open (reste dû > 0, défaut), settled ou all."""
+    `status` : open (reste dû > 0, défaut), settled ou all. `expense_id` : toutes les créances d'une dépense
+    et le total déclaré calculé par le backend (`status` et `debtor` sont alors ignorés)."""
     try:
+        if expense_id is not None:
+            resp = api.get(f"/reimbursements/expenses/{expense_id}/claims")
+            error = handle_response(resp)
+            if error:
+                return error
+            data = resp.json()
+            return (f"💸 Dépense {expense_id} : {data['declared']} déclaré sur {data['amount']} "
+                    f"({data['undeclared']} non déclaré) :\n\n{serialize(data['claims'])}")
         params = {"status": status}
         if debtor:
             params["debtor"] = debtor

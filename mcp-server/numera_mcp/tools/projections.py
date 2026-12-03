@@ -143,7 +143,8 @@ def get_money_flow(
 def get_patrimoine_allocation() -> str:
     """Répartition complète du patrimoine global : courant, épargne, investissements, assurance-vie.
 
-    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine.
+    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine,
+    plus les sous-totaux calculés par type (`by_type`) et par établissement (`by_institution`).
     Complément idéal à get_diversity_scanner pour avoir une vue d'ensemble.
     """
     try:

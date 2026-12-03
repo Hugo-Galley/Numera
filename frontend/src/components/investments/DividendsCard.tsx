@@ -1,9 +1,10 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { Trans } from "react-i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useState } from "react"
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Coins, Link2 } from "lucide-react"
 import { toast } from "sonner"
@@ -21,6 +22,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { getAnalyticsDividends } from "@/lib/api/analytics"
 import { postInvestmentTransactionsLinkDividends } from "@/lib/api/investments"
@@ -75,18 +78,20 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
   const { t } = useTranslation("investments")
   const [data, setData] = useState<DividendSummary | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [preview, setPreview] = useState<LinkPreview | null>(null)
   const [applying, setApplying] = useState(false)
 
   const load = useCallback(async () => {
     try {
       setData(await getAnalyticsDividends<DividendSummary>(`?account_id=${accountId}`))
+      setLoadFailed(false)
     } catch {
-      toast.error(t("dividendsCard.impossibleDeChargerLesDividendes"))
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [accountId, t])
+  }, [accountId])
 
   useEffect(() => {
     load()
@@ -116,6 +121,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
   }
 
   if (loading) return <Skeleton className="h-64 w-full rounded-xl" />
+  if (loadFailed) return <ErrorState message={t("dividendsCard.impossibleDeChargerLesDividendes")} onRetry={() => { resetApiCache(); void load() }} />
   if (!data) return null
 
   const { totals, unlinked } = data
@@ -156,7 +162,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
               </div>
 
               <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+                <ChartContainer label={t("dividendsCard.dividendes")} width="100%" height="100%">
                   <BarChart data={data.by_month} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11 }} interval="preserveStartEnd" />
@@ -168,7 +174,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
                     />
                     <Bar dataKey="net_eur" fill="#10b981" radius={[4, 4, 0, 0]} />
                   </BarChart>
-                </ResponsiveContainer>
+                </ChartContainer>
               </div>
 
               {/* Mobile : une carte par titre */}

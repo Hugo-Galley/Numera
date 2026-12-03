@@ -29,6 +29,9 @@ def clear_zero_points(db: Session, account_id: int, except_id: int | None = None
         query = query.filter(BalanceSnapshot.id != except_id)
     for snapshot in query:
         snapshot.is_zero_point = False
+    # Écrit tout de suite : l'index unique partiel refuserait le nouveau point zéro s'il partait dans le même
+    # flush (les UPDATE d'une même table n'y sont pas ordonnés)
+    db.flush()
 
 
 def add(db: Session, snapshot: BalanceSnapshot) -> None:

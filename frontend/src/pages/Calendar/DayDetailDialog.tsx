@@ -46,15 +46,15 @@ export function DayDetailDialog({ ctx }: { ctx: CalendarCtx }) {
                           <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                             {ev.ticker && (
                               <>
-                                <span className="text-[10px] text-slate-400 font-mono font-medium">{ev.ticker}</span>
+                                <span className="text-[11px] text-slate-400 font-mono font-medium">{ev.ticker}</span>
                                 <span className="text-slate-300">•</span>
                               </>
                             )}
                             {ev.is_projected && <Badge variant="secondary" className="h-5 text-[11px] px-1 bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">{t("dayDetailDialog.prevu")}</Badge>}
                             {!ev.is_projected && ev.is_upcoming && <Badge variant="secondary" className="h-5 text-[11px] px-1 bg-sky-100 text-sky-700 hover:bg-sky-100 border-none">{t("dayDetailDialog.aVenir")}</Badge>}
-                            <span className="text-[10px] text-slate-500 uppercase font-medium tracking-wider">{ev.type}</span>
+                            <span className="text-[11px] text-slate-500 uppercase font-medium tracking-wider">{ev.type}</span>
                             {ev.quantity && (
-                              <span className="text-[10px] text-slate-400 font-mono">• {ev.quantity} part(s)</span>
+                              <span className="text-[11px] text-slate-400 font-mono">• {ev.quantity} part(s)</span>
                             )}
                           </div>
                         </div>
@@ -70,7 +70,7 @@ export function DayDetailDialog({ ctx }: { ctx: CalendarCtx }) {
                           <Button 
                             size="sm" 
                             variant="ghost" 
-                            className="h-9 md:h-6 text-xs md:text-[10px] gap-1 px-2 md:px-1.5 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="h-9 md:h-6 text-xs md:text-[11px] gap-1 px-2 md:px-1.5 hover:bg-emerald-50 hover:text-emerald-700"
                             onClick={() => handleValidate(ev)}
                             disabled={validating}
                           >

@@ -69,7 +69,7 @@ describe("MerchantsTab : liste", () => {
     expect(await screen.findByText("Aucun marchand trouvé.")).toBeInTheDocument()
   })
 
-  it("chargement en échec : message d'erreur", async () => {
+  it("chargement en échec : état d'erreur avec Réessayer", async () => {
     server.use(
       http.get(apiUrl("/merchants"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
       http.get(apiUrl("/categories"), () => HttpResponse.json([])),
@@ -77,7 +77,9 @@ describe("MerchantsTab : liste", () => {
     )
     view()
 
-    expect(await screen.findByText("Erreur chargement données")).toBeInTheDocument()
+    // État d'erreur persistant (pas un toast fugace suivi d'une liste vide) avec « Réessayer »
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur chargement données")
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument()
   })
 })
 

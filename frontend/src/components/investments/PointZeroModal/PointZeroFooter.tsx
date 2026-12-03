@@ -1,5 +1,5 @@
+import { formatCurrency } from "@/lib/utils"
 import { useTranslation } from "react-i18next"
-import { appLocale } from "@/i18n/locale"
 import { Button } from "@/components/ui/button"
 import { CheckCircle2 } from "lucide-react"
 import type { PointZeroModalCtx } from "./usePointZeroModal"
@@ -15,7 +15,7 @@ export function PointZeroFooter({ ctx }: { ctx: PointZeroModalCtx }) {
         <div className="flex flex-col">
           <span className="text-xs text-slate-500">{t("pointZeroFooter.valeurTotaleEstimee")}</span>
           <span className="text-base font-bold font-mono text-slate-900">
-            {new Intl.NumberFormat(appLocale(), { style: "currency", currency: "EUR" }).format(totalCalculatedEur)}
+            {formatCurrency(totalCalculatedEur)}
           </span>
         </div>
 

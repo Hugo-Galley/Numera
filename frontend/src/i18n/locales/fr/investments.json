@@ -175,7 +175,8 @@
     "rechercheSurLesMarchesEn": "Recherche sur les marchés en cours...",
     "action": "Action",
     "profilEtfInclus": "Profil ETF inclus",
-    "definirCetEtfPersonnalise": "Définir cet ETF personnalisé"
+    "definirCetEtfPersonnalise": "Définir cet ETF personnalisé",
+    "ajouterUnTitre": "Ajouter un titre"
   },
   "usePointZeroState": {
     "veuillezRenseignerUnNombreDe": "Renseigne un nombre de parts (> 0) pour au moins un actif",
@@ -223,7 +224,9 @@
     "detailsDeLAllocation": "Détails de l'allocation",
     "total2": "Total",
     "aucuneValorisationPosterieureAuxDerniers": "Aucune valorisation postérieure aux derniers flux de la période",
-    "valeurAActualiser": "Valeur à actualiser"
+    "valeurAActualiser": "Valeur à actualiser",
+    "accountsCount_one": "{{count}} compte",
+    "accountsCount_other": "{{count}} comptes"
   },
   "advancedCharts": {
     "parClasseDActif": "Par classe d'actif",
@@ -250,8 +253,7 @@
     "effectiveBets_other": "{{bets}} paris indépendants sur {{count}} lignes"
   },
   "useInvestmentsData": {
-    "impossibleDActualiserLesCompositions": "Impossible d'actualiser les compositions",
-    "erreurLorsDuChargementDe": "Erreur lors du chargement de l'allocation"
+    "impossibleDActualiserLesCompositions": "Impossible d'actualiser les compositions"
   },
   "misc": {
     "groupShare": "{{pct}} du groupe",
@@ -346,7 +348,8 @@
     "xirrColumn": "Rendement / réf.",
     "missingPrice": "Cours manquant",
     "subtitleNoDate": "Tes actions (hors ETF) face au même argent placé aux mêmes dates dans la référence.",
-    "titleNoReference": "Stock picking face à un indice"
+    "titleNoReference": "Stock picking face à un indice",
+    "linesList": "Détail par action"
   },
   "drawdown": {
     "title": "Pire baisse",

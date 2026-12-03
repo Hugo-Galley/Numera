@@ -1,7 +1,8 @@
 import asyncio
 from datetime import date as date_type
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+import pytest
 from sqlalchemy.orm import Session
 
 import app.services.investissement.market.quotes as market_quotes
@@ -11,6 +12,9 @@ from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.services.budget.recurring import generate_recurring_transactions
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def accounts(db: Session, dest_type="epargne", dest_currency="EUR"):
@@ -24,7 +28,7 @@ def accounts(db: Session, dest_type="epargne", dest_currency="EUR"):
 def recurring(db, src, dest_id, **kw):
     r = RecurringTransaction(
         account_id=src.id, name="Épargne mensuelle", type="Sortie", amount=500.0, currency="EUR",
-        frequency="monthly", day_of_month=5, start_date=datetime.now() - timedelta(days=75),
+        frequency="monthly", day_of_month=5, start_date=FROZEN_NOW - timedelta(days=75),
         is_active=True, auto_generate=True, transfer_to_account_id=dest_id, **kw,
     )
     db.add(r)
@@ -125,7 +129,7 @@ def test_dca_on_investment_account_uses_historical_price_when_backfilled(db_sess
     pea = Account(name="PEA", type="investissement", currency="EUR", active=True)
     db_session.add(pea)
     db_session.commit()
-    start = datetime.now() - timedelta(days=80)
+    start = FROZEN_NOW - timedelta(days=80)
     rd = RecurringTransaction(
         account_id=pea.id, name="DCA", type="versement", amount=300.0, currency="EUR", frequency="monthly",
         day_of_month=start.day, start_date=start, is_active=True, auto_generate=True, ticker="CW8.PA",

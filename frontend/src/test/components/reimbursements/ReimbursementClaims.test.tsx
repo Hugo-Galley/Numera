@@ -19,14 +19,14 @@ const entree = { id: 70, type: "Entree", merchant: "Virement Sécu", date: "2026
 
 type Write = { method: string; path: string; body: unknown }
 
-function serve({ claims = [claim()], entry }: { claims?: Claim[]; entry?: EntryClaims } = {}) {
+function serve({ claims = [claim()], entry, declared = 40 }: { claims?: Claim[]; entry?: EntryClaims; declared?: number } = {}) {
   const writes: Write[] = []
   const note = async (request: Request, path: string) => {
     const text = await request.text()
     writes.push({ method: request.method, path, body: text ? JSON.parse(text) : null })
   }
   server.use(
-    http.get(apiUrl("/reimbursements/claims"), () => HttpResponse.json(claims)),
+    http.get(apiUrl("/reimbursements/expenses/:id/claims"), () => HttpResponse.json({ expense_id: 30, amount: 100, declared, undeclared: 100 - declared, claims })),
     http.get(apiUrl("/reimbursements/entries/:id/claims"), () => HttpResponse.json(entry)),
     http.patch(apiUrl("/reimbursements/claims/:id"), async ({ request, params }) => { await note(request, `/reimbursements/claims/${params.id}`); return HttpResponse.json({}) }),
     http.delete(apiUrl("/reimbursements/claims/:id"), async ({ request, params }) => { await note(request, `/reimbursements/claims/${params.id}`); return new HttpResponse(null, { status: 204 }) }),
@@ -50,6 +50,15 @@ describe("ReimbursementDialog : créances d'une dépense", () => {
     expect(await screen.findByDisplayValue("Denis")).toBeInTheDocument()
     expect(screen.getByText(/Virement Denis/)).toBeInTheDocument()
     expect(screen.getByText(/Déclaré :/)).toHaveTextContent("40,00")
+  })
+
+  it("total déclaré : celui du serveur, sans somme côté client", async () => {
+    // Valeur volontairement différente de la somme des créances (40) : le client ne recalcule rien
+    serve({ declared: 41.5 })
+    setup()
+
+    await screen.findByDisplayValue("Denis")
+    expect(screen.getByText(/Déclaré :/)).toHaveTextContent("41,50")
   })
 
   it("renommer le débiteur (à la sortie du champ) : PATCH avec le nom rogné", async () => {
@@ -125,7 +134,7 @@ describe("ReimbursementDialog : créances d'une dépense", () => {
   })
 
   it("chargement en échec : message d'erreur", async () => {
-    server.use(http.get(apiUrl("/reimbursements/claims"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })))
+    server.use(http.get(apiUrl("/reimbursements/expenses/:id/claims"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })))
     setup()
 
     expect(await screen.findByText("Erreur lors du chargement des remboursements")).toBeInTheDocument()

@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
 import { toast } from "sonner"
@@ -5,7 +6,7 @@ import { ErrorState } from "@/components/layout/ErrorState"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Gift, Play, Receipt, Store, TrendingUp, Repeat, CalendarRange } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,7 @@ import { formatCompactCurrency, formatCurrency } from "@/lib/utils"
 import { useWorkTime } from "@/providers/WorkTimeProvider"
 import type { WrappedReport } from "@/types/wrapped"
 import { getAnalyticsWrapped } from "@/lib/api/analytics"
+import { logger } from "@/lib/logger"
 
 function Kpi({ label, value, delta }: { label: string; value: string; delta?: ReactNode }) {
   return (
@@ -76,7 +78,7 @@ export default function Wrapped() {
       if (id === requestId.current) setReport(data)
     } catch (error) {
       if (id !== requestId.current) return
-      console.error("Erreur lors du chargement du bilan annuel", error)
+      logger.error("Erreur lors du chargement du bilan annuel", error)
       setLoadFailed(true)
       toast.error(t("wrapped.impossibleDeChargerLeBilan"))
     } finally {
@@ -100,7 +102,7 @@ export default function Wrapped() {
           <p className="text-muted-foreground">{t("wrapped.tonAnneeEnChiffresComparee")}</p>
         </div>
         <Select value={String(year)} onValueChange={(v) => setParams({ year: v })}>
-          <SelectTrigger className="h-11 w-full text-base sm:h-10 sm:w-32 sm:text-sm">
+          <SelectTrigger aria-label={t("wrapped.annee")} className="h-11 w-full text-base sm:h-10 sm:w-32 sm:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -184,7 +186,7 @@ export default function Wrapped() {
             <div className="lg:col-span-2">
               <Section icon={<CalendarRange className="h-5 w-5 text-slate-400" />} title={t("wrapped.moisParMois")}>
                 <div className="h-60 sm:h-72">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ChartContainer label={t("wrapped.moisParMois")} width="100%" height="100%">
                     <BarChart data={report.months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                       <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748b" }} interval={0} />
@@ -198,7 +200,7 @@ export default function Wrapped() {
                       <Bar dataKey="income" name={t("wrapped.revenus")} fill="#10b981" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="real_expenses" name={t("wrapped.depenses")} fill="#f43f5e" radius={[4, 4, 0, 0]} />
                     </BarChart>
-                  </ResponsiveContainer>
+                  </ChartContainer>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   {report.most_expensive_month && (

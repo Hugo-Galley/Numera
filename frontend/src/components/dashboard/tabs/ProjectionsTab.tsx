@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { dateLocale } from "@/i18n/locale"
 import { TrendingUp, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react"
 import { format } from "date-fns"
@@ -13,7 +14,6 @@ import { useIsMobile } from "@/hooks/useIsMobile"
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils"
 import { todayLocal } from "@/lib/dates"
 import {
-  ResponsiveContainer,
   AreaChart,
   Area,
   XAxis,
@@ -109,7 +109,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
           </CardDescription>
         </CardHeader>
         <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("projections.chartTitle")} width="100%" height="100%">
             <AreaChart data={projection?.points || []} margin={isMobile ? { top: 8, right: 12, left: 0, bottom: 4 } : { top: 40, right: 30, left: 20, bottom: 20 }}>
               <defs>
                 <linearGradient id="colorProj" x1="0" y1="0" x2="0" y2="1">
@@ -122,7 +122,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                 dataKey="date" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 10, fill: '#64748b' }} 
+                tick={{ fontSize: 11, fill: '#64748b' }} 
                 tickFormatter={(v) => safeFormat(v, "d MMM")}
                 minTickGap={30}
               />
@@ -141,7 +141,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
               <Area type="monotone" dataKey="balance" name={t("projections.balance")} stroke="#3b82f6" fill="url(#colorProj)" strokeWidth={4} />
               <ReferenceLine y={0} stroke="#f43f5e" strokeDasharray="3 3" />
             </AreaChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
 
@@ -161,7 +161,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                      </div>
                      <div className="min-w-0">
                        <p className="truncate text-sm font-bold text-slate-900">{ev.name}</p>
-                       <p className="text-[10px] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
+                       <p className="text-[11px] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
                      </div>
                    </div>
                    <span className={`shrink-0 whitespace-nowrap tabular-nums text-sm font-black amount-blur ${ev.is_income ? 'text-emerald-600' : 'text-slate-900'}`}>

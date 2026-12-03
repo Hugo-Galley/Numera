@@ -1,7 +1,8 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { dateLocale } from "@/i18n/locale"
 import { Activity } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -28,7 +29,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
             </div>
           </CardHeader>
           <CardContent className="p-0 h-[300px] md:h-[450px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer label={isInvestment ? t("charts.capitalTitle") : t("charts.balanceTitle")} width="100%" height="100%">
               {isInvestment ? (
                 <AreaChart data={investmentAreaData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
                   <defs>
@@ -55,7 +56,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
                   <Area type="monotone" dataKey="running_balance" stroke="#0f172a" fillOpacity={1} fill="url(#colorBalance)" strokeWidth={4} />
                 </AreaChart>
               )}
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
 
@@ -69,7 +70,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
               <Activity className="h-4 w-4 text-slate-400" />
             </CardHeader>
             <CardContent className="p-0 h-[250px] md:h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartContainer label={t("charts.unrealizedTitle")} width="100%" height="100%">
                 <AreaChart data={perfHistory} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorPerf" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.1}/><stop offset="95%" stopColor="#10b981" stopOpacity={0}/></linearGradient>
@@ -80,7 +81,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
                   <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number) => [formatCurrency(val), t("charts.performance")])} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
                   <Area type="monotone" dataKey="gain_eur" stroke="#10b981" fillOpacity={1} fill="url(#colorPerf)" strokeWidth={4} />
                 </AreaChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </CardContent>
           </Card>
         )}

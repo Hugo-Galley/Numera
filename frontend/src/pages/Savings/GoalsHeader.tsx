@@ -65,9 +65,9 @@ export function GoalsHeader({ ctx }: { ctx: SavingsCtx }) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label>{t("goalsHeader.lierAUnCompteOptionnel")}</Label>
+                  <Label htmlFor="goals-header-1">{t("goalsHeader.lierAUnCompteOptionnel")}</Label>
                   <Select value={goalForm.account_id} onValueChange={(v) => setGoalForm({ ...goalForm, account_id: v })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="goals-header-1">
                       <SelectValue placeholder={t("goalsHeader.choisirUnCompte")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -79,9 +79,9 @@ export function GoalsHeader({ ctx }: { ctx: SavingsCtx }) {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label>{t("goalsHeader.lierAUneCategorieOptionnel")}</Label>
+                  <Label htmlFor="goals-header-2">{t("goalsHeader.lierAUneCategorieOptionnel")}</Label>
                   <Select value={goalForm.category_id} onValueChange={(v) => setGoalForm({ ...goalForm, category_id: v })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="goals-header-2">
                       <SelectValue placeholder={t("goalsHeader.choisirUneCategorie")} />
                     </SelectTrigger>
                     <SelectContent>

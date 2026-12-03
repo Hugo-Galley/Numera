@@ -18,6 +18,7 @@ import { syncServerLanguage } from "@/lib/serverLanguage"
 import { errorMessage } from "@/lib/utils"
 import { useReauth } from "./ReauthDialog"
 import { getNotificationsSettings, postNotificationsTest, putNotificationsSettings } from "@/lib/api/settings"
+import { logger } from "@/lib/logger"
 
 // Destinations d'envoi et masquage des montants : changer l'un d'eux exige le mot de passe actuel
 const SENSITIVE_FIELDS = [
@@ -80,7 +81,7 @@ export function NotificationsTab() {
       setSettings(data)
       setDraft(data)
     } catch (error) {
-      console.error("Failed to load notification settings", error)
+      logger.error("Failed to load notification settings", error)
       setFailed(true)
     }
   }
@@ -205,9 +206,9 @@ export function NotificationsTab() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-2 sm:max-w-sm">
-            <Label>{t("notificationsTab.alertes")}</Label>
+            <Label htmlFor="notifications-tab-1">{t("notificationsTab.alertes")}</Label>
             <Select value={draft.min_severity} onValueChange={(v) => set("min_severity", v as Severity)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="notifications-tab-1"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {(["high", "medium", "low"] as Severity[]).map((s) => <SelectItem key={s} value={s}>{SEVERITY_LABELS[s]}</SelectItem>)}
               </SelectContent>

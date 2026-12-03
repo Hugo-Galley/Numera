@@ -6,7 +6,10 @@
  * à un montant : devise, séparateurs de milliers, décimales. Couvre aussi les textes
  * SVG des graphiques, les infobulles Recharts et les champs de saisie.
  * Les nœuds texte ne sont jamais modifiés (React en reste propriétaire) : seule une
- * classe est ajoutée sur l'élément parent.
+ * classe est ajoutée sur l'élément parent. Les attributs `title` et `aria-label`, qu'on
+ * ne peut pas flouter, sont remplacés par « ••• » (valeur gardée dans `data-privacy-*`,
+ * rendue à l'arrêt du scanner). Aucune limite de longueur : un long paragraphe qui
+ * contient un montant est masqué en entier.
  */
 
 const MASK_CLASS = "privacy-masked"
@@ -23,8 +26,12 @@ const AMOUNT_PATTERNS: RegExp[] = [
   /(?<![\d.,])\d+[.,]\d{2}(?![\d.,])(?!\s*%)/,
 ]
 
+/** Au-delà, on ne lit que le début (garde-fou de performance) : un montant y est presque toujours. */
+const MAX_SCANNED_LENGTH = 5000
+
 export function looksSensitive(text: string | null | undefined): boolean {
-  if (!text || text.length > 200 || !/\d/.test(text)) return false
+  if (!text || !/\d/.test(text)) return false
+  if (text.length > MAX_SCANNED_LENGTH) text = text.slice(0, MAX_SCANNED_LENGTH)
   return AMOUNT_PATTERNS.some((re) => re.test(text))
 }
 
@@ -34,8 +41,32 @@ function maskTarget(el: Element): Element {
   return el
 }
 
+/** Attributs lus par une infobulle ou un lecteur d'écran : un montant y est remplacé, pas flouté. */
+const MASKED_ATTRIBUTES = ["title", "aria-label"] as const
+const ATTRIBUTE_MASK = "•••"
+const savedAttribute = (name: string) => `data-privacy-${name}`
+
+function maskAttributes(el: Element) {
+  for (const name of MASKED_ATTRIBUTES) {
+    const value = el.getAttribute(name)
+    if (value === null || value === ATTRIBUTE_MASK || !looksSensitive(value)) continue
+    el.setAttribute(savedAttribute(name), value)
+    el.setAttribute(name, ATTRIBUTE_MASK)
+  }
+}
+
+function restoreAttributes() {
+  for (const name of MASKED_ATTRIBUTES) {
+    document.querySelectorAll(`[${savedAttribute(name)}]`).forEach((el) => {
+      el.setAttribute(name, el.getAttribute(savedAttribute(name)) ?? "")
+      el.removeAttribute(savedAttribute(name))
+    })
+  }
+}
+
 function evaluateElement(el: Element | null) {
   if (!el || el === document.body || el.closest(IGNORE_SELECTOR)) return
+  maskAttributes(el)
   const target = maskTarget(el)
 
   let sensitive = false
@@ -109,7 +140,7 @@ export function startPrivacyScanner(): () => void {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["value"],
+    attributeFilter: ["value", ...MASKED_ATTRIBUTES],
   })
   document.addEventListener("input", onInput, true)
   scanSubtree(document.body)
@@ -119,5 +150,6 @@ export function startPrivacyScanner(): () => void {
     document.removeEventListener("input", onInput, true)
     if (frame) cancelAnimationFrame(frame)
     document.querySelectorAll(`.${MASK_CLASS}`).forEach((el) => el.classList.remove(MASK_CLASS))
+    restoreAttributes()
   }
 }

@@ -1,9 +1,16 @@
 from datetime import date, datetime
 
+import pytest
+from sqlalchemy.orm import sessionmaker
+
+from app.core.errors import BusinessRuleError
 from app.models.account import Account
 from app.models.salary_config import SalaryConfig
 from app.models.salary_month import SalaryMonth
+from app.models.telecommuting_day import TelecommutingDay
 from app.models.transaction import Transaction
+from app.schemas.salary_config import SalaryConfigUpdate, TelecommutingDaysUpdate
+from app.services.budget.salary import set_telecommuting_days, update_salary_config
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
 
 
@@ -86,3 +93,80 @@ def test_summary_reports_flag_without_transaction_as_not_generated(client, db_se
     db_session.commit()
 
     assert client.get("/salary/summary/2026/11").json()["is_generated"] is False
+
+
+def _telecommute(db_session, config, month_label: str, days: list[date]) -> None:
+    # Écriture directe : simule des jours saisis quand la déduction tenait encore dans le salaire
+    db_session.add_all([TelecommutingDay(salary_config_id=config.id, date=d, month_label=month_label) for d in days])
+    db_session.commit()
+
+
+OCTOBER_WORKDAYS = [date(2026, 10, d) for d in range(1, 32) if date(2026, 10, d).weekday() < 5]
+
+
+def test_salary_is_never_generated_negative(db_session):
+    account, config = _setup(db_session)
+    config.net_salary, config.ticket_employee_share = 50.0, 4.2  # 22 jours × 4,20 € = 92,40 € > 50 €
+    month = SalaryMonth(salary_config_id=config.id, month_label="2026-10", salary_date=date(2026, 10, 27))
+    db_session.add(month)
+    db_session.commit()
+    _telecommute(db_session, config, "2026-10", OCTOBER_WORKDAYS)
+
+    assert check_and_generate_pending_salaries(db_session, date(2026, 10, 27)) == 0
+    assert _salaries(db_session, account.id) == []
+    db_session.refresh(month)
+    assert not month.is_generated  # régénéré dès que la configuration est corrigée
+
+
+def test_salary_config_update_refuses_a_deduction_above_a_pending_month_salary(db_session):
+    _, config = _setup(db_session)
+    db_session.add(SalaryMonth(salary_config_id=config.id, month_label="2026-10", salary_date=date(2026, 10, 27)))
+    db_session.commit()
+    _telecommute(db_session, config, "2026-10", OCTOBER_WORKDAYS)
+
+    with pytest.raises(BusinessRuleError):
+        update_salary_config(db_session, SalaryConfigUpdate(net_salary=50.0))
+
+    db_session.expire_all()
+    assert db_session.get(SalaryConfig, config.id).net_salary == 1447.0
+
+
+def _fresh(db_session, query):
+    session = sessionmaker(bind=db_session.get_bind())()
+    try:
+        return query(session)
+    finally:
+        session.close()
+
+
+def _broken_recalculation(monkeypatch, module: str) -> None:
+    def broken(db, account_id):
+        raise RuntimeError("recalcul interrompu")
+    monkeypatch.setattr(f"{module}.recalculate_running_balances", broken)
+
+
+def test_salary_generation_commits_nothing_when_balance_recalculation_fails(db_session, monkeypatch):
+    account, config = _setup(db_session)
+    db_session.add(SalaryMonth(salary_config_id=config.id, month_label="2026-10", salary_date=date(2026, 10, 27)))
+    db_session.commit()
+    _broken_recalculation(monkeypatch, "app.services.budget.salary_generation")
+
+    with pytest.raises(RuntimeError):
+        check_and_generate_pending_salaries(db_session, date(2026, 10, 27))
+
+    assert _fresh(db_session, lambda s: s.query(Transaction).filter(Transaction.account_id == account.id).count()) == 0
+    assert not _fresh(db_session, lambda s: s.query(SalaryMonth).one().is_generated)
+
+
+def test_telecommuting_change_commits_nothing_when_balance_recalculation_fails(db_session, monkeypatch):
+    _, config = _setup(db_session)
+    db_session.add(SalaryMonth(salary_config_id=config.id, month_label="2026-10", salary_date=date(2026, 10, 27)))
+    db_session.commit()
+    assert check_and_generate_pending_salaries(db_session, date(2026, 10, 27)) == 1
+    _broken_recalculation(monkeypatch, "app.services.budget.salary")
+
+    with pytest.raises(RuntimeError):
+        set_telecommuting_days(db_session, 2026, 10, TelecommutingDaysUpdate(dates=OCTOBER_WORKDAYS[:2]))
+
+    amount = _fresh(db_session, lambda s: s.query(Transaction).filter(Transaction.merchant == "Salaire").one().amount)
+    assert amount == 1447.0  # montant et solde restent cohérents

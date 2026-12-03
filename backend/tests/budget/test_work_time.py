@@ -41,6 +41,8 @@ def test_update_settings_persists_and_changes_rate(client: TestClient, db_sessio
     assert stored["work_hours_per_day"] == "8.0"
 
 
-def test_invalid_settings_rejected(client: TestClient):
+def test_invalid_settings_rejected(client: TestClient, fresh_db):
     assert client.patch("/salary/work-time", json={"work_hours_per_day": 0}).status_code == 422
     assert client.patch("/salary/work-time", json={"work_days_per_year": 400}).status_code == 422
+    with fresh_db() as s:
+        assert s.query(SystemSetting).filter(SystemSetting.key.like("work_%")).count() == 0

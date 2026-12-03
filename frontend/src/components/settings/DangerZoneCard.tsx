@@ -62,7 +62,7 @@ export function DangerZoneCard() {
                   <p className="text-sm text-slate-500">
                     {t("dangerZoneCard.pourConfirmerLaSuppressionVeuillez")} <span className="font-black text-rose-600 select-all">EFFACER</span> {t("dangerZoneCard.ciDessous")}
                   </p>
-                  <Input 
+                  <Input aria-label={t("dangerZoneCard.tapezEffacerIci")} 
                     value={resetConfirmText}
                     onChange={(e) => setResetConfirmText(e.target.value)}
                     placeholder={t("dangerZoneCard.tapezEffacerIci")}

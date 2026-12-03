@@ -74,3 +74,17 @@ def add(db: Session, obj: RecurringTransaction) -> None:
 
 def delete(db: Session, rule: RecurringTransaction) -> None:
     db.delete(rule)
+
+
+def rules_by_ids(db: Session, rule_ids: set[int]) -> dict[int, RecurringTransaction]:
+    """Règles par id, en une requête."""
+    if not rule_ids:
+        return {}
+    return {rd.id: rd for rd in db.query(RecurringTransaction).filter(RecurringTransaction.id.in_(rule_ids))}
+
+
+def accounts_by_ids(db: Session, account_ids: set[int]) -> dict[int, Account]:
+    """Comptes par id, en une requête."""
+    if not account_ids:
+        return {}
+    return {acc.id: acc for acc in db.query(Account).filter(Account.id.in_(account_ids))}

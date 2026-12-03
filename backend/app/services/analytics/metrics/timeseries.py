@@ -5,7 +5,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import end_of_today, now_local
-from app.domain.budget import elapsed_days, to_eur
+from app.domain.budget import elapsed_days
+from app.domain.currency import sum_eur
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import metrics as repo
 from app.repositories.analytics.common import ticket_restaurant_account_ids
@@ -54,13 +55,13 @@ async def compute_timeseries(db: Session, year: int, account_id: int | None = No
 def _month_flows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int],
                  rates: dict[str, Any]) -> tuple[float, float]:
     """Revenus (dividendes compris) et dépenses du mois en EUR ; un compte titres compte ses versements en dépenses."""
-    income = to_eur(repo.month_income_rows(db, start, end, account_id, tr_accounts), rates)
-    income += to_eur(repo.month_investment_rows(db, start, end, "dividende", account_id), rates)
-    expense = to_eur(repo.month_expense_rows(db, start, end, account_id, tr_accounts), rates)
+    income = sum_eur(repo.month_income_rows(db, start, end, account_id, tr_accounts), rates)
+    income += sum_eur(repo.month_investment_rows(db, start, end, "dividende", account_id), rates)
+    expense = sum_eur(repo.month_expense_rows(db, start, end, account_id, tr_accounts), rates)
     if account_id:
         account = repo.get_account(db, account_id)
         if account and account.type == "investissement":
-            expense += to_eur(repo.month_investment_rows(db, start, end, "versement", account_id), rates)
+            expense += sum_eur(repo.month_investment_rows(db, start, end, "versement", account_id), rates)
     return income, expense
 
 
@@ -68,7 +69,7 @@ def _salary_series(db: Session, year: int, account_id: int | None, rates: dict[s
     salary_by_month: dict[int, float] = {}
     for month in range(1, 13):
         m_start, m_end = period_bounds(db, year, month)
-        total = to_eur(repo.salary_rows(db, m_start, m_end, account_id), rates)
+        total = sum_eur(repo.salary_rows(db, m_start, m_end, account_id), rates)
         if total:
             salary_by_month[month] = total
     return [

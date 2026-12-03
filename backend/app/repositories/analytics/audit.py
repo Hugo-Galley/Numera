@@ -68,12 +68,6 @@ def duplicate_group_transactions(db: Session, row: Row[*tuple[Any, ...]]) -> lis
     )
 
 
-def latest_snapshot_date(db: Session, account_id: int, id_tiebreak: bool = False) -> datetime | None:
-    order = (BalanceSnapshot.date.desc(), BalanceSnapshot.id.desc()) if id_tiebreak else (BalanceSnapshot.date.desc(),)
-    snapshot = db.query(BalanceSnapshot).filter(BalanceSnapshot.account_id == account_id).order_by(*order).first()
-    return snapshot.date if snapshot else None
-
-
 def recent_unlinked_sorties(db: Session, since: datetime, strict: bool, limit: int) -> list[Transaction]:
     """Sorties non rapprochées depuis `since` ; `strict` exclut aussi celles liées à une opération titres."""
     filters = [
@@ -147,13 +141,39 @@ def merchant_category_counts(db: Session, since: datetime) -> Rows:
     )
 
 
-def rule_exists(db: Session, merchant: str) -> bool:
-    return db.query(CategorizationRule).filter(
-        or_(
-            func.lower(CategorizationRule.merchant_name) == func.lower(merchant),
-            func.lower(CategorizationRule.pattern) == func.lower(merchant)
-        )
-    ).first() is not None
+def rule_keys(db: Session) -> set[str]:
+    """Marchands et motifs des règles de catégorisation, en minuscules (une requête : la table est petite)."""
+    keys: set[str] = set()
+    for merchant_name, pattern in db.query(CategorizationRule.merchant_name, CategorizationRule.pattern):
+        keys.update(value.lower() for value in (merchant_name, pattern) if value)
+    return keys
+
+
+def latest_snapshot_dates(db: Session, account_ids: list[int]) -> dict[int, datetime]:
+    """Date du dernier relevé de chaque compte, en une requête groupée."""
+    if not account_ids:
+        return {}
+    rows = (db.query(BalanceSnapshot.account_id, func.max(BalanceSnapshot.date))
+            .filter(BalanceSnapshot.account_id.in_(account_ids)).group_by(BalanceSnapshot.account_id))
+    return {account_id: latest for account_id, latest in rows if latest is not None}
+
+
+def transaction_counts(db: Session, account_ids: list[int]) -> dict[int, int]:
+    """Nombre de transactions de chaque compte, en une requête groupée."""
+    if not account_ids:
+        return {}
+    rows = (db.query(Transaction.account_id, func.count(Transaction.id))
+            .filter(Transaction.account_id.in_(account_ids)).group_by(Transaction.account_id))
+    return {account_id: int(count) for account_id, count in rows}
+
+
+def accounts_with_initial_balance(db: Session, account_ids: list[int]) -> set[int]:
+    """Comptes qui ont un « Solde Initial », en une requête."""
+    if not account_ids:
+        return set()
+    rows = (db.query(Transaction.account_id).filter(Transaction.account_id.in_(account_ids),
+                                                    Transaction.type == "Solde Initial").distinct())
+    return {account_id for (account_id,) in rows}
 
 
 def unnormalized_merchant_counts(db: Session) -> Query[Any]:
@@ -226,12 +246,6 @@ def transaction_count(db: Session, account_id: int | None = None) -> int:
 
 def active_account_count(db: Session) -> int:
     return db.query(func.count(Account.id)).filter(Account.active.is_(True), own_account()).scalar() or 0
-
-
-def has_initial_balance(db: Session, account_id: int) -> bool:
-    return db.query(Transaction.id).filter(
-        Transaction.account_id == account_id, Transaction.type == "Solde Initial"
-    ).first() is not None
 
 
 def unused_categories(db: Session) -> list[Category]:

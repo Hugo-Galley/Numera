@@ -82,6 +82,16 @@ class EntryAllocationRead(BaseModel):
     debtor: str
 
 
+class ExpenseClaims(BaseModel):
+    """Créances d'une dépense : `declared` = somme des montants attendus, `undeclared` = reste de la dépense."""
+
+    expense_id: int
+    amount: float
+    declared: float
+    undeclared: float
+    claims: list[ClaimRead]
+
+
 class EntryClaims(BaseModel):
     entree_id: int
     amount: float

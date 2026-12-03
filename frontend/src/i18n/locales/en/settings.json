@@ -268,7 +268,8 @@
     "lesAnciensCodesDeSecours": "The old backup codes will no longer work."
   },
   "allocationTreemap": {
-    "aucuneDonneeDAllocationDisponible": "No allocation data available."
+    "aucuneDonneeDAllocationDisponible": "No allocation data available.",
+    "chartLabel": "Allocation map"
   },
   "sankeyFlow": {
     "pasAssezDeDonneesPour": "Not enough data to generate the flow diagram.",

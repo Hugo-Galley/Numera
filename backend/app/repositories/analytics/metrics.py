@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, or_
 from sqlalchemy.orm import Query, Session
 
+from app.core.time import end_of_today
 from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
@@ -16,6 +17,7 @@ from app.models.telecommuting_day import TelecommutingDay
 from app.models.transaction import Transaction
 from app.repositories.analytics.budget import INTEREST_CATEGORIES, INVESTMENT_CATEGORIES
 from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, income_criterion
+from app.repositories.budget.transactions import with_search
 from app.repositories.types import QueryT, Rows
 
 
@@ -118,16 +120,23 @@ def flow_by_type(db: Session, account_id: int, start: datetime, end: datetime) -
     return {t: float(v) for t, v in rows}
 
 
-def average_expense(db: Session, account_id: int, start: datetime | None, end: datetime | None) -> float:
+def average_expense(db: Session, account_id: int, start: datetime | None, end: datetime | None,
+                    search: str | None = None) -> float:
+    """Montant moyen des dépenses du compte (virements exclus) ; `search` : même recherche texte que la liste ;
+    `end` (saisi par l'utilisateur) est inclus, une dépense future ne compte jamais (règle 12 : borne
+    `end_of_today()` exclusive)."""
     query = db.query(func.coalesce(func.avg(Transaction.amount), 0.0)).filter(
         Transaction.account_id == account_id,
         Transaction.type == "Sortie",
         Transaction.is_transfer == False,
+        Transaction.date < end_of_today(),
     )
     if start is not None:
         query = query.filter(Transaction.date >= start)
     if end is not None:
         query = query.filter(Transaction.date <= end)
+    if search:
+        query = with_search(query, search)
     return float(query.scalar() or 0.0)
 
 
@@ -135,6 +144,11 @@ def average_expense(db: Session, account_id: int, start: datetime | None, end: d
 
 def accounts_by_ids(db: Session, ids: list[int]) -> dict[int, Account]:
     return {acc.id: acc for acc in db.query(Account).filter(Account.id.in_(ids)).all()} if ids else {}
+
+
+def account_currencies(db: Session) -> set[str]:
+    """Devises de tous les comptes (une requête)."""
+    return {(currency or "EUR").upper() for (currency,) in db.query(Account.currency).distinct()}
 
 
 def earliest_transaction_date(db: Session, account_id: int | None) -> datetime | None:
@@ -329,6 +343,16 @@ def salary_config_for_recurring(db: Session, recurring_id: int) -> SalaryConfig 
     return db.query(SalaryConfig).filter(
         (SalaryConfig.salary_recurring_id == recurring_id) | (SalaryConfig.ticket_recurring_id == recurring_id)
     ).first()
+
+
+def salary_configs_by_recurring(db: Session) -> dict[int, SalaryConfig]:
+    """Configuration salaire de chaque récurrence de salaire ou de tickets restaurant (une requête)."""
+    configs: dict[int, SalaryConfig] = {}
+    for config in db.query(SalaryConfig).order_by(SalaryConfig.id):
+        for recurring_id in (config.salary_recurring_id, config.ticket_recurring_id):
+            if recurring_id:
+                configs.setdefault(recurring_id, config)
+    return configs
 
 
 def salary_month(db: Session, config_id: int, label: str) -> SalaryMonth | None:

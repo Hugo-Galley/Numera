@@ -97,18 +97,18 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
                       )}
                       <span className="font-bold text-slate-900">{tx.merchant_obj?.name || tx.merchant}</span>
                       {tx.is_recurring && <Repeat className="h-3 w-3 text-indigo-500" />}
-                      {tx.is_upcoming && <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap border-none bg-sky-50 px-1.5 py-0 text-[10px] text-sky-700"><CalendarClock className="h-3 w-3" />{t("tx.upcoming")}</Badge>}
+                      {tx.is_upcoming && <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap border-none bg-sky-50 px-1.5 py-0 text-[11px] text-sky-700"><CalendarClock className="h-3 w-3" />{t("tx.upcoming")}</Badge>}
                     </div>
-                    {tx.note && <span className="text-[10px] text-slate-400 truncate max-w-[200px]">{tx.note}</span>}
+                    {tx.note && <span className="text-[11px] text-slate-400 truncate max-w-[200px]">{tx.note}</span>}
                     {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && (
-                       <span className="text-[10px] text-slate-500 italic truncate max-w-[180px]">{tx.merchant}</span>
+                       <span className="text-[11px] text-slate-500 italic truncate max-w-[180px]">{tx.merchant}</span>
                     )}
                     {tx.tags && tx.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {tx.tags.map(tag => (
                           <Badge 
                             key={tag.id} 
-                            className="px-1.5 py-0 text-[10px] font-bold border-none text-white"
+                            className="px-1.5 py-0 text-[11px] font-bold border-none text-white"
                             style={{ backgroundColor: tag.color || "#64748b" }}
                           >
                             {tag.name}
@@ -140,7 +140,7 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
                       {tx.type === "Sortie" ? "-" : (tx.type === "Entree" || tx.type === "Interets") ? "+" : ""}{formatCurrency(tx.amount)}
                     </span>
                     {(tx.reimbursement_offset ?? 0) > 0 && (
-                      <span className="text-[10px] font-normal text-slate-400 amount-blur">
+                      <span className="text-[11px] font-normal text-slate-400 amount-blur">
                         {t("tx.net", { amount: formatCurrency(tx.amount - (tx.reimbursement_offset ?? 0)) })}
                       </span>
                     )}
@@ -152,10 +152,10 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
                         : received < expected - 0.005
                           ? [t("tx.reimb.partial"), "bg-sky-50 text-sky-700"]
                           : [t("tx.reimb.refunded"), "bg-emerald-50 text-emerald-700"]
-                      return <Badge variant="outline" className={`mt-0.5 border-none px-1 py-0 text-[10px] ${tone}`}>{label}</Badge>
+                      return <Badge variant="outline" className={`mt-0.5 border-none px-1 py-0 text-[11px] ${tone}`}>{label}</Badge>
                     })()}
                     {tx.currency !== account.currency && (
-                      <span className="text-[10px] text-slate-400 font-normal amount-blur">
+                      <span className="text-[11px] text-slate-400 font-normal amount-blur">
                         ({formatValue(tx.original_amount, tx.currency)})
                       </span>
                     )}

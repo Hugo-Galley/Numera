@@ -1,10 +1,15 @@
 """Audit des données : appariement des virements internes sans une requête par sortie."""
 from datetime import datetime, timedelta
 
+import pytest
+
 from app.models.account import Account
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
 
-NOW = datetime.now()
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
+NOW = FROZEN_NOW
 
 
 def _tx(account_id: int, date: datetime, kind: str, amount: float, currency: str = "EUR") -> Transaction:

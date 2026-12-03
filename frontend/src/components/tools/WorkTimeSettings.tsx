@@ -58,12 +58,12 @@ export function WorkTimeSettings() {
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
           <div className="space-y-2">
-            <Label>{t("workTimeSettings.joursTravaillesParAn")}</Label>
-            <Input type="number" inputMode="decimal" min={1} max={366} value={days} onChange={e => setDays(e.target.value)} />
+            <Label htmlFor="work-time-settings-1">{t("workTimeSettings.joursTravaillesParAn")}</Label>
+            <Input id="work-time-settings-1" type="number" inputMode="decimal" min={1} max={366} value={days} onChange={e => setDays(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>{t("workTimeSettings.heuresParJour")}</Label>
-            <Input type="number" inputMode="decimal" min={0.5} max={24} step="0.5" value={hours} onChange={e => setHours(e.target.value)} />
+            <Label htmlFor="work-time-settings-2">{t("workTimeSettings.heuresParJour")}</Label>
+            <Input id="work-time-settings-2" type="number" inputMode="decimal" min={0.5} max={24} step="0.5" value={hours} onChange={e => setHours(e.target.value)} />
           </div>
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("workTimeSettings.tauxHoraireNet")}</p>

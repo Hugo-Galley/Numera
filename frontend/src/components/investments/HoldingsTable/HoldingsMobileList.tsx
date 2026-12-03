@@ -14,13 +14,12 @@ import type { HoldingsTableCtx } from "./useHoldingsTable"
 /** Positions en cartes (mobile). */
 export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
   const { t } = useTranslation("investments")
-  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost, totalValue } = ctx
+  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost } = ctx
   return (
     <>
       {/* Mobile : une carte par position */}
       <ul className="divide-y md:hidden">
         {filteredHoldings.map((h) => {
-          const weightPct = totalValue > 0 ? ((h.current_value_eur || 0) / totalValue) * 100 : 0
           const isEtf = h.is_etf || h.etf_profile_id
           const gainColor = (h.gain_eur ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"
           return (
@@ -71,7 +70,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                     </div>
                     <div>
                       <dt className="text-slate-500">{t("holdingsMobileList.poids")}</dt>
-                      <dd className="font-mono text-sm font-medium tabular-nums">{formatRate(weightPct, 1)}</dd>
+                      <dd className="font-mono text-sm font-medium tabular-nums">{formatRate(h.weight_pct ?? 0, 1)}</dd>
                     </div>
                     <div>
                       <dt className="text-slate-500">{t("holdingsMobileList.coursActuel")}</dt>
@@ -80,7 +79,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                           <>
                             <span className="whitespace-nowrap font-medium">{formatCurrency(h.current_price_eur || h.current_price)}</span>
                             {h.price_date && (
-                              <span className={cn("block text-[10px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
+                              <span className={cn("block text-[11px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
                                 {h.price_stale ? "⚠ " : ""}{new Date(h.price_date).toLocaleDateString(appLocale())}
                               </span>
                             )}
@@ -106,6 +105,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                         {editingCostId === h.id ? (
                           <div className="flex items-center gap-1">
                             <Input
+                              aria-label={i18n.t("misc.avgCost", { ns: "investments" })}
                               autoFocus
                               type="text"
                               inputMode="decimal"
@@ -128,7 +128,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                         ) : (
                           <button type="button" onClick={() => startEditCost(h)} className="-my-2 inline-flex min-h-10 items-center gap-1.5 text-left">
                             {h.buy_price_avg ? (
-                              <span className="whitespace-nowrap text-slate-700">{h.buy_price_avg.toFixed(2)} {h.currency}</span>
+                              <span className="whitespace-nowrap text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                             ) : (
                               <span className="text-xs italic text-amber-600">{t("holdingsMobileList.aRenseigner")}</span>
                             )}

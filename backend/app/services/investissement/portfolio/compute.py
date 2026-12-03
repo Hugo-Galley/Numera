@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.i18n import tr
 from app.core.time import now_local
+from app.domain.currency import convert, eur_or_none, to_eur
 from app.domain.holdings import EPSILON
 from app.domain.performance import max_drawdown, twr, xirr
 from app.domain.portfolio import MIN_XIRR_DAYS, PRE_INVENTORY_RATIO, uses_positions
@@ -30,13 +31,11 @@ from app.services.investissement.portfolio.opening import opening_value
 from app.services.investissement.portfolio.positions import PositionsValuation, value_positions
 
 
-def _account_rate(rates: dict[str, float], currency: str) -> float:
-    if currency == "EUR":
-        return 1.0
-    rate = rates.get(currency)
-    if not rate:
-        raise CurrencyConversionError(f"No exchange rate available for {currency}")
-    return rate
+def _account_rates(rates: dict[str, float], currency: str) -> dict[str, float]:
+    """Taux courants, après avoir vérifié que la devise du compte en a un (sinon pas de valorisation)."""
+    if eur_or_none(1.0, currency, rates) is None:
+        raise CurrencyConversionError(currency, "EUR")
+    return rates
 
 
 def _performance(cap: Capital, baseline_date: datetime | None, opening: float, value: float, cash: float,
@@ -74,7 +73,7 @@ def _xirr(cap: Capital, value: float, today_day: date_type, enabled: bool) -> tu
     return xirr_flows, (xirr(xirr_flows) if enabled and period_days >= MIN_XIRR_DAYS else None), period_days
 
 
-def _result(account: Account, rate: float, valued: bool, baseline_date: datetime | None, positions: PositionsValuation,
+def _result(account: Account, rates: dict[str, float], valued: bool, baseline_date: datetime | None, positions: PositionsValuation,
             figures: dict[str, Any], realized: tuple[dict[int, dict[str, Any]], float, int], dividends: tuple[float, float, float],
             history: tuple[list[dict[str, Any]] | None, list[tuple[date_type, float, float]], list[dict[str, Any]] | None],
             latest_snapshot: BalanceSnapshot | None,
@@ -86,7 +85,7 @@ def _result(account: Account, rate: float, valued: bool, baseline_date: datetime
     twr_value = twr(twr_points)
 
     def eur(amount: float) -> float:
-        return amount / rate
+        return to_eur(amount, account.currency, rates)
 
     return {
         "account_id": account.id,
@@ -157,7 +156,7 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
     today = now_local()
     today_day = today.date()
     currency = account.currency
-    rate = _account_rate(await get_exchange_rates("EUR"), currency)  # unités de la devise du compte pour 1 EUR
+    rates = _account_rates(await get_exchange_rates("EUR"), currency)
     fx = FxBook(db)
     replay = await replay_account(db, account.id)
     baseline_date = replay.baseline_date
@@ -183,7 +182,7 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
     anchor_on_inventory(cap, baseline_date, opening)
 
     cash = opening_cash + sum(e.cash for e in cap.events)
-    value = positions.value_eur * rate + cash
+    value = convert(positions.value_eur, "EUR", currency, rates) + cash
     net_invested = cap.reference_value + cap.external_total
     performance_pct, unreliable = _performance(cap, baseline_date, opening, value, cash, currency, warnings)
 
@@ -207,7 +206,7 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
         "performance_pct": performance_pct, "xirr": xirr_value, "unreliable": unreliable,
         "period_days": period_days, "fees": fees,
     }
-    return _result(account, rate, valued, baseline_date, positions, figures, realized, dividends,
+    return _result(account, rates, valued, baseline_date, positions, figures, realized, dividends,
                    (series, twr_points, reconciliation), balances.latest_snapshot(db, account.id), warnings, xirr_flows)
 
 

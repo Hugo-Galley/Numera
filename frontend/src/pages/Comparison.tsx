@@ -35,16 +35,12 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import { yearOptions } from "@/lib/years"
-import { getAnalyticsBudget, getAnalyticsExpensesByCategory } from "@/lib/api/analytics"
+import { getAnalyticsMonthComparison } from "@/lib/api/analytics"
 import type { ApiResponse } from "@/lib/api/types"
+import { logger } from "@/lib/logger"
 
-/** Une période comparée : totaux du budget et dépenses par catégorie. */
-interface PeriodData {
-  revenus_totaux: number
-  depenses_totales: number
-  revenus_apres_depenses: number
-  categories: ApiResponse<"/analytics/expenses-by-category", "get">["items"]
-}
+/** Comparaison des deux périodes : chiffres, écarts et variations calculés par le backend. */
+type MonthComparison = ApiResponse<"/analytics/month-comparison", "get">
 
 export default function Comparison() {
   const { t } = useTranslation("month")
@@ -69,14 +65,13 @@ export default function Comparison() {
   // Period A (Base)
   const [monthA, setMonthA] = useState(String(new Date().getMonth() + 1))
   const [yearA, setYearA] = useState(String(new Date().getFullYear()))
-  const [dataA, setDataA] = useState<PeriodData | null>(null)
 
   // Period B (Comparison)
   const prevDate = new Date()
   prevDate.setMonth(prevDate.getMonth() - 1)
   const [monthB, setMonthB] = useState(String(prevDate.getMonth() + 1))
   const [yearB, setYearB] = useState(String(prevDate.getFullYear()))
-  const [dataB, setDataB] = useState<PeriodData | null>(null)
+  const [data, setData] = useState<MonthComparison | null>(null)
 
   const months = Array.from({ length: 12 }, (_, i) => monthName(i + 1))
 
@@ -84,32 +79,14 @@ export default function Comparison() {
     const id = ++requestId.current
     setLoading(true)
     setFailed(false)
-    setDataA(null)  // jamais l'ancienne période sous le nouveau libellé
-    setDataB(null)
+    setData(null)  // jamais l'ancienne période sous le nouveau libellé
     try {
-      const [resA, resB, catA, catB] = await Promise.all([
-        getAnalyticsBudget(`?month=${monthA}&year=${yearA}`),
-        getAnalyticsBudget(`?month=${monthB}&year=${yearB}`),
-        getAnalyticsExpensesByCategory(`?month=${monthA}&year=${yearA}`),
-        getAnalyticsExpensesByCategory(`?month=${monthB}&year=${yearB}`)
-      ])
-      
+      const res = await getAnalyticsMonthComparison(`?month_a=${monthA}&year_a=${yearA}&month_b=${monthB}&year_b=${yearB}`)
       if (id !== requestId.current) return
-      setDataA({ 
-        revenus_totaux: resA?.revenus_totaux || 0,
-        depenses_totales: resA?.depenses_reelles || 0,
-        revenus_apres_depenses: resA?.epargne_realisee || 0,
-        categories: catA?.items || [] 
-      })
-      setDataB({ 
-        revenus_totaux: resB?.revenus_totaux || 0,
-        depenses_totales: resB?.depenses_reelles || 0,
-        revenus_apres_depenses: resB?.epargne_realisee || 0,
-        categories: catB?.items || [] 
-      })
+      setData(res)
     } catch (error) {
       if (id !== requestId.current) return
-      console.error("Comparison load error:", error)
+      logger.error("Comparison load error:", error)
       setFailed(true)
       toast.error(t("comparison.erreurLorsDuChargementDe"))
     } finally {
@@ -122,35 +99,16 @@ export default function Comparison() {
     reloadComparison()
   }, [monthA, yearA, monthB, yearB])
 
-  const comparisonRows = useMemo(() => {
-    const catsA = dataA?.categories || []
-    const catsB = dataB?.categories || []
-
-    const allCategories = new Set<string>()
-    catsA.forEach((c) => { if (c?.category?.name) allCategories.add(c.category.name) })
-    catsB.forEach((c) => { if (c?.category?.name) allCategories.add(c.category.name) })
-
-    return Array.from(allCategories).map(catName => {
-      const catA = catsA.find((c) => c.category.name === catName)
-      const catB = catsB.find((c) => c.category.name === catName)
-      
-      const valA = catA?.total || 0
-      const valB = catB?.total || 0
-      const diff = valA - valB
-      // Sans montant sur la période B, une variation en % n'a pas de sens : « nouveau »
-      const diffPct = valB !== 0 ? (diff / valB) * 100 : null
-
-      return {
-        name: catName,
-        id: (catA?.category?.id ?? catB?.category?.id ?? null) as number | null,
-        color: catA?.category?.color || catB?.category?.color,
-        valA,
-        valB,
-        diff,
-        diffPct
-      }
-    }).sort((a, b) => b.diff - a.diff)
-  }, [dataA, dataB])
+  // Lignes déjà triées par écart décroissant par le serveur ; seule la mise en forme se fait ici
+  const comparisonRows = useMemo(() => (data?.categories ?? []).map((c) => ({
+    name: c.category.name,
+    id: c.category.id ?? null,
+    color: c.category.color,
+    valA: c.total_a,
+    valB: c.total_b,
+    diff: c.diff,
+    diffPct: c.diff_pct ?? null,
+  })), [data])
 
   return (
     <div className="space-y-6 pb-10 md:space-y-8">
@@ -163,11 +121,11 @@ export default function Comparison() {
         <div className="grid grid-cols-[1fr_6.5rem] items-center gap-2 md:flex md:gap-3">
           <Badge className="col-span-2 w-fit bg-slate-900">{t("comparison.periodeA")}</Badge>
           <Select value={monthA} onValueChange={setMonthA}>
-            <SelectTrigger className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{months.map((m, i) => <SelectItem key={i+1} value={String(i+1)}>{m}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={yearA} onValueChange={setYearA}>
-            <SelectTrigger className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{yearOptions(yearA, yearB).map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -179,11 +137,11 @@ export default function Comparison() {
         <div className="grid grid-cols-[1fr_6.5rem] items-center gap-2 md:flex md:gap-3">
           <Badge variant="outline" className="col-span-2 w-fit border-slate-300 text-slate-500">{t("comparison.periodeB")}</Badge>
           <Select value={monthB} onValueChange={setMonthB}>
-            <SelectTrigger className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{months.map((m, i) => <SelectItem key={i+1} value={String(i+1)}>{m}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={yearB} onValueChange={setYearB}>
-            <SelectTrigger className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{yearOptions(yearA, yearB).map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -197,18 +155,18 @@ export default function Comparison() {
           <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
             <CardTitle className="whitespace-nowrap text-xl font-bold tabular-nums md:text-2xl">
               <span className="amount-blur">
-                {dataA && dataB ? formatCurrency(dataA.revenus_totaux - dataB.revenus_totaux) : "-"}
+                {data ? formatCurrency(data.income.diff) : "-"}
               </span>
             </CardTitle>
-            {dataA && dataB && (
+            {data && (
               <div className="flex items-center gap-1 mt-1">
-                {(dataA.revenus_totaux - dataB.revenus_totaux) >= 0 ? (
+                {data.income.diff >= 0 ? (
                   <ArrowUpRight className="h-4 w-4 text-emerald-500" />
                 ) : (
                   <ArrowDownRight className="h-4 w-4 text-rose-500" />
                 )}
-                <span className={`text-xs font-bold ${(dataA.revenus_totaux - dataB.revenus_totaux) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                  {dataB.revenus_totaux !== 0 ? formatRate(((dataA.revenus_totaux - dataB.revenus_totaux) / dataB.revenus_totaux) * 100, 1) : "—"}
+                <span className={`text-xs font-bold ${data.income.diff >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {data.income.diff_pct != null ? formatRate(data.income.diff_pct, 1) : "—"}
                 </span>
               </div>
             )}
@@ -219,18 +177,18 @@ export default function Comparison() {
           <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
             <CardTitle className="whitespace-nowrap text-xl font-bold tabular-nums md:text-2xl">
               <span className="amount-blur">
-                {dataA && dataB ? formatCurrency(dataA.depenses_totales - dataB.depenses_totales) : "-"}
+                {data ? formatCurrency(data.expenses.diff) : "-"}
               </span>
             </CardTitle>
-            {dataA && dataB && (
+            {data && (
               <div className="flex items-center gap-1 mt-1">
-                {(dataA.depenses_totales - dataB.depenses_totales) <= 0 ? (
+                {data.expenses.diff <= 0 ? (
                   <ArrowDownRight className="h-4 w-4 text-emerald-500" />
                 ) : (
                   <ArrowUpRight className="h-4 w-4 text-rose-500" />
                 )}
-                <span className={`text-xs font-bold ${(dataA.depenses_totales - dataB.depenses_totales) <= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                  {dataB.depenses_totales !== 0 ? formatRate(((dataA.depenses_totales - dataB.depenses_totales) / dataB.depenses_totales) * 100, 1) : "—"}
+                <span className={`text-xs font-bold ${data.expenses.diff <= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {data.expenses.diff_pct != null ? formatRate(data.expenses.diff_pct, 1) : "—"}
                 </span>
               </div>
             )}
@@ -241,17 +199,17 @@ export default function Comparison() {
           <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
             <CardTitle className="whitespace-nowrap text-xl font-bold tabular-nums md:text-2xl">
               <span className="amount-blur">
-                {dataA && dataB ? formatCurrency(dataA.revenus_apres_depenses - dataB.revenus_apres_depenses) : "-"}
+                {data ? formatCurrency(data.savings.diff) : "-"}
               </span>
             </CardTitle>
-            {dataA && dataB && (
+            {data && (
               <div className="flex items-center gap-1 mt-1">
-                {(dataA.revenus_apres_depenses - dataB.revenus_apres_depenses) >= 0 ? (
+                {data.savings.diff >= 0 ? (
                   <ArrowUpRight className="h-4 w-4 text-emerald-500" />
                 ) : (
                   <ArrowDownRight className="h-4 w-4 text-rose-500" />
                 )}
-                <span className={`text-xs font-bold ${(dataA.revenus_apres_depenses - dataB.revenus_apres_depenses) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                <span className={`text-xs font-bold ${data.savings.diff >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   {t("comparison.evolutionNette")}
                 </span>
               </div>
@@ -267,8 +225,8 @@ export default function Comparison() {
         </CardHeader>
         <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
           <ul className="divide-y divide-slate-100 md:hidden">
-            {comparisonRows.map((row, idx) => (
-              <li key={idx} className="space-y-1.5 py-3">
+            {comparisonRows.map((row) => (
+              <li key={row.name} className="space-y-1.5 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2 font-medium">
                     <div className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: row.color || "#cbd5e1" }} />
@@ -285,7 +243,7 @@ export default function Comparison() {
                     <span className="block truncate">{months[parseInt(monthA, 10) - 1] || "A"} {yearA}</span>
                     {amountButton(row, row.valA, monthA, yearA, "block min-h-10 whitespace-nowrap font-semibold text-slate-700")}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
+                  <span className="text-[11px] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
                   <span className="min-w-0 text-right">
                     <span className="block truncate">{months[parseInt(monthB, 10) - 1] || "B"} {yearB}</span>
                     {amountButton(row, row.valB, monthB, yearB, "ml-auto block min-h-10 whitespace-nowrap font-semibold text-slate-700")}
@@ -310,8 +268,8 @@ export default function Comparison() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {comparisonRows.map((row, idx) => (
-                  <TableRow key={idx}>
+                {comparisonRows.map((row) => (
+                  <TableRow key={row.name}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full" style={{ backgroundColor: row.color || "#cbd5e1" }} />

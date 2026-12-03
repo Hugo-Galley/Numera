@@ -4,6 +4,7 @@ from collections.abc import Generator
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from freezegun import freeze_time
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,6 +24,7 @@ from app.db.base import Base
 from app.db.session import enable_sqlite_foreign_keys
 from app.db.session import get_db as get_db_session
 from app.main import app
+from tests.clock import FROZEN_NOW
 
 
 def _network_forbidden(*args, **kwargs):
@@ -92,6 +94,26 @@ def db_session(tmp_path) -> Generator[Session, None, None]:
     finally:
         session.close()
         Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture()
+def frozen_clock(request):
+    """Gèle l'horloge à `FROZEN_NOW` (tests/clock.py) pendant tout le test, fixtures comprises.
+
+    FastAPI construit le schéma d'une route à son premier passage et freezegun remplace `datetime.datetime` :
+    une requête vers un chemin inconnu parcourt tous les routers avant le gel (comme les instantanés)."""
+    if "client" in request.fixturenames:
+        request.getfixturevalue("client").get("/__warmup_routes")
+    with freeze_time(FROZEN_NOW, tick=False, real_asyncio=True) as frozen:
+        yield frozen  # `frozen_clock.tick(secondes)` / `.move_to(date)` pour faire avancer le temps
+
+
+@pytest.fixture()
+def fresh_db(db_session):
+    """`with fresh_db() as s:` ouvre une session neuve sur la même base : elle ne voit que ce qui a été commité
+    (pas l'identité en mémoire de `db_session`). À utiliser pour vérifier l'effet d'une route qui doit commiter."""
+    factory = sessionmaker(autocommit=False, autoflush=False, bind=db_session.get_bind())
+    return factory
 
 
 @pytest.fixture()

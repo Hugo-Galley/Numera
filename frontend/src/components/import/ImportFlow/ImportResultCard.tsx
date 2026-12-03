@@ -24,15 +24,15 @@ export function ImportResultCard({ ctx }: { ctx: ImportFlowCtx }) {
         </CardHeader>
         <CardContent className="p-4 sm:p-6 grid gap-3 sm:gap-4 grid-cols-3">
           <div className="bg-white p-3 sm:p-4 rounded-2xl border border-emerald-100 shadow-xs">
-            <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">{t("transactions")}</p>
+            <p className="text-[11px] uppercase font-black text-slate-400 tracking-widest">{t("transactions")}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">{result.imported}</p>
           </div>
           <div className="bg-white p-3 sm:p-4 rounded-2xl border border-amber-100 shadow-xs">
-            <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">{t("duplicates")}</p>
+            <p className="text-[11px] uppercase font-black text-slate-400 tracking-widest">{t("duplicates")}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">{result.skipped}</p>
           </div>
           <div className="bg-white p-3 sm:p-4 rounded-2xl border border-rose-100 shadow-xs">
-            <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">{t("errors")}</p>
+            <p className="text-[11px] uppercase font-black text-slate-400 tracking-widest">{t("errors")}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-rose-500 mt-1">{result.errors}</p>
           </div>
           {result.error_details?.length > 0 && (

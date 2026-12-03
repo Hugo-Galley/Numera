@@ -36,7 +36,8 @@
     "outroTitle": "{{year}} de un vistazo",
     "outroNext": "Hasta el año que viene para {{next}}.",
     "expensesLabel": "Gastos",
-    "perMonth": "/mes"
+    "perMonth": "/mes",
+    "monthsChart": "Gastos mes a mes"
   },
   "wrapped": {
     "impossibleDeChargerLeBilan": "No se puede cargar el resumen anual",
@@ -61,7 +62,8 @@
     "abonnements": "Suscripciones",
     "nouveaux": "Nuevas",
     "aucun": "Ninguna",
-    "arretes": "Canceladas"
+    "arretes": "Canceladas",
+    "annee": "Año"
   },
   "format": {
     "ofWork": "≈ {{duration}} de trabajo",

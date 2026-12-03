@@ -22,7 +22,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                 <div className="min-w-0 flex-1 py-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <Badge variant="outline" className="h-5 w-fit py-0 text-[10px] capitalize">{tx.type}</Badge>
+                      <Badge variant="outline" className="h-5 w-fit py-0 text-[11px] capitalize">{tx.type}</Badge>
                       <span className="wrap-break-word text-sm font-bold text-slate-900">{tx.note || tx.ticker || "Transaction"}</span>
                     </div>
                     <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums amount-blur">{formatCurrency(tx.amount)}</span>
@@ -83,11 +83,11 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                   <TableCell>
                     <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="capitalize w-fit text-[10px] py-0 h-4">{tx.type}</Badge>
+                        <Badge variant="outline" className="capitalize w-fit text-[11px] py-0 h-4">{tx.type}</Badge>
                         <span className="font-bold text-xs text-slate-900 line-clamp-1">{tx.note || tx.ticker || "Transaction"}</span>
                       </div>
                       {tx.ticker && (
-                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono mt-0.5">
                           <span className="font-medium">{tx.ticker}</span>
                           {tx.quantity != null && (
                             <span>• {tx.quantity} part{tx.quantity > 1 ? "s" : ""}</span>
@@ -108,7 +108,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                     <div className="flex flex-col items-end">
                       <span className="amount-blur">{formatCurrency(tx.amount)}</span>
                       {tx.currency && tx.currency !== account.currency && (
-                        <span className="text-[10px] text-slate-400 font-normal amount-blur">
+                        <span className="text-[11px] text-slate-400 font-normal amount-blur">
                           ({formatValue(tx.original_amount || tx.amount, tx.currency)})
                         </span>
                       )}
