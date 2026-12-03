@@ -145,9 +145,9 @@ export function BenefitDialog({ open, editing, accounts, onOpenChange, onSaved }
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id="ben-pattern" label={t("benefitDialog.texteDuLibelleBancaire")} placeholder={t("benefitDialog.exCaf")} value={form.match_pattern} onChange={(v) => set({ match_pattern: v })} />
             <div className="grid gap-2">
-              <Label>{t("benefitDialog.compteDeReception")}</Label>
+              <Label htmlFor="benefit-dialog-1">{t("benefitDialog.compteDeReception")}</Label>
               <Select value={form.account_id} onValueChange={(v) => set({ account_id: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="benefit-dialog-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("benefitDialog.tousLesComptes")}</SelectItem>
                   {accounts.map((a) => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
@@ -157,9 +157,9 @@ export function BenefitDialog({ open, editing, accounts, onOpenChange, onSaved }
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label>{t("benefitDialog.declaration")}</Label>
+              <Label htmlFor="benefit-dialog-2">{t("benefitDialog.declaration")}</Label>
               <Select value={form.declaration_interval_months} onValueChange={(v) => set({ declaration_interval_months: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="benefit-dialog-2"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("benefitDialog.aucune")}</SelectItem>
                   <SelectItem value="1">{t("benefitDialog.mensuelle")}</SelectItem>

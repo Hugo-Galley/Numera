@@ -161,7 +161,7 @@ export function CostEstimateDialog({ open, onOpenChange, accountId, onApplied }:
                   </div>
                   </div>
                   <div className="flex items-center gap-2 pl-10 sm:pl-0">
-                    <Input
+                    <Input aria-label={t("costEstimateDialog.pru")}
                       type="number"
                       inputMode="decimal"
                       step="0.0001"

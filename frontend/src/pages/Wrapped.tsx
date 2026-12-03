@@ -101,7 +101,7 @@ export default function Wrapped() {
           <p className="text-muted-foreground">{t("wrapped.tonAnneeEnChiffresComparee")}</p>
         </div>
         <Select value={String(year)} onValueChange={(v) => setParams({ year: v })}>
-          <SelectTrigger className="h-11 w-full text-base sm:h-10 sm:w-32 sm:text-sm">
+          <SelectTrigger aria-label={t("wrapped.annee")} className="h-11 w-full text-base sm:h-10 sm:w-32 sm:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

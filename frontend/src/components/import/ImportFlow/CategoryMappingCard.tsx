@@ -47,12 +47,12 @@ export function CategoryMappingCard({ ctx }: { ctx: ImportFlowCtx }) {
                  <div className="space-y-3">
                    {preview.unknown_categories.map((csvCat, i) => (
                      <div key={i} className="space-y-1.5 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                       <Label className="text-[10px] uppercase text-slate-400 font-black tracking-widest block mb-1">{csvCat}</Label>
+                       <Label htmlFor={`category-mapping-${i}`} className="text-[10px] uppercase text-slate-400 font-black tracking-widest block mb-1">{csvCat}</Label>
                        <Select 
                          value={String(categoryMapping[csvCat])} 
                          onValueChange={(v) => handleMappingChange(csvCat, v)}
                        >
-                         <SelectTrigger className="h-11 text-sm bg-white border-slate-200 sm:h-9 sm:text-xs">
+                         <SelectTrigger id={`category-mapping-${i}`} className="h-11 text-sm bg-white border-slate-200 sm:h-9 sm:text-xs">
                            <SelectValue />
                          </SelectTrigger>
                          <SelectContent>

@@ -35,13 +35,13 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.date")}</Label>
-                <Input type="datetime-local" value={invTxDate} onChange={(e) => setInvTxDate(e.target.value)} className="bg-slate-50 border-slate-200" />
+                <Label htmlFor="investment-tx-dialog-1" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.date")}</Label>
+                <Input id="investment-tx-dialog-1" type="datetime-local" value={invTxDate} onChange={(e) => setInvTxDate(e.target.value)} className="bg-slate-50 border-slate-200" />
               </div>
               <div className="grid gap-2">
-                <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.type")}</Label>
+                <Label htmlFor="investment-tx-dialog-2" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.type")}</Label>
                 <Select value={invTxType} onValueChange={(v) => setInvTxType(v as typeof invTxType)}>
-                  <SelectTrigger className="bg-slate-50 border-slate-200"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="investment-tx-dialog-2" className="bg-slate-50 border-slate-200"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="versement">{t("investmentTxDialog.versement")}</SelectItem>
                     <SelectItem value="retrait">{t("investmentTxDialog.retrait")}</SelectItem>
@@ -113,8 +113,8 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 border-t border-slate-100">
                 <div className="grid gap-1">
-                  <Label className="text-xs font-medium">{invTxType === "dividende" ? t("investmentTxDialog.partsRecuesSiReinvesti") : t("investmentTxDialog.nbDeParts")}</Label>
-                  <Input
+                  <Label htmlFor="investment-tx-dialog-3" className="text-xs font-medium">{invTxType === "dividende" ? t("investmentTxDialog.partsRecuesSiReinvesti") : t("investmentTxDialog.nbDeParts")}</Label>
+                  <Input id="investment-tx-dialog-3"
                     type="number" inputMode="decimal"
                     step="any"
                     min="0"
@@ -132,8 +132,8 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
                 </div>
                 {invTxType !== "dividende" && (
                 <div className="grid gap-1">
-                  <Label className="text-xs font-medium">{t("investmentTxDialog.prixUnitaire")}</Label>
-                  <Input
+                  <Label htmlFor="investment-tx-dialog-4" className="text-xs font-medium">{t("investmentTxDialog.prixUnitaire")}</Label>
+                  <Input id="investment-tx-dialog-4"
                     type="number" inputMode="decimal"
                     step="any"
                     min="0"
@@ -175,8 +175,8 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
               {invTxType === "dividende" && (
                 <div className="grid gap-3 rounded-md border border-emerald-100 bg-emerald-50/50 p-3">
                   <div className="grid gap-1">
-                    <Label className="text-xs font-medium">Retenue à la source ({invTxCurrency}, optionnel)</Label>
-                    <Input
+                    <Label htmlFor="investment-tx-dialog-5" className="text-xs font-medium">Retenue à la source ({invTxCurrency}, optionnel)</Label>
+                    <Input id="investment-tx-dialog-5"
                       type="number" inputMode="decimal"
                       step="any"
                       min="0"
@@ -201,8 +201,8 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
 
               {(invTxType === "achat" || invTxType === "vente") && (
                 <div className="grid gap-1">
-                  <Label className="text-xs font-medium">Frais de courtage ({invTxCurrency})</Label>
-                  <Input
+                  <Label htmlFor="investment-tx-dialog-6" className="text-xs font-medium">Frais de courtage ({invTxCurrency})</Label>
+                  <Input id="investment-tx-dialog-6"
                     type="number" inputMode="decimal"
                     step="any"
                     min="0"
@@ -257,7 +257,7 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
               <div className="grid gap-2">
                 <Label htmlFor="azone" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.zoneGeoPays")}</Label>
                 <Select value={invTxZone} onValueChange={setInvTxZone}>
-                  <SelectTrigger className="bg-slate-50 border-slate-200">
+                  <SelectTrigger id="azone" className="bg-slate-50 border-slate-200">
                     <SelectValue placeholder={t("investmentTxDialog.selectionnerUnPays")} />
                   </SelectTrigger>
                   <SelectContent>

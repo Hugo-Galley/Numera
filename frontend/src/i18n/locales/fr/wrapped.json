@@ -62,7 +62,8 @@
     "abonnements": "Abonnements",
     "nouveaux": "Nouveaux",
     "aucun": "Aucun",
-    "arretes": "Arrêtés"
+    "arretes": "Arrêtés",
+    "annee": "Année"
   },
   "format": {
     "ofWork": "≈ {{duration}} de travail",

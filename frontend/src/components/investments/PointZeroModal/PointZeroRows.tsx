@@ -137,6 +137,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
 
                   <div className="col-span-2 text-right">
                     <Input
+                      aria-label={t("pointZeroRows.parts")}
                       type="number" inputMode="decimal"
                       step="any"
                       min="0"

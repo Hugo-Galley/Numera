@@ -93,6 +93,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     {editingCostId === h.id ? (
                       <div className="flex items-center justify-end gap-1">
                         <Input
+                          aria-label={i18n.t("misc.avgCost", { ns: "investments" })}
                           autoFocus
                           type="text"
                           inputMode="decimal"

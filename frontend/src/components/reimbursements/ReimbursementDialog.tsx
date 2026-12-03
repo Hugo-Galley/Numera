@@ -181,7 +181,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
               {claims.map((c) => (
                 <div key={c.id} className="space-y-1 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                    <Input defaultValue={c.debtor} className="h-10 min-w-0 flex-1 text-base sm:h-8 sm:max-w-48 sm:flex-none sm:text-sm" onBlur={(e) => handleRename(c, e.target.value)} />
+                    <Input aria-label={t("reimbursementDialog.debtorName")} defaultValue={c.debtor} className="h-10 min-w-0 flex-1 text-base sm:h-8 sm:max-w-48 sm:flex-none sm:text-sm" onBlur={(e) => handleRename(c, e.target.value)} />
                     <span className="whitespace-nowrap text-sm text-slate-600">
                       <span className="amount-blur font-semibold text-emerald-600">{formatCurrency(c.received, c.currency)}</span>
                       {" / "}
@@ -256,6 +256,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
                   </div>
                   <div className="flex items-center gap-2">
                     <Input
+                      aria-label={t("reimbursementDialog.allocateAmount", { debtor: c.debtor })}
                       inputMode="decimal"
                       className="h-10 flex-1 text-base sm:h-8 sm:w-24 sm:flex-none sm:text-sm"
                       placeholder={String(Math.min(c.remaining, entry.available))}

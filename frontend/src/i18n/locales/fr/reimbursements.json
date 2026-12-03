@@ -37,7 +37,9 @@
     "disponible": "Disponible :",
     "retirer": "Retirer",
     "affecter": "Affecter",
-    "aucuneCreanceOuverteDeclarezLa": "Aucune créance ouverte. Déclare-la d'abord sur la dépense."
+    "aucuneCreanceOuverteDeclarezLa": "Aucune créance ouverte. Déclare-la d'abord sur la dépense.",
+    "debtorName": "Nom du débiteur",
+    "allocateAmount": "Montant à affecter ({{debtor}})"
   },
   "reimbursements": {
     "erreurLorsDuChargementDes": "Erreur lors du chargement des remboursements",

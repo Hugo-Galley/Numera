@@ -205,9 +205,9 @@ export function NotificationsTab() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-2 sm:max-w-sm">
-            <Label>{t("notificationsTab.alertes")}</Label>
+            <Label htmlFor="notifications-tab-1">{t("notificationsTab.alertes")}</Label>
             <Select value={draft.min_severity} onValueChange={(v) => set("min_severity", v as Severity)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="notifications-tab-1"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {(["high", "medium", "low"] as Severity[]).map((s) => <SelectItem key={s} value={s}>{SEVERITY_LABELS[s]}</SelectItem>)}
               </SelectContent>

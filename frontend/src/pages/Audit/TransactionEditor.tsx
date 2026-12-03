@@ -93,7 +93,7 @@ export function TransactionEditor({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <p className="mb-1 text-xs font-medium text-slate-500">{t("transactionEditor.dateEtHeure")}</p>
-            <Input
+            <Input aria-label={t("transactionEditor.dateEtHeure")}
               type="datetime-local"
               value={draft.date}
               onChange={(event) => setDraft({ ...draft, date: event.target.value })}
@@ -103,7 +103,7 @@ export function TransactionEditor({
           <div>
             <p className="mb-1 text-xs font-medium text-slate-500">{t("transactionEditor.type")}</p>
             <Select value={draft.type} onValueChange={(value) => setDraft({ ...draft, type: value })}>
-              <SelectTrigger className="h-11 text-base">
+              <SelectTrigger aria-label={t("transactionEditor.type")} className="h-11 text-base">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -118,7 +118,7 @@ export function TransactionEditor({
 
         <div>
           <p className="mb-1 text-xs font-medium text-slate-500">{t("transactionEditor.marchand")}</p>
-          <Input
+          <Input aria-label={t("transactionEditor.marchand")}
             value={draft.merchant}
             onChange={(event) => setDraft({ ...draft, merchant: event.target.value })}
             placeholder={t("transactionEditor.marchand")}
@@ -130,7 +130,7 @@ export function TransactionEditor({
           <div className="min-w-0">
             <p className="mb-1 text-xs font-medium text-slate-500">{t("transactionEditor.categorie")}</p>
             <Select value={draft.category_id} onValueChange={(value) => setDraft({ ...draft, category_id: value })}>
-              <SelectTrigger className="h-11 text-base">
+              <SelectTrigger aria-label={t("transactionEditor.categorie")} className="h-11 text-base">
                 <SelectValue placeholder={t("transactionEditor.categorie")} />
               </SelectTrigger>
               <SelectContent>
@@ -145,7 +145,7 @@ export function TransactionEditor({
           </div>
           <div>
             <p className="mb-1 text-xs font-medium text-slate-500">{t("transactionEditor.montant")}</p>
-            <Input
+            <Input aria-label={t("transactionEditor.montant")}
               type="number" inputMode="decimal"
               min="0"
               step="0.01"
@@ -178,6 +178,7 @@ export function TransactionEditor({
 
           <div className="w-[160px] shrink-0">
             <Input
+              aria-label={t("transactionEditor.dateEtHeure")}
               type="datetime-local"
               value={draft.date}
               onChange={(event) => setDraft({ ...draft, date: event.target.value })}
@@ -187,7 +188,7 @@ export function TransactionEditor({
           
           <div className="w-[110px] shrink-0">
             <Select value={draft.type} onValueChange={(value) => setDraft({ ...draft, type: value })}>
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label={t("transactionEditor.type")} className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -200,7 +201,7 @@ export function TransactionEditor({
           </div>
 
           <div className="flex-1 min-w-[150px]">
-            <Input
+            <Input aria-label={t("transactionEditor.marchand")}
               value={draft.merchant}
               onChange={(event) => setDraft({ ...draft, merchant: event.target.value })}
               placeholder={t("transactionEditor.marchand")}
@@ -210,7 +211,7 @@ export function TransactionEditor({
 
           <div className="w-[160px] shrink-0">
             <Select value={draft.category_id} onValueChange={(value) => setDraft({ ...draft, category_id: value })}>
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label={t("transactionEditor.categorie")} className="h-9 text-xs">
                 <SelectValue placeholder={t("transactionEditor.categorie")} />
               </SelectTrigger>
               <SelectContent>
@@ -227,6 +228,7 @@ export function TransactionEditor({
           <div className="w-[100px] shrink-0">
             <div className="relative">
               <Input
+                aria-label={t("transactionEditor.montant")}
                 type="number" inputMode="decimal"
                 min="0"
                 step="0.01"
@@ -241,7 +243,7 @@ export function TransactionEditor({
           </div>
 
           <div className="w-[140px] shrink-0">
-            <Input
+            <Input aria-label={t("transactionEditor.note")}
               value={draft.note}
               onChange={(event) => setDraft({ ...draft, note: event.target.value })}
               placeholder={t("transactionEditor.note")}

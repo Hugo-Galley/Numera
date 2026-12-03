@@ -62,7 +62,8 @@
     "abonnements": "Subscriptions",
     "nouveaux": "New",
     "aucun": "None",
-    "arretes": "Stopped"
+    "arretes": "Stopped",
+    "annee": "Year"
   },
   "format": {
     "ofWork": "≈ {{duration}} of work",
