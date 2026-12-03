@@ -59,6 +59,15 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
           {filteredAccounts.map((acc, idx) => {
             const resultIdx = filteredNavigation.length + idx
             const isActive = activeIndex === resultIdx
+            // Badge du type : sans logo, et aussi quand le logo ne charge pas
+            const badge = (
+              <div className={cn(
+                "h-8 w-8 shrink-0 rounded-lg flex items-center justify-center font-bold text-[10px] uppercase transition-colors",
+                isActive ? "bg-white text-blue-600 shadow-xs" : "bg-blue-50 text-blue-600"
+              )}>
+                {acc.type.substring(0, 2)}
+              </div>
+            )
             return (
               <button
                 key={acc.id}
@@ -71,16 +80,7 @@ export function NavAccountResults({ ctx }: { ctx: OmniboxCtx }) {
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  {acc.logo ? (
-                    <CompanyLogo logo={acc.logo} name={acc.institution || acc.name} className="h-8 w-8 rounded-lg" />
-                  ) : (
-                    <div className={cn(
-                      "h-8 w-8 shrink-0 rounded-lg flex items-center justify-center font-bold text-[10px] uppercase transition-colors",
-                      isActive ? "bg-white text-blue-600 shadow-xs" : "bg-blue-50 text-blue-600"
-                    )}>
-                      {acc.type.substring(0, 2)}
-                    </div>
-                  )}
+                  {acc.logo ? <CompanyLogo logo={acc.logo} name={acc.institution || acc.name} decorative fallback={badge} className="h-8 w-8 rounded-lg" /> : badge}
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-medium text-slate-900">{acc.name}</span>
                     <span className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">{accountTypeLabel(acc.type)}</span>
