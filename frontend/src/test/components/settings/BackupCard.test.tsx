@@ -93,7 +93,8 @@ describe("BackupCard", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Sauvegarde échouée" })
     expect(within(dialog).getByText("BACKUP_KEY manquante")).toBeInTheDocument()
-    await user.click(within(dialog).getByRole("button", { name: "Fermer" }))
+    // Le bouton du pied et la croix du dialogue s'appellent tous deux « Fermer » : on prend celui du pied (le premier)
+    await user.click(within(dialog).getAllByRole("button", { name: "Fermer" })[0])
     expect(screen.getByRole("button", { name: "Sauvegarder maintenant" })).toBeEnabled()
   })
 })

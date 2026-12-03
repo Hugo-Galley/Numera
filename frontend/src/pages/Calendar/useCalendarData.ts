@@ -168,5 +168,8 @@ export function useCalendarData() {
     ? data?.events.filter(e => e.date.startsWith(selectedDay)) || []
     : []
 
-  return { isPrivacyMode, date, setDate, data, setData, loading, setLoading, loadFailed, setLoadFailed, reloadToken, setReloadToken, accounts, setAccounts, selectedAccountId, setSelectedAccountId, selectedDay, setSelectedDay, isDayDetailOpen, setIsDayDetailOpen, month, year, nextMonth, prevMonth, firstDayOfMonth, daysInMonth, startingDay, calendarDays, getEventsForDay, getBalanceForDay, handleDayClick, handleValidate, validating, selectedDayEvents }
+  /** Solde du jour : dans la devise du compte choisi, en euros en vue « tous les comptes » (le backend convertit). */
+  const balanceCurrency = accounts.find((a) => String(a.id) === selectedAccountId)?.currency ?? "EUR"
+
+  return { balanceCurrency, isPrivacyMode, date, setDate, data, setData, loading, setLoading, loadFailed, setLoadFailed, reloadToken, setReloadToken, accounts, setAccounts, selectedAccountId, setSelectedAccountId, selectedDay, setSelectedDay, isDayDetailOpen, setIsDayDetailOpen, month, year, nextMonth, prevMonth, firstDayOfMonth, daysInMonth, startingDay, calendarDays, getEventsForDay, getBalanceForDay, handleDayClick, handleValidate, validating, selectedDayEvents }
 }
