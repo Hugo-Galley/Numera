@@ -180,6 +180,16 @@ describe("Échéances : analyse des abonnements", () => {
     expect(screen.getAllByText(/12,99/).length).toBeGreaterThan(0)
   })
 
+  it("un abonnement confirmé s'ouvre au clavier (Entrée)", async () => {
+    serve({ recurrences: [{ ...rent, name: "Netflix", amount: 12.99 }], subscriptions: [confirmed] })
+    const { user } = view("analysis")
+
+    const row = await screen.findByRole("button", { name: /Netflix/ })
+    row.focus()
+    await user.keyboard("{Enter}")
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
   it("« Confirmer » une détection ouvre le formulaire prérempli (nom, montant, catégorie)", async () => {
     serve({ subscriptions: [detected] })
     const { user } = view("analysis")

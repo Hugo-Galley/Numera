@@ -1,3 +1,4 @@
+import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { AlertCircle, Clock, Trash2, TrendingUp } from "lucide-react"
@@ -119,11 +120,11 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">{t("subscriptionsTab.aucunElement")}</p>
                       </div>
                     ) : (
-                      activeSubs.map((sub, i: number) => (
+                      activeSubs.map((sub) => (
                         <div
-                          key={i}
-                          className={`p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors group cursor-pointer`}
-                          onClick={() => setFlowSub(sub)}
+                          key={`${sub.name}-${sub.amount}`}
+                          className={`p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors group cursor-pointer ${FOCUS_RING}`}
+                          {...pressableProps(() => setFlowSub(sub))}
                         >
                           <div className="flex items-center gap-3 md:gap-4 min-w-0">
                             <CompanyLogo

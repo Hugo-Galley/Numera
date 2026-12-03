@@ -52,3 +52,14 @@ describe("Calendrier : solde affiché", () => {
     expect(screen.getByText(/-5,00/).className).toMatch(/text-red-500/)
   })
 })
+
+describe("Calendrier : clavier", () => {
+  it("un jour est un bouton atteignable au clavier : Entrée ouvre son détail", async () => {
+    const { user } = renderWithProviders(<Calendar embedded />, { auth: true })
+
+    const day = await screen.findByRole("button", { name: /^20 juin 2026/ })
+    day.focus()
+    await user.keyboard("{Enter}")
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+})

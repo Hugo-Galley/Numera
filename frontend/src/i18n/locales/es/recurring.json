@@ -330,5 +330,9 @@
     "modeAll": "Todos los gastos",
     "formula": "{{income}} de ingresos recurrentes − {{charges}} de gastos, al mes",
     "couldCut": "Lo que podrías recortar: {{amount}} / mes"
+  },
+  "calendarGrid": {
+    "eventsCount_one": "{{count}} evento",
+    "eventsCount_other": "{{count}} eventos"
   }
 }

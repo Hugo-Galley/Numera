@@ -172,3 +172,17 @@ describe("LoanView", () => {
     expect(screen.getByRole("status", { name: "adresse" })).toHaveTextContent("/accounts")
   })
 })
+
+describe("LoanView : clavier", () => {
+  it("l'année du tableau d'amortissement se déplie au clavier et annonce son état", async () => {
+    const { user } = setup()
+
+    const toggle = await screen.findByRole("button", { name: /^2024/ })
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    toggle.focus()
+    await user.keyboard("{Enter}")
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    await user.keyboard(" ")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+  })
+})

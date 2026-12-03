@@ -154,3 +154,45 @@ describe("SecuritySearchInput : validation du ticker", () => {
     expect(screen.queryByText("Apple Inc.")).not.toBeInTheDocument()
   })
 })
+
+describe("SecuritySearchInput : combobox ARIA", () => {
+  it("champ combobox, liste listbox/option, flèches avec aria-activedescendant, Entrée choisit, Échap ferme", async () => {
+    recordSearches(() => HttpResponse.json([apple, cw8]))
+    const onSelect = vi.fn()
+    const { user } = renderWithProviders(<Harness onSelect={onSelect} />)
+    const box = screen.getByRole("combobox", { name: /Recherche par titre/ })
+    expect(box).toHaveAttribute("aria-expanded", "false")
+
+    await user.type(box, "am")
+    const listbox = await screen.findByRole("listbox")
+    expect(box).toHaveAttribute("aria-expanded", "true")
+    expect(box).toHaveAttribute("aria-controls", listbox.id)
+    const options = screen.getAllByRole("option")
+    expect(options).toHaveLength(2)
+
+    await user.keyboard("{ArrowDown}")
+    expect(box).toHaveAttribute("aria-activedescendant", options[0].id)
+    expect(options[0]).toHaveAttribute("aria-selected", "true")
+    await user.keyboard("{ArrowDown}")
+    expect(box).toHaveAttribute("aria-activedescendant", options[1].id)
+    await user.keyboard("{ArrowUp}{ArrowUp}")
+    // Remonter au-dessus du premier revient au dernier (boucle)
+    expect(box).toHaveAttribute("aria-activedescendant", options[1].id)
+
+    await user.keyboard("{Enter}")
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ symbol: "CW8.PA" }))
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  it("Échap ferme la liste sans rien choisir", async () => {
+    recordSearches(() => HttpResponse.json([apple]))
+    const onSelect = vi.fn()
+    const { user } = renderWithProviders(<Harness onSelect={onSelect} />)
+    await user.type(screen.getByRole("combobox"), "ap")
+    await screen.findByRole("listbox")
+
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})

@@ -1,3 +1,4 @@
+import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
@@ -57,7 +58,7 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                     {formatCurrency(allocation?.total_current_value || 0)}
                   </span>
                   <span className="text-[11px] text-muted-foreground font-medium">
-                    {allocation?.items?.length || 0} {(allocation?.items?.length ?? 0) > 1 ? "comptes" : "compte"}
+                    {t("accountsAllocation.accountsCount", { count: allocation?.items?.length ?? 0 })}
                   </span>
                 </div>
               </div>
@@ -65,10 +66,10 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
               {/* Détails de l'allocation */}
               <div className="min-w-0 lg:col-span-7 space-y-2.5 md:max-h-[300px] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200">
                 {allocation?.items?.map((item, i: number) => (
-                  <div 
-                    key={i} 
-                    className="flex min-h-11 flex-col gap-1 cursor-pointer hover:bg-slate-50/80 p-3 md:p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition-all group"
-                    onClick={() => handleAccountClick(item.account_id)}
+                  <div
+                    key={item.account_id}
+                    className={`flex min-h-11 flex-col gap-1 cursor-pointer hover:bg-slate-50/80 p-3 md:p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition-all group ${FOCUS_RING}`}
+                    {...pressableProps(() => handleAccountClick(item.account_id))}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2.5">

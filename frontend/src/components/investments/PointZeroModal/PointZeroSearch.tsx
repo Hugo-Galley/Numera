@@ -6,11 +6,19 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Input } from "@/components/ui/input"
 import { Loader2, Plus, Search, X } from "lucide-react"
 import type { PointZeroModalCtx } from "./usePointZeroModal"
+import { useCombobox } from "@/hooks/useCombobox"
+import { cn } from "@/lib/utils"
 
 /** Recherche d'un titre à ajouter (et création d'un ETF personnalisé). */
 export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
   const { t } = useTranslation("investments")
   const { handleSelectSearchResult, isSearching, searchQuery, searchResults, setCustomEtfOpen, setPendingEtfSearch, setSearchQuery, setSearchResults, setShowSearchDropdown, showSearchDropdown } = ctx
+  const combobox = useCombobox({
+    items: searchResults,
+    open: showSearchDropdown && !isSearching,
+    onSelect: handleSelectSearchResult,
+    onClose: () => setShowSearchDropdown(false),
+  })
   return (
     <>
       {/* Search bar */}
@@ -19,6 +27,8 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
+              {...combobox.inputProps}
+              aria-label={t("pointZeroSearch.ajouterUnTitre")}
               placeholder={t("pointZeroSearch.isinTickerCw8PaOu")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -62,12 +72,12 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                 <span>{t("pointZeroSearch.rechercheSurLesMarchesEn")}</span>
               </div>
             ) : searchResults.length > 0 ? (
-              <div className="divide-y divide-slate-100">
+              <div {...combobox.listboxProps} aria-label={t("pointZeroSearch.ajouterUnTitre")} className="divide-y divide-slate-100">
                 {searchResults.map((item, idx) => (
                   <div
-                    key={idx}
-                    className="flex min-h-12 cursor-pointer flex-col gap-1.5 p-3 text-xs transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
-                    onClick={() => handleSelectSearchResult(item)}
+                    key={`${item.symbol}-${item.isin ?? idx}`}
+                    {...combobox.optionProps(idx)}
+                    className={cn("flex min-h-12 cursor-pointer flex-col gap-1.5 p-3 text-xs transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between", combobox.isActive(idx) && "bg-slate-100")}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CompanyLogo
