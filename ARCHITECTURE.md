@@ -193,7 +193,7 @@ Dividendes (`services/investissement/dividends.py` + `domain/dividends.py`) : `t
 
 Champs: `id`, `account_id`, `date`, `current_value`, `note`, `is_zero_point`.
 
-Un point zéro sert de base de performance pour un compte.
+Un point zéro sert de base de performance pour un compte. Un seul par compte, garanti par l'index unique partiel `uq_balance_snapshots_zero_point` (`account_id` où `is_zero_point`), migration `c5d8f2a7b9e4` (les doublons hérités gardent seulement le plus récent).
 
 ### Autres Tables
 
