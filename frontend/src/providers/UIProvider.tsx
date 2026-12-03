@@ -99,6 +99,11 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Thème choisi, ou « system » hors de `UIProvider` (notifications montées seules, ex. dans un test de hook). */
+export function useThemePreference(): ThemePreference {
+  return useContext(UIContext)?.theme ?? "system"
+}
+
 export function useUI() {
   const context = useContext(UIContext)
   if (context === undefined) {

@@ -1,16 +1,17 @@
 "use client"
 
-import { useTheme } from "next-themes"
+import { useThemePreference } from "@/providers/UIProvider"
 import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  // Thème choisi dans l'application (light, dark ou system), le même que celui posé sur <html>
+  const theme = useThemePreference()
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme}
       className="toaster group"
       toastOptions={{
         classNames: {
