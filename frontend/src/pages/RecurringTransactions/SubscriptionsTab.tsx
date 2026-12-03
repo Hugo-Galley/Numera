@@ -185,8 +185,8 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   </CardHeader>
                   <CardContent className="p-0">
                     <div className={`divide-y border-t ${subTab === 'subscriptions' ? 'border-amber-100' : 'border-indigo-100'}`}>
-                      {potentialSubs.map((sub, i: number) => (
-                        <div key={i} className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between group">
+                      {potentialSubs.map((sub) => (
+                        <div key={`${sub.name}-${sub.amount}`} className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between group">
                           <div className="flex items-center gap-3 md:gap-4 min-w-0">
                             <CompanyLogo
                               name={sub.name}
