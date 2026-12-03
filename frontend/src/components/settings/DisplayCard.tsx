@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useState } from "react"
 import { Layers, Monitor, Moon, Sun } from "lucide-react"
 import { toast } from "sonner"
@@ -61,7 +62,7 @@ export function DisplayCard() {
           </div>
           <Select
             value={i18n.language}
-            onValueChange={(code) => { void setLanguage(code as Language); void syncServerLanguage(code as Language) }}
+            onValueChange={(code) => { if (!isOneOf(LANGUAGES, code)) return; void setLanguage(code); void syncServerLanguage(code) }}
           >
             <SelectTrigger aria-label={t("display.language.aria")} className="w-full shrink-0 sm:w-44">
               <SelectValue />

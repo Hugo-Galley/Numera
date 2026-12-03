@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { appLocale } from "@/i18n/locale"
 import { formatCurrency, formatRate } from "@/lib/utils"
-import type { CompositionSource } from "@/types/diversity"
+import { COMPOSITION_SOURCES } from "@/types/diversity"
+import { isOneOf } from "@/lib/guards"
 import type { EtfSheet } from "./types"
 
 const REPLICATIONS = ["physical", "synthetic", "unknown"] as const
@@ -22,7 +23,7 @@ export function Identity({ sheet }: { sheet: EtfSheet }) {
   const { t } = useTranslation("etfSheet")
   const { t: tInvestments } = useTranslation("investments")
   const { profile } = sheet
-  const provider = sheet.provider ? tInvestments(`misc.sources.${sheet.provider as CompositionSource}`) : null
+  const provider = !sheet.provider ? null : isOneOf(COMPOSITION_SOURCES, sheet.provider) ? tInvestments(`misc.sources.${sheet.provider}`) : sheet.provider
   const replication = REPLICATIONS.find((r) => r === profile.replication) ?? "unknown"
   // Date seule, sans heure : lue en heure locale pour ne pas reculer d'un jour
   const asOf = sheet.composition_as_of ? new Date(`${sheet.composition_as_of}T00:00:00`).toLocaleDateString(appLocale()) : null

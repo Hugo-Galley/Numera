@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import i18n from "i18next"
 import { initReactI18next } from "react-i18next"
 import { safeStorage } from "@/lib/storage"
@@ -81,7 +82,7 @@ export const resources = {
   es: { common: esCommon, accounts: esAccounts, accountDetail: esAccountDetail, import: esImport, loans: esLoans, transactions: esTransactions, investments: esInvestments, omnibox: esOmnibox, savings: esSavings, recurring: esRecurring, reimbursements: esReimbursements, month: esMonth, classement: esClassement, audit: esAudit, tax: esTax, tools: esTools, wrapped: esWrapped, etfSheet: esEtfSheet, nav: esNav, auth: esAuth, settings: esSettings, dashboard: esDashboard },
 } as const
 
-const isLanguage = (value: unknown): value is Language => LANGUAGES.includes(value as Language)
+const isLanguage = (value: unknown): value is Language => typeof value === "string" && isOneOf(LANGUAGES, value)
 
 /** Langue enregistrée sur cet appareil, sinon celle du navigateur si elle est prise en charge, par défaut l'anglais. */
 export function detectLanguage(): Language {

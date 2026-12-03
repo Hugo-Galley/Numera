@@ -4,7 +4,7 @@ import { Calculator, Layers, Search, SlidersHorizontal, X } from "lucide-react"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { PerfFilter, TypeFilter } from "./types"
+import { PERF_FILTERS, TYPE_FILTERS } from "./types"
 import type { HoldingsTableCtx } from "./useHoldingsTable"
 
 /** En-tête : titre, actions (point zéro, estimation des frais) et barre de filtres. */
@@ -70,7 +70,7 @@ export function HoldingsHeader({ ctx }: { ctx: HoldingsTableCtx }) {
 
             {/* Type filter */}
             <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 shrink-0 overflow-x-auto">
-              {(["all", "action", "etf"] as TypeFilter[]).map((v) => (
+              {TYPE_FILTERS.map((v) => (
                 <button
                   key={v}
                   onClick={() => setTypeFilter(v)}
@@ -89,7 +89,7 @@ export function HoldingsHeader({ ctx }: { ctx: HoldingsTableCtx }) {
             {/* Perf filter */}
             {!hideHoldingValues && (
             <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 shrink-0 overflow-x-auto">
-              {(["all", "gain", "loss"] as PerfFilter[]).map((v) => (
+              {PERF_FILTERS.map((v) => (
                 <button
                   key={v}
                   onClick={() => setPerfFilter(v)}

@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { useTranslation } from "react-i18next"
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
@@ -18,9 +19,10 @@ const TABS = [
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
+const TAB_VALUES: TabValue[] = TABS.map((t) => t.value)
 
 function resolveTab(tab: string | null): TabValue {
-  return TABS.some((t) => t.value === tab) ? (tab as TabValue) : "categories"
+  return isOneOf(TAB_VALUES, tab) ? tab : "categories"
 }
 
 // Tout ce qui sert à ranger les transactions : catégories, tags, marchands et règles automatiques
@@ -47,7 +49,7 @@ export default function Classement() {
   }, [activeTab])
 
   const changeTab = (value: string) => {
-    setActiveTab(value as TabValue)
+    if (isOneOf(TAB_VALUES, value)) setActiveTab(value)
     setSearchParams({ tab: value }, { replace: true })
   }
 

@@ -5,7 +5,8 @@ type Schemas = components["schemas"]
 
 export type CompositionField = "countries" | "sectors" | "top_holdings"
 // Émetteurs (ishares, amundi, spdr), replis justetf et yahoo ; manual : saisi à la main
-export type CompositionSource = "ishares" | "amundi" | "spdr" | "justetf" | "yahoo" | "manual"
+export const COMPOSITION_SOURCES = ["ishares", "amundi", "spdr", "justetf", "yahoo", "manual"] as const
+export type CompositionSource = (typeof COMPOSITION_SOURCES)[number]
 
 export interface EtfCompositionInfo {
   profile_id: number

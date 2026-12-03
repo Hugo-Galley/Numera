@@ -63,7 +63,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
             <div className="space-y-4 pt-2 border-t">
               <div className="flex items-center justify-between">
                 <Label htmlFor="bulk-edit-dialog-3">{t("tx.tags")}</Label>
-                <Select value={bulkTagAction} onValueChange={(v) => setBulkTagAction(v as typeof bulkTagAction)}>
+                <Select value={bulkTagAction} onValueChange={(v) => { if (v === "keep" || v === "replace") setBulkTagAction(v) }}>
                   <SelectTrigger id="bulk-edit-dialog-3" className="w-[150px] h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>

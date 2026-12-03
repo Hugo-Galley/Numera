@@ -1,9 +1,12 @@
 
 
+/** Types d'un compte (un crédit se modifie avec son prêt, mais reste un type valide). */
+export const EDITABLE_ACCOUNT_TYPES = ["courant", "epargne", "investissement", "assurance_vie", "credit"] as const
+
 export type Account = {
   id: number
   name: string
-  type: "courant" | "epargne" | "investissement" | "assurance_vie" | "credit"
+  type: (typeof EDITABLE_ACCOUNT_TYPES)[number]
   currency: string
   active: boolean
   asset_class?: string
@@ -34,3 +37,4 @@ export const TAX_WRAPPERS = [
 ] as const
 
 export type TaxWrapper = (typeof TAX_WRAPPERS)[number]["value"]
+export const TAX_WRAPPER_VALUES: TaxWrapper[] = TAX_WRAPPERS.map((w) => w.value)

@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -5,7 +6,7 @@ import { Label } from "@/components/ui/label"
 import { LogoPicker } from "@/components/ui/LogoPicker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useTranslation } from "react-i18next"
-import { TAX_WRAPPERS, TaxWrapper } from "./types"
+import { EDITABLE_ACCOUNT_TYPES, TAX_WRAPPERS, TAX_WRAPPER_VALUES } from "./types"
 import type { AccountsCtx } from "./useAccounts"
 
 /** Dialogue de modification d'un compte. */
@@ -67,7 +68,7 @@ export function EditAccountDialog({ ctx }: { ctx: AccountsCtx }) {
                 <Label htmlFor="edit-type">{t("form.type")}</Label>
                 <Select 
                   value={editingAccount.type} 
-                  onValueChange={(v) => setEditingAccount({...editingAccount, type: v as typeof editingAccount.type})}
+                  onValueChange={(v) => { if (isOneOf(EDITABLE_ACCOUNT_TYPES, v)) setEditingAccount({ ...editingAccount, type: v }) }}
                 >
                   <SelectTrigger aria-label={t("form.type")}>
                     <SelectValue />
@@ -167,7 +168,7 @@ export function EditAccountDialog({ ctx }: { ctx: AccountsCtx }) {
                   <Label htmlFor="edit-tax_wrapper">{t("form.taxWrapper")}</Label>
                   <Select
                     value={editingAccount.tax_wrapper ?? "none"}
-                    onValueChange={(v) => setEditingAccount({ ...editingAccount, tax_wrapper: v === "none" ? null : (v as TaxWrapper) })}
+                    onValueChange={(v) => { if (v === "none" || isOneOf(TAX_WRAPPER_VALUES, v)) setEditingAccount({ ...editingAccount, tax_wrapper: v === "none" ? null : v }) }}
                   >
                     <SelectTrigger id="edit-tax_wrapper">
                       <SelectValue />

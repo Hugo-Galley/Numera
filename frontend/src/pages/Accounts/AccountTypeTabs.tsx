@@ -1,3 +1,4 @@
+import { isOneOf } from "@/lib/guards"
 import { Landmark, LayoutGrid, PiggyBank, TrendingUp, Wallet } from "lucide-react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
@@ -32,7 +33,7 @@ export function AccountTypeTabs({ accounts, value, onChange }: { accounts: Accou
   const shown = GROUPS.filter((g) => g.value === "all" || (counts.get(g.value) ?? 0) > 0)
   if (shown.length <= 2) return null
   return (
-    <Tabs value={value} onValueChange={(v) => onChange(v as AccountGroup)}>
+    <Tabs value={value} onValueChange={(v) => { if (isOneOf(GROUPS.map((g) => g.value), v)) onChange(v) }}>
       <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0 scrollbar-none [&::-webkit-scrollbar]:hidden">
         <TabsList className="bg-slate-100 p-1 w-max min-w-full md:w-auto md:min-w-0 h-auto">
           {shown.map((g) => (
