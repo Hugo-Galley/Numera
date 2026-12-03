@@ -5,6 +5,7 @@ import pytest
 
 from app.core.i18n import set_language
 from app.domain.reports import sankey_graph
+from tests.clock import FROZEN_NOW
 
 
 @pytest.fixture(autouse=True)
@@ -47,14 +48,12 @@ def test_sankey_adjustment_label_follows_language():
     assert tr("reports.sankey.adjustment") == "Remainder / Adjustment"
 
 
-def test_sankey_route_other_income_and_dividends_follow_language(client, db_session):
-    from datetime import datetime
-
+def test_sankey_route_other_income_and_dividends_follow_language(client, db_session, frozen_clock):
     from app.models.account import Account
     from app.models.investment_transaction import InvestmentTransaction
     from app.models.transaction import Transaction
 
-    now = datetime.now()
+    now = FROZEN_NOW
     acc = Account(name="Courant", type="courant", currency="EUR")
     inv = Account(name="PEA", type="investissement", currency="EUR")
     db_session.add_all([acc, inv])
@@ -73,13 +72,11 @@ def test_sankey_route_other_income_and_dividends_follow_language(client, db_sess
     assert "Other income" in en and "Dividends" in en and "Autres Revenus" not in en
 
 
-def test_expenses_by_category_uncategorized_follows_language(client, db_session):
-    from datetime import datetime
-
+def test_expenses_by_category_uncategorized_follows_language(client, db_session, frozen_clock):
     from app.models.account import Account
     from app.models.transaction import Transaction
 
-    now = datetime.now()
+    now = FROZEN_NOW
     acc = Account(name="Courant", type="courant", currency="EUR")
     db_session.add(acc)
     db_session.flush()
