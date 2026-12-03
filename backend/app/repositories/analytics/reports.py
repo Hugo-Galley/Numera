@@ -113,6 +113,16 @@ def last_occurrence(db: Session, recurring_id: int) -> datetime | None:
     return latest
 
 
+def last_occurrences(db: Session, recurring_ids: list[int]) -> dict[int, datetime]:
+    """Date de la dernière transaction générée par chaque récurrence, en une requête groupée."""
+    if not recurring_ids:
+        return {}
+    rows = (db.query(Transaction.recurring_transaction_id, func.max(Transaction.date))
+            .filter(Transaction.recurring_transaction_id.in_(recurring_ids))
+            .group_by(Transaction.recurring_transaction_id))
+    return {recurring_id: latest for recurring_id, latest in rows if recurring_id is not None}
+
+
 def upcoming_transactions(db: Session, account_id: int | None, excluded_account_ids: set[int],
                           start: datetime, end: datetime) -> list[Transaction]:
     """Transactions saisies dans le futur, de `start` (inclus) à `end` (exclu), des comptes actifs."""

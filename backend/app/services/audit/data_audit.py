@@ -130,10 +130,9 @@ def _duplicates(db: Session) -> DataAuditIssue | None:
 
 
 def _missing_initial_balances(db: Session, accounts: list[Any]) -> DataAuditIssue | None:
-    missing = [
-        account for account in accounts
-        if repo.transaction_count(db, account.id) and not repo.has_initial_balance(db, account.id)
-    ]
+    ids = [account.id for account in accounts]
+    counts, with_initial = repo.transaction_counts(db, ids), repo.accounts_with_initial_balance(db, ids)
+    missing = [account for account in accounts if counts.get(account.id) and account.id not in with_initial]
     if not missing:
         return None
     return DataAuditIssue(
@@ -151,10 +150,10 @@ def _missing_initial_balances(db: Session, accounts: list[Any]) -> DataAuditIssu
 
 def _stale_snapshots(db: Session, accounts: list[Any], now: datetime) -> DataAuditIssue | None:
     stale = []
-    for account in accounts:
-        if account.type != "investissement":
-            continue
-        last = repo.latest_snapshot_date(db, account.id, id_tiebreak=True)
+    investment = [account for account in accounts if account.type == "investissement"]
+    latest = repo.latest_snapshot_dates(db, [account.id for account in investment])
+    for account in investment:
+        last = latest.get(account.id)
         if not last or (now - last).days > 45:
             stale.append({
                 "id": account.id,
