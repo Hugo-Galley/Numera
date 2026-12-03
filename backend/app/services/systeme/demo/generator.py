@@ -1,8 +1,8 @@
-"""Instance de démonstration : construction du jeu fictif (comptes, flux, PEA, assurance-vie)."""
+"""Instance de démonstration : construction du jeu fictif (comptes, flux, salaire) ; PEA et assurance-vie dans
+`investments.py`."""
 
 from __future__ import annotations
 
-import json
 import random
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta
@@ -13,14 +13,10 @@ from sqlalchemy.orm import Session
 from app.core.time import today_local
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
-from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
-from app.models.etf_profile import EtfProfile
-from app.models.investment_transaction import InvestmentTransaction
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.salary_config import SalaryConfig
 from app.models.savings_goal import SavingsGoal
-from app.models.security_price import SecurityPrice
 from app.models.system_setting import SystemSetting
 from app.models.tag import Tag
 from app.models.transaction import Transaction
@@ -34,7 +30,6 @@ from app.services.systeme.demo.data import (
     CATEGORY_RENAMES,
     CATEGORY_STYLES,
     DEFAULT_CATEGORY_STYLE,
-    DEMO_ETFS,
     DEMO_MONTHS,
     DEMO_SEED,
     EXTRA_CATEGORIES,
@@ -44,21 +39,21 @@ from app.services.systeme.demo.data import (
     OUTINGS,
     SALARY,
     SALARY_DAY,
-    SECURITIES,
     SHOPPING,
     TO_AV,
     TO_LIVRET,
-    TO_PEA,
     TRANSFER_DAY,
     TRANSPORT,
-    _price_on,
     _price_series,
 )
 from app.services.systeme.demo.guard import DEMO_STAMP_KEY
+from app.services.systeme.demo.investments import build_life_insurance, build_pea, store_prices
 from app.services.systeme.seeds import seed_all
 
 
-class _Builder:
+class DemoBuilder:
+    """Construit le jeu fictif ; comptes, flux bancaires et salaire ici, placements dans `investments.py`."""
+
     def __init__(self, db: Session, today: date) -> None:
         self.db = db
         self.today = today
@@ -71,12 +66,12 @@ class _Builder:
 
     # Petits utilitaires -------------------------------------------------------
 
-    def _when(self, day: date, hour: int = 12) -> datetime:
+    def when(self, day: date, hour: int = 12) -> datetime:
         return datetime(day.year, day.month, day.day, hour, 0)
 
     def tx(self, account: Account, day: date, tx_type: str, merchant: str, amount: float,
            category: str | None = None, **extra: Any) -> Transaction:
-        when = self._when(day, extra.pop("hour", 12))
+        when = self.when(day, extra.pop("hour", 12))
         amount = round(amount, 2)
         tx = Transaction(
             account_id=account.id,
@@ -150,7 +145,7 @@ class _Builder:
         return accounts
 
     def build_recurring(self, courant: Account, livret: Account) -> dict[str, RecurringTransaction]:
-        start = self._when(self.start, 0)
+        start = self.when(self.start, 0)
         recurring = {
             "Salaire": RecurringTransaction(
                 account_id=courant.id, name="Acme Conseil — Salaire", type="Entree", amount=SALARY,
@@ -198,7 +193,7 @@ class _Builder:
 
             def recurring_tx(key: str, day: date, tx_type: str, merchant: str, amount: float, category: str | None) -> Transaction:
                 rec = recurring[key]
-                rec.last_generated_date = self._when(day)
+                rec.last_generated_date = self.when(day)
                 return self.tx(courant, day, tx_type, merchant, amount, category,
                                is_recurring=True, recurring_transaction_id=rec.id)
 
@@ -216,7 +211,7 @@ class _Builder:
             if day := self.day_in(month, TRANSFER_DAY):
                 self.transfer(courant, livret, day, TO_LIVRET, "Virement Livret A", "Virement depuis compte courant",
                               is_recurring=True, recurring_transaction_id=recurring["Livret"].id)
-                recurring["Livret"].last_generated_date = self._when(day)
+                recurring["Livret"].last_generated_date = self.when(day)
                 self.transfer(courant, av, day, TO_AV, "Versement assurance-vie", "Versement programmé")
 
             for count, merchants, low, high, category in (
@@ -259,86 +254,6 @@ class _Builder:
 
         self.db.flush()
 
-    def build_etf_profiles(self) -> dict[str, int]:
-        created = {
-            ticker: EtfProfile(name=SECURITIES[ticker][0], ticker=ticker, isin=SECURITIES[ticker][1],
-                               aliases=json.dumps([ticker, SECURITIES[ticker][1]]))
-            for ticker in DEMO_ETFS
-        }
-        self.db.add_all(created.values())
-        self.db.flush()
-        return {ticker: profile.id for ticker, profile in created.items()}
-
-    def build_pea(self, pea: Account, courant: Account, prices: dict[str, dict[date, float]]) -> None:
-        profiles = self.build_etf_profiles()
-        cash = 0.0
-
-        def add(day: date, tx_type: str, amount: float, **extra: Any) -> InvestmentTransaction:
-            nonlocal cash
-            amount = round(amount, 2)
-            cash += amount if tx_type in ("versement", "dividende") else -amount
-            inv = InvestmentTransaction(account_id=pea.id, date=self._when(day, 10), type=tx_type, amount=amount,
-                                        currency="EUR", original_amount=amount, **extra)
-            self.db.add(inv)
-            return inv
-
-        def buy(day: date, ticker: str, quantity: int) -> None:
-            name, isin, *_ = SECURITIES[ticker]
-            price = _price_on(prices[ticker], day)
-            fees = 1.0
-            add(day, "achat", quantity * price + fees, ticker=ticker, isin=isin, quantity=quantity, unit_price=price,
-                price_currency="EUR", fees=fees, note=name, etf_profile_id=profiles.get(ticker))
-
-        first = self.start
-        add(first, "versement", 6000.0, note="Versement initial")
-        buy(first, "CW8.PA", 9)
-        buy(first, "TTE.PA", 25)
-
-        for month in self.months():
-            day = self.day_in(month, TRANSFER_DAY)
-            if day is None:
-                continue
-            out = self.tx(courant, day, "Sortie", "Virement PEA", TO_PEA, hour=9)
-            inv = add(day, "versement", TO_PEA, note="Versement mensuel")
-            self.db.flush()
-            link_pair(self.db, out, inv, "investment", "manual")
-            buy_day = day + timedelta(days=1)
-            if buy_day > self.today:
-                continue
-            world = int(cash * 0.8 // _price_on(prices["CW8.PA"], buy_day))
-            if world:
-                buy(buy_day, "CW8.PA", world)
-            emerging = int((cash - 1) // _price_on(prices["PAEEM.PA"], buy_day))
-            if month.month % 3 == 0 and emerging:
-                buy(buy_day, "PAEEM.PA", emerging)
-            if month.month in (1, 4, 6, 10) and (div_day := self.day_in(month, 20)):
-                add(div_day, "dividende", 25 * 0.79, ticker="TTE.PA", isin=SECURITIES["TTE.PA"][1],
-                    note="Dividende TotalEnergies")
-        self.db.flush()
-
-    def build_life_insurance(self, av: Account) -> None:
-        """Valorisée par relevés mensuels (fonds euros + unités de compte)."""
-        self.tx(av, self.start, "Solde Initial", "Solde initial", 8000.0, hour=0)
-        value = 8000.0
-        self.db.add(BalanceSnapshot(account_id=av.id, date=self._when(self.start, 0), current_value=value,
-                                    note="Point zéro", is_zero_point=True))
-        for month in self.months():
-            if self.day_in(month, TRANSFER_DAY) is None:
-                break
-            value = value * (1 + self.rng.gauss(0.004, 0.012)) + TO_AV
-            next_month = date(month.year + month.month // 12, month.month % 12 + 1, 1)
-            snap_day = min(next_month - timedelta(days=1), self.today)
-            self.db.add(BalanceSnapshot(account_id=av.id, date=self._when(snap_day, 20), current_value=round(value, 2),
-                                        note="Relevé mensuel"))
-        self.db.flush()
-
-    def store_prices(self, prices: dict[str, dict[date, float]]) -> None:
-        self.db.add_all(
-            SecurityPrice(ticker=ticker, date=day, close=close, currency="EUR", source="demo")
-            for ticker, points in prices.items()
-            for day, close in points.items()
-        )
-
     async def run(self) -> None:
         self.build_categories()
         accounts = self.build_accounts()
@@ -346,12 +261,12 @@ class _Builder:
         vacation = Tag(name="Vacances", color="#f59e0b")
         self.db.add_all([vacation, Tag(name="À rembourser", color="#ef4444")])
         prices = _price_series(self.rng, self.start - timedelta(days=7), self.today)
-        self.store_prices(prices)
+        store_prices(self.db, prices)
 
         self.build_bank(accounts, recurring, vacation)
         self.build_salary_config(accounts["courant"], recurring["Salaire"])
-        self.build_pea(accounts["pea"], accounts["courant"], prices)
-        self.build_life_insurance(accounts["av"])
+        build_pea(self, accounts["pea"], accounts["courant"], prices)
+        build_life_insurance(self, accounts["av"])
 
         self.db.add_all([
             SavingsGoal(name="Épargne de précaution", target_amount=12000.0, icon="shield", color="#22c55e",
@@ -371,6 +286,6 @@ async def generate_demo_data(db: Session, today: date | None = None) -> None:
     """Remplit une base vide (catégories comprises) avec le jeu de démonstration."""
     today = today or today_local()
     seed_all(db)
-    await _Builder(db, today).run()
+    await DemoBuilder(db, today).run()
     db.merge(SystemSetting(key=DEMO_STAMP_KEY, value=today.isoformat()))
     db.commit()
