@@ -140,7 +140,29 @@ export function StockPickingBenchmark() {
         {lines.length === 0 ? (
           <p className="text-sm text-slate-500">{t("benchmark.empty")}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile : une carte par action, toutes les colonnes lisibles */}
+          <ul aria-label={t("benchmark.linesList")} className="divide-y divide-slate-100 md:hidden">
+            {lines.map((line) => (
+              <li key={`${line.account_id}-${line.ticker}`} className="space-y-1 py-3 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="wrap-break-word font-semibold text-slate-900">{line.asset_name}</p>
+                    <p className="text-xs text-slate-500">{line.ticker} · {line.account_name}</p>
+                    {line.missing_price && <Badge variant="secondary" className="mt-1 border-amber-200 bg-amber-50 text-amber-700">{t("benchmark.missingPrice")}</Badge>}
+                  </div>
+                  <span className={`shrink-0 whitespace-nowrap font-semibold tabular-nums ${tone(line.gap_eur)}`}>{line.gap_eur != null ? signed(line.gap_eur) : "-"}</span>
+                </div>
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-slate-500">
+                  <dt>{t("benchmark.invested")}</dt><dd className="text-right tabular-nums">{formatCurrency(line.invested_eur ?? 0)}</dd>
+                  <dt>{t("benchmark.stocks")}</dt><dd className="text-right tabular-nums">{line.stock_total_eur != null ? formatCurrency(line.stock_total_eur) : "-"}</dd>
+                  <dt>{t("benchmark.referenceColumn")}</dt><dd className="text-right tabular-nums">{line.benchmark_total_eur != null ? formatCurrency(line.benchmark_total_eur) : "-"}</dd>
+                  <dt>{t("benchmark.xirrColumn")}</dt><dd className="text-right tabular-nums">{formatRate(line.stock_xirr_pct, 1, true)} / {formatRate(line.benchmark_xirr_pct, 1, true)}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-slate-500">
@@ -172,6 +194,7 @@ export function StockPickingBenchmark() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </CardContent>
     </Card>

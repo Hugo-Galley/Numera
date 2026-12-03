@@ -18,16 +18,33 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
           </span>
           <span className="text-[10px] text-slate-400">{t("detailTable.montantsNetsDImpots")}</span>
         </div>
-        <div className="max-h-[290px] overflow-y-auto">
+        {/* Mobile : six colonnes ne tiennent pas en 375 px, une carte par année */}
+        <ul aria-label={t("detailTable.tableauAnnuelDetaille")} className="max-h-[360px] divide-y divide-slate-100 overflow-y-auto md:hidden">
+          {data?.items?.map((item) => (
+            <li key={item.year} className="space-y-1 px-4 py-2.5 text-xs">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold text-slate-900">{item.year}</span>
+                <span className="whitespace-nowrap font-semibold tabular-nums text-indigo-600">{formatCurrency(item.total_value)}</span>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-500">
+                <dt>{t("detailTable.totalReel")}</dt><dd className="text-right tabular-nums">{formatCurrency(item.total_value_real ?? 0)}</dd>
+                <dt>{t("detailTable.versements")}</dt><dd className="text-right tabular-nums">{formatCurrency(item.total_contributions)}</dd>
+                <dt>{t("detailTable.interets")}</dt><dd className="text-right tabular-nums text-emerald-600">{formatCurrency(item.total_interest)}</dd>
+                {item.event_applied && <><dt>{t("detailTable.evenement")}</dt><dd className="wrap-break-word text-right text-amber-600">{item.event_applied}</dd></>}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden max-h-[290px] overflow-y-auto md:block">
           <Table>
             <TableHeader className="bg-slate-50/90 sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.05)] backdrop-blur-xs">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-16 py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.annee")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.totalNom")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.totalReel")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.versements")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.interets")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-550 uppercase">{t("detailTable.evenement")}</TableHead>
+                <TableHead className="w-16 py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.annee")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.totalNom")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.totalReel")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.versements")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.interets")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[10px] font-bold text-slate-500 uppercase">{t("detailTable.evenement")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -37,7 +54,7 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
                   <TableCell className="text-right font-semibold text-[11px] py-1.5 amount-blur text-indigo-600">
                     {formatCurrency(item.total_value)}
                   </TableCell>
-                  <TableCell className="text-right text-[11px] py-1.5 amount-blur text-slate-655">
+                  <TableCell className="text-right text-[11px] py-1.5 amount-blur text-slate-600">
                     {formatCurrency(item.total_value_real ?? 0)}
                   </TableCell>
                   <TableCell className="text-right text-[11px] py-1.5 amount-blur text-slate-500">
