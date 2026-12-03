@@ -180,7 +180,7 @@ def run_backup_now() -> dict[str, Any]:
         raise ExternalTimeoutError(tr("errors.backup_timeout")) from None
     if result.returncode != 0:
         errors = [line for line in result.stderr.splitlines() if "ERROR" in line]
-        detail = errors[-1].split("ERROR - ", 1)[-1] if errors else "Échec de la sauvegarde"
+        detail = errors[-1].split("ERROR - ", 1)[-1] if errors else tr("errors.backup_failed")
         logger.error("Sauvegarde manuelle en échec (code %s) : %s", result.returncode, detail)
         raise InternalError(detail)  # 500 et non 401/403 : le client API déconnecte sur ces codes
     return {"ok": True, "github": bool(os.getenv("GITHUB_BACKUP_REPO", "").strip())}
