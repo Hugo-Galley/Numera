@@ -95,36 +95,48 @@ async def resolve_isins_step(db: Session) -> None:
     await resolve_missing_isins(db, catalogs=_ISIN_CATALOGS)
 
 
+async def _background_cycle() -> None:
+    """Un passage de la tâche de fond, sur une session dédiée."""
+    db = SessionLocal()
+    try:
+        if settings.DEMO_MODE:
+            # Démo publique : régénération quotidienne, ni cours réels ni notifications
+            await _run_step(db, "démo", ensure_demo_data)
+        else:
+            await _run_step(db, "récurrences", generate_recurring_transactions)
+            await _run_step(db, "salaires", check_and_generate_pending_salaries)
+            # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
+            await _run_step(db, "aides", reconcile_provisional)
+            await _run_step(db, "aides (génération)", generate_benefit_transactions)
+            # Opérations sur titres arrivées à échéance : positions stockées (règle 12)
+            await _run_step(db, "positions", rebuild_due_holdings)
+            # Cours des titres détenus enregistrés en base (historique de valorisation)
+            await _run_step(db, "cours", refresh_held_prices)
+            # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
+            await _run_step(db, "ISIN", resolve_isins_step)
+            # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
+            await _run_step(db, "profils ETF", refresh_held_etf_profiles)
+            # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)
+            await _run_step(db, "notifications", run_notifications)
+    finally:
+        db.close()
+
+
+def run_background_cycle() -> None:
+    """Exécute un passage dans le thread appelant, avec sa propre boucle pour les étapes asynchrones.
+
+    Les étapes font du SQL synchrone : sur la boucle de l'API, elles figeraient toutes les requêtes (`/health`
+    compris, un seul worker). `recurring_transactions_task` appelle donc cette fonction par `asyncio.to_thread`."""
+    asyncio.run(_background_cycle())
+
+
 async def recurring_transactions_task() -> None:
-    """Background task to generate recurring transactions periodically."""
+    """Tâche de fond : un passage toutes les heures, chacun dans un thread du pool (jamais sur la boucle de l'API)."""
     # Wait a bit after startup to avoid interfering with migrations/seeding
     await asyncio.sleep(10)
     logger.info("Starting recurring transactions background task")
     while True:
-        db = SessionLocal()
-        try:
-            if settings.DEMO_MODE:
-                # Démo publique : régénération quotidienne, ni cours réels ni notifications
-                await _run_step(db, "démo", ensure_demo_data)
-            else:
-                await _run_step(db, "récurrences", generate_recurring_transactions)
-                await _run_step(db, "salaires", check_and_generate_pending_salaries)
-                # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
-                await _run_step(db, "aides", reconcile_provisional)
-                await _run_step(db, "aides (génération)", generate_benefit_transactions)
-                # Opérations sur titres arrivées à échéance : positions stockées (règle 12)
-                await _run_step(db, "positions", rebuild_due_holdings)
-                # Cours des titres détenus enregistrés en base (historique de valorisation)
-                await _run_step(db, "cours", refresh_held_prices)
-                # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
-                await _run_step(db, "ISIN", resolve_isins_step)
-                # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
-                await _run_step(db, "profils ETF", refresh_held_etf_profiles)
-                # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)
-                await _run_step(db, "notifications", run_notifications)
-        finally:
-            db.close()
-
+        await asyncio.to_thread(run_background_cycle)
         # Run every hour
         await asyncio.sleep(3600)
 
