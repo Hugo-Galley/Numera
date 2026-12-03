@@ -18,7 +18,7 @@ Une responsabilité par couche, une définition par règle métier. Les garde-fo
 | interroge la base | `repositories/<domaine>/` | `commit`, appeler un service |
 | calcule (montant, date, agrégat, classement) sans I/O | `domain/` | `Session`, `sqlalchemy.orm`, réseau |
 | parle au réseau (Yahoo, Frankfurter, ntfy) | `integrations/` | logique métier |
-| affiche | `frontend/src/` | tout KPI, total, ratio, statut calculé |
+| affiche | `frontend/src/` | tout KPI, total, ratio, statut calculé (garde-fou `frontend/src/test/noAmountSums.test.ts`) |
 
 Un calcul dans un service qu'on ne peut tester qu'avec une base → l'extraire dans `domain/` et le tester en mémoire (`numera-tdd`).
 
