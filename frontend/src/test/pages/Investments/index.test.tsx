@@ -59,3 +59,45 @@ describe("Page Investissements", () => {
     expect(screen.queryByRole("tab", { name: "Fonds" })).not.toBeInTheDocument()
   })
 })
+
+describe("Page Investissements : échec de chargement", () => {
+  it("allocation en échec : état d'erreur avec Réessayer (pas une page vide), qui relit sans cache", async () => {
+    let calls = 0
+    serve()
+    server.use(
+      http.get(apiUrl("/analytics/investments-allocation"), () => {
+        calls += 1
+        return calls === 1 ? HttpResponse.json({ detail: "boom" }, { status: 500 }) : HttpResponse.json(allocation)
+      }),
+    )
+    const { user } = render()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger ces données.")
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    expect(await screen.findByRole("tab", { name: "Vue d'ensemble", selected: true })).toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
+  it("scanner de diversité en échec : l'onglet Exposition le dit au lieu de « indisponible »", async () => {
+    let calls = 0
+    serve()
+    server.use(
+      http.get(apiUrl("/analytics/diversity-scanner"), () => {
+        calls += 1
+        return HttpResponse.json({ detail: "boom" }, { status: 500 })
+      }),
+    )
+    const { user } = render("/investments?tab=exposure")
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    await vi.waitFor(() => expect(calls).toBe(2))
+  })
+
+  it("pendant le chargement : squelette, pas de spinner", async () => {
+    serve()
+    render()
+    expect(screen.getByLabelText("Chargement de tes investissements...")).toBeInTheDocument()
+    expect(await screen.findByRole("tab", { name: "Vue d'ensemble" })).toBeInTheDocument()
+  })
+})

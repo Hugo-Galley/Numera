@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ImportDialog } from "@/components/import/ImportDialog"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { LoanDialog } from "@/components/loans/LoanDialog"
 import { useAccounts } from "./useAccounts"
 import { CreateAccountDialog } from "./CreateAccountDialog"
@@ -14,7 +15,7 @@ import { AccountTypeTabs } from "./AccountTypeTabs"
 export default function Accounts() {
   const { t } = useTranslation("accounts")
   const ctx = useAccounts()
-  const { archivedAccounts, editingLoan, handleRestoreAccount, importOpen, loadAccounts, loanDialogOpen, setEditingLoan, setImportOpen, setLoanDialogOpen, setShowArchived, setTypeFilter, showArchived, sortedAccounts, typeFilter } = ctx
+  const { loadFailed, retryLoadAccounts, archivedAccounts, editingLoan, handleRestoreAccount, importOpen, loadAccounts, loanDialogOpen, setEditingLoan, setImportOpen, setLoanDialogOpen, setShowArchived, setTypeFilter, showArchived, sortedAccounts, typeFilter } = ctx
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -35,8 +36,14 @@ export default function Accounts() {
       <EditAccountDialog ctx={ctx} />
 
       <div className="space-y-4">
-        <AccountTypeTabs accounts={sortedAccounts} value={typeFilter} onChange={setTypeFilter} />
-        <AccountsList ctx={ctx} />
+        {loadFailed ? (
+          <ErrorState message={t("toast.loadError")} onRetry={retryLoadAccounts} />
+        ) : (
+          <>
+            <AccountTypeTabs accounts={sortedAccounts} value={typeFilter} onChange={setTypeFilter} />
+            <AccountsList ctx={ctx} />
+          </>
+        )}
       </div>
 
       {archivedAccounts.length > 0 && (

@@ -250,8 +250,7 @@
     "effectiveBets_other": "{{bets}} apuestas independientes en {{count}} líneas"
   },
   "useInvestmentsData": {
-    "impossibleDActualiserLesCompositions": "No se pueden actualizar las composiciones",
-    "erreurLorsDuChargementDe": "Error al cargar la asignación"
+    "impossibleDActualiserLesCompositions": "No se pueden actualizar las composiciones"
   },
   "misc": {
     "groupShare": "{{pct}} del grupo",
