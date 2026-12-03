@@ -43,7 +43,7 @@ make setup                 # premier lancement (setup.sh), crée .env depuis .en
 make dev                   # Docker : docker compose -f infra/docker-compose.yml up --build
 make prod                  # infra/docker-compose.prod.yml
 make test                  # pytest backend (backend/.venv si présent, sinon python3.12/3.11 ; PYTHON=... pour forcer)
-make coverage              # tests + couverture avec seuil à cliquet : backend (backend/.coveragerc, 93 %) et frontend (frontend/vitest.config.ts, v8) ; ne jamais baisser un seuil
+make coverage              # tests + couverture avec seuil à cliquet : backend (backend/.coveragerc, 94 % lignes + branches) et frontend (frontend/vitest.config.ts, v8) ; ne jamais baisser un seuil
 make lint / lint-fix       # ruff sur backend/ (règles : backend/ruff.toml), lint-fix corrige ce qui est sûr
 make lint-front             # ESLint frontend (rules-of-hooks, exhaustive-deps, variables inutilisées) ; baseline frontend/eslint-baseline.json vide : zéro avertissement toléré
 make typecheck             # mypy strict sur tout backend/app (backend/mypy.ini), zéro erreur tolérée
