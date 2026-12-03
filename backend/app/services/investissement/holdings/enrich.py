@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.currency import eur_or_none
 from app.domain.dividends import HoldingDividends, summarize_by_holding
-from app.domain.holdings import holding_profile, holding_returns, is_etf_holding, isin_missing
+from app.domain.holdings import holding_profile, holding_returns, is_etf_holding, isin_missing, weights_pct
 from app.integrations.currency import get_exchange_rates
 from app.models.etf_profile import EtfProfile
 from app.models.portfolio_holding import PortfolioHolding
@@ -66,4 +66,8 @@ async def enrich_all(db: Session, holdings: list[PortfolioHolding]) -> list[Port
     rates = await get_exchange_rates("EUR")
     dividends = summarize_by_holding(await load_dividends_eur(db))
     profiles = etf_repo.all_profiles(db)
-    return [enrich_holding(h, quotes, rates, dividends.get((h.account_id, h.ticker.upper())), profiles) for h in holdings]
+    rows = [enrich_holding(h, quotes, rates, dividends.get((h.account_id, h.ticker.upper())), profiles) for h in holdings]
+    # Poids dans les positions listées (un compte ou tous) : le frontend ne refait pas la somme
+    for row, weight in zip(rows, weights_pct([r.current_value_eur for r in rows]), strict=True):
+        row.weight_pct = weight
+    return rows

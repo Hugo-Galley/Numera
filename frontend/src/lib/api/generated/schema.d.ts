@@ -6921,6 +6921,11 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /**
+             * Weight Pct
+             * @default 0
+             */
+            weight_pct?: number;
         };
         /** PortfolioHoldingUpdate */
         PortfolioHoldingUpdate: {

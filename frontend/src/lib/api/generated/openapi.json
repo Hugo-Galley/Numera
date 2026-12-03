@@ -11362,6 +11362,11 @@
       "format": "date-time",
       "title": "Updated At",
       "type": "string"
+     },
+     "weight_pct": {
+      "default": 0.0,
+      "title": "Weight Pct",
+      "type": "number"
      }
     },
     "required": [

@@ -57,6 +57,7 @@ class PortfolioHoldingRead(PortfolioHoldingBase):
     price_date: str | None = None
     price_stale: bool = False
     current_value_eur: float | None = None
+    weight_pct: float = 0.0  # part de current_value_eur dans les positions listées (même compte ou tous)
     total_invested_eur: float | None = None
     gain_eur: float | None = None
     gain_pct: float | None = None

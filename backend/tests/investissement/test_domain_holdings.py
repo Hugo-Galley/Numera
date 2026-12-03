@@ -60,3 +60,17 @@ def test_baseline_line_value_prefers_the_eur_price_then_the_converted_cost():
     assert baseline_line_value_eur(3, None, 100.0, 1.25) == (240.0, "cost")
     # Ni cours ni PRU : aucune valeur inventée
     assert baseline_line_value_eur(3, 0.0, None, 1.0) == (0.0, "none")
+
+
+def test_weights_pct_share_of_each_value_in_the_total():
+    from app.domain.holdings import weights_pct
+
+    # 300 + 100 + 600 = 1 000 € ; une position sans valeur pèse 0
+    assert weights_pct([300.0, 100.0, None, 600.0]) == [30.0, 10.0, 0.0, 60.0]
+
+
+def test_weights_pct_without_value_is_zero_everywhere():
+    from app.domain.holdings import weights_pct
+
+    assert weights_pct([None, 0.0]) == [0.0, 0.0]
+    assert weights_pct([]) == []

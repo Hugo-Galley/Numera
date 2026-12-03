@@ -183,7 +183,7 @@ def list_holdings(account_id: int | None = None) -> str:
     Chaque position inclut :
     - ticker, ISIN, nom de l'actif
     - quantité et prix moyen d'achat (buy_price_avg, dans la devise de la position : colonne devise)
-    - prix actuel et valeur actuelle en EUR
+    - prix actuel et valeur actuelle en EUR, poids dans les positions listées (calculé par le backend)
     - gain en EUR et pourcentage de performance
     - si c'est un ETF (is_etf)
 
@@ -213,6 +213,7 @@ def list_holdings(account_id: int | None = None) -> str:
                 "devise": h.get("currency") or "EUR",
                 "px_actuel_EUR": h.get("current_price_eur") or "—",
                 "valeur_EUR": h.get("current_value_eur") or "—",
+                "poids_%": h.get("weight_pct", "—"),
                 "investi_EUR": h.get("total_invested_eur") or "—",
                 "gain_EUR": h.get("gain_eur") or "—",
                 "gain_%": h.get("gain_pct") or "—",

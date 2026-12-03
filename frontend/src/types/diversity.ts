@@ -40,6 +40,8 @@ export interface PortfolioHolding {
   current_price?: number
   current_price_eur?: number
   current_value_eur?: number
+  /** Part de la position dans les positions listées (backend, `GET /holdings`) */
+  weight_pct?: number
   total_invested_eur?: number
   gain_eur?: number
   gain_pct?: number

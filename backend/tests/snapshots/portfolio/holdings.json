@@ -28,7 +28,8 @@
   "total_invested_eur": 7315.66,
   "total_return_eur": 526.9,
   "total_return_pct": 7.2,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 39.72
  },
  {
   "account_id": 3,
@@ -59,7 +60,8 @@
   "total_invested_eur": 1448.75,
   "total_return_eur": 238.25,
   "total_return_pct": 16.45,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 7.94
  },
  {
   "account_id": 3,
@@ -90,7 +92,8 @@
   "total_invested_eur": 3033.06,
   "total_return_eur": 516.72,
   "total_return_pct": 17.04,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 17.98
  },
  {
   "account_id": 5,
@@ -121,7 +124,8 @@
   "total_invested_eur": 5262.0,
   "total_return_eur": 1003.0,
   "total_return_pct": 19.06,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 31.67
  },
  {
   "account_id": 5,
@@ -152,6 +156,7 @@
   "total_invested_eur": 412.84,
   "total_return_eur": 117.72,
   "total_return_pct": 28.51,
-  "updated_at": "2026-06-15T10:00:00"
+  "updated_at": "2026-06-15T10:00:00",
+  "weight_pct": 2.69
  }
 ]
