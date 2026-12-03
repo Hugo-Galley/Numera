@@ -1,7 +1,6 @@
 {
   "app/integrations/currency.py": 3,
   "app/integrations/notifications.py": 1,
-  "app/services/analytics/diversity.py": 1,
   "app/services/audit/__init__.py": 1,
   "app/services/audit/rules/broker_reconciliation.py": 1,
   "app/services/investissement/market/quotes.py": 2,

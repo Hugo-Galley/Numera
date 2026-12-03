@@ -4962,6 +4962,25 @@
     "title": "DiversityCoverage",
     "type": "object"
    },
+   "DiversityEnrichment": {
+    "description": "Résultat de `POST /analytics/diversity-scanner/refresh`.",
+    "properties": {
+     "profiles_attached": {
+      "title": "Profiles Attached",
+      "type": "integer"
+     },
+     "securities_enriched": {
+      "title": "Securities Enriched",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "profiles_attached",
+     "securities_enriched"
+    ],
+    "title": "DiversityEnrichment",
+    "type": "object"
+   },
    "DiversityExposure": {
     "properties": {
      "market_pct": {
@@ -20310,6 +20329,61 @@
      }
     ],
     "summary": "Set Market Reference",
+    "tags": [
+     "diversity-scanner"
+    ]
+   }
+  },
+  "/analytics/diversity-scanner/refresh": {
+   "post": {
+    "description": "Enrichit ce que le scanner lit (profils ETF, pays et secteurs des actions, référence de marché) ; le GET,\nlui, n'écrit rien. Aussi fait par la tâche de fond.",
+    "operationId": "refresh_diversity_analytics_diversity_scanner_refresh_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiversityEnrichment"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Refresh Diversity",
     "tags": [
      "diversity-scanner"
     ]

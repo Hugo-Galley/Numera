@@ -226,5 +226,12 @@ class DiversityScanner(BaseModel):
     coverage: DiversityCoverage
 
 
+class DiversityEnrichment(BaseModel):
+    """Résultat de `POST /analytics/diversity-scanner/refresh`."""
+
+    profiles_attached: int
+    securities_enriched: int
+
+
 class MarketReferenceSetting(BaseModel):
     ticker: str | None = Field(default=None, max_length=32)  # None / vide : ETF de référence du MSCI ACWI

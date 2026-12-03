@@ -65,6 +65,7 @@ Un seul `is_zero_point` par compte investissement (`POST /balance-snapshots/set-
 
 ## Diversification et sur-exposition (`/analytics/diversity-scanner`)
 
+- **Le GET ne fait que lire** (un jeton MCP est en lecture seule) : profils ETF créés ou rattachés, pays et secteurs Yahoo des actions et référence de marché sont écrits par `services/analytics/diversity_enrichment.py::enrich_diversity` (tâche de fond, `POST /analytics/diversity-scanner/refresh`). Sans enrichissement, une position est quand même rapprochée en mémoire de son profil exact. Seuls les cours relus sont gardés, comme pour toute valorisation.
 - **Même exposition** : des positions du même ISIN/ticker (BTC sur deux comptes), du même profil ETF, du même indice (`index_name`, ou ETF synthétique → sa référence `exposure_profile_id`), ou deux fonds à tracking error ≤ 2 %/an (sinon lignes de composition à cosinus ≥ 0,95) ne font **qu'une** exposition : seul le support change. Jamais de fusion entre un fonds et une action en direct. Code : `domain/exposure/identity.py`.
 - **Doublon** (`has_overlap`) = une société atteinte par **au moins deux chemins distincts** après fusion (Apple en direct ET via le World). Deux ETF du même indice ne forment pas un doublon.
 - **Corrélation** : rendements hebdomadaires en EUR sur 104 semaines (≥ 52 exigées) ; sinon similarité de composition ; sinon inconnue (comptée 0) ; la source de chaque paire est renvoyée.
