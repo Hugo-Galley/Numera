@@ -1,5 +1,6 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
-import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { Info, LineChart as LucideLineChart } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -52,7 +53,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
 
       {/* GRAPHIQUE RECHARTS PRINCIPAL */}
       <div className="h-[260px] md:h-[360px] w-full bg-white rounded-xl border border-slate-50 p-2 shadow-inner">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer label={t("simulatorChart.courbeDeProjectionPatrimoniale")} width="100%" height="100%">
           {isVolatile && showMonteCarlo ? (
             <LineChart data={data?.items || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f8fafc" />
@@ -162,7 +163,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
               )}
             </AreaChart>
           )}
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
 
       {/* PETIT DECHARGE LEGAL / NOTES TECHNIQUE */}

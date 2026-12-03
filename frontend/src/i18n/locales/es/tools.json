@@ -140,7 +140,8 @@
     "depensesAn": "Gastos / año (€)",
     "epargneMois": "Ahorro / mes (€)",
     "rendement": "Rentabilidad (%)",
-    "inflation": "Inflación (%)"
+    "inflation": "Inflación (%)",
+    "chartLabel": "Proyección del patrimonio hasta la independencia financiera"
   },
   "monthSummaryPanel": {
     "resumeDuMois": "Resumen del mes",

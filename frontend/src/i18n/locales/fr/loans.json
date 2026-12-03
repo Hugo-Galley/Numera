@@ -86,6 +86,8 @@
     "scheduleCount_one": "{{count}} échéance. Touche une année pour le détail.",
     "scheduleCount_other": "{{count}} échéances. Touche une année pour le détail.",
     "principalOf": "sur {{amount}} empruntés",
-    "interestOf": "{{amount}} d'intérêts"
+    "interestOf": "{{amount}} d'intérêts",
+    "repaid": "Remboursé : {{pct}}",
+    "remainingChart": "Capital restant dû au fil du temps"
   }
 }

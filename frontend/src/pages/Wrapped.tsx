@@ -1,3 +1,4 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
 import { toast } from "sonner"
@@ -5,7 +6,7 @@ import { ErrorState } from "@/components/layout/ErrorState"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Gift, Play, Receipt, Store, TrendingUp, Repeat, CalendarRange } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 
 import { Button } from "@/components/ui/button"
@@ -184,7 +185,7 @@ export default function Wrapped() {
             <div className="lg:col-span-2">
               <Section icon={<CalendarRange className="h-5 w-5 text-slate-400" />} title={t("wrapped.moisParMois")}>
                 <div className="h-60 sm:h-72">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ChartContainer label={t("wrapped.moisParMois")} width="100%" height="100%">
                     <BarChart data={report.months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                       <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748b" }} interval={0} />
@@ -198,7 +199,7 @@ export default function Wrapped() {
                       <Bar dataKey="income" name={t("wrapped.revenus")} fill="#10b981" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="real_expenses" name={t("wrapped.depenses")} fill="#f43f5e" radius={[4, 4, 0, 0]} />
                     </BarChart>
-                  </ResponsiveContainer>
+                  </ChartContainer>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   {report.most_expensive_month && (

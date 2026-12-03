@@ -36,7 +36,8 @@
     "outroTitle": "{{year}} at a glance",
     "outroNext": "See you next year for {{next}}.",
     "expensesLabel": "Expenses",
-    "perMonth": "/month"
+    "perMonth": "/month",
+    "monthsChart": "Spending month by month"
   },
   "wrapped": {
     "impossibleDeChargerLeBilan": "Unable to load the annual recap",

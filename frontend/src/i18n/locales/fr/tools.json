@@ -140,7 +140,8 @@
     "depensesAn": "Dépenses / an (€)",
     "epargneMois": "Épargne / mois (€)",
     "rendement": "Rendement (%)",
-    "inflation": "Inflation (%)"
+    "inflation": "Inflation (%)",
+    "chartLabel": "Projection du patrimoine jusqu’à l’indépendance financière"
   },
   "monthSummaryPanel": {
     "resumeDuMois": "Résumé du mois",
