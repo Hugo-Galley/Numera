@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.i18n import tr
+from app.domain.currency import to_eur
 from app.domain.insights import category_anomalies, eur, health_score, income_base, is_habitual, large_expense_threshold
 from app.domain.transactions import net_amount
 from app.integrations.currency import get_exchange_rates
@@ -12,7 +13,7 @@ from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.schemas.insight import Insight, IntelligentInsights
 from app.services.analytics.budget import compute_budget, compute_resilience
 from app.services.analytics.metrics import compute_expenses_by_category
-from app.services.analytics.metrics.categories import UNCATEGORIZED
+from app.services.analytics.metrics.categories import uncategorized
 from app.services.analytics.subscriptions import get_subscription_total_for_period
 from app.services.budget.budget_period import period_bounds
 
@@ -82,7 +83,7 @@ async def _large_expenses(db: Session, month: int, year: int, account_id: int | 
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
     candidates = []
     for tx, curr in repo.month_expenses(db, start, end, account_id, tr_accounts):
-        val_eur = net_amount(tx) / rates.get(curr, 1.0)
+        val_eur = to_eur(net_amount(tx), curr, rates)
         if tx.category and tx.category.name in ("Investissement", "Epargne"):
             continue
         if tx.recurring_transaction_id is not None or tx.is_recurring or val_eur <= threshold:
@@ -117,7 +118,7 @@ async def _category_anomalies(db: Session, month: int, year: int, account_id: in
     insights = []
     for cat_id, current_total, avg in category_anomalies(current_totals, histories):
         # « Sans catégorie » a un id None : pas de ligne en base
-        cat_obj = repo.get_category(db, cat_id) if cat_id is not None else UNCATEGORIZED
+        cat_obj = repo.get_category(db, cat_id) if cat_id is not None else uncategorized()
         if cat_obj is None:
             continue
         insights.append(Insight(

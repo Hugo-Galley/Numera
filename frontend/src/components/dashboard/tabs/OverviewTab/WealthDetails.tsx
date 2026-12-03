@@ -18,7 +18,7 @@ function wealthRowCount({ groupBy, groupedItems, institutionData, mixedItems, fl
 /** Détail du patrimoine selon le regroupement choisi. */
 export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
   const { t } = useTranslation("dashboard")
-  const { CATEGORY_COLORS, CATEGORY_LABELS, flatItems, groupBy, groupedItems, institutionData, mixedItems, patrimoineAllocation } = ctx
+  const { CATEGORY_COLORS, CATEGORY_LABELS, flatItems, groupBy, groupedItems, institutionData, mixedItems } = ctx
   const rowCount = wealthRowCount(ctx)
   return (
     <>
@@ -36,8 +36,6 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
             if (group.items.length === 0) return null;
             const catLabel = CATEGORY_LABELS[type] || type;
             const catColor = CATEGORY_COLORS[type] || "#64748b";
-            const totalPatrimoine = patrimoineAllocation?.total_patrimoine || 1;
-            const catPercentage = ((group.total_eur / totalPatrimoine) * 100).toFixed(1);
 
             return (
               <div key={type} className="space-y-2">
@@ -50,8 +48,8 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                     <span className="text-xs font-extrabold text-slate-700 amount-blur">
                       {formatCurrency(group.total_eur, "EUR")}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold ml-2">
-                      {formatRate(Number(catPercentage), 1)}
+                    <span className="text-[11px] text-slate-400 font-semibold ml-2">
+                      {formatRate(group.percentage, 1)}
                     </span>
                   </div>
                 </div>
@@ -74,7 +72,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                             {item.account_name}
                           </span>
                           {item.currency !== "EUR" && (
-                            <span className="text-[10px] text-slate-400 font-medium block">
+                            <span className="text-[11px] text-slate-400 font-medium block">
                               Original: {formatCurrency(item.balance, item.currency)}
                             </span>
                           )}
@@ -84,8 +82,8 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                         <span className="font-bold text-sm text-slate-900 block amount-blur">
                           {formatCurrency(item.balance_eur, "EUR")}
                         </span>
-                        <span className="text-[10px] font-medium text-slate-400">
-                          {formatRate((item.balance_eur / totalPatrimoine) * 100, 1)}
+                        <span className="text-[11px] font-medium text-slate-400">
+                          {formatRate(item.percentage, 1)}
                         </span>
                       </div>
                     </div>
@@ -96,7 +94,6 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
           })
         ) : groupBy === "institution" ? (
           institutionData.map((group) => {
-            const totalPatrimoine = patrimoineAllocation?.total_patrimoine || 1;
             return (
               <div key={group.name} className="space-y-2">
                 {/* Group Header */}
@@ -108,7 +105,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                     <span className="text-xs font-extrabold text-slate-700 amount-blur">
                       {formatCurrency(group.value, "EUR")}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold ml-2">
+                    <span className="text-[11px] text-slate-400 font-semibold ml-2">
                       {formatRate(group.percentage, 1)}
                     </span>
                   </div>
@@ -132,7 +129,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                             {item.account_name}
                           </span>
                           {item.currency !== "EUR" && (
-                            <span className="text-[10px] text-slate-400 font-medium block">
+                            <span className="text-[11px] text-slate-400 font-medium block">
                               Original: {formatCurrency(item.balance, item.currency)}
                             </span>
                           )}
@@ -142,8 +139,8 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                         <span className="font-bold text-sm text-slate-900 block amount-blur">
                           {formatCurrency(item.balance_eur, "EUR")}
                         </span>
-                        <span className="text-[10px] font-medium text-slate-400">
-                          {formatRate((item.balance_eur / totalPatrimoine) * 100, 1)}
+                        <span className="text-[11px] font-medium text-slate-400">
+                          {formatRate(item.percentage, 1)}
                         </span>
                       </div>
                     </div>
@@ -168,11 +165,11 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                     {item.name}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
+                    <span className="text-[11px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
                       {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("overview.accountType.epargne") : t("overview.accountType.investissement")}
                     </span>
                     {item.original_item && item.original_item.currency !== "EUR" && (
-                      <span className="text-[10px] text-slate-400 font-medium">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         Original: {formatCurrency(item.original_item.balance, item.original_item.currency)}
                       </span>
                     )}
@@ -205,11 +202,11 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                     {item.name}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
+                    <span className="text-[11px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
                       {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("overview.accountType.epargne") : t("overview.accountType.investissement")}
                     </span>
                     {item.original_item && item.original_item.currency !== "EUR" && (
-                      <span className="text-[10px] text-slate-400 font-medium">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         Original: {formatCurrency(item.original_item.balance, item.original_item.currency)}
                       </span>
                     )}

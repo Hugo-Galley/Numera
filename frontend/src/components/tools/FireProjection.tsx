@@ -1,8 +1,9 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import i18n from "i18next"
 import { Trans, useTranslation } from "react-i18next"
 import { useEffect, useState } from "react"
 import { Flame, Info } from "lucide-react"
-import { Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, CartesianGrid, ComposedChart, Legend, Line, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 
 import { Button } from "@/components/ui/button"
@@ -152,7 +153,7 @@ export function FireProjection() {
         )}
 
         <div className="h-[240px] md:h-[300px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("fireProjection.chartLabel")} width="100%" height="100%">
             <ComposedChart data={data.points} margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 0 } : { top: 10, right: 20, left: 10, bottom: 0 }}>
               <defs>
                 <linearGradient id="fireWealth" x1="0" y1="0" x2="0" y2="1">
@@ -168,7 +169,7 @@ export function FireProjection() {
               <Area type="monotone" dataKey="wealth" name={t("fireProjection.patrimoineEurosDAujourdHui")} stroke="#f59e0b" fill="url(#fireWealth)" strokeWidth={3} />
               <Line type="monotone" dataKey="target" name={t("fireProjection.objectif")} stroke="#0f172a" strokeDasharray="5 4" dot={false} strokeWidth={2} />
             </ComposedChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </div>
 
         <div>

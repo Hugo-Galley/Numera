@@ -1,12 +1,17 @@
 """Coût de revient EUR d'une ligne d'inventaire en devise : saisi (prioritaire) ou converti au taux du Point Zéro (avertissement)."""
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
 import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
+from app.models.holding_baseline_item import HoldingBaselineItem
+from app.models.portfolio_holding import PortfolioHolding
+from tests.clock import FROZEN_NOW
 
-YEAR = date.today().year - 1
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
+YEAR = FROZEN_NOW.date().year - 1
 
 
 @pytest.fixture(autouse=True)
@@ -77,26 +82,30 @@ def test_eur_baseline_and_purchases_after_point_zero_do_not_warn(client):
     assert not any("devise" in w for w in _report(client)["warnings"])
 
 
-def test_resaving_the_inventory_without_the_field_keeps_the_entered_cost(client):
+def test_resaving_the_inventory_without_the_field_keeps_the_entered_cost(client, fresh_db):
     account_id = _cto(client, cost_basis_eur=800.0)
     item = {"ticker": "AAPL", "asset_name": "Apple", "quantity": 10, "buy_price_avg": 100.0, "currency": "USD"}
     resp = client.post("/holdings/baseline", json={"account_id": account_id, "date": _at(1, 5), "holdings": [item]})
     assert resp.status_code == 200
+    with fresh_db() as s:
+        assert s.query(HoldingBaselineItem).filter_by(account_id=account_id).one().cost_basis_eur == 800.0
     _sell(client, account_id)
 
     assert _report(client)["accounts"][0]["realized_eur"] == pytest.approx(300.0 - 320.0)
 
 
-def test_cost_basis_can_be_cleared_explicitly(client):
+def test_cost_basis_can_be_cleared_explicitly(client, fresh_db):
     account_id = _cto(client, cost_basis_eur=800.0)
     item = {"ticker": "AAPL", "asset_name": "Apple", "quantity": 10, "buy_price_avg": 100.0, "currency": "USD", "cost_basis_eur": None}
     client.post("/holdings/baseline", json={"account_id": account_id, "date": _at(1, 5), "holdings": [item]})
+    with fresh_db() as s:
+        assert s.query(HoldingBaselineItem).filter_by(account_id=account_id).one().cost_basis_eur is None
     _sell(client, account_id)
 
     assert _report(client)["accounts"][0]["realized_eur"] == pytest.approx(300.0 - 200.0)
 
 
-def test_holding_update_sets_the_eur_cost_basis(client):
+def test_holding_update_sets_the_eur_cost_basis(client, fresh_db):
     account_id = _cto(client)
     holding = client.get("/holdings").json()[0]
 
@@ -104,5 +113,7 @@ def test_holding_update_sets_the_eur_cost_basis(client):
 
     assert resp.status_code == 200, resp.text
     assert resp.json()["cost_basis_eur"] == pytest.approx(900.0)
+    with fresh_db() as s:
+        assert s.get(PortfolioHolding, holding["id"]).cost_basis_eur == pytest.approx(900.0)
     _sell(client, account_id)
     assert _report(client)["accounts"][0]["realized_eur"] == pytest.approx(300.0 - 360.0)

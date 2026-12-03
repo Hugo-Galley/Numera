@@ -132,3 +132,30 @@ def test_assurance_vie_counts_bank_transfers_alongside_versements(client, db_ses
     history = client.get(f"/analytics/investments/{acc.id}/performance-history").json()["items"]
     assert [p["net_invested"] for p in history] == [6137.66, 6237.66]
     assert history[-1]["gain_eur"] == totals["gain_eur"]
+
+
+def test_assurance_vie_detail_splits_value_between_euro_fund_and_uc(client, db_session):
+    """Détail du compte : part fonds euros et part UC de la valeur courante, calculées par le backend."""
+    from datetime import datetime
+
+    from app.models.balance_snapshot import BalanceSnapshot
+
+    acc = Account(name="AV Split", type="assurance_vie", currency="EUR", active=True, fonds_euros_pct=70.0, fonds_investis_pct=30.0)
+    db_session.add(acc)
+    db_session.commit()
+    db_session.add(BalanceSnapshot(account_id=acc.id, date=datetime(2026, 6, 1), current_value=12345.0))
+    db_session.commit()
+
+    totals = client.get(f"/analytics/investments/{acc.id}").json()["totals"]
+    # 12 345 € : 70 % = 8 641,50 € en fonds euros, 30 % = 3 703,50 € en UC
+    assert totals["euro_fund_value"] == 8641.5
+    assert totals["uc_value"] == 3703.5
+
+
+def test_investment_account_detail_has_no_life_insurance_split(client, db_session):
+    acc = Account(name="PEA", type="investissement", currency="EUR", active=True)
+    db_session.add(acc)
+    db_session.commit()
+    totals = client.get(f"/analytics/investments/{acc.id}").json()["totals"]
+    assert totals["euro_fund_value"] is None
+    assert totals["uc_value"] is None

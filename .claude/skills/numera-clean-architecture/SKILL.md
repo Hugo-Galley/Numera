@@ -33,6 +33,7 @@ grep -rn "def .*<mot-clé>" backend/app/domain backend/app/services backend/app/
 | Notion | Source unique |
 |---|---|
 | Revenu | `repositories/analytics/common.py::income_criterion` |
+| Conversion en EUR (taux courants) | `domain/currency.py` (`to_eur`, `eur_or_none`, `sum_eur`, `convert`) ; datée : `services/comptes/exchange_rates.py::convert_amount` ; jamais `x / rates.get(devise, 1.0)` (garde-fou `test_currency_guard.py`) |
 | Valeur de compte / patrimoine / solde affiché | `services/comptes/wealth.py::account_values` (page Comptes, taxe, diversité, trésorerie, investissements : jamais de repli recopié) |
 | Dernier relevé / dernière transaction d'un compte, comptes actifs | `repositories/comptes/balances.py` (`latest_snapshot`, `latest_transaction`, versions par lot `latest_*_by_account` ; `before` exclusif) |
 | Récurrences actives | `repositories/analytics/common.py::active_recurrings` |
@@ -55,7 +56,7 @@ Besoin d'une variante ? Paramétrer la fonction existante, ne pas la copier. Une
 
 ## Cliquets (baselines)
 
-`scripts/quality/baselines/code_size_baseline.json` (les règles d'import n'ont plus de baseline : zéro violation) ne font que **diminuer**. Une violation nouvelle se corrige dans le code (découper, déplacer), jamais en régénérant la baseline. Régénérer n'est permis que pour retirer une entrée disparue ou renommer une clé lors d'un déplacement à l'identique.
+`scripts/quality/baselines/code_size_baseline.json` (les règles d'import n'ont plus de baseline : zéro violation) ne font que **diminuer**. Une violation nouvelle se corrige dans le code (découper, déplacer), jamais en régénérant la baseline. Régénérer n'est permis que pour retirer une entrée disparue ou renommer une clé lors d'un déplacement à l'identique. Le check CI « Cliquets » (`scripts/quality/check_ratchets.py`, `make ratchets`) refuse aussi de relâcher les réglages des outils (règle Ruff, option mypy, `LIMITS` de `check_code_size.py`, règle ESLint, `chunkSizeWarningLimit`) et de supprimer un de ces fichiers.
 
 ## Rationalisations
 

@@ -106,7 +106,8 @@
     "salaireAides": "Salary & Benefits",
     "balanceLegend": "Each day's amount is the estimated end-of-day balance.",
     "balanceLegendAll": "With “All accounts”, it's the sum of all your active accounts (savings and investments included): pick your current account to follow your cash.",
-    "endOfDayBalance": "End-of-day balance: {{amount}}"
+    "endOfDayBalance": "End-of-day balance: {{amount}}",
+    "compteAffiche": "Account shown"
   },
   "useCalendarData": {
     "impossibleDeChargerLesComptes": "Couldn't load accounts",
@@ -311,7 +312,9 @@
     "lateBy": "{{count}} d overdue",
     "today": "today",
     "inDays": "in {{count}} d",
-    "onDay": " · on day {{day}}"
+    "onDay": " · on day {{day}}",
+    "unitsApprox": "~ {{value}} units",
+    "estimateAtPrice": "Estimate at current price ({{price}}):"
   },
   "essentials": {
     "essential": "Essential",
@@ -330,5 +333,9 @@
     "modeAll": "All expenses",
     "formula": "{{income}} recurring income − {{charges}} expenses, per month",
     "couldCut": "What you could cut: {{amount}} / month"
+  },
+  "calendarGrid": {
+    "eventsCount_one": "{{count}} event",
+    "eventsCount_other": "{{count}} events"
   }
 }

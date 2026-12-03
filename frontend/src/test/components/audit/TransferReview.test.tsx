@@ -162,7 +162,7 @@ describe("TransferReview", () => {
     expect(await screen.findByText("Transactions déliées")).toBeInTheDocument()
   })
 
-  it("chargement en échec : message d'erreur", async () => {
+  it("chargement en échec : état d'erreur avec Réessayer", async () => {
     server.use(
       http.get(apiUrl("/transactions/potential-transfers"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
       http.get(apiUrl("/transactions"), () => HttpResponse.json([])),
@@ -170,6 +170,8 @@ describe("TransferReview", () => {
     )
     view()
 
-    expect(await screen.findByText("Erreur lors du chargement des virements")).toBeInTheDocument()
+    // État d'erreur persistant (pas un toast fugace suivi d'une liste vide) avec « Réessayer »
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur lors du chargement des virements")
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument()
   })
 })

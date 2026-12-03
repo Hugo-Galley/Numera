@@ -1,5 +1,5 @@
 """Valeur calculée (positions × cours + espèces), plus-values, XIRR/TWR, historique et rapprochement."""
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
 
@@ -8,6 +8,9 @@ import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.models.balance_snapshot import BalanceSnapshot
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -26,11 +29,11 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _day(days_ago: int) -> date:
-    return (datetime.now() - timedelta(days=days_ago)).date()
+    return (FROZEN_NOW - timedelta(days=days_ago)).date()
 
 
 def _prices(db_session, ticker, *points, currency="EUR"):
@@ -150,7 +153,7 @@ def test_realized_gain_uses_cost_basis_and_groups_by_year(client, db_session):
     p = _portfolio(client, account_id)
 
     assert p["realized_eur"] == pytest.approx(120.0)  # 520 − 4 × 100
-    year = (datetime.now() - timedelta(days=60)).year
+    year = (FROZEN_NOW - timedelta(days=60)).year
     assert p["realized_by_year"] == [{"year": year, "realized_eur": pytest.approx(120.0), "proceeds_eur": pytest.approx(520.0), "sales": 1}]
     assert p["cash"] == pytest.approx(520.0)
     assert p["value"] == pytest.approx(6 * 120 + 520)
@@ -183,8 +186,8 @@ def test_history_is_rebuilt_from_stored_prices(client, db_session):
 
 def test_reconciliation_flags_gap_above_two_percent(client, db_session):
     account_id = _setup(client, db_session)
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=50), current_value=1300.0))
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=100), current_value=1100.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=50), current_value=1300.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=100), current_value=1100.0))
     db_session.commit()
     rec = _portfolio(client, account_id)["reconciliation"]
 
@@ -201,7 +204,7 @@ def test_reconciliation_flags_gap_above_two_percent(client, db_session):
 
 def test_investments_endpoints_switch_to_computed_value(client, db_session):
     account_id = _setup(client, db_session)
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=10), current_value=900.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=10), current_value=900.0))
     db_session.commit()
 
     overview = client.get("/analytics/investments").json()
@@ -236,7 +239,7 @@ def test_overview_aggregates_value_realized_and_dividends(client, db_session):
 
 def test_assurance_vie_stays_valued_by_snapshot(client, db_session):
     account_id = _setup(client, db_session, account_type="assurance_vie")
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=5), current_value=5000.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=5), current_value=5000.0))
     db_session.commit()
 
     assert _portfolio(client, account_id)["value_source"] == "snapshot"
@@ -261,7 +264,7 @@ def test_unpriced_line_is_valued_at_cost_with_a_warning(client, db_session):
 
 def test_account_without_positions_is_not_overridden(client, db_session):
     account_id = client.post("/accounts", json={"name": "CTO vide", "type": "investissement", "currency": "EUR", "color": None}).json()["id"]
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now(), current_value=700.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW, current_value=700.0))
     db_session.commit()
     item = next(i for i in client.get("/analytics/investments").json()["items"] if i["account_id"] == account_id)
     assert item["value_source"] == "snapshot"
@@ -297,7 +300,7 @@ def test_usd_line_splits_unrealized_gain_into_price_and_currency_effect(client, 
 
 def test_allocation_endpoint_uses_computed_value(client, db_session):
     account_id = _setup(client, db_session)
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=10), current_value=900.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=10), current_value=900.0))
     db_session.commit()
     data = client.get("/analytics/investments-allocation").json()
     item = next(i for i in data["items"] if i["account_id"] == account_id)
@@ -319,11 +322,11 @@ def test_net_worth_is_the_same_on_every_page(client, db_session):
     """Tableau de bord, Épargne et Investissements donnaient trois patrimoines différents :
     relevé périmé au lieu de positions × cours, et assurance-vie oubliée par le budget."""
     cto_id = _setup(client, db_session)  # 10 parts à 120 € = 1 200 €
-    db_session.add(BalanceSnapshot(account_id=cto_id, date=datetime.now() - timedelta(days=10), current_value=900.0))
+    db_session.add(BalanceSnapshot(account_id=cto_id, date=FROZEN_NOW - timedelta(days=10), current_value=900.0))
     av_id = client.post("/accounts", json={
         "name": "AV", "type": "assurance_vie", "currency": "EUR", "fonds_euros_pct": 100.0, "fonds_investis_pct": 0.0,
     }).json()["id"]
-    db_session.add(BalanceSnapshot(account_id=av_id, date=datetime.now() - timedelta(days=5), current_value=3000.0))
+    db_session.add(BalanceSnapshot(account_id=av_id, date=FROZEN_NOW - timedelta(days=5), current_value=3000.0))
     db_session.commit()
 
     allocation = client.get("/analytics/patrimoine-allocation").json()
@@ -343,7 +346,7 @@ def test_gain_is_measured_since_inception_not_since_the_positions_baseline(clien
     account_id = client.post("/accounts", json={"name": "CTO", "type": "investissement", "currency": "EUR", "color": None}).json()["id"]
     _tx(client, account_id, "versement", 400.0, days_ago=120, ticker="CW8.PA", quantity=4, unit_price=100.0)
     _tx(client, account_id, "versement", 330.0, days_ago=60, ticker="CW8.PA", quantity=3, unit_price=110.0)
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=60), current_value=720.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=60), current_value=720.0))
     db_session.commit()
     resp = client.post("/holdings/baseline", json={
         "account_id": account_id, "date": _iso(5),
@@ -366,7 +369,7 @@ def test_gain_is_measured_since_inception_not_since_the_positions_baseline(clien
 
 def test_snapshot_valuation_mode_keeps_the_account_on_statements(client, db_session):
     account_id = _setup(client, db_session)
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=3), current_value=950.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=3), current_value=950.0))
     db_session.commit()
     assert _portfolio(client, account_id)["value_source"] == "positions"
 

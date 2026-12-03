@@ -6,9 +6,10 @@ from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
+from app.models.transaction import Transaction
 
 
-def test_import_solde_initial_and_duplicates(client):
+def test_import_solde_initial_and_duplicates(client, fresh_db):
     account_resp = client.post(
         "/accounts",
         json={"name": "Compte courant", "type": "courant", "currency": "EUR", "color": None},
@@ -40,6 +41,10 @@ def test_import_solde_initial_and_duplicates(client):
     body2 = second.json()
     assert body2["imported"] == 0
     assert body2["skipped"] == 3
+    with fresh_db() as s:
+        rows = s.query(Transaction).filter_by(account_id=account_id).order_by(Transaction.date).all()
+        assert [(t.type, t.amount, t.running_balance) for t in rows] == [
+            ("Solde Initial", 1000.0, 1000.0), ("Entree", 2000.0, 3000.0), ("Sortie", 20.0, 2980.0)]
 
     jan_budget = client.get("/analytics/budget", params={"month": 1, "year": 2026})
     assert jan_budget.status_code == 200
@@ -125,7 +130,7 @@ def test_investment_and_top_merchants_analytics(client, db_session):
     assert len(ts["monthly_flows"]) > 0
     assert ts["monthly_flows"][0]["expense"] == 65.0
 
-def test_patch_investment_transaction_and_snapshot(client):
+def test_patch_investment_transaction_and_snapshot(client, fresh_db):
     account = client.post(
         "/accounts",
         json={"name": "Assurance Vie", "type": "investissement", "currency": "EUR", "color": None},
@@ -139,6 +144,9 @@ def test_patch_investment_transaction_and_snapshot(client):
     assert patched_tx.status_code == 200
     assert patched_tx.json()["amount"] == 1200.0
     assert patched_tx.json()["type"] == "retrait"
+    with fresh_db() as s:
+        stored = s.get(InvestmentTransaction, tx["id"])
+        assert (stored.amount, stored.type) == (1200.0, "retrait")
 
     client.post(
         "/balance-snapshots",
@@ -155,9 +163,12 @@ def test_patch_investment_transaction_and_snapshot(client):
     zero_points = [s for s in snapshots if s["is_zero_point"]]
     assert len(zero_points) == 1
     assert zero_points[0]["id"] == snap_b["id"]
+    with fresh_db() as s:
+        stored = s.query(BalanceSnapshot).filter_by(account_id=account["id"], is_zero_point=True).all()
+        assert [z.id for z in stored] == [snap_b["id"]]  # règle 5 : un seul Point Zéro par compte
 
 
-def test_investment_detailed_tracking_and_set_zero_point(client):
+def test_investment_detailed_tracking_and_set_zero_point(client, fresh_db):
     account = client.post(
         "/accounts",
         json={"name": "PEA Long Terme", "type": "investissement", "currency": "EUR", "color": None},
@@ -198,6 +209,9 @@ def test_investment_detailed_tracking_and_set_zero_point(client):
     zero_points = [s for s in snapshots if s["is_zero_point"]]
     assert len(zero_points) == 1
     assert zero_points[0]["current_value"] == 1400.0
+    with fresh_db() as s:
+        stored = s.query(BalanceSnapshot).filter_by(account_id=account["id"], is_zero_point=True).all()
+        assert [(z.current_value, z.note) for z in stored] == [(1400.0, "Reset base")]
 
     perf_history = client.get(f"/analytics/investments/{account['id']}/performance-history")
     assert perf_history.status_code == 200
@@ -243,7 +257,7 @@ def test_investments_analytics_filtering(client):
     assert item_feb["total_verse"] == 500.0
 
 
-def test_investment_transaction_rejected_before_zero_point(client):
+def test_investment_transaction_rejected_before_zero_point(client, fresh_db):
     account = client.post(
         "/accounts",
         json={"name": "CTO", "type": "investissement", "currency": "EUR", "color": None},
@@ -260,6 +274,8 @@ def test_investment_transaction_rejected_before_zero_point(client):
     )
     assert rejected.status_code == 422
     assert "précéder le Point Zéro actif" in rejected.json()["detail"]
+    with fresh_db() as s:
+        assert s.query(InvestmentTransaction).filter_by(account_id=account["id"]).count() == 0
 
 
 def test_export_csv_numbers_compatibility(client):

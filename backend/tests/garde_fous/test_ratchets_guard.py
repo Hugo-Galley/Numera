@@ -47,3 +47,102 @@ def test_current_tree_has_parsable_thresholds():
 
 def test_head_respects_ratchets_against_itself():
     assert cr.check("HEAD") == []
+
+
+def test_deleted_file_fails(tmp_path):
+    """Supprimer `.coveragerc` ou une baseline ne doit pas contourner le cliquet."""
+    present = {"backend/.coveragerc": "fail_under = 93\n", "frontend/eslint-baseline.json": "{}"}
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "frontend/eslint-baseline.json").write_text("{}")
+    problems = cr.check("BASE", root=tmp_path, show=lambda _base, path: present.get(path))
+    assert problems == ["backend/.coveragerc: fichier supprimé (le cliquet qu'il porte disparaîtrait)"]
+
+
+def test_file_absent_from_base_is_skipped(tmp_path):
+    assert cr.check("BASE", root=tmp_path, show=lambda _base, _path: None) == []
+
+
+def test_branch_coverage_cannot_be_turned_off():
+    old = "[run]\nbranch = True\n[report]\nfail_under = 90\n"
+    assert cr.threshold_regressions("backend/.coveragerc", old, old.replace("branch = True\n", ""))
+    assert cr.threshold_regressions("backend/.coveragerc", "fail_under = 90\n", old) == []
+
+
+RUFF = '[lint]\nselect = ["E", "S", "PL"]\nignore = ["E501"]\n[lint.per-file-ignores]\n"tests/*" = ["S101"]\n'
+
+
+def test_ruff_select_removed_fails():
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('"S", ', ""))
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('"PL"', '"PLR"'))  # PLE, PLW ne sont plus couverts
+
+
+def test_ruff_new_ignore_fails_unless_already_off():
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('["E501"]', '["E501", "S608"]'))
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('["E501"]', '["E501", "B008"]')) == []  # B non sélectionné
+
+
+def test_ruff_per_file_ignore_fails_unless_narrowing_a_global_ignore():
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('["S101"]', '["S101", "S608"]'))
+    narrowed = RUFF.replace('["E501"]', "[]").replace('["S101"]', '["S101", "E501"]')
+    assert cr.ruff_regressions("r", RUFF, narrowed) == []
+
+
+def test_ruff_tightening_passes():
+    assert cr.ruff_regressions("r", RUFF, RUFF.replace('"PL"]', '"PL", "DTZ"]').replace('["E501"]', "[]")) == []
+
+
+MYPY = "[mypy]\nfiles = app\nstrict_equality = True\ndisallow_untyped_defs = True\n"
+
+
+def test_mypy_strict_option_removed_or_disabled_fails():
+    assert cr.mypy_regressions("m", MYPY, MYPY.replace("strict_equality = True\n", ""))
+    assert cr.mypy_regressions("m", MYPY, MYPY.replace("strict_equality = True", "strict_equality = False"))
+    assert cr.mypy_regressions("m", MYPY, MYPY + "[mypy-app.services.*]\ndisallow_untyped_defs = False\n")
+
+
+def test_mypy_loosening_options_fail():
+    assert cr.mypy_regressions("m", MYPY, MYPY + "ignore_missing_imports = True\n")
+    assert cr.mypy_regressions("m", MYPY, MYPY + "[mypy-app.core.*]\nignore_errors = True\n")
+    assert cr.mypy_regressions("m", MYPY, MYPY.replace("files = app", "files = app/core"))
+
+
+def test_mypy_tightening_and_third_party_sections_pass():
+    loose = MYPY + "ignore_missing_imports = True\n"
+    scoped = MYPY + "extra_checks = True\n[mypy-yfinance.*]\nignore_missing_imports = True\n"
+    assert cr.mypy_regressions("m", loose, scoped) == []
+    assert cr.mypy_regressions("m", MYPY, MYPY.replace("app", "app, tests") + "[mypy-tests.*]\ndisallow_untyped_defs = False\n") == []
+
+
+def test_code_size_limit_raised_fails():
+    old = 'LIMITS = {"py_file": 400, "py_function": 80}\n'
+    assert cr.code_size_regressions("c", old, old.replace("400", "450"))
+    assert cr.code_size_regressions("c", old, 'LIMITS = {"py_file": 400}\n')
+    assert cr.code_size_regressions("c", old, old.replace("80", "60")) == []
+
+
+ESLINT = 'export default [{ ignores: ["dist"] }, { extends: [js.configs.recommended], rules: {\n  "a/b": "error",\n  "c": ["warn", {}],\n}}]\n'
+
+
+def test_eslint_rule_weakened_fails():
+    assert cr.eslint_regressions("e", ESLINT, ESLINT.replace('"a/b": "error"', '"a/b": "warn"'))
+    assert cr.eslint_regressions("e", ESLINT, ESLINT.replace('  "c": ["warn", {}],\n', ""))
+    assert cr.eslint_regressions("e", ESLINT, ESLINT.replace('["warn"', '["error"')) == []
+
+
+def test_eslint_ignores_and_extends_fail():
+    assert cr.eslint_regressions("e", ESLINT, ESLINT.replace('["dist"]', '["dist", "src/pages/**"]'))
+    assert cr.eslint_regressions("e", ESLINT, ESLINT.replace("js.configs.recommended", ""))
+
+
+def test_chunk_size_limit_raised_fails():
+    assert cr.vite_regressions("v", "chunkSizeWarningLimit: 600,", "chunkSizeWarningLimit: 700,")
+    assert cr.vite_regressions("v", "chunkSizeWarningLimit: 600,", "build: {}")
+    assert cr.vite_regressions("v", "chunkSizeWarningLimit: 600,", "chunkSizeWarningLimit: 500,") == []
+
+
+def test_current_tree_configs_are_parsed():
+    """Les expressions régulières doivent trouver quelque chose dans les vrais fichiers, sinon le cliquet serait muet."""
+    assert len(cr.eslint_rules((REPO_ROOT / cr.ESLINT_CONFIG).read_text())) >= 4
+    assert cr.code_size_limits((REPO_ROOT / cr.CODE_SIZE_SCRIPT).read_text())
+    assert cr.CHUNK_LIMIT.search((REPO_ROOT / cr.VITE_CONFIG).read_text())
+    assert cr._mypy_sections((REPO_ROOT / cr.MYPY_CONFIG).read_text())["mypy"]["files"]

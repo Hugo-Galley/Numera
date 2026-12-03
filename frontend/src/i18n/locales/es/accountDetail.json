@@ -153,7 +153,9 @@
       "deleteDetail": " «{{merchant}}» de {{amount}} ({{date}})",
       "deleted": "Transacción eliminada",
       "deleteError": "Error al eliminar"
-    }
+    },
+    "dateFrom": "Fecha de inicio",
+    "dateTo": "Fecha de fin"
   },
   "load": {
     "searchError": "Error en la búsqueda",

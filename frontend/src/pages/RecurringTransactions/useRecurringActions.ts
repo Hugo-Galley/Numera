@@ -12,11 +12,13 @@ import type { useRecurringForm } from "./useRecurringForm"
 import { getAccounts } from "@/lib/api/accounts"
 import { getAnalyticsAssetAllocationSuggestions, getAnalyticsSubscriptions, postAnalyticsSubscriptionsIgnore } from "@/lib/api/analytics"
 import { getCategories } from "@/lib/api/classement"
+import { resetApiCache } from "@/lib/apiCache"
 import { deleteRecurringTransactionsById, getRecurringTransactions, patchRecurringTransactionsById, postRecurringTransactions, postRecurringTransactionsTrigger } from "@/lib/api/recurring"
+import { logger } from "@/lib/logger"
 
 /** Chargement et actions : création, modification, suppression, déclenchement, validation des détections. */
 export function useRecurringActions(p: ReturnType<typeof useRecurringState> & ReturnType<typeof useRecurringForm>) {
-  const { confirm, setRecurringTxs, accounts, setAccounts, categories, setCategories, setSubsData, setSuggestions, setLoading, setIsFormOpen, editingTx, setEditingTx, setIsIrregularSubmenuOpen, setIsManualQuantityOpen, formData, setFormData, showSecurities } = p
+  const { confirm, setRecurringTxs, accounts, setAccounts, categories, setCategories, setSubsData, setSuggestions, setLoading, setLoadFailed, setIsFormOpen, editingTx, setEditingTx, setIsIrregularSubmenuOpen, setIsManualQuantityOpen, formData, setFormData, showSecurities } = p
 
   const loadData = async () => {
     setLoading(true)
@@ -33,12 +35,18 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       setCategories(categoriesData || [])
       setSubsData(sData)
       if (suggestionsData) setSuggestions(suggestionsData)
-    } catch (error) {
-      console.error("Error loading data:", error)
-      toast.error(i18n.t("useRecurringActions.erreurLorsDuChargementDes", { ns: "recurring" }))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
+  }
+
+  /** « Réessayer » : relit sans resservir la réponse en cache. */
+  const retryLoad = () => {
+    resetApiCache()
+    void loadData()
   }
 
   const loadOnMount = useEffectEvent(() => { loadData() })
@@ -158,7 +166,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       setIsFormOpen(false)
       loadData()
     } catch (error) {
-      console.error("Error saving recurring tx:", error)
+      logger.error("Error saving recurring tx:", error)
       toast.error(errorMessage(error, i18n.t("useRecurringActions.erreurLorsDeLEnregistrement", { ns: "recurring" })))
     }
   })
@@ -170,7 +178,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("useRecurringActions.transactionRecurrenteSupprimee", { ns: "recurring" }))
       loadData()
     } catch (error) {
-      console.error("Error deleting recurring tx:", error)
+      logger.error("Error deleting recurring tx:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLaSuppression", { ns: "recurring" }))
     }
   }
@@ -181,7 +189,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("misc.generated", { ns: "recurring", count: count }))
       loadData()
     } catch (error) {
-      console.error("Error triggering generation:", error)
+      logger.error("Error triggering generation:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLaGeneration", { ns: "recurring" }))
     }
   })
@@ -244,7 +252,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("useRecurringActions.suggestionIgnoree", { ns: "recurring" }))
       loadData()
     } catch (error) {
-      console.error("Error ignoring detection:", error)
+      logger.error("Error ignoring detection:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLOperation", { ns: "recurring" }))
     }
   }
@@ -259,5 +267,5 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       return "-"
     }
   }
-  return { loadData, handleOpenCreate, handleOpenEdit, handleSubmit, handleSubmitBusy, handleDelete, handleTrigger, handleTriggerBusy, toggleActive, handleOpenValidate, handleIgnoreDetection, safeFormat }
+  return { loadData, retryLoad, handleOpenCreate, handleOpenEdit, handleSubmit, handleSubmitBusy, handleDelete, handleTrigger, handleTriggerBusy, toggleActive, handleOpenValidate, handleIgnoreDetection, safeFormat }
 }

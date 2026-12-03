@@ -50,6 +50,15 @@ export interface ClaimCandidate {
   debtor_match: boolean
 }
 
+/** Créances d'une dépense et total déclaré (backend : `GET /reimbursements/expenses/:id/claims`). */
+export interface ExpenseClaims {
+  expense_id: number
+  amount: number
+  declared: number
+  undeclared: number
+  claims: Claim[]
+}
+
 export interface EntryClaims {
   entree_id: number
   amount: number

@@ -148,7 +148,7 @@ def parse_events(events: str | None) -> dict[int, list[dict[str, Any]]]:
         try:
             y = int(ev.get("year", 0))
             amt = float(ev.get("amount", 0.0))
-            lbl = str(ev.get("label", "Événement"))
+            lbl = str(ev.get("label") or tr("projections.event_default"))
             by_year.setdefault(y, []).append({"amount": amt, "label": lbl})
         except (ValueError, TypeError):
             continue

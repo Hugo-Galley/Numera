@@ -32,7 +32,7 @@ export function CalendarSummary({ ctx }: { ctx: CalendarCtx }) {
                       <span className={cn("font-bold whitespace-nowrap tabular-nums", isEvNegative ? "text-slate-900" : "text-emerald-600")}>
                         {isEvNegative ? "-" : "+"}{isPrivacyMode ? "***" : formatCurrency(ev.amount, ev.currency)}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[11px] text-slate-400">
                         {new Date(ev.date).toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' })}
                       </span>
                     </div>

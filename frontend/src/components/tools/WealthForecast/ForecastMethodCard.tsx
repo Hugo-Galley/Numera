@@ -42,7 +42,7 @@ export function ForecastMethodCard({ ctx }: { ctx: WealthForecastView }) {
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-slate-700">{t("forecastMethodCard.montantUtilise")}</span>
-                <Input
+                <Input aria-label={t("forecastMethodCard.montantUtilise")}
                   type="number" inputMode="decimal"
                   className="h-10 w-28 md:h-9"
                   placeholder={String(Math.round(data.computed_monthly_savings))}
@@ -116,6 +116,7 @@ export function ForecastMethodCard({ ctx }: { ctx: WealthForecastView }) {
                       </div>
                       <div className="flex items-center gap-2">
                         <Input
+                          aria-label={t("forecastMethodCard.rateFor", { name: TYPE_LABELS[r.type] ?? r.type })}
                           type="number" inputMode="decimal"
                           className="h-10 w-20 md:h-9"
                           placeholder={r.rate_pct.toFixed(1)}

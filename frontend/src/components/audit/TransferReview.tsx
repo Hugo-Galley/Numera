@@ -1,3 +1,5 @@
+import { ErrorState } from "@/components/layout/ErrorState"
+import { resetApiCache } from "@/lib/apiCache"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { dateLocale } from "@/i18n/locale"
@@ -52,6 +54,7 @@ export function TransferReview() {
   const [linked, setLinked] = useState<LinkedTransfer[]>([])
   const [accounts, setAccounts] = useState<AccountLite[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const [search, setSearch] = useState(DEFAULT_SEARCH)
   const appliedSearch = useRef(DEFAULT_SEARCH)
@@ -68,13 +71,13 @@ export function TransferReview() {
       setPotentials(p)
       setLinked(l)
       setAccounts(accs)
-    } catch (error) {
-      console.error("Failed to load transfers", error)
-      toast.error(t("transferReview.erreurLorsDuChargementDes"))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [])
 
   useEffect(() => {
     loadData()
@@ -125,6 +128,7 @@ export function TransferReview() {
     }
   }
 
+  if (loadFailed) return <ErrorState message={t("transferReview.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void loadData() }} />
   if (loading) return <div className="p-8 text-center text-slate-500">{t("transferReview.chargement")}</div>
 
   return (
@@ -177,11 +181,11 @@ export function TransferReview() {
                   <div className="flex flex-row items-center gap-2 md:flex-col md:gap-1">
                     <ArrowRight className="h-5 w-5 rotate-90 text-indigo-400 md:rotate-0" />
                     {pair.ambiguous ? (
-                      <Badge variant="outline" className="border-red-100 bg-red-50 px-1 py-0 text-[10px] text-red-700">{t("transferReview.plusieursChoix")}</Badge>
+                      <Badge variant="outline" className="border-red-100 bg-red-50 px-1 py-0 text-[11px] text-red-700">{t("transferReview.plusieursChoix")}</Badge>
                     ) : pair.confidence === "high" ? (
-                      <Badge variant="outline" className="border-green-100 bg-green-50 px-1 py-0 text-[10px] text-green-700">{t("transferReview.confianceHaute")}</Badge>
+                      <Badge variant="outline" className="border-green-100 bg-green-50 px-1 py-0 text-[11px] text-green-700">{t("transferReview.confianceHaute")}</Badge>
                     ) : (
-                      <Badge variant="outline" className="border-amber-100 bg-amber-50 px-1 py-0 text-[10px] text-amber-700">{t("transferReview.moyenne")}</Badge>
+                      <Badge variant="outline" className="border-amber-100 bg-amber-50 px-1 py-0 text-[11px] text-amber-700">{t("transferReview.moyenne")}</Badge>
                     )}
                   </div>
 
@@ -250,7 +254,7 @@ export function TransferReview() {
                         <span className="mx-1 text-xs text-slate-300">•</span>
                         <span className="text-xs text-slate-400">{format(new Date(tx.date), "dd/MM/yyyy")}</span>
                         {tx.link_origin && (
-                          <Badge variant="outline" className="px-1 py-0 text-[10px] text-slate-500">{ORIGIN_LABEL[tx.link_origin] ?? tx.link_origin}</Badge>
+                          <Badge variant="outline" className="px-1 py-0 text-[11px] text-slate-500">{ORIGIN_LABEL[tx.link_origin] ?? tx.link_origin}</Badge>
                         )}
                       </div>
                     </div>

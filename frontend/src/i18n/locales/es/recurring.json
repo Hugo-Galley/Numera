@@ -106,7 +106,8 @@
     "salaireAides": "Salario y ayudas",
     "balanceLegend": "El importe de cada día es el saldo estimado al final del día.",
     "balanceLegendAll": "Con «Todas las cuentas», es la suma de todas tus cuentas activas (ahorro e inversiones incluidos): elige tu cuenta corriente para seguir tu tesorería.",
-    "endOfDayBalance": "Saldo al final del día: {{amount}}"
+    "endOfDayBalance": "Saldo al final del día: {{amount}}",
+    "compteAffiche": "Cuenta mostrada"
   },
   "useCalendarData": {
     "impossibleDeChargerLesComptes": "No se pueden cargar las cuentas",
@@ -311,7 +312,9 @@
     "lateBy": "con {{count}} d de retraso",
     "today": "hoy",
     "inDays": "en {{count}} d",
-    "onDay": " · el {{day}}"
+    "onDay": " · el {{day}}",
+    "unitsApprox": "~ {{value}} participaciones",
+    "estimateAtPrice": "Estimación al precio actual ({{price}}):"
   },
   "essentials": {
     "essential": "Esencial",
@@ -330,5 +333,9 @@
     "modeAll": "Todos los gastos",
     "formula": "{{income}} de ingresos recurrentes − {{charges}} de gastos, al mes",
     "couldCut": "Lo que podrías recortar: {{amount}} / mes"
+  },
+  "calendarGrid": {
+    "eventsCount_one": "{{count}} evento",
+    "eventsCount_other": "{{count}} eventos"
   }
 }

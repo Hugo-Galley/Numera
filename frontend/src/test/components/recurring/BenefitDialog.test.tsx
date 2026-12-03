@@ -1,0 +1,84 @@
+/** Dialogue d'une aide perçue, seul : préréglages, champs pré-remplis en modification, annulation sans requête. */
+import { screen, waitFor, within } from "@testing-library/react"
+import { http, HttpResponse } from "msw"
+import { apiUrl } from "@/test/support/handlers"
+import { recordRequests } from "@/test/support/recordRequests"
+import { renderWithProviders } from "@/test/support/render"
+import { server } from "@/test/support/server"
+import { BenefitDialog } from "@/components/recurring/BenefitDialog"
+import type { Benefit } from "@/components/recurring/BenefitsSection"
+
+const accounts = [{ id: 1, name: "Courant" }, { id: 2, name: "Livret A" }]
+
+const existing = {
+  id: 7, name: "Prime d'activité", organization: "CAF", amount: 180.5, payment_day: 6, match_pattern: "CAF PRIME",
+  account_id: 1, start_date: "2025-01-01", declaration_interval_months: 3, next_declaration_date: "2026-12-01",
+  note: "Trimestre 4", logo: null, auto_generate: true,
+} as Benefit
+
+function setup(editing: Benefit | null = null) {
+  const onOpenChange = vi.fn()
+  const onSaved = vi.fn()
+  const view = renderWithProviders(
+    <BenefitDialog open editing={editing} accounts={accounts} onOpenChange={onOpenChange} onSaved={onSaved} />,
+    { auth: true },
+  )
+  return { ...view, onOpenChange, onSaved, dialog: () => within(screen.getByRole("dialog")) }
+}
+
+describe("BenefitDialog", () => {
+  it("le préréglage APL remplit nom, organisme et libellé, sans déclaration", async () => {
+    const { user, dialog } = setup()
+
+    await user.click(dialog().getByRole("button", { name: "APL" }))
+
+    expect(dialog().getByLabelText("Nom")).toHaveValue("APL")
+    expect(dialog().getByLabelText("Organisme")).toHaveValue("CAF")
+    expect(dialog().getByLabelText("Texte du libellé bancaire")).toHaveValue("CAF")
+    expect(dialog().queryByLabelText("Prochaine déclaration")).not.toBeInTheDocument()
+  })
+
+  it("« Autre aide » vide ce qu'un préréglage avait rempli", async () => {
+    const { user, dialog } = setup()
+
+    await user.click(dialog().getByRole("button", { name: "Prime d'activité" }))
+    expect(dialog().getByLabelText("Prochaine déclaration")).toBeInTheDocument() // trimestrielle
+    await user.click(dialog().getByRole("button", { name: "Autre aide" }))
+
+    expect(dialog().getByLabelText("Nom")).toHaveValue("")
+    expect(dialog().getByLabelText("Organisme")).toHaveValue("")
+    expect(dialog().queryByLabelText("Prochaine déclaration")).not.toBeInTheDocument()
+  })
+
+  it("en modification : titre, champs pré-remplis, pas de préréglages, PATCH du formulaire", async () => {
+    let patched: unknown
+    server.use(http.patch(apiUrl("/benefits/7"), async ({ request }) => { patched = await request.json(); return HttpResponse.json({ id: 7 }) }))
+    const { user, dialog, onSaved, onOpenChange } = setup(existing)
+
+    expect(screen.getByRole("dialog", { name: "Modifier l'aide" })).toBeInTheDocument()
+    expect(dialog().queryByRole("button", { name: "APL" })).not.toBeInTheDocument()
+    expect(dialog().getByLabelText("Montant mensuel (€)")).toHaveValue("180.5")
+    expect(dialog().getByLabelText("Prochaine déclaration")).toHaveValue("2026-12-01")
+    expect(dialog().getByLabelText("Note")).toHaveValue("Trimestre 4")
+
+    await user.clear(dialog().getByLabelText("Note"))
+    await user.click(dialog().getByRole("button", { name: "Enregistrer" }))
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(patched).toMatchObject({ name: "Prime d'activité", amount: 180.5, payment_day: 6, account_id: 1,
+      declaration_interval_months: 3, next_declaration_date: "2026-12-01", note: null, auto_generate: true })
+    expect(await screen.findByText("Aide mise à jour")).toBeInTheDocument()
+  })
+
+  it("Annuler ferme sans rien envoyer", async () => {
+    const requests = recordRequests()
+    const { user, dialog, onOpenChange, onSaved } = setup()
+
+    await user.click(dialog().getByRole("button", { name: "Annuler" }))
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(onSaved).not.toHaveBeenCalled()
+    expect(requests.filter((r) => r.method !== "GET")).toEqual([])
+  })
+})

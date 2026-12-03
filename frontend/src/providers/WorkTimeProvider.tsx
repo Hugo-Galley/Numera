@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
 import { resetApiCache } from "@/lib/apiCache"
 import { getSalaryWorkTime } from "@/lib/api/recurring"
+import { logger } from "@/lib/logger"
 
 export interface WorkTime {
   configured: boolean
@@ -27,7 +28,7 @@ export function WorkTimeProvider({ children }: { children: React.ReactNode }) {
     try {
       setWorkTime(await getSalaryWorkTime<WorkTime>())
     } catch (error) {
-      console.error("Erreur lors du chargement du taux horaire", error)
+      logger.error("Erreur lors du chargement du taux horaire", error)
       toast.error(i18n.t("errors.workRateFailed", { ns: "common" }))
     }
   }, [])

@@ -223,9 +223,9 @@ export function ProvisionsSection() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>{t("provisionsSection.periodicite")}</Label>
+                <Label htmlFor="provisions-section-1">{t("provisionsSection.periodicite")}</Label>
                 <Select value={form.interval_months} onValueChange={(v) => setForm({ ...form, interval_months: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="provisions-section-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {intervals().map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
                   </SelectContent>
@@ -238,9 +238,9 @@ export function ProvisionsSection() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>{t("provisionsSection.categorieDeLaDepense")}</Label>
+                <Label htmlFor="provisions-section-2">{t("provisionsSection.categorieDeLaDepense")}</Label>
                 <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="provisions-section-2"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">{t("provisionsSection.aucune")}</SelectItem>
                     {categories.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
@@ -248,9 +248,9 @@ export function ProvisionsSection() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>{t("provisionsSection.compteDeMiseDeCote")}</Label>
+                <Label htmlFor="provisions-section-3">{t("provisionsSection.compteDeMiseDeCote")}</Label>
                 <Select value={form.account_id} onValueChange={(v) => setForm({ ...form, account_id: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="provisions-section-3"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">{t("provisionsSection.aucunNonSuivi")}</SelectItem>
                     {accounts.map((a) => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}

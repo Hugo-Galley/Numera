@@ -15,7 +15,7 @@ import type { HoldingsTableCtx } from "./useHoldingsTable"
 /** Tableau des positions (bureau). */
 export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
   const { t } = useTranslation("investments")
-  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost, totalValue } = ctx
+  const { costDraft, decomposingId, editingCostId, filteredHoldings, handleDecompose, handleDelete, handleTogglePaysDividends, hideHoldingValues, onAddDividend, onRefresh, saveCost, setCostDraft, setEditingCostId, startEditCost } = ctx
   return (
     <>
       {/* Bureau : tableau */}
@@ -43,7 +43,6 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
         </TableHeader>
         <TableBody>
           {filteredHoldings.map((h) => {
-            const weightPct = totalValue > 0 ? ((h.current_value_eur || 0) / totalValue) * 100 : 0
 
             return (
               <TableRow key={h.id} className="hover:bg-slate-50 transition-colors">
@@ -93,6 +92,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     {editingCostId === h.id ? (
                       <div className="flex items-center justify-end gap-1">
                         <Input
+                          aria-label={i18n.t("misc.avgCost", { ns: "investments" })}
                           autoFocus
                           type="text"
                           inputMode="decimal"
@@ -120,7 +120,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         title={t("holdingsDesktopTable.modifierLePru")}
                       >
                         {h.buy_price_avg ? (
-                          <span className="text-slate-700">{h.buy_price_avg.toFixed(2)} {h.currency}</span>
+                          <span className="text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                         ) : (
                           <span className="text-amber-600 italic text-xs">{t("holdingsDesktopTable.aRenseigner")}</span>
                         )}
@@ -136,13 +136,13 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                           {formatCurrency(h.current_price_eur || h.current_price)}
                         </span>
                         {h.currency && h.currency !== "EUR" && (
-                          <span className="text-[10px] text-slate-400 font-normal">
-                            ({h.current_price.toFixed(2)} {h.quote_currency || h.currency})
+                          <span className="text-[11px] text-slate-400 font-normal">
+                            ({formatCurrency(h.current_price, h.quote_currency || h.currency)})
                           </span>
                         )}
                         {h.price_date && (
                           <span
-                            className={cn("text-[10px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}
+                            className={cn("text-[11px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}
                             title={h.price_stale ? t("holdingsDesktopTable.coursNonRafraichiDernierCours") : t("holdingsDesktopTable.coursDuMarche")}
                           >
                             {h.price_stale ? "⚠ " : ""}{new Date(h.price_date).toLocaleDateString(appLocale())}
@@ -185,7 +185,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     {(h.dividends_received_eur ?? 0) > 0 ? (
                       <div className="flex flex-col items-end">
                         <span className="amount-blur font-semibold text-slate-900">{formatCurrency(h.dividends_received_eur!)}</span>
-                        <span className="text-[10px] text-slate-400 font-normal amount-blur">
+                        <span className="text-[11px] text-slate-400 font-normal amount-blur">
                           {formatCurrency(h.dividends_12m_eur ?? 0)} sur 12 mois
                         </span>
                       </div>
@@ -210,7 +210,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                   </TableCell>
 
                   <TableCell className="text-right font-mono text-xs text-slate-500 font-medium">
-                    {formatRate(weightPct, 1)}
+                    {formatRate(h.weight_pct ?? 0, 1)}
                   </TableCell>
                   </>
                 )}

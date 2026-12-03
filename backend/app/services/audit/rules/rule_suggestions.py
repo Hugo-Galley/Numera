@@ -27,11 +27,12 @@ def _stats_by_merchant(rows: list[Any]) -> dict[str, dict[str, Any]]:
 
 def detect(ctx: AuditContext) -> list[ActionItem]:
     by_merchant = _stats_by_merchant(repo.merchant_category_counts(ctx.db, ctx.now - timedelta(days=180)))
+    rules = repo.rule_keys(ctx.db)
     actions = []
     for merchant, stats in sorted(by_merchant.items(), key=lambda kv: -kv[1]["uncategorized"]):
         if stats["total"] < 5 or stats["uncategorized"] == 0:
             continue
-        if repo.rule_exists(ctx.db, merchant):
+        if merchant.lower() in rules:
             continue
         suggested_cat_id = max(stats["categories"], key=stats["categories"].get) if stats["categories"] else None
         actions.append(ActionItem(

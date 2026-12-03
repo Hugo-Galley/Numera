@@ -1,11 +1,16 @@
 """Récurrences actives mais plus prélevées, échéance annuelle et virements internes dans la projection."""
 from datetime import datetime, timedelta
 
+import pytest
+
 from app.domain.finance import is_lapsed, month_label_from_date
 from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _setup(db):
@@ -21,7 +26,7 @@ def _recurring(db, account, name, amount, subs, frequency="monthly", **extra):
     rd = RecurringTransaction(
         account_id=account.id, name=name, type="Sortie", amount=amount, currency="EUR", category_id=subs.id,
         frequency=frequency, day_of_month=extra.pop("day_of_month", 5),
-        start_date=extra.pop("start_date", datetime.now() - timedelta(days=400)),
+        start_date=extra.pop("start_date", FROZEN_NOW - timedelta(days=400)),
         is_active=True, auto_generate=False, **extra,
     )
     db.add(rd)
@@ -50,8 +55,8 @@ def test_lapsed_subscription_is_flagged_and_left_out_of_totals(client, db_sessio
     courant, _, subs = _setup(db_session)
     navigo = _recurring(db_session, courant, "Navigo", 42.7, subs)
     spotify = _recurring(db_session, courant, "Spotify", 7.07, subs)
-    _paid(db_session, courant, navigo, datetime.now() - timedelta(days=140))
-    _paid(db_session, courant, spotify, datetime.now() - timedelta(days=20))
+    _paid(db_session, courant, navigo, FROZEN_NOW - timedelta(days=140))
+    _paid(db_session, courant, spotify, FROZEN_NOW - timedelta(days=20))
 
     data = client.get("/analytics/subscriptions").json()
     by_name = {s["name"]: s for s in data["subscriptions"]}
@@ -64,7 +69,7 @@ def test_lapsed_subscription_is_flagged_and_left_out_of_totals(client, db_sessio
 
 def test_yearly_subscription_has_a_next_occurrence(client, db_session):
     courant, _, subs = _setup(db_session)
-    start = datetime.now() - timedelta(days=60)
+    start = FROZEN_NOW - timedelta(days=60)
     _recurring(db_session, courant, "Yazio", 21.9, subs, frequency="yearly", start_date=start, day_of_month=start.day)
 
     data = client.get("/analytics/subscriptions").json()
@@ -74,7 +79,7 @@ def test_yearly_subscription_has_a_next_occurrence(client, db_session):
 
 def test_projection_ignores_internal_transfers_and_lapsed(client, db_session):
     courant, livret, subs = _setup(db_session)
-    now = datetime.now()
+    now = FROZEN_NOW
     for acc, balance in ((courant, 1000.0), (livret, 5000.0)):
         db_session.add(Transaction(
             account_id=acc.id, date=now - timedelta(days=1), month_label=month_label_from_date(now),

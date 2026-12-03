@@ -14,13 +14,13 @@ from app.services.investissement.holdings import inventory
 
 
 def test_holding_returns_include_dividends():
-    figures = holding_returns(1.0, 120.0, 100.0, None, None, 5.0)
+    figures = holding_returns(1.0, 120.0, 100.0, None, 5.0)
     assert (figures["gain_eur"], figures["gain_pct"]) == (20.0, 20.0)
     assert (figures["total_return_eur"], figures["total_return_pct"]) == (25.0, 25.0)
 
 
 def test_holding_returns_falls_back_to_pru_at_current_rate():
-    figures = holding_returns(10.0, 0.0, None, 100.0, 2.0, 0.0)
+    figures = holding_returns(10.0, 0.0, None, 50.0, 0.0)
     assert figures["invested_eur"] == 500.0
     assert figures["gain_eur"] is None  # sans cours, pas de plus-value
 

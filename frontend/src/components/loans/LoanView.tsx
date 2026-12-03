@@ -2,8 +2,6 @@ import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { ArrowLeft, ChevronDown, ChevronRight, Landmark, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -13,17 +11,17 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { AccountLogo } from "@/components/ui/AccountLogo"
 import { useSubmit } from "@/hooks/useSubmit"
 import { todayLocal } from "@/lib/dates"
-import { errorMessage, formatCompactCurrency, formatCurrency, formatRate } from "@/lib/utils"
+import { errorMessage, formatCurrency, formatRate } from "@/lib/utils"
 import { useConfirm } from "@/providers/ConfirmProvider"
 
 import { LoanDialog } from "./LoanDialog"
+import { LoanRepaymentCard } from "./LoanRepaymentCard"
 import {
   formatDateFr,
   formatMonths,
@@ -74,8 +72,7 @@ export function LoanView({ accountId }: { accountId: number }) {
       const rows = await getLoansSchedule<ScheduleRow[]>(summary.id)
       setLoan(summary)
       setSchedule(rows)
-    } catch (error) {
-      console.error("Failed to load loan", error)
+    } catch {
       setFailed(true)
     } finally {
       setLoading(false)
@@ -93,10 +90,6 @@ export function LoanView({ accountId }: { accountId: number }) {
     return [...groups.entries()]
   }, [schedule])
 
-  const chartData = useMemo(
-    () => schedule.filter((row, i) => i % 3 === 0 || i === schedule.length - 1).map((row) => ({ date: row.date.slice(0, 7), remaining: row.remaining })),
-    [schedule],
-  )
 
   const [handleSimulate, simulating] = useSubmit(async () => {
     if (!loan) return
@@ -198,25 +191,7 @@ export function LoanView({ accountId }: { accountId: number }) {
         <Stat label={t("loanView.coutTotal")} value={formatCurrency(loan.total_cost)} hint={i18n.t("loanView.interestOf", { ns: "loans", amount: formatCurrency(loan.total_interest) })} />
       </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Remboursé : {formatRate(loan.repaid_pct, 1)}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Progress value={loan.repaid_pct} className="h-2" />
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={40} />
-                <YAxis tick={{ fontSize: 11 }} width={70} tickFormatter={(v) => formatCompactCurrency(v)} />
-                <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatCurrency(v), t("loanView.remaining")])} labelFormatter={(l) => t("loanView.paymentLabel", { label: l })} />
-                <Area type="monotone" dataKey="remaining" name={t("loanView.remaining")} stroke="#e11d48" fill="#fecdd3" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      <LoanRepaymentCard schedule={schedule} repaidPct={loan.repaid_pct} />
 
       <Card>
         <CardHeader>
@@ -234,9 +209,9 @@ export function LoanView({ accountId }: { accountId: number }) {
               <Input id="sim-date" type="date" value={simDate} onChange={(e) => { setSimDate(e.target.value); setSimulation(null) }} />
             </div>
             <div className="grid gap-2">
-              <Label>{t("loanView.effet")}</Label>
+              <Label htmlFor="loan-view-1">{t("loanView.effet")}</Label>
               <Select value={simMode} onValueChange={(v) => { setSimMode(v as PrepaymentMode); setSimulation(null) }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="loan-view-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {PREPAYMENT_MODES.map((mode) => (
                     <SelectItem key={mode} value={mode}>{prepaymentModeLabel(mode)}</SelectItem>
@@ -314,10 +289,10 @@ export function LoanView({ accountId }: { accountId: number }) {
                   return [
                     <TableRow key={year} className="cursor-pointer bg-slate-50 font-semibold hover:bg-slate-100" onClick={toggle}>
                       <TableCell>
-                        <span className="flex items-center gap-1">
-                          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                        <button type="button" aria-expanded={open} onClick={(event) => { event.stopPropagation(); toggle() }} className="flex min-h-10 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
+                          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
                           {year} <span className="font-normal text-muted-foreground">({rows.length})</span>
-                        </span>
+                        </button>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{formatCurrency(sum("payment"))}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatCurrency(sum("interest"))}</TableCell>

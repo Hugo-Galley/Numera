@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFoundError
 from app.core.i18n import tr
 from app.core.time import today_local
+from app.domain.currency import to_eur
 from app.integrations.currency import get_exchange_rates
 from app.models.provision import Provision
 from app.repositories.budget import provisions as repo
@@ -108,8 +109,8 @@ def _last_payments(db: Session, states: list[ProvisionState], rates: dict[str, f
         mine = [r for r in rows if r.category_id == provision.category_id and start <= r.date < end]
         if not mine:
             continue
-        best = max(mine, key=lambda r: r.net_amount / rates.get(r.currency, 1.0))
-        payments[provision.id] = {"date": best.date.date(), "amount": round(best.net_amount / rates.get(best.currency, 1.0), 2)}
+        best = max(mine, key=lambda r: to_eur(r.net_amount, r.currency, rates))
+        payments[provision.id] = {"date": best.date.date(), "amount": round(to_eur(best.net_amount, best.currency, rates), 2)}
     return payments
 
 

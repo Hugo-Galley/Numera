@@ -78,17 +78,11 @@ def test_cors_allows_only_configured_origins(client: TestClient):
     assert "access-control-allow-origin" not in denied.headers
 
 
-def test_invalid_token_returns_401(client: TestClient):
-    from app.controllers.deps import get_current_user
-    from app.main import app
+def test_invalid_token_returns_401(real_auth_client: TestClient):
+    response = real_auth_client.get("/accounts", headers={"Authorization": "Bearer invalid_or_expired_token"})
 
-    app.dependency_overrides.pop(get_current_user, None)
-    try:
-        response = client.get("/accounts", headers={"Authorization": "Bearer invalid_or_expired_token"})
-        assert response.status_code == 401
-        assert response.headers.get("www-authenticate") == "Bearer" or response.headers.get("WWW-Authenticate") == "Bearer"
-    finally:
-        app.dependency_overrides[get_current_user] = lambda: "admin"
+    assert response.status_code == 401
+    assert response.headers.get("www-authenticate") == "Bearer"
 
 
 # ─── Vrai flux JWT (sans override de get_current_user) ──────────────────────

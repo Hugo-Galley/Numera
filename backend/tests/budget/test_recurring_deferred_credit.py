@@ -2,9 +2,11 @@
 import asyncio
 from datetime import datetime, timedelta
 
+import pytest
 from freezegun import freeze_time
 from sqlalchemy.orm import Session
 
+from app.core.time import now_local
 from app.domain.recurring import transfer_credit_date
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
@@ -12,6 +14,8 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.services.budget.recurring import generate_recurring_transactions
 from tests.budget.test_recurring_transfers import accounts, fake_market
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")  # tests sans freeze_time propre
 
 # Hors du jour d'arrivée (16) : une arrivée datée d'aujourd'hui s'achète à la cotation en direct,
 # pas à la clôture historique (cf. test_arrival_today_buys_at_the_live_quote).
@@ -30,7 +34,7 @@ def test_transfer_credit_date():
 def deferred_rule(db: Session, src: Account, dest: Account, **kw) -> RecurringTransaction:
     rd = RecurringTransaction(
         account_id=src.id, name="Alimentation PEA", type="Sortie", amount=400.0, currency="EUR",
-        frequency="monthly", day_of_month=29, start_date=datetime.now() - timedelta(days=120),
+        frequency="monthly", day_of_month=29, start_date=now_local() - timedelta(days=120),
         is_active=True, auto_generate=True, transfer_to_account_id=dest.id, transfer_credit_day=16, **kw,
     )
     db.add(rd)
@@ -45,7 +49,7 @@ def test_deferred_transfer_credits_on_arrival_day(db_session: Session, monkeypat
     rd = deferred_rule(db_session, main, pea, ticker="CW8.PA")
 
     asyncio.run(generate_recurring_transactions(db_session))
-    now = datetime.now()
+    now = now_local()
 
     sorties = db_session.query(Transaction).filter_by(account_id=main.id, type="Sortie").all()
     assert len(sorties) >= 3
@@ -73,14 +77,14 @@ def test_deferred_transfer_credits_later_once_arrival_day_passes(db_session: Ses
     main, livret = accounts(db_session)
     rd = deferred_rule(db_session, main, livret)
     # Sortie générée avant son jour d'arrivée : rien n'est encore crédité
-    debit = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40)
+    debit = now_local().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40)
     s = Transaction(
         account_id=main.id, date=debit, month_label="x", type="Sortie", merchant=rd.name, amount=400.0,
         currency="EUR", original_amount=400.0, running_balance=0.0, is_recurring=True, recurring_transaction_id=rd.id,
         transfer_credit_due=transfer_credit_date(debit, 16),
     )
-    rd.last_generated_date = datetime.now()
-    rd.start_date = datetime.now()
+    rd.last_generated_date = now_local()
+    rd.start_date = now_local()
     db_session.add(s)
     db_session.commit()
 
@@ -117,8 +121,8 @@ def test_deferred_credit_skipped_when_linked_meanwhile(db_session: Session):
 
     main, livret = accounts(db_session)
     rd = deferred_rule(db_session, main, livret)
-    rd.start_date = rd.last_generated_date = datetime.now()
-    debit = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40)
+    rd.start_date = rd.last_generated_date = now_local()
+    debit = now_local().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=40)
     common = {"month_label": "x", "amount": 400.0, "currency": "EUR", "original_amount": 400.0, "running_balance": 0.0}
     s = Transaction(account_id=main.id, date=debit, type="Sortie", merchant=rd.name, recurring_transaction_id=rd.id,
                     transfer_credit_due=transfer_credit_date(debit, 16), **common)

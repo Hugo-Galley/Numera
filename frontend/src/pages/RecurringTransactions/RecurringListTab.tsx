@@ -62,7 +62,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                        <Badge variant={positive ? "default" : "secondary"} className="text-[10px] h-5">{tx.type}</Badge>
+                        <Badge variant={positive ? "default" : "secondary"} className="text-[11px] h-5">{tx.type}</Badge>
                         <span className="font-medium">{i18n.t("misc.dayOf", { ns: "recurring", frequency: frequencyLabel(tx.frequency), day: tx.day_of_month })}</span>
                         <span className="text-slate-400">
                           {i18n.t("misc.lastGenerated", { ns: "recurring", date: tx.last_generated_date ? format(new Date(tx.last_generated_date), "dd MMM yyyy", { locale: dateLocale() }) : i18n.t("misc.none", { ns: "recurring" }) })}
@@ -139,7 +139,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                             <div className="text-[11px] text-slate-500 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
                               {tx.ticker && (
                                 <>
-                                  <span className="font-mono text-slate-400 text-[10px] font-semibold uppercase">{tx.ticker}</span>
+                                  <span className="font-mono text-slate-400 text-[11px] font-semibold uppercase">{tx.ticker}</span>
                                   <span className="text-slate-300">•</span>
                                 </>
                               )}
@@ -165,7 +165,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                   <span className="text-[11px] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 inline-flex items-center gap-1">
                                     <Sparkles className="h-2.5 w-2.5 text-blue-500" />
                                     {t("recurringListTab.partsAuto")}
-                                    {tx.unit_price ? ` (~${(tx.amount / tx.unit_price).toFixed(2)}p)` : ""}
+                                    {tx.unit_price ? ` (${t("misc.unitsApprox", { value: (tx.amount / tx.unit_price).toLocaleString(appLocale(), { maximumFractionDigits: 2 }) })})` : ""}
                                   </span>
                                 </>
                               ) : null}
@@ -174,7 +174,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={(tx.type === "Entree" || tx.type === "Interets" || tx.type === "versement" || tx.type === "dividende") ? "default" : "secondary"} className="text-[10px] h-5">
+                        <Badge variant={(tx.type === "Entree" || tx.type === "Interets" || tx.type === "versement" || tx.type === "dividende") ? "default" : "secondary"} className="text-[11px] h-5">
                           {tx.type}
                         </Badge>
                       </TableCell>
@@ -184,7 +184,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm font-medium text-slate-700">{frequencyLabel(tx.frequency)}</div>
-                        <div className="text-[10px] text-slate-400 font-bold">JOUR {tx.day_of_month}</div>
+                        <div className="text-[11px] text-slate-400 font-bold">JOUR {tx.day_of_month}</div>
                         {tx.excluded_months && tx.excluded_months.length > 0 && (
                           <div className="mt-1">
                             <Badge variant="outline" className="text-[11px] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50 font-medium whitespace-nowrap">

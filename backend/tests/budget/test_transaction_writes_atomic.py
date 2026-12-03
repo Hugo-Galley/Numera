@@ -27,7 +27,7 @@ def _boom(*_args, **_kwargs):
 @pytest.fixture()
 def account_id(client):
     resp = client.post("/accounts/", json={"name": "Courant", "type": "courant", "currency": "EUR"})
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     return resp.json()["id"]
 
 
@@ -36,7 +36,7 @@ def _create(client, account_id, amount=10.0, merchant="Boulangerie"):
         "account_id": account_id, "date": datetime(2026, 1, 5).isoformat(), "type": "Sortie",
         "merchant": merchant, "amount": amount,
     })
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     return resp.json()["id"]
 
 

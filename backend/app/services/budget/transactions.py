@@ -9,6 +9,7 @@ from app.core.i18n import tr
 from app.domain.transactions import category_share
 from app.models.transaction import Transaction
 from app.repositories.budget import transactions as repo
+from app.schemas.transaction import TransactionRead
 from app.schemas.transaction_filters import TransactionFilters
 from app.services.budget.budget_period import period_bounds
 from app.services.budget.transfers import candidates_for, find_pairs
@@ -32,8 +33,15 @@ def _with_period(db: Session, filters: TransactionFilters) -> TransactionFilters
     return filters
 
 
-def list_transactions(db: Session, filters: TransactionFilters, skip: int, limit: int) -> list[Transaction]:
-    return repo.filtered(db, _with_period(db, filters), skip, limit)
+def list_transactions(db: Session, filters: TransactionFilters, skip: int, limit: int) -> list[TransactionRead]:
+    """Page de transactions filtrées ; chacune porte `net_share`, sa part dans le total du filtre (même règle que
+    `total_transactions`) : le frontend n'a rien à recalculer."""
+    txs = repo.filtered(db, _with_period(db, filters), skip, limit)
+    parts = repo.split_parts(db, [tx.id for tx in txs], filters.category_id) if filters.category_id else {}
+    rows = [TransactionRead.model_validate(tx) for tx in txs]
+    for row in rows:
+        row.net_share = round(category_share(row.amount, row.reimbursement_offset, parts.get(row.id)), 2)
+    return rows
 
 
 def total_transactions(db: Session, filters: TransactionFilters) -> dict[str, Any]:
@@ -42,8 +50,9 @@ def total_transactions(db: Session, filters: TransactionFilters) -> dict[str, An
     filters = _with_period(db, filters)
     rows = repo.amounts_filtered(db, filters)
     parts = repo.split_parts(db, [r[0] for r in rows], filters.category_id) if filters.category_id else {}
-    total = sum(category_share(amount, offset, parts.get(tx_id)) for tx_id, amount, offset in rows)
-    return {"count": len(rows), "total": round(total, 2)}
+    total = sum(category_share(amount, offset, parts.get(tx_id)) for tx_id, amount, offset, _ in rows)
+    currencies = repo.account_currencies(db, {account_id for *_, account_id in rows})
+    return {"count": len(rows), "total": round(total, 2), "currency": next(iter(currencies)) if len(currencies) == 1 else None}
 
 
 async def find_potential_transfers(db: Session, days_tolerance: int, amount_tolerance_pct: float, months: int) -> list[dict[str, Any]]:

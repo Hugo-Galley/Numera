@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/layout/ErrorState"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -9,13 +10,13 @@ import type { MerchantsTabCtx } from "./useMerchantsTab"
 /** Recherche et liste des marchands. */
 export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
   const { t } = useTranslation("classement")
-  const { filteredMerchants, handleDeleteMerchant, handleEditClick, loading, search, setSearch } = ctx
+  const { filteredMerchants, handleDeleteMerchant, handleEditClick, loading, loadFailed, retryLoad, search, setSearch } = ctx
   return (
     <>
       <div className="lg:col-span-3 space-y-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
+          <Input aria-label={t("merchantsList.rechercherUnMarchandOuUn")} 
             placeholder={t("merchantsList.rechercherUnMarchandOuUn")} 
             className="pl-10 bg-white border-slate-200 h-12 rounded-xl"
             type="search"
@@ -25,7 +26,9 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
           />
         </div>
 
-        {loading ? (
+        {loadFailed ? (
+          <ErrorState message={t("useMerchantsData.erreurChargementDonnees")} onRetry={retryLoad} />
+        ) : loading ? (
           <div className="text-center py-20 text-slate-400">{t("merchantsList.chargement")}</div>
         ) : (
           <div className="grid gap-4">
@@ -42,12 +45,12 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
                         <div className="flex flex-wrap gap-1 mt-1">
                           {m.aliases.length > 0 ? (
                             m.aliases.map(a => (
-                              <Badge key={a.id} variant="secondary" className="max-w-full truncate bg-slate-50 text-slate-500 border-slate-200 text-[10px] font-medium h-5">
+                              <Badge key={a.id} variant="secondary" className="max-w-full truncate bg-slate-50 text-slate-500 border-slate-200 text-[11px] font-medium h-5">
                                 {a.label}
                               </Badge>
                             ))
                           ) : (
-                            <p className="text-[10px] text-slate-400 italic">{t("merchantsList.aucuneVarianteDefinie")}</p>
+                            <p className="text-[11px] text-slate-400 italic">{t("merchantsList.aucuneVarianteDefinie")}</p>
                           )}
                         </div>
                       </div>

@@ -1,7 +1,7 @@
 import type { MarketAsset } from "./types"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
-import { formatCurrency } from "@/lib/utils"
+import { cn, formatCurrency } from "@/lib/utils"
 import React, { useState, useEffect, useRef } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Search, CheckCircle2, AlertCircle, RefreshCw, X } from "lucide-react"
 import { getMarketSearch, getMarketValidate } from "@/lib/api/investments"
+import { useCombobox } from "@/hooks/useCombobox"
+import { logger } from "@/lib/logger"
 
 export interface SelectedAsset {
   symbol: string
@@ -81,7 +83,7 @@ export function SecuritySearchInput({
         setResults(res || [])
         setIsOpen(true)
       } catch (err) {
-        if (!cancelled) console.error("Market search error:", err)
+        if (!cancelled) logger.error("Market search error:", err)
       } finally {
         if (!cancelled) setIsSearching(false)
       }
@@ -152,6 +154,8 @@ export function SecuritySearchInput({
     })
   }
 
+  const combobox = useCombobox({ items: results, open: isOpen, onSelect: handleSelect, onClose: () => setIsOpen(false) })
+
   return (
     <div className={`space-y-3 ${className}`} ref={dropdownRef}>
       {/* 1. Main Autocomplete Search Bar */}
@@ -168,6 +172,7 @@ export function SecuritySearchInput({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             id="asset-search"
+            {...combobox.inputProps}
             placeholder={t("securitySearchInput.appleAaplCw8PaFr0010315770")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -194,12 +199,12 @@ export function SecuritySearchInput({
 
         {/* Dropdown Results */}
         {isOpen && results.length > 0 && (
-          <div className="absolute z-50 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100">
+          <div {...combobox.listboxProps} aria-label={t("securitySearchInput.rechercheParTitreTickerOu")} className="absolute z-50 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100">
             {results.map((asset, idx) => (
               <div
-                key={idx}
-                className="flex min-h-12 cursor-pointer items-center justify-between gap-2 p-2.5 text-xs transition-colors hover:bg-slate-50"
-                onClick={() => handleSelect(asset)}
+                key={`${asset.symbol}-${asset.isin ?? idx}`}
+                {...combobox.optionProps(idx)}
+                className={cn("flex min-h-12 cursor-pointer items-center justify-between gap-2 p-2.5 text-xs transition-colors hover:bg-slate-50", combobox.isActive(idx) && "bg-slate-100")}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <CompanyLogo
@@ -212,7 +217,7 @@ export function SecuritySearchInput({
                     <div className="flex flex-wrap items-center gap-x-1.5">
                       <span className="font-bold text-slate-900">{asset.symbol}</span>
                       {asset.isin && (
-                        <span className="text-[10px] text-slate-400 font-mono">({asset.isin})</span>
+                        <span className="text-[11px] text-slate-400 font-mono">({asset.isin})</span>
                       )}
                     </div>
                     <p className="text-slate-500 text-[11px] truncate max-w-[200px] sm:max-w-[260px]">{asset.name}</p>
@@ -223,7 +228,7 @@ export function SecuritySearchInput({
                     {asset.type === "ETF" ? "ETF" : t("securitySearchInput.action")}
                   </Badge>
                   {asset.exchange && (
-                    <span className="text-[10px] text-slate-400 uppercase">{asset.exchange}</span>
+                    <span className="text-[11px] text-slate-400 uppercase">{asset.exchange}</span>
                   )}
                 </div>
               </div>

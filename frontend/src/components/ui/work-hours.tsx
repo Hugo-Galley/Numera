@@ -33,7 +33,7 @@ export function WorkHours({ amount, className, showIcon = true }: WorkHoursProps
   const label = formatWorkDuration(amount / workTime.hourly_rate, workTime.work_hours_per_day)
   return (
     <span
-      className={cn("inline-flex items-center gap-1 text-[10px] font-normal text-slate-400 amount-blur", className)}
+      className={cn("inline-flex items-center gap-1 text-[11px] font-normal text-slate-400 amount-blur", className)}
       title={i18n.t("workHours.rate", { ns: "common", rate: workTime.hourly_rate.toLocaleString(appLocale()) })}
     >
       {showIcon && <Clock className="h-3 w-3" />}{i18n.t("workHours.approx", { ns: "common", duration: label })}

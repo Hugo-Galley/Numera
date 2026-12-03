@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -7,6 +8,9 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_calendar_analytics(client: TestClient, db_session: Session):
@@ -22,7 +26,7 @@ def test_calendar_analytics(client: TestClient, db_session: Session):
     db_session.refresh(category)
 
     # 2. Add a starting transaction
-    now = datetime.now()
+    now = FROZEN_NOW
     # Let's test for next month to ensure projection works
     if now.month == 12:
         test_month = 1
@@ -91,7 +95,7 @@ def test_calendar_analytics_global(client: TestClient, db_session: Session):
     db_session.commit()
 
     # 2. Starting balances (last month)
-    now = datetime.now()
+    now = FROZEN_NOW
     if now.month == 12:
         test_month, test_year = 1, now.year + 1
     else:

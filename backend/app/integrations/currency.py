@@ -27,7 +27,15 @@ OFFLINE_EUR_RATES: dict[str, float] = {"EUR": 1.0, "USD": 1.08, "GBP": 0.84, "CH
 
 
 class CurrencyConversionError(ValueError):
-    """Aucun taux de change exploitable : on refuse de convertir plutôt que d'inventer un taux 1:1."""
+    """Aucun taux de change exploitable : on refuse de convertir plutôt que d'inventer un taux 1:1.
+
+    Porte les deux devises : le message affiché est composé dans la langue de la requête (`main.py`).
+    """
+
+    def __init__(self, source: str, target: str) -> None:
+        super().__init__(f"No exchange rate available for {source} -> {target}")
+        self.source = source
+        self.target = target
 
 
 def _offline_rates(base: str) -> dict[str, float]:

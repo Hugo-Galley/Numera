@@ -13,9 +13,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
-import { apiFetch } from "@/lib/api"
+import { postAnalyticsInsightsDismiss } from "@/lib/api/analytics"
 import i18n from "i18next"
 import type { Insights } from "../types"
+import { logger } from "@/lib/logger"
 
 /** Valeur d'un indicateur avec son unité, à la française : « 1 480,99 € », « 64,3 % », « 19,1 mois ». */
 function formatValue(value: number, unit?: string) {
@@ -37,12 +38,9 @@ export function InsightsTab({ insights }: InsightsTabProps) {
   const handleDismiss = async (key: string) => {
     setDismissedKeys(prev => [...prev, key])
     try {
-      await apiFetch('/analytics/insights/dismiss', {
-        method: 'POST',
-        body: JSON.stringify({ key })
-      })
+      await postAnalyticsInsightsDismiss({ key })
     } catch (err) {
-      console.error('Failed to dismiss insight permanently', err)
+      logger.error('Failed to dismiss insight permanently', err)
       // Rejet optimiste annulé : l'insight revient et l'utilisateur est prévenu
       setDismissedKeys(prev => prev.filter(k => k !== key))
       toast.error(t("insights.dismissError"))
@@ -97,9 +95,9 @@ export function InsightsTab({ insights }: InsightsTabProps) {
           </div>
           
           <div className="grid grid-cols-2 gap-3 md:gap-4 w-full mt-6 md:mt-10">
-            {insights?.health_score?.metrics.map((m, i: number) => (
-              <div key={i} className="bg-slate-800/50 p-3 rounded-2xl border border-slate-700/50">
-                <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider mb-1">{m.name}</p>
+            {insights?.health_score?.metrics.map((m) => (
+              <div key={m.name} className="bg-slate-800/50 p-3 rounded-2xl border border-slate-700/50">
+                <p className="text-[11px] uppercase font-black text-slate-400 tracking-wider mb-1">{m.name}</p>
                 <p className="text-sm font-bold flex items-center justify-between">
                   {formatValue(m.value, m.unit)}
                   <span className={`h-1.5 w-1.5 rounded-full ${m.status === 'good' ? 'bg-emerald-400' : m.status === 'warning' ? 'bg-amber-400' : 'bg-rose-400'}`} />
@@ -116,8 +114,8 @@ export function InsightsTab({ insights }: InsightsTabProps) {
           {t("insights.analysisTitle")}
         </h3>
         <div className="grid grid-cols-1 gap-4">
-          {visibleInsights.map((insight, i: number) => (
-            <Card key={i} className={`shadow-xs border-l-4 ${
+          {visibleInsights.map((insight) => (
+            <Card key={insight.key} className={`shadow-xs border-l-4 ${
               insight.type === 'anomaly' ? 'border-l-amber-500' : 'border-l-emerald-500'
             } hover:bg-slate-50 transition-colors group relative`}>
               <CardHeader className="p-4 md:p-5">

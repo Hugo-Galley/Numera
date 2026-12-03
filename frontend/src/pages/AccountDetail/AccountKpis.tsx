@@ -40,7 +40,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
               </CardHeader>
               <CardContent>
                 <CardTitle className="text-2xl font-bold text-slate-900 amount-blur">
-                  {formatCurrency((currentBalance || 0) * ((account.fonds_euros_pct || 0) / 100))}
+                  {formatCurrency(investmentData?.totals?.euro_fund_value ?? 0)}
                 </CardTitle>
                 <p className="text-xs text-slate-400 mt-2">{t("kpi.guaranteed")}</p>
               </CardContent>
@@ -52,7 +52,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
               </CardHeader>
               <CardContent>
                 <CardTitle className="text-2xl font-bold text-slate-900 amount-blur">
-                  {formatCurrency((currentBalance || 0) * ((account.fonds_investis_pct || 0) / 100))}
+                  {formatCurrency(investmentData?.totals?.uc_value ?? 0)}
                 </CardTitle>
                 <p className="text-xs text-slate-400 mt-2">{t("kpi.investedFunds")}</p>
               </CardContent>
@@ -177,7 +177,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
                       <Tag className="h-4 w-4 text-white" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
                       <p className="text-lg font-black text-slate-900 leading-none">{formatValue(t.total_eur, "EUR")}</p>
                     </div>
                   </div>

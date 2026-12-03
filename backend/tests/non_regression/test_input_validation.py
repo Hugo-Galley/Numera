@@ -41,9 +41,20 @@ def test_create_transaction_rejects_bad_amount(client, db_session, account, amou
     assert db_session.query(Transaction).count() == 0
 
 
+@pytest.mark.parametrize("kind", ["Entree", "Sortie", "Interets", "Solde Initial"])
+@pytest.mark.parametrize("field", ["amount", "original_amount"])
+def test_create_transaction_refuses_negative_amount_whatever_the_type(client, fresh_db, account, kind, field):
+    """Règle 1 : le sens est porté par `type`, un montant négatif est refusé quel que soit le type."""
+    r = client.post("/transactions", json=_tx(account.id, type=kind, **{field: -10.0}))
+
+    assert r.status_code == 422
+    with fresh_db() as s:
+        assert s.query(Transaction).count() == 0
+
+
 def test_update_transaction_rejects_negative_amount(client, db_session, account):
     r = client.post("/transactions", json=_tx(account.id))
-    assert r.status_code in (200, 201)
+    assert r.status_code == 201
     tx_id = r.json()["id"]
     r = client.patch(f"/transactions/{tx_id}", json={"amount": -50})
     assert r.status_code == 422
@@ -65,14 +76,14 @@ def test_transaction_date_out_of_range_rejected(client, db_session, account):
 
 def test_unknown_foreign_key_returns_422_not_500(client, db_session, account):
     r = client.post("/transactions", json=_tx(account.id, category_id=99999))
-    assert r.status_code in (404, 422)
+    assert r.status_code == 422
     db_session.rollback()  # la session de test est partagée avec l'application
     assert db_session.query(Transaction).count() == 0
 
 
-def test_huge_path_id_returns_404_or_422(client):
+def test_huge_path_id_returns_422(client):
     r = client.get("/accounts/9999999999999999999999")
-    assert r.status_code in (404, 422)
+    assert r.status_code == 422
 
 
 def _rec(account_id: int, **over) -> dict:
@@ -108,12 +119,12 @@ def test_recurring_rejects_invalid_fields(client, db_session, account, over):
 
 def test_recurring_unknown_account_is_not_a_500(client):
     r = client.post("/recurring-transactions/", json=_rec(99999))
-    assert r.status_code in (404, 422)
+    assert r.status_code == 404
 
 
 def test_recurring_valid_still_accepted(client, account):
     r = client.post("/recurring-transactions/", json=_rec(account.id, frequency="yearly"))
-    assert r.status_code in (200, 201)
+    assert r.status_code == 200
 
 
 @pytest.mark.parametrize("bad", ["inf", "nan", "1e308", "1e15"])
@@ -181,7 +192,7 @@ def test_passkey_state_without_challenge_is_400(client):
 
     state = jwt.encode({"purpose": "login"}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     r = client.post("/auth/passkey/login/verify", json={"state": state, "credential": {}})
-    assert r.status_code in (400, 422)
+    assert r.status_code == 400
 
 
 @pytest.mark.parametrize(
@@ -193,7 +204,7 @@ def test_patch_null_on_required_column_is_not_500(client, db_session, account, p
     cat = client.post("/categories", json={"name": "Test", "type": "Sortie"})
     target = account.id if path == "/accounts" else cat.json().get("id", 1)
     r = client.patch(f"{path}/{target}", json=body)
-    assert r.status_code in (200, 400, 422)
+    assert r.status_code == 422
     db_session.rollback()
 
 
@@ -202,7 +213,7 @@ def test_patch_null_on_required_column_is_not_500(client, db_session, account, p
 def test_date_with_offset_is_converted_to_naive_utc(client, db_session, account):
     # 23:30 à UTC−5 le 28/02 = 04:30 UTC le 01/03 : le mois change, l'offset ne doit pas être ignoré
     r = client.post("/transactions", json=_tx(account.id, date="2026-02-28T23:30:00-05:00"))
-    assert r.status_code in (200, 201)
+    assert r.status_code == 201
     db_session.expire_all()
     tx = db_session.query(Transaction).one()
     assert tx.date == datetime(2026, 3, 1, 4, 30)

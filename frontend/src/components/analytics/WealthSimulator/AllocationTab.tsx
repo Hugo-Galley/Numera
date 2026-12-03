@@ -16,7 +16,7 @@ export function AllocationTab({ ctx }: { ctx: WealthSimulatorCtx }) {
         <div className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-100 shadow-xs">
           <div className="flex flex-col gap-0.5">
             <span id="use-allocation-label" className="text-xs font-bold text-slate-800">{t("allocationTab.simulerSelonUneAllocationD")}</span>
-            <span className="text-[10px] text-slate-400">{t("allocationTab.rendementEtRisqueCalculesSelon")}</span>
+            <span className="text-[11px] text-slate-400">{t("allocationTab.rendementEtRisqueCalculesSelon")}</span>
           </div>
           <Switch 
             aria-labelledby="use-allocation-label"
@@ -30,12 +30,12 @@ export function AllocationTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
             {/* PRESETS D'ALLOCATION */}
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t("allocationTab.presetsDAllocations")}</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("allocationTab.presetsDAllocations")}</span>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-                <button type="button" onClick={() => handlePresetAllocation("balanced_60_40")} className="text-[11px] md:text-[10px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.6040Portefeuille")}</button>
-                <button type="button" onClick={() => handlePresetAllocation("all_actions")} className="text-[11px] md:text-[10px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.100Actions")}</button>
-                <button type="button" onClick={() => handlePresetAllocation("all_weather")} className="text-[11px] md:text-[10px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.allWeather")}</button>
-                <button type="button" onClick={() => handlePresetAllocation("crypto_tilted")} className="text-[11px] md:text-[10px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.cryptoTilted")}</button>
+                <button type="button" onClick={() => handlePresetAllocation("balanced_60_40")} className="text-[11px] md:text-[11px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.6040Portefeuille")}</button>
+                <button type="button" onClick={() => handlePresetAllocation("all_actions")} className="text-[11px] md:text-[11px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.100Actions")}</button>
+                <button type="button" onClick={() => handlePresetAllocation("all_weather")} className="text-[11px] md:text-[11px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.allWeather")}</button>
+                <button type="button" onClick={() => handlePresetAllocation("crypto_tilted")} className="text-[11px] md:text-[11px] font-semibold py-2.5 md:py-1 px-1.5 border rounded bg-white hover:bg-slate-50 transition-colors text-slate-700 text-center truncate">{t("allocationTab.cryptoTilted")}</button>
               </div>
             </div>
 
@@ -46,7 +46,7 @@ export function AllocationTab({ ctx }: { ctx: WealthSimulatorCtx }) {
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-slate-755">{item.name} ({formatRate(item.pct, 0)})</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[10px] text-slate-400 mr-1">Rdt : {formatRate(item.expectedReturn, 1)} | Vol : {formatRate(item.volatility, 1)}</span>
+                      <span className="text-[11px] text-slate-400 mr-1">Rdt : {formatRate(item.expectedReturn, 1)} | Vol : {formatRate(item.volatility, 1)}</span>
                       <button
                         type="button"
                         onClick={() => setEditingAsset(item)}
@@ -68,7 +68,8 @@ export function AllocationTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
                   {/* Simple weight slider */}
                   <div className="pt-1">
-                    <input 
+                    <input
+                      aria-label={t("allocationTab.weightOf", { name: item.name })}
                       type="range" min="0" max="100" step="1" value={item.pct}
                       onChange={(e) => updateAsset(item.id, { pct: Number(e.target.value) })}
                       className="w-full accent-indigo-650 h-1.5 bg-slate-200 rounded-lg cursor-pointer"

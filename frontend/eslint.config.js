@@ -11,6 +11,8 @@ export default tseslint.config(
     files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "*.ts", "*.js"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    // Directive `eslint-disable` devenue inutile = erreur ; son motif après `--` est exigé par src/test/lint/eslintDirectives.test.ts
+    linterOptions: { reportUnusedDisableDirectives: "error" },
     plugins: { "react-hooks": reactHooks },
     rules: {
       "react-hooks/rules-of-hooks": "error",
@@ -21,6 +23,13 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
       // espaces insécables fines dans les regex de montants français : voulu
       "no-irregular-whitespace": ["error", { skipRegExps: true }],
+      // Pas de console en production : passer par lib/logger.ts (n'écrit qu'en développement)
+      "no-console": "error",
     },
+  },
+  {
+    // Seuls le logger, les tests, les E2E et les scripts de config écrivent directement en console
+    files: ["src/lib/logger.ts", "src/test/**", "e2e/**", "*.ts", "*.js", "scripts/**"],
+    rules: { "no-console": "off" },
   },
 )

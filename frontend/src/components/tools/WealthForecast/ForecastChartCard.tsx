@@ -1,6 +1,7 @@
+import { ChartContainer } from "@/components/analytics/ChartContainer"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
 import { TrendingUp } from "lucide-react"
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils"
@@ -19,7 +20,7 @@ export function ForecastChartCard({ ctx }: { ctx: WealthForecastView }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="h-[260px] px-2 md:h-[360px] md:px-6">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer label={t("forecastChartCard.evolutionPrevue")} width="100%" height="100%">
             <LineChart data={data.points} margin={{ top: 10, right: 12, left: 0, bottom: 10 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis dataKey="year" tickFormatter={(v) => t("misc.xYears", { count: Number(v) })} tick={{ fontSize: 11, fill: "#64748b" }} interval="preserveStartEnd" minTickGap={16} />
@@ -39,7 +40,7 @@ export function ForecastChartCard({ ctx }: { ctx: WealthForecastView }) {
                 <Line type="monotone" dataKey="boosted" name={t("misc.withExtra", { sign: data.extra_monthly > 0 ? "+" : "", amount: formatCurrency(data.extra_monthly) })} stroke="#10b981" strokeWidth={3} dot={false} />
               )}
             </LineChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
     </>

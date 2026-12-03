@@ -2,6 +2,7 @@ import i18n from "i18next"
 import { DiversityScannerResponse } from "@/types/diversity"
 import { toast } from "sonner"
 import { useEffect, useState } from "react"
+import { resetApiCache } from "@/lib/apiCache"
 import { useIsMobile } from "@/hooks/useIsMobile"
 import { useNavigate } from "react-router-dom"
 import { getAnalyticsDiversityScanner, getAnalyticsInvestmentsAllocation, getAnalyticsInvestmentsAllocationAdvanced } from "@/lib/api/analytics"
@@ -16,7 +17,12 @@ export function useInvestmentsData() {
   const [allocation, setAllocation] = useState<InvestmentsAllocation | null>(null)
   const [advancedAllocation, setAdvancedAllocation] = useState<AdvancedAllocation | null>(null)
   const [diversity, setDiversity] = useState<DiversityScannerResponse | null>(null)
-const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true)
+  /** Échec du chargement principal (allocations) : la page affiche un état d'erreur, pas une page vide. */
+  const [failed, setFailed] = useState(false)
+  /** Échec du scanner de diversité : l'onglet Exposition le dit au lieu de « indisponible ». */
+  const [diversityFailed, setDiversityFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [drillDown, setDrillDown] = useState<{ title: string, items: DrillItem[] } | null>(null)
   const [refreshingCompositions, setRefreshingCompositions] = useState(false)
 
@@ -34,38 +40,56 @@ const [loading, setLoading] = useState(true)
     }
   }
 
-  /** Relit le scanner après un changement de référence de marché (l'écriture a déjà vidé le cache de lecture). */
-  const reloadDiversity = async () => {
+  const loadDiversity = async () => {
     try {
       const div = await getAnalyticsDiversityScanner<DiversityScannerResponse>()
-      if (div && div.totals.holdings_count > 0) setDiversity(div)
+      setDiversity(div && div.totals.holdings_count > 0 ? div : null)
+      setDiversityFailed(false)
     } catch {
-      toast.error(i18n.t("useInvestmentsData.erreurLorsDuChargementDe", { ns: "investments" }))
+      setDiversityFailed(true)
     }
   }
 
+  /** Relit le scanner après un changement de référence de marché (l'écriture a déjà vidé le cache de lecture). */
+  const reloadDiversity = loadDiversity
+
+  /** « Réessayer » de l'onglet Exposition : relit sans resservir la réponse en cache. */
+  const retryDiversity = () => {
+    resetApiCache()
+    void loadDiversity()
+  }
+
   useEffect(() => {
+    let cancelled = false
     async function loadData() {
       try {
         const [basic, advanced] = await Promise.all([
           getAnalyticsInvestmentsAllocation(),
           getAnalyticsInvestmentsAllocationAdvanced()
         ])
+        if (cancelled) return
         setAllocation(basic)
         setAdvancedAllocation(advanced)
-        // Load diversity data separately (non-blocking, may have no holdings)
-        try {
-          const div = await getAnalyticsDiversityScanner<DiversityScannerResponse>()
-          if (div && div.totals.holdings_count > 0) setDiversity(div)
-        } catch { /* No holdings yet, that's fine */ }
+        setFailed(false)
       } catch {
-        toast.error(i18n.t("useInvestmentsData.erreurLorsDuChargementDe", { ns: "investments" }))
+        if (!cancelled) setFailed(true)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
-    loadData()
-  }, [])
+    void loadData()
+    // Le scanner se charge à part : son échec ne bloque pas la page, mais se voit dans l'onglet Exposition.
+    void loadDiversity()
+    return () => { cancelled = true }
+  }, [attempt])
+
+  /** « Réessayer » de la page : relit tout sans cache. */
+  const retry = () => {
+    resetApiCache()
+    setFailed(false)
+    setLoading(true)
+    setAttempt((n) => n + 1)
+  }
 
   const handleAccountClick = (accountId: number) => {
     navigate(`/accounts/${accountId}`)
@@ -92,5 +116,5 @@ const [loading, setLoading] = useState(true)
     id: item.account_id
   }))
 
-  return { navigate, isMobile, allocation, setAllocation, advancedAllocation, setAdvancedAllocation, diversity, setDiversity, loading, setLoading, drillDown, setDrillDown, refreshingCompositions, setRefreshingCompositions, refreshCompositions, reloadDiversity, handleAccountClick, getDrilldownItems, getDrilldownTitle, chartData }
+  return { navigate, isMobile, allocation, setAllocation, advancedAllocation, setAdvancedAllocation, diversity, setDiversity, loading, setLoading, failed, diversityFailed, retry, retryDiversity, drillDown, setDrillDown, refreshingCompositions, setRefreshingCompositions, refreshCompositions, reloadDiversity, handleAccountClick, getDrilldownItems, getDrilldownTitle, chartData }
 }

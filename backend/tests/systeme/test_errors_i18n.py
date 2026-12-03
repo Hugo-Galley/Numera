@@ -28,7 +28,7 @@ def test_login_error_follows_language(client):
 
 
 def test_english_origin_message_now_french_by_default(client):
-    assert client.post("/tags", json={"name": "a"}).status_code in (200, 201)
+    assert client.post("/tags", json={"name": "a"}).status_code == 201
     assert client.post("/tags", json={"name": "a"}).json()["detail"] == "Ce nom de tag existe déjà"
     assert client.post("/tags", json={"name": "a"}, headers=EN).json()["detail"] == "Tag name already exists"
 

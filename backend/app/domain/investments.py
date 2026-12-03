@@ -107,8 +107,44 @@ def _patrimoine_item(account: Any, name: str, type_: str, balance: float, balanc
     }
 
 
+def life_insurance_split(value: float, euros_pct: float | None, investis_pct: float | None) -> tuple[float, float]:
+    """Part fonds euros et part unités de compte d'une assurance-vie ; sans répartition saisie, tout en fonds euros."""
+    euros = euros_pct if euros_pct is not None else 100.0
+    investis = investis_pct if investis_pct is not None else 0.0
+    return value * euros / 100.0, value * investis / 100.0
+
+
+KNOWN_PATRIMOINE_TYPES = ("courant", "epargne", "investissement")
+
+
+def _share(value: float, total: float) -> float:
+    return round(value / total * 100.0, 2) if total > 0 else 0.0
+
+
+def _patrimoine_groups(items: list[dict[str, Any]], total: float) -> dict[str, list[dict[str, Any]]]:
+    """Sous-totaux par type (types connus d'abord, dans l'ordre du camembert) et par établissement (nom nettoyé,
+    `None` sans établissement), triés par montant décroissant pour les établissements."""
+    by_type: dict[str, float] = {}
+    by_institution: dict[str | None, float] = {}
+    for item in items:
+        by_type[item["type"]] = by_type.get(item["type"], 0.0) + item["balance_eur"]
+        name = (item["institution"] or "").strip() or None
+        by_institution[name] = by_institution.get(name, 0.0) + item["balance_eur"]
+    type_order = [t for t in KNOWN_PATRIMOINE_TYPES if t in by_type] + sorted(t for t in by_type if t not in KNOWN_PATRIMOINE_TYPES)
+    return {
+        "by_type": [
+            {"type": t, "total_eur": round(by_type[t], 2), "percentage": _share(by_type[t], total)} for t in type_order
+        ],
+        "by_institution": [
+            {"institution": name, "total_eur": round(value, 2), "percentage": _share(value, total)}
+            for name, value in sorted(by_institution.items(), key=lambda kv: kv[1], reverse=True)
+        ],
+    }
+
+
 def patrimoine_items(accounts: list[Any], values: dict[int, Any]) -> dict[str, Any]:
-    """Répartition du patrimoine : une assurance-vie se partage entre fonds euros et unités de compte."""
+    """Répartition du patrimoine : une assurance-vie se partage entre fonds euros et unités de compte ;
+    sous-totaux par type et par établissement (source unique, le frontend ne les recalcule pas)."""
     total_patrimoine_eur = 0.0
     total_debts_eur = 0.0
     items = []
@@ -120,20 +156,19 @@ def patrimoine_items(accounts: list[Any], values: dict[int, Any]) -> dict[str, A
             continue
         total_patrimoine_eur += val_eur
         if acc.type == "assurance_vie":
-            euros_pct = acc.fonds_euros_pct if acc.fonds_euros_pct is not None else 100.0
-            investis_pct = acc.fonds_investis_pct if acc.fonds_investis_pct is not None else 0.0
-            items.append(_patrimoine_item(acc, f"{acc.name} - Fonds Euro", "epargne",
-                                          val * (euros_pct / 100.0), val_eur * (euros_pct / 100.0)))
-            items.append(_patrimoine_item(acc, f"{acc.name} - Investi", "investissement",
-                                          val * (investis_pct / 100.0), val_eur * (investis_pct / 100.0)))
+            euros, investis = life_insurance_split(val, acc.fonds_euros_pct, acc.fonds_investis_pct)
+            euros_eur, investis_eur = life_insurance_split(val_eur, acc.fonds_euros_pct, acc.fonds_investis_pct)
+            items.append(_patrimoine_item(acc, f"{acc.name} - Fonds Euro", "epargne", euros, euros_eur))
+            items.append(_patrimoine_item(acc, f"{acc.name} - Investi", "investissement", investis, investis_eur))
         else:
             items.append(_patrimoine_item(acc, acc.name, acc.type, val, val_eur))
     for item in items:
-        item["percentage"] = round((item["balance_eur"] / total_patrimoine_eur * 100.0), 2) if total_patrimoine_eur > 0 else 0.0
+        item["percentage"] = _share(item["balance_eur"], total_patrimoine_eur)
     items.sort(key=lambda i: i["balance_eur"], reverse=True)
     return {
         "total_patrimoine": round(total_patrimoine_eur, 2),
         "total_debts_eur": round(total_debts_eur, 2),
         "net_patrimoine_eur": round(total_patrimoine_eur - total_debts_eur, 2),
-        "items": items
+        "items": items,
+        **_patrimoine_groups(items, total_patrimoine_eur),
     }

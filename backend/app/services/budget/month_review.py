@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import today_local, utcnow_naive
+from app.domain.currency import sum_eur
 from app.domain.transactions import net_amount
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
@@ -42,7 +43,7 @@ def exceptional_expenses(
 
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
     rows = repo.exceptional_expense_totals(db, start, end, INVESTMENT_CATEGORIES, account_id, tr_accounts)
-    return float(sum(total / rates.get(currency, 1.0) for currency, total in rows))
+    return float(sum_eur(rows, rates))
 
 
 def savings_basis(budget: dict[str, Any]) -> float:

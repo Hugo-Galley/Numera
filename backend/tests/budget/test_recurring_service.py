@@ -14,6 +14,9 @@ from app.models.transaction import Transaction
 from app.schemas.recurring_transaction import RecurringTransactionCreate
 from app.services.budget import recurring_transactions as service
 from app.services.budget.recurring import generate_recurring_transactions
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _rule(**overrides):
@@ -56,7 +59,7 @@ def test_generation_is_idempotent(db_session):
     db_session.commit()
     db_session.add(RecurringTransaction(
         account_id=account.id, name="Netflix", type="Sortie", amount=13.49, currency="EUR", frequency="monthly",
-        start_date=datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=70),
+        start_date=FROZEN_NOW.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=70),
         is_active=True, auto_generate=True))
     db_session.commit()
 

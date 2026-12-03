@@ -62,7 +62,7 @@ function Node({ title, subtitle, logo, name, ticker, isin, tone }: {
       </div>
       <div className="min-w-0">
         <p className="wrap-break-word text-sm font-black leading-tight text-slate-900">{title}</p>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{subtitle}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{subtitle}</p>
       </div>
     </div>
   )
@@ -71,7 +71,7 @@ function Node({ title, subtitle, logo, name, ticker, isin, tone }: {
 function Link({ label }: { label?: string }) {
   return (
     <div className="flex h-16 min-w-8 flex-1 flex-col items-center justify-center gap-1 md:h-20">
-      {label && <span className="whitespace-nowrap text-[10px] font-black text-indigo-600 amount-blur">{label}</span>}
+      {label && <span className="whitespace-nowrap text-[11px] font-black text-indigo-600 amount-blur">{label}</span>}
       <div className="relative flex w-full items-center">
         <div className="h-0.5 w-full border-t-2 border-dashed border-indigo-300" />
         <ChevronRight className="absolute -right-1 h-4 w-4 text-indigo-500" />

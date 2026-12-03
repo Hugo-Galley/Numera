@@ -34,6 +34,7 @@ import {
 import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { deleteCategorizationRulesById, getCategories, getCategorizationRules, postCategorizationRules, postCategorizationRulesApplyAll } from "@/lib/api/classement"
+import { logger } from "@/lib/logger"
 
 export function RulesTab() {
   const { t } = useTranslation("classement")
@@ -66,7 +67,7 @@ export function RulesTab() {
       setCategories(cats)
       setLoadFailed(false)
     } catch (error) {
-      console.error("Failed to load rules", error)
+      logger.error("Failed to load rules", error)
       setLoadFailed(true)
     } finally {
       setLoading(false)
@@ -148,7 +149,7 @@ export function RulesTab() {
                <div className="grid gap-4 py-4">
                  <div className="space-y-2">
                    <label className="text-sm font-bold">{t("rulesTab.motClePattern")}</label>
-                   <Input 
+                   <Input aria-label={t("rulesTab.exUberNetflixCarrefour")} 
                      placeholder={t("rulesTab.exUberNetflixCarrefour")} 
                      value={newRule.pattern}
                      onChange={e => setNewRule({...newRule, pattern: e.target.value})}
@@ -160,7 +161,7 @@ export function RulesTab() {
                      value={newRule.category_id} 
                      onValueChange={v => setNewRule({...newRule, category_id: v})}
                    >
-                     <SelectTrigger>
+                     <SelectTrigger aria-label={t("rulesTab.choisirUneCategorie")}>
                        <SelectValue placeholder={t("rulesTab.choisirUneCategorie")} />
                      </SelectTrigger>
                      <SelectContent>
@@ -172,7 +173,7 @@ export function RulesTab() {
                  </div>
                  <div className="space-y-2">
                    <label className="text-sm font-bold">{t("rulesTab.renommerLeMarchandOptionnel")}</label>
-                   <Input 
+                   <Input aria-label={t("rulesTab.nomPropreDuMarchand")} 
                      placeholder={t("rulesTab.nomPropreDuMarchand")} 
                      value={newRule.merchant_name}
                      onChange={e => setNewRule({...newRule, merchant_name: e.target.value})}
@@ -185,7 +186,7 @@ export function RulesTab() {
                         value={newRule.transaction_type} 
                         onValueChange={v => setNewRule({...newRule, transaction_type: v})}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={t("rulesTab.type")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -197,7 +198,7 @@ export function RulesTab() {
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-bold">{t("rulesTab.priorite")}</label>
-                      <Input 
+                      <Input aria-label={t("rulesTab.priorite")} 
                         type="number" inputMode="decimal" 
                         value={newRule.priority}
                         onChange={e => setNewRule({...newRule, priority: parseInt(e.target.value) || 0})}
@@ -233,17 +234,17 @@ export function RulesTab() {
                       </p>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
                         {category && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 border-slate-200">
+                          <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-slate-200">
                              <div className="h-1.5 w-1.5 rounded-full mr-1.5" style={{ backgroundColor: category.color ?? undefined }} />
                              {category.name}
                           </Badge>
                         )}
                         {rule.transaction_type && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 border-amber-200 text-amber-700">
+                          <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-amber-200 text-amber-700">
                             Type → {rule.transaction_type === "Entree" ? t("rulesTab.entree") : rule.transaction_type}
                           </Badge>
                         )}
-                        <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{i18n.t("misc.priority", { ns: "classement", value: rule.priority })}</span>
+                        <span className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">{i18n.t("misc.priority", { ns: "classement", value: rule.priority })}</span>
                       </div>
                     </div>
                   </div>

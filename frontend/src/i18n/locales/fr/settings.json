@@ -268,7 +268,8 @@
     "lesAnciensCodesDeSecours": "Les anciens codes de secours ne fonctionneront plus."
   },
   "allocationTreemap": {
-    "aucuneDonneeDAllocationDisponible": "Aucune donnée d'allocation disponible."
+    "aucuneDonneeDAllocationDisponible": "Aucune donnée d'allocation disponible.",
+    "chartLabel": "Carte des allocations"
   },
   "sankeyFlow": {
     "pasAssezDeDonneesPour": "Pas assez de données pour générer le diagramme de flux.",

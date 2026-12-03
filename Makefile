@@ -5,7 +5,7 @@ COMPOSE_FILE=infra/docker-compose.yml
 # Surchargeable : make test PYTHON=...
 PYTHON ?= $(shell for p in $(CURDIR)/backend/.venv/bin/python $(CURDIR)/backend/venv/bin/python; do if [ -x $$p ]; then echo $$p; exit; fi; done; command -v python3.12 || command -v python3.11)
 
-.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
+.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size ratchets check-bundle validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
 
 setup:
 	chmod +x setup.sh
@@ -68,7 +68,7 @@ lint-fix:
 lint-front:
 	cd frontend && npm run lint
 
-# Types Python (mypy strict sur tout backend/app, backend/mypy.ini) : zéro erreur, pas de baseline
+# Types Python (mypy strict sur backend/app et backend/scripts, backend/mypy.ini) : zéro erreur, pas de baseline
 typecheck:
 	cd backend && $(PYTHON) -m mypy
 
@@ -83,8 +83,18 @@ test-e2e:
 frontend-build:
 	cd frontend && npm run build
 
+# Budget de bundle (taille gzip de frontend/dist, budgets à cliquet scripts/quality/baselines/bundle_size_budget.json) ; après frontend-build
+check-bundle:
+	python3 scripts/quality/check_bundle_size.py --report
+
 check-size:
 	python3 scripts/quality/check_code_size.py
+
+# Cliquets (scripts/quality/check_ratchets.py) : aucune baseline relevée, aucun seuil baissé, aucun réglage d'outil
+# relâché, aucun de ces fichiers supprimé par rapport à origin/main (BASE=... pour une autre référence)
+BASE ?= origin/main
+ratchets:
+	python3 scripts/quality/check_ratchets.py --base $(BASE)
 
 # Garde-fous locaux avant commit / push (.pre-commit-config.yaml) ; `pre-commit` s'installe avec `brew install pre-commit` ou `uv tool install pre-commit`
 hooks:
@@ -106,7 +116,7 @@ dead-code:
 knip:
 	cd frontend && npm run knip
 
-validate: lint lint-front knip typecheck check-size dead-code test-mcp coverage frontend-build
+validate: lint lint-front knip typecheck check-size ratchets dead-code test-mcp coverage frontend-build check-bundle
 	@echo "Validation complete: Backend and Frontend tests passed, Frontend builds successfully."
 
 backup-now:

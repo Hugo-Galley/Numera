@@ -11,6 +11,12 @@ export const postAdminBackupRun = <T = ApiResponse<"/admin/backup/run", "post">>
 /** POST /admin/reset-database */
 export const postAdminResetDatabase = <T = ApiResponse<"/admin/reset-database", "post">>(body?: ApiBody<"/admin/reset-database", "post">) => api.post<T>(`/admin/reset-database`, body)
 
+/** GET /admin/profile */
+export const getAdminProfile = <T = ApiResponse<"/admin/profile", "get">>() => api.get<T>(`/admin/profile`)
+
+/** GET /health (public : sert aussi à savoir si l'instance est la démo) */
+export const getHealth = <T = ApiResponse<"/health", "get">>() => api.get<T>(`/health`)
+
 /** PUT /admin/profile */
 export const putAdminProfile = <T = ApiResponse<"/admin/profile", "put">>(body?: ApiBody<"/admin/profile", "put">) => api.put<T>(`/admin/profile`, body)
 

@@ -1,10 +1,13 @@
 [run]
 source = app
+# Couverture des branches (chaque `if` dans les deux sens), en plus des lignes
+branch = True
 
 [report]
-# Seuil à cliquet : niveau mesuré (93,75 % de lignes au 2026-11-01), arrondi vers le bas. Ne jamais le baisser ;
-# le relever quand la couverture progresse.
-fail_under = 93
+# Seuil à cliquet sur le total lignes + branches (`branch = True` : coverage.py n'a qu'un `fail_under`, qui compte
+# alors les deux). Mesuré au 2026-11-29 : 94,08 % au total (lignes 95,79 %, branches 86,12 %), arrondi vers le bas.
+# Ne jamais le baisser ni retirer `branch = True` (check « Cliquets ») ; le relever quand la couverture progresse.
+fail_under = 94
 skip_covered = True
 exclude_also =
     if TYPE_CHECKING:

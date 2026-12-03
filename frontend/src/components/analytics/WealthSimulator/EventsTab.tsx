@@ -21,8 +21,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2 space-y-1">
-              <Label className="text-[10px]">{t("eventsTab.libelle")}</Label>
-              <Input
+              <Label htmlFor="events-tab-1" className="text-[11px]">{t("eventsTab.libelle")}</Label>
+              <Input id="events-tab-1"
                 placeholder={t("eventsTab.achatVoitureAchatRp")}
                 value={newEvent.label}
                 onChange={(e) => setNewEvent({ ...newEvent, label: e.target.value })}
@@ -30,8 +30,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px]">{t("eventsTab.annee")}</Label>
-              <Input
+              <Label htmlFor="events-tab-2" className="text-[11px]">{t("eventsTab.annee")}</Label>
+              <Input id="events-tab-2"
                 type="number" inputMode="decimal"
                 min={1}
                 max={params.years}
@@ -44,8 +44,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="flex gap-2 items-end justify-between">
             <div className="space-y-1 flex-1">
-              <Label className="text-[10px]">{t("eventsTab.montantNegatifDepense")}</Label>
-              <Input
+              <Label htmlFor="events-tab-3" className="text-[11px]">{t("eventsTab.montantNegatifDepense")}</Label>
+              <Input id="events-tab-3"
                 type="number" inputMode="decimal"
                 placeholder={t("eventsTab.ex25000")}
                 value={newEvent.amount}
@@ -73,11 +73,11 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
           ) : (
             events
               .filter(e => e.year <= params.years)
-              .map((ev, index) => (
-                <div key={index} className="flex justify-between items-center p-2 border bg-white rounded-md text-xs hover:border-slate-300 group">
+              .map((ev) => (
+                <div key={`${ev.year}-${ev.label}-${ev.amount}`} className="flex justify-between items-center p-2 border bg-white rounded-md text-xs hover:border-slate-300 group">
                   <div className="flex flex-col gap-0.5">
                     <span className="font-semibold text-slate-700">{ev.label}</span>
-                    <span className="text-[10px] text-slate-455">{t("misc.yearN", { year: ev.year })}</span>
+                    <span className="text-[11px] text-slate-500">{t("misc.yearN", { year: ev.year })}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`font-bold ${ev.amount >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
@@ -85,8 +85,8 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
                     </span>
                     <button aria-label={t("eventsTab.supprimer")}
                       type="button"
-                      onClick={() => handleRemoveEvent(index)}
-                      className="text-slate-400 hover:text-rose-650 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleRemoveEvent(events.indexOf(ev))}
+                      className="text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

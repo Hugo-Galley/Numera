@@ -119,7 +119,7 @@ export function useSimulatorActions(p: { initialCapitalDefault: number } & Retur
                   {formatCurrency(showInflationAdjusted ? point.total_value_p10_real : point.total_value_p10)}
                 </span>
               </div>
-              <div className="border-t pt-1 mt-1 flex justify-between gap-4 text-[10px] text-slate-400">
+              <div className="border-t pt-1 mt-1 flex justify-between gap-4 text-[11px] text-slate-400">
                 <span>{i18n.t("useSimulatorActions.versementsCum", { ns: "tools" })}</span>
                 <span className="amount-blur">{formatCurrency(point.total_contributions)}</span>
               </div>
@@ -158,7 +158,7 @@ export function useSimulatorActions(p: { initialCapitalDefault: number } & Retur
           )}
           
           {eventStr && (
-            <div className="mt-1.5 pt-1.5 border-t border-dashed border-slate-200 text-amber-600 font-medium text-[10px] flex items-start gap-1">
+            <div className="mt-1.5 pt-1.5 border-t border-dashed border-slate-200 text-amber-600 font-medium text-[11px] flex items-start gap-1">
               <Info className="h-3 w-3 mt-0.5 shrink-0" />
               <span>{i18n.t("misc.eventLine", { ns: "tools", event: eventStr })}</span>
             </div>

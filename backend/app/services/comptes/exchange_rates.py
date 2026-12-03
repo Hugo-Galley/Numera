@@ -28,7 +28,7 @@ async def get_historical_rate(db: Session, date: date_type, currency: str, base:
     # Repli sur le taux courant si l'historique est indisponible
     rate = (await get_exchange_rates(base)).get(currency)
     if not rate:
-        raise CurrencyConversionError(f"No exchange rate available for {currency} (base {base})")
+        raise CurrencyConversionError(currency, base)
     return rate
 
 
@@ -89,5 +89,5 @@ async def convert_amount(
     rates = await get_exchange_rates(to_currency)
     rate = rates.get(from_currency)
     if not rate:
-        raise CurrencyConversionError(f"No exchange rate available for {from_currency} -> {to_currency}")
+        raise CurrencyConversionError(from_currency, to_currency)
     return amount / rate

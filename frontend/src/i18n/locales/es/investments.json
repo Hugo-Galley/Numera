@@ -175,7 +175,8 @@
     "rechercheSurLesMarchesEn": "Buscando en los mercados...",
     "action": "Acción",
     "profilEtfInclus": "Perfil ETF incluido",
-    "definirCetEtfPersonnalise": "Definir este ETF personalizado"
+    "definirCetEtfPersonnalise": "Definir este ETF personalizado",
+    "ajouterUnTitre": "Añadir un valor"
   },
   "usePointZeroState": {
     "veuillezRenseignerUnNombreDe": "Introduce un número de participaciones (> 0) para al menos un activo",
@@ -223,7 +224,9 @@
     "detailsDeLAllocation": "Detalles de la asignación",
     "total2": "Total",
     "aucuneValorisationPosterieureAuxDerniers": "Ninguna valoración posterior a los últimos flujos del periodo",
-    "valeurAActualiser": "Valor por actualizar"
+    "valeurAActualiser": "Valor por actualizar",
+    "accountsCount_one": "{{count}} cuenta",
+    "accountsCount_other": "{{count}} cuentas"
   },
   "advancedCharts": {
     "parClasseDActif": "Por clase de activo",
@@ -250,8 +253,7 @@
     "effectiveBets_other": "{{bets}} apuestas independientes en {{count}} líneas"
   },
   "useInvestmentsData": {
-    "impossibleDActualiserLesCompositions": "No se pueden actualizar las composiciones",
-    "erreurLorsDuChargementDe": "Error al cargar la asignación"
+    "impossibleDActualiserLesCompositions": "No se pueden actualizar las composiciones"
   },
   "misc": {
     "groupShare": "{{pct}} del grupo",
@@ -346,7 +348,8 @@
     "xirrColumn": "Rentab. / ref.",
     "missingPrice": "Falta cotización",
     "subtitleNoDate": "Tus acciones (sin ETF) frente al mismo dinero invertido en las mismas fechas en la referencia.",
-    "titleNoReference": "Stock picking frente a un índice"
+    "titleNoReference": "Stock picking frente a un índice",
+    "linesList": "Detalle por acción"
   },
   "drawdown": {
     "title": "Peor caída",

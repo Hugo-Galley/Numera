@@ -26,9 +26,9 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
 
           <div className="grid gap-6 py-4">
             <div className="space-y-2">
-              <Label>{t("tx.bulk.category")}</Label>
+              <Label htmlFor="bulk-edit-dialog-1">{t("tx.bulk.category")}</Label>
               <Select value={bulkCategory} onValueChange={setBulkCategory}>
-                <SelectTrigger>
+                <SelectTrigger id="bulk-edit-dialog-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -47,9 +47,9 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
 
             <div className="space-y-2">
-              <Label>{t("tx.bulk.recurring")}</Label>
+              <Label htmlFor="bulk-edit-dialog-2">{t("tx.bulk.recurring")}</Label>
               <Select value={bulkRecurring} onValueChange={setBulkRecurring}>
-                <SelectTrigger>
+                <SelectTrigger id="bulk-edit-dialog-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -62,9 +62,9 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
 
             <div className="space-y-4 pt-2 border-t">
               <div className="flex items-center justify-between">
-                <Label>{t("tx.tags")}</Label>
+                <Label htmlFor="bulk-edit-dialog-3">{t("tx.tags")}</Label>
                 <Select value={bulkTagAction} onValueChange={(v) => setBulkTagAction(v as typeof bulkTagAction)}>
-                  <SelectTrigger className="w-[150px] h-8 text-xs">
+                  <SelectTrigger id="bulk-edit-dialog-3" className="w-[150px] h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -104,7 +104,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
                     </div>
                   ))}
                   {availableTags.length === 0 && (
-                    <p className="text-[10px] text-slate-400">{t("tx.bulk.noTags")}</p>
+                    <p className="text-[11px] text-slate-400">{t("tx.bulk.noTags")}</p>
                   )}
                 </div>
               )}

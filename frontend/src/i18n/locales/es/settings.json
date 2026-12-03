@@ -268,7 +268,8 @@
     "lesAnciensCodesDeSecours": "Los códigos de recuperación antiguos dejarán de funcionar."
   },
   "allocationTreemap": {
-    "aucuneDonneeDAllocationDisponible": "No hay datos de asignación disponibles."
+    "aucuneDonneeDAllocationDisponible": "No hay datos de asignación disponibles.",
+    "chartLabel": "Mapa de asignaciones"
   },
   "sankeyFlow": {
     "pasAssezDeDonneesPour": "No hay suficientes datos para generar el diagrama de flujos.",

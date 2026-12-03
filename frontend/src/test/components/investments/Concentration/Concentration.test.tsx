@@ -170,3 +170,15 @@ describe("Concentration : référence de marché", () => {
     expect(onReferenceChange).not.toHaveBeenCalled()
   })
 })
+
+describe("Concentration : vue mobile", () => {
+  it("sous md, une carte par ligne : nom, toi, marché et écart lisibles sans tableau", () => {
+    renderWithProviders(<Concentration data={data()} onReferenceChange={vi.fn()} />)
+
+    const list = screen.getByRole("list", { name: "Toi contre le marché" })
+    const item = within(list).getAllByRole("listitem").find((li) => li.textContent?.includes("Technologie"))!
+    expect(item).toHaveTextContent(/38\s%/)
+    expect(item).toHaveTextContent(/25\s%/)
+    expect(item).toHaveTextContent("+13 pts")
+  })
+})

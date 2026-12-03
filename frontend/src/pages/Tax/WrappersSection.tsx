@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Landmark } from "lucide-react"
 import { Link } from "react-router-dom"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { KIND_LABELS } from "./types"
 import { WrapperCardView } from "./TaxWidgets"
@@ -12,7 +13,7 @@ import type { TaxCtx } from "./useTax"
 /** Plafonds et dates clés des enveloppes. */
 export function WrappersSection({ ctx }: { ctx: TaxCtx }) {
   const { t } = useTranslation("tax")
-  const { applySuggestion, cards, loadingOverview, suggestions } = ctx
+  const { applySuggestion, cards, loadingOverview, overviewFailed, retryOverview, suggestions } = ctx
   return (
     <>
       <section className="space-y-4">
@@ -36,7 +37,9 @@ export function WrappersSection({ ctx }: { ctx: TaxCtx }) {
             </CardContent>
           </Card>
         )}
-        {loadingOverview ? (
+        {overviewFailed ? (
+          <ErrorState message={t("useTaxData.impossibleDeChargerLesEnveloppes")} onRetry={retryOverview} />
+        ) : loadingOverview ? (
           <div className="grid gap-4 md:grid-cols-2">
             <Skeleton className="h-44" />
             <Skeleton className="h-44" />

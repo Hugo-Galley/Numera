@@ -17,6 +17,8 @@ export function useRecurringState() {
     geographic_zones: string[]
   }>({ asset_classes: [], sectors: [], geographic_zones: [] })
   const [loading, setLoading] = useState(true)
+  /** Chargement en échec : état d'erreur au lieu de listes vides. */
+  const [loadFailed, setLoadFailed] = useState(false)
   // Les deux vues se recoupent : on n'en affiche qu'une (réglage mémorisé dans le navigateur)
   const [recurringView, setRecurringView] = useState<"analysis" | "list">(() => {
     try { return safeStorage.getItem("recurring-view") === "list" ? "list" : "analysis" } catch { return "analysis" }
@@ -47,5 +49,5 @@ export function useRecurringState() {
   const [isIrregularSubmenuOpen, setIsIrregularSubmenuOpen] = useState(false)
   const [isManualQuantityOpen, setIsManualQuantityOpen] = useState(false)
 
-  return { confirm, recurringTxs, setRecurringTxs, accounts, setAccounts, categories, setCategories, subsData, setSubsData, suggestions, setSuggestions, loading, setLoading, recurringView, setRecurringView, changeRecurringView, searchParams, setSearchParams, requestedTab, mainTab, activeTab, setActiveTab, subTab, setSubTab, flowSub, setFlowSub, isFormOpen, setIsFormOpen, editingTx, setEditingTx, isIrregularSubmenuOpen, setIsIrregularSubmenuOpen, isManualQuantityOpen, setIsManualQuantityOpen }
+  return { confirm, recurringTxs, setRecurringTxs, accounts, setAccounts, categories, setCategories, subsData, setSubsData, suggestions, setSuggestions, loading, setLoading, loadFailed, setLoadFailed, recurringView, setRecurringView, changeRecurringView, searchParams, setSearchParams, requestedTab, mainTab, activeTab, setActiveTab, subTab, setSubTab, flowSub, setFlowSub, isFormOpen, setIsFormOpen, editingTx, setEditingTx, isIrregularSubmenuOpen, setIsIrregularSubmenuOpen, isManualQuantityOpen, setIsManualQuantityOpen }
 }

@@ -22,7 +22,8 @@
     "supprimerCetActif": "Supprimer cet actif",
     "ajouterUneClasseDActifs": "Ajouter une classe d'actifs",
     "ponderationTotale": "Pondération totale :",
-    "activezLeCommutateurCiDessus": "Active le commutateur ci-dessus pour utiliser une allocation d'actifs personnalisable."
+    "activezLeCommutateurCiDessus": "Active le commutateur ci-dessus pour utiliser une allocation d'actifs personnalisable.",
+    "weightOf": "Part de {{name}}"
   },
   "assetDialog": {
     "modifierLActif": "Modifier l'actif",
@@ -140,7 +141,8 @@
     "depensesAn": "Dépenses / an (€)",
     "epargneMois": "Épargne / mois (€)",
     "rendement": "Rendement (%)",
-    "inflation": "Inflation (%)"
+    "inflation": "Inflation (%)",
+    "chartLabel": "Projection du patrimoine jusqu’à l’indépendance financière"
   },
   "monthSummaryPanel": {
     "resumeDuMois": "Résumé du mois",
@@ -217,7 +219,8 @@
     "tauxGlobalRetenu": "Taux global retenu :",
     "parAnLesComptesLes": "par an (les comptes les plus gros pèsent le plus).",
     "ensuiteMoisApresMois": "Ensuite, mois après mois",
-    "onPartDuPointDe": "On part du point de départ, on ajoute ce que ton argent a rapporté, puis ce que tu mets de côté"
+    "onPartDuPointDe": "On part du point de départ, on ajoute ce que ton argent a rapporté, puis ce que tu mets de côté",
+    "rateFor": "Taux annuel ({{name}})"
   },
   "forecastSummaryCard": {
     "tuParsDe": "Tu pars de",

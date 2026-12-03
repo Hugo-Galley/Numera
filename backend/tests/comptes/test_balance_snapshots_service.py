@@ -57,3 +57,20 @@ def test_goal_status_rules():
     assert goal_status(100.0, 1000.0, today - timedelta(days=1), today)[2] == "behind"
     days, monthly, status = goal_status(400.0, 1000.0, today + timedelta(days=61), today)
     assert (days, status) == (61, "on_track") and round(monthly, 2) == round(600 / (61 / 30.44), 2)
+
+
+def test_create_and_update_move_the_zero_point_under_the_unique_index(db_session):
+    """Avec l'index unique partiel, déplacer le point zéro (création, puis modification d'un autre relevé)
+    n'échoue jamais : l'ancien drapeau est retiré avant que le nouveau soit écrit."""
+    from datetime import datetime
+
+    from app.schemas.investment import BalanceSnapshotUpdate
+    account = _account(db_session, "assurance_vie")
+    first = snapshot_service.create_balance_snapshot(db_session, BalanceSnapshotCreate(
+        account_id=account.id, date=datetime(2026, 1, 1), current_value=100.0, is_zero_point=True))
+    second = snapshot_service.create_balance_snapshot(db_session, BalanceSnapshotCreate(
+        account_id=account.id, date=datetime(2026, 2, 1), current_value=110.0, is_zero_point=True))
+    snapshot_service.update_balance_snapshot(db_session, first.id, BalanceSnapshotUpdate(is_zero_point=True))
+    flagged = [s.id for s in db_session.query(BalanceSnapshot).filter_by(account_id=account.id, is_zero_point=True)]
+    assert flagged == [first.id]
+    assert second.id != first.id

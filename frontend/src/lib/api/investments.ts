@@ -11,6 +11,9 @@ export const postEtfProfilesRefreshHeld = <T = ApiResponse<"/etf-profiles/refres
 /** GET /holdings */
 export const getHoldings = <T = ApiResponse<"/holdings", "get">>(query = "") => api.get<T>(`/holdings${query}`)
 
+/** POST /holdings/baseline/preview */
+export const postHoldingsBaselinePreview = <T = ApiResponse<"/holdings/baseline/preview", "post">>(body?: ApiBody<"/holdings/baseline/preview", "post">) => api.post<T>(`/holdings/baseline/preview`, body)
+
 /** POST /holdings/baseline */
 export const postHoldingsBaseline = <T = ApiResponse<"/holdings/baseline", "post">>(body?: ApiBody<"/holdings/baseline", "post">) => api.post<T>(`/holdings/baseline`, body)
 

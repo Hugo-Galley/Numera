@@ -36,7 +36,8 @@ describe("Investissements : stock picking vs référence", () => {
     }))))
     renderWithProviders(<StockPickingBenchmark />, { route: "/investments", auth: true })
 
-    expect(await screen.findByText("Cours manquant")).toBeInTheDocument()
+    // Carte mobile et ligne du tableau (masquée en CSS) portent toutes deux le badge
+    expect((await screen.findAllByText("Cours manquant")).length).toBeGreaterThan(0)
     expect(screen.getByText(/lignes exclues des totaux/)).toBeInTheDocument()
   })
 
@@ -87,5 +88,19 @@ describe("Investissements : stock picking sans action", () => {
     renderWithProviders(<StockPickingBenchmark />, { route: "/investments", auth: true })
 
     expect(await screen.findByRole("alert")).toBeInTheDocument()
+  })
+})
+
+describe("Investissements : stock picking, vue mobile", () => {
+  it("sous md, une carte par action avec toutes ses colonnes (investi et rendements compris)", async () => {
+    server.use(http.get(apiUrl("/analytics/stock-picking-benchmark"), () => HttpResponse.json(body())))
+    renderWithProviders(<StockPickingBenchmark />, { route: "/investments", auth: true })
+
+    const list = await screen.findByRole("list", { name: "Détail par action" })
+    const [item] = within(list).getAllByRole("listitem")
+    expect(item).toHaveTextContent("Apple")
+    expect(item).toHaveTextContent(/1\s?000,00/)
+    expect(item).toHaveTextContent(/1\s?150,00/)
+    expect(item).toHaveTextContent(/61,2/)
   })
 })

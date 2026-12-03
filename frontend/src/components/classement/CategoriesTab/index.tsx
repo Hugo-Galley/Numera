@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/layout/ErrorState"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { Archive } from "lucide-react"
@@ -10,7 +11,7 @@ import { EditCategoryDialog } from "./EditCategoryDialog"
 export function CategoriesTab() {
   const { t } = useTranslation("classement")
   const ctx = useCategoriesTab()
-  const { categories, loading, setShowArchivedCats, showArchivedCats } = ctx
+  const { categories, loading, loadFailed, retryLoad, setShowArchivedCats, showArchivedCats } = ctx
   return (
     <div className="space-y-8 [&_input]:text-base md:[&_input]:text-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -19,7 +20,9 @@ export function CategoriesTab() {
         <NewCategoryDialog ctx={ctx} />
       </div>
 
-      {loading ? (
+      {loadFailed ? (
+        <ErrorState message={t("useCategoriesData.erreurChargementCategories")} onRetry={retryLoad} />
+      ) : loading ? (
          <div className="text-center py-20 text-slate-400">{t("index.chargementDeVosCategories")}</div>
       ) : (
         <>

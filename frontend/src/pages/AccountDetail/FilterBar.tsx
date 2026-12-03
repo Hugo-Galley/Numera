@@ -20,7 +20,7 @@ export function FilterBar({ ctx }: { ctx: AccountDetailView }) {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Select onValueChange={handleQuickFilter}>
-            <SelectTrigger className="h-11 w-full sm:h-9 sm:w-[140px] bg-slate-50 border-slate-200 text-xs font-medium">
+            <SelectTrigger aria-label={t("tx.quickPeriod")} className="h-11 w-full sm:h-9 sm:w-[140px] bg-slate-50 border-slate-200 text-xs font-medium">
               <SelectValue placeholder={t("tx.quickPeriod")} />
             </SelectTrigger>
             <SelectContent>
@@ -33,17 +33,19 @@ export function FilterBar({ ctx }: { ctx: AccountDetailView }) {
 
           <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
 
-          <div className="flex items-center gap-2 bg-slate-50 rounded-lg border border-slate-200 px-3 py-0.5 max-sm:h-11">
+          <div className="flex items-center gap-2 bg-slate-50 rounded-lg border border-slate-200 px-3 py-0.5 max-sm:h-11 focus-within:ring-2 focus-within:ring-slate-400">
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
             <Input 
               type="date" 
+              aria-label={t("tx.dateFrom")}
               value={dateStart} 
               onChange={(e) => setDateStart(e.target.value)} 
               className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[120px] sm:flex-none sm:text-xs" 
             />
-            <span className="text-slate-300 text-[10px] font-bold">{t("tx.to")}</span>
-            <Input 
+            <span className="text-slate-300 text-[11px] font-bold">{t("tx.to")}</span>
+            <Input
               type="date" 
+              aria-label={t("tx.dateTo")}
               value={dateEnd} 
               onChange={(e) => setDateEnd(e.target.value)} 
               className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[120px] sm:flex-none sm:text-xs" 

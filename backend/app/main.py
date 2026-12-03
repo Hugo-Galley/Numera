@@ -52,13 +52,14 @@ from app.controllers.systeme.passkeys import router as passkeys_router
 from app.controllers.systeme.totp import router as totp_router
 from app.core.config import settings
 from app.core.errors import DomainError
-from app.core.i18n import LanguageMiddleware
+from app.core.i18n import LanguageMiddleware, tr
 from app.core.logging import get_logger, setup_logging
 from app.core.migrations import run_migrations
 from app.core.request_info import client_ip
 from app.db.session import SessionLocal
 from app.integrations.currency import CurrencyConversionError
 from app.integrations.etf_providers.base import Provider
+from app.services.analytics.diversity_enrichment import enrich_diversity
 from app.services.budget.benefit_generation import generate_benefit_transactions, reconcile_provisional
 from app.services.budget.recurring import generate_recurring_transactions
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
@@ -95,36 +96,50 @@ async def resolve_isins_step(db: Session) -> None:
     await resolve_missing_isins(db, catalogs=_ISIN_CATALOGS)
 
 
+async def _background_cycle() -> None:
+    """Un passage de la tâche de fond, sur une session dédiée."""
+    db = SessionLocal()
+    try:
+        if settings.DEMO_MODE:
+            # Démo publique : régénération quotidienne, ni cours réels ni notifications
+            await _run_step(db, "démo", ensure_demo_data)
+        else:
+            await _run_step(db, "récurrences", generate_recurring_transactions)
+            await _run_step(db, "salaires", check_and_generate_pending_salaries)
+            # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
+            await _run_step(db, "aides", reconcile_provisional)
+            await _run_step(db, "aides (génération)", generate_benefit_transactions)
+            # Opérations sur titres arrivées à échéance : positions stockées (règle 12)
+            await _run_step(db, "positions", rebuild_due_holdings)
+            # Cours des titres détenus enregistrés en base (historique de valorisation)
+            await _run_step(db, "cours", refresh_held_prices)
+            # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
+            await _run_step(db, "ISIN", resolve_isins_step)
+            # Profils ETF rattachés ou créés, pays / secteurs des actions, référence de marché (le GET du scanner lit)
+            await _run_step(db, "diversification", enrich_diversity)
+            # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
+            await _run_step(db, "profils ETF", refresh_held_etf_profiles)
+            # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)
+            await _run_step(db, "notifications", run_notifications)
+    finally:
+        db.close()
+
+
+def run_background_cycle() -> None:
+    """Exécute un passage dans le thread appelant, avec sa propre boucle pour les étapes asynchrones.
+
+    Les étapes font du SQL synchrone : sur la boucle de l'API, elles figeraient toutes les requêtes (`/health`
+    compris, un seul worker). `recurring_transactions_task` appelle donc cette fonction par `asyncio.to_thread`."""
+    asyncio.run(_background_cycle())
+
+
 async def recurring_transactions_task() -> None:
-    """Background task to generate recurring transactions periodically."""
+    """Tâche de fond : un passage toutes les heures, chacun dans un thread du pool (jamais sur la boucle de l'API)."""
     # Wait a bit after startup to avoid interfering with migrations/seeding
     await asyncio.sleep(10)
     logger.info("Starting recurring transactions background task")
     while True:
-        db = SessionLocal()
-        try:
-            if settings.DEMO_MODE:
-                # Démo publique : régénération quotidienne, ni cours réels ni notifications
-                await _run_step(db, "démo", ensure_demo_data)
-            else:
-                await _run_step(db, "récurrences", generate_recurring_transactions)
-                await _run_step(db, "salaires", check_and_generate_pending_salaries)
-                # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
-                await _run_step(db, "aides", reconcile_provisional)
-                await _run_step(db, "aides (génération)", generate_benefit_transactions)
-                # Opérations sur titres arrivées à échéance : positions stockées (règle 12)
-                await _run_step(db, "positions", rebuild_due_holdings)
-                # Cours des titres détenus enregistrés en base (historique de valorisation)
-                await _run_step(db, "cours", refresh_held_prices)
-                # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
-                await _run_step(db, "ISIN", resolve_isins_step)
-                # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
-                await _run_step(db, "profils ETF", refresh_held_etf_profiles)
-                # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)
-                await _run_step(db, "notifications", run_notifications)
-        finally:
-            db.close()
-
+        await asyncio.to_thread(run_background_cycle)
         # Run every hour
         await asyncio.sleep(3600)
 
@@ -188,7 +203,7 @@ def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
 @app.exception_handler(CurrencyConversionError)
 def currency_conversion_error_handler(_: Request, exc: CurrencyConversionError) -> JSONResponse:
     # Mieux vaut refuser l'opération qu'enregistrer un montant converti au taux 1:1
-    return JSONResponse(status_code=422, content={"detail": str(exc)})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.no_exchange_rate", source=exc.source, target=exc.target)})
 
 
 @app.exception_handler(RequestValidationError)
@@ -202,21 +217,21 @@ def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONRes
 def integrity_error_handler(_: Request, exc: IntegrityError) -> JSONResponse:
     # FK inexistante, NOT NULL, unicité : une entrée invalide, pas une panne serveur (audit R6/B7)
     logger.warning("IntegrityError: %s", exc.orig)
-    return JSONResponse(status_code=422, content={"detail": "Données invalides ou référence inexistante"})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.integrity")})
 
 
 @app.exception_handler(OverflowError)
 def overflow_error_handler(_: Request, exc: OverflowError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": "Valeur numérique hors limites"})
+    return JSONResponse(status_code=422, content={"detail": tr("errors.numeric_overflow")})
 
 
 @app.middleware("http")
 async def demo_guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     if settings.DEMO_MODE and is_blocked_in_demo(request.method, request.url.path):
         # 403 avec un détail métier : le client n'y voit pas une session expirée (cf. lib/api.ts)
-        return JSONResponse(status_code=403, content={"detail": "Action désactivée sur l'instance de démonstration"})
+        return JSONResponse(status_code=403, content={"detail": tr("errors.demo_disabled")})
     if settings.DEMO_MODE and not demo_write_allowed(request.method, client_ip(request) or "unknown"):
-        return JSONResponse(status_code=429, content={"detail": "Trop d'écritures sur l'instance de démonstration, réessayez dans une minute"})
+        return JSONResponse(status_code=429, content={"detail": tr("errors.demo_write_quota")})
     return await call_next(request)
 
 
@@ -245,7 +260,7 @@ async def log_requests(request: Request, call_next: Callable[[Request], Awaitabl
         )
         # Réponse JSON ici (sous CORSMiddleware) : un 500 laissé à Starlette n'aurait pas
         # d'en-têtes CORS et le navigateur le présenterait comme une erreur réseau (audit R5).
-        return JSONResponse(status_code=500, content={"detail": "Erreur interne du serveur"})
+        return JSONResponse(status_code=500, content={"detail": tr("errors.server_error")})
 
 app.add_middleware(
     CORSMiddleware,

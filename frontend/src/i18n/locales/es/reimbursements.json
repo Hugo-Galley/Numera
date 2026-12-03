@@ -37,7 +37,9 @@
     "disponible": "Disponible:",
     "retirer": "Quitar",
     "affecter": "Asignar",
-    "aucuneCreanceOuverteDeclarezLa": "No hay ningún crédito abierto. Decláralo primero en el gasto."
+    "aucuneCreanceOuverteDeclarezLa": "No hay ningún crédito abierto. Decláralo primero en el gasto.",
+    "debtorName": "Nombre del deudor",
+    "allocateAmount": "Importe a asignar ({{debtor}})"
   },
   "reimbursements": {
     "erreurLorsDuChargementDes": "Error al cargar los reembolsos",

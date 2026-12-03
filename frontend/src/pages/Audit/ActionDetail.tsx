@@ -30,7 +30,7 @@ export function ActionDetail({ ctx }: { ctx: AuditCtx }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h1 className="text-lg font-semibold text-slate-900">{activeAction.title}</h1>
-              <Badge variant="outline" className={cn("text-[10px] font-medium uppercase tracking-wider", severityClass[activeAction.severity])}>
+              <Badge variant="outline" className={cn("text-[11px] font-medium uppercase tracking-wider", severityClass[activeAction.severity])}>
                 {severityLabel[activeAction.severity]}
               </Badge>
             </div>
@@ -71,7 +71,7 @@ export function ActionDetail({ ctx }: { ctx: AuditCtx }) {
                         size="sm"
                         variant="outline"
                         onClick={() => ignoreDuplicate(group.transactions)}
-                        className="h-10 text-[10px] font-bold uppercase tracking-wider sm:h-7"
+                        className="h-10 text-[11px] font-bold uppercase tracking-wider sm:h-7"
                       >
                         {t("actionDetail.marquerCommeOk")}
                       </Button>

@@ -1,5 +1,5 @@
 """Allocation avancée : répartition selon ce qui est détenu aujourd'hui, pas selon l'historique des flux."""
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -7,6 +7,9 @@ import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.models.balance_snapshot import BalanceSnapshot
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +24,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _account(client, **extra) -> int:
@@ -52,7 +55,7 @@ def test_sold_line_no_longer_weighs_on_allocation_with_positions(client, db_sess
     _op(client, account_id, "achat", 1000.0, 30, ticker="BBB", quantity=10, unit_price=100.0,
         asset_class="Obligations", geographic_zone="Europe")
     for ticker in ("AAA", "BBB"):
-        security_prices.store_price(db_session, ticker, date.today(), 100.0, "EUR")
+        security_prices.store_price(db_session, ticker, FROZEN_NOW.date(), 100.0, "EUR")
     db_session.commit()
 
     body = client.get("/analytics/investments-allocation-advanced").json()
@@ -66,8 +69,8 @@ def test_allocation_follows_position_values_not_amounts_paid(client, db_session)
     _op(client, account_id, "versement", 2000.0, 110)
     _op(client, account_id, "achat", 1000.0, 30, ticker="AAA", quantity=10, unit_price=100.0, asset_class="Actions")
     _op(client, account_id, "achat", 1000.0, 30, ticker="BBB", quantity=10, unit_price=100.0, asset_class="Obligations")
-    security_prices.store_price(db_session, "AAA", date.today(), 300.0, "EUR")  # AAA a triplé
-    security_prices.store_price(db_session, "BBB", date.today(), 100.0, "EUR")
+    security_prices.store_price(db_session, "AAA", FROZEN_NOW.date(), 300.0, "EUR")  # AAA a triplé
+    security_prices.store_price(db_session, "BBB", FROZEN_NOW.date(), 100.0, "EUR")
     db_session.commit()
 
     body = client.get("/analytics/investments-allocation-advanced").json()
@@ -82,7 +85,7 @@ def test_snapshot_account_counts_net_purchases_only(client, db_session):
     _op(client, account_id, "vente", 1000.0, 60, ticker="AAA", quantity=10, unit_price=100.0, asset_class="Actions", sector="Tech")
     _op(client, account_id, "achat", 1000.0, 30, ticker="BBB", quantity=10, unit_price=100.0, asset_class="Obligations")
     _op(client, account_id, "dividende", 500.0, 20, ticker="AAA", asset_class="Actions", sector="Tech")
-    db_session.add(BalanceSnapshot(account_id=account_id, date=datetime.now() - timedelta(days=1), current_value=1200.0))
+    db_session.add(BalanceSnapshot(account_id=account_id, date=FROZEN_NOW - timedelta(days=1), current_value=1200.0))
     db_session.commit()
 
     body = client.get("/analytics/investments-allocation-advanced").json()

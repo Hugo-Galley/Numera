@@ -106,7 +106,8 @@
     "salaireAides": "Salaire et aides",
     "balanceLegend": "Le montant de chaque jour est le solde estimé en fin de journée.",
     "balanceLegendAll": "Avec « Tous les comptes », c'est la somme de tous tes comptes actifs (épargne et placements compris) : choisis ton compte courant pour suivre ta trésorerie.",
-    "endOfDayBalance": "Solde fin de journée : {{amount}}"
+    "endOfDayBalance": "Solde fin de journée : {{amount}}",
+    "compteAffiche": "Compte affiché"
   },
   "useCalendarData": {
     "impossibleDeChargerLesComptes": "Impossible de charger les comptes",
@@ -311,7 +312,9 @@
     "lateBy": "en retard de {{count}} j",
     "today": "aujourd'hui",
     "inDays": "dans {{count}} j",
-    "onDay": " · le {{day}}"
+    "onDay": " · le {{day}}",
+    "unitsApprox": "~ {{value}} parts",
+    "estimateAtPrice": "Estimation au cours actuel ({{price}}) :"
   },
   "essentials": {
     "essential": "Essentiel",
@@ -330,5 +333,9 @@
     "modeAll": "Toutes les charges",
     "formula": "{{income}} de revenus récurrents − {{charges}} de charges, par mois",
     "couldCut": "Ce que tu pourrais couper : {{amount}} / mois"
+  },
+  "calendarGrid": {
+    "eventsCount_one": "{{count}} événement",
+    "eventsCount_other": "{{count}} événements"
   }
 }

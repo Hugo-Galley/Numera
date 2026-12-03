@@ -13,6 +13,7 @@ from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import utcnow_naive
+from app.domain.currency import to_eur
 from app.domain.finance import month_label_from_date
 from app.domain.transfers import Pair, match_pairs, matches_pattern
 from app.integrations import currency as currency_module
@@ -33,11 +34,10 @@ async def _eur_converter(accounts: dict[int, Account]) -> Callable[[float, int],
     """Convertisseur montant -> EUR selon la devise du compte (taux courants)."""
     rates = await currency_module.get_exchange_rates("EUR")
 
-    def to_eur(value: float, account_id: int) -> float:
-        currency = accounts[account_id].currency if account_id in accounts else "EUR"
-        return value / rates.get(currency, 1.0)
+    def account_eur(value: float, account_id: int) -> float:
+        return to_eur(value, accounts[account_id].currency if account_id in accounts else "EUR", rates)
 
-    return to_eur
+    return account_eur
 
 
 def _clear(leg: Leg, ignore: bool) -> None:
@@ -54,11 +54,11 @@ def _clear(leg: Leg, ignore: bool) -> None:
 def _partners(db: Session, tx: Transaction) -> list[Leg]:
     partners: list[Leg] = []
     if tx.linked_transaction_id:
-        other = db.get(Transaction, tx.linked_transaction_id)
+        other = repo.transaction(db, tx.linked_transaction_id)
         if other:
             partners.append(other)
     if tx.linked_investment_transaction_id:
-        other_inv = db.get(InvestmentTransaction, tx.linked_investment_transaction_id)
+        other_inv = repo.investment_transaction(db, tx.linked_investment_transaction_id)
         if other_inv:
             partners.append(other_inv)
     return partners
@@ -110,7 +110,7 @@ def link_pair(db: Session, sortie: Transaction, other: Leg, kind: str, origin: s
         sortie.linked_transaction_id = other.id
     else:
         if other.linked_transaction_id and other.linked_transaction_id != sortie.id:
-            previous = db.get(Transaction, other.linked_transaction_id)
+            previous = repo.transaction(db, other.linked_transaction_id)
             if previous:
                 _clear(previous, False)
         sortie.linked_investment_transaction_id = other.id
@@ -243,7 +243,7 @@ async def create_counterpart(
     `trade` (compte investissement) : titre, quantité et prix du versement, qui est alors un dépôt
     et un achat de parts en une seule opération (l'appelant relance `rebuild_holdings`).
     """
-    src = db.get(Account, sortie.account_id)
+    src = repo.account(db, sortie.account_id)
     if src is None:
         raise NotFoundError(tr("errors.account_not_found"))
     when = date or sortie.date

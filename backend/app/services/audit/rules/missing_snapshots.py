@@ -8,10 +8,10 @@ from app.services.audit.context import AuditContext
 
 def detect(ctx: AuditContext) -> list[ActionItem]:
     stale = []
-    for account in balances.active_accounts(ctx.db):
-        if account.type != "investissement":
-            continue
-        last = repo.latest_snapshot_date(ctx.db, account.id)
+    investment = [account for account in balances.active_accounts(ctx.db) if account.type == "investissement"]
+    latest = repo.latest_snapshot_dates(ctx.db, [account.id for account in investment])
+    for account in investment:
+        last = latest.get(account.id)
         if not last or (ctx.now - last).days > 45:
             stale.append(account)
     if not stale:
