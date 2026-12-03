@@ -33,9 +33,11 @@ Le niveau le plus bas qui exprime le comportement gagne. Un calcul difficile à 
 
 ## Assertions qui comptent
 
-- Effet en base, pas seulement le code HTTP. Pour un commit attendu, relire dans une **session neuve** (`_fresh_balances` dans `test_balances_service.py`).
+- Effet en base, pas seulement le code HTTP. Pour un commit attendu, relire dans une **session neuve** : fixture `fresh_db` (`with fresh_db() as s:`).
+- Un seul code HTTP attendu par cas ; un refus vérifie aussi que rien n'a été écrit.
 - Soldes (`running_balance`) après toute mutation de transaction ; positions après toute opération titres.
-- Dates figées (`freezegun`) dès qu'un calcul dépend d'« aujourd'hui ».
+- Dates figées dès qu'un calcul dépend d'« aujourd'hui » : fixture `frozen_clock` et dates relatives à `tests/clock.py::FROZEN_NOW` (jamais `datetime.now()` dans un test, garde-fou `test_clock_guard.py`).
+- Route qui lit une liste ou agrège : test `measure_queries` sur un jeu qui grossit (le nombre de requêtes ne suit pas le volume).
 - Réseau : interdit en test (`block_network`). Patcher `integrations/…`, jamais désactiver le garde.
 
 ## Bug = test de reproduction d'abord
