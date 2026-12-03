@@ -216,7 +216,7 @@ export function SecuritySearchInput({
                     <div className="flex flex-wrap items-center gap-x-1.5">
                       <span className="font-bold text-slate-900">{asset.symbol}</span>
                       {asset.isin && (
-                        <span className="text-[10px] text-slate-400 font-mono">({asset.isin})</span>
+                        <span className="text-[11px] text-slate-400 font-mono">({asset.isin})</span>
                       )}
                     </div>
                     <p className="text-slate-500 text-[11px] truncate max-w-[200px] sm:max-w-[260px]">{asset.name}</p>
@@ -227,7 +227,7 @@ export function SecuritySearchInput({
                     {asset.type === "ETF" ? "ETF" : t("securitySearchInput.action")}
                   </Badge>
                   {asset.exchange && (
-                    <span className="text-[10px] text-slate-400 uppercase">{asset.exchange}</span>
+                    <span className="text-[11px] text-slate-400 uppercase">{asset.exchange}</span>
                   )}
                 </div>
               </div>

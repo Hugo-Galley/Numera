@@ -52,7 +52,7 @@ export function Omnibox() {
             <TransactionResults ctx={ctx} />
           </div>
         </ScrollArea>
-        <div className="hidden shrink-0 px-4 py-3 border-t bg-slate-50 text-[10px] text-slate-400 justify-between items-center sm:flex">
+        <div className="hidden shrink-0 px-4 py-3 border-t bg-slate-50 text-[11px] text-slate-400 justify-between items-center sm:flex">
           <div className="flex gap-4">
             <span className="flex items-center gap-1"><kbd className="bg-white border rounded px-1 text-slate-500 font-sans shadow-xs">↑↓</kbd> {t("ui.navigate")}</span>
             <span className="flex items-center gap-1"><kbd className="bg-white border rounded px-1 text-slate-500 font-sans shadow-xs">Enter</kbd> {t("ui.select")}</span>

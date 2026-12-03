@@ -152,7 +152,7 @@ export function SankeyFlow({ data, currency = "EUR", onCategoryClick }: SankeyFl
                 <text
                   x={labelX}
                   y={cy + 10}
-                  fontSize="10"
+                  fontSize="11"
                   fontWeight="500"
                   fill="#64748b"
                   stroke="#ffffff"

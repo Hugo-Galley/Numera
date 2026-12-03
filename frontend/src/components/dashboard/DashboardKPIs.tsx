@@ -72,7 +72,7 @@ export function DashboardKPIs({
             <span className="amount-blur">{formatCurrency(analytics?.revenus_totaux || 0, displayCurrency)}</span>
           </CardTitle>
           <Sparkline data={kpiHistory} dataKey="revenus" color="#10b981" />
-          <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+          <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
 
@@ -90,7 +90,7 @@ export function DashboardKPIs({
             <span className="amount-blur">{formatCurrency((selectedAccountId === "all" ? analytics?.depenses_reelles : analytics?.depenses_totales) || 0, displayCurrency)}</span>
           </CardTitle>
           <Sparkline data={kpiHistory} dataKey={selectedAccountId === "all" ? "depenses_reelles" : "depenses"} color="#f43f5e" />
-          <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+          <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
         </CardContent>
       </Card>
 
@@ -116,7 +116,7 @@ export function DashboardKPIs({
               {setAside && <span className="amount-blur">{setAside}</span>}
             </p>
           ) : (
-            <p className="hidden sm:block text-[10px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
+            <p className="hidden sm:block text-[11px] text-slate-400 mt-2 uppercase tracking-wider font-bold">{t("kpi.trend")}</p>
           )}
         </CardContent>
       </Card>

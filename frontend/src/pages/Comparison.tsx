@@ -285,7 +285,7 @@ export default function Comparison() {
                     <span className="block truncate">{months[parseInt(monthA, 10) - 1] || "A"} {yearA}</span>
                     {amountButton(row, row.valA, monthA, yearA, "block min-h-10 whitespace-nowrap font-semibold text-slate-700")}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
+                  <span className="text-[11px] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
                   <span className="min-w-0 text-right">
                     <span className="block truncate">{months[parseInt(monthB, 10) - 1] || "B"} {yearB}</span>
                     {amountButton(row, row.valB, monthB, yearB, "ml-auto block min-h-10 whitespace-nowrap font-semibold text-slate-700")}

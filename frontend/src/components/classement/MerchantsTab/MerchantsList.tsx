@@ -45,12 +45,12 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
                         <div className="flex flex-wrap gap-1 mt-1">
                           {m.aliases.length > 0 ? (
                             m.aliases.map(a => (
-                              <Badge key={a.id} variant="secondary" className="max-w-full truncate bg-slate-50 text-slate-500 border-slate-200 text-[10px] font-medium h-5">
+                              <Badge key={a.id} variant="secondary" className="max-w-full truncate bg-slate-50 text-slate-500 border-slate-200 text-[11px] font-medium h-5">
                                 {a.label}
                               </Badge>
                             ))
                           ) : (
-                            <p className="text-[10px] text-slate-400 italic">{t("merchantsList.aucuneVarianteDefinie")}</p>
+                            <p className="text-[11px] text-slate-400 italic">{t("merchantsList.aucuneVarianteDefinie")}</p>
                           )}
                         </div>
                       </div>

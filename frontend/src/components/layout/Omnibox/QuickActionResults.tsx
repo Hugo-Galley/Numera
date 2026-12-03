@@ -11,7 +11,7 @@ export function QuickActionResults({ ctx }: { ctx: OmniboxCtx }) {
     <>
       {quickResults.length > 0 && (
         <div className="mb-4">
-          <h3 className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.quickEntry")}
           </h3>
           {quickResults.map((entry) => {
@@ -41,7 +41,7 @@ export function QuickActionResults({ ctx }: { ctx: OmniboxCtx }) {
                       {t(isIncome ? "ui.addIncome" : "ui.addExpense", { amount: formatCurrency(entry.amount) })}
                       {entry.merchant && <> · {entry.merchant}</>}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       {mainAccount ? t("ui.onAccount", { name: mainAccount.name }) : t("ui.noCheckingAccount")}
                     </span>
                   </div>
@@ -55,7 +55,7 @@ export function QuickActionResults({ ctx }: { ctx: OmniboxCtx }) {
 
       {filteredActions.length > 0 && (
         <div className="mb-4">
-          <h3 className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.actions")}
           </h3>
           {filteredActions.map((action, idx) => {
@@ -81,7 +81,7 @@ export function QuickActionResults({ ctx }: { ctx: OmniboxCtx }) {
                   </div>
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-medium text-slate-900">{action.name}</span>
-                    {action.hint && <span className="text-[10px] text-slate-400">{action.hint}</span>}
+                    {action.hint && <span className="text-[11px] text-slate-400">{action.hint}</span>}
                   </div>
                 </div>
                 <ArrowRight className={cn("h-4 w-4 text-slate-300 transition-all", isActive ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2")} />

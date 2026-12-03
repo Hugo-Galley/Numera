@@ -53,7 +53,7 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
                 </div>
                 <div className="text-right">
                   <div className="flex flex-col items-end">
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full mb-1 ${
+                    <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full mb-1 ${
                       goal.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
                       goal.status === 'ahead' ? 'bg-blue-100 text-blue-700' :
                       goal.status === 'behind' ? 'bg-rose-100 text-rose-700' :

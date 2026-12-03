@@ -73,7 +73,7 @@ export function ExportCard() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="h-10 sm:h-7 text-[10px] uppercase font-bold px-3 sm:px-2"
+                className="h-10 sm:h-7 text-[11px] uppercase font-bold px-3 sm:px-2"
                 onClick={() => setSelectedAccounts(accounts.map(a => a.id))}
               >
                 {t("exportCard.toutSelectionner")}
@@ -81,7 +81,7 @@ export function ExportCard() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="h-10 sm:h-7 text-[10px] uppercase font-bold px-3 sm:px-2"
+                className="h-10 sm:h-7 text-[11px] uppercase font-bold px-3 sm:px-2"
                 onClick={() => setSelectedAccounts([])}
               >
                 {t("exportCard.toutDeselectionner")}
@@ -129,7 +129,7 @@ export function ExportCard() {
               </div>
               <div className="text-left">
                 <p className="font-bold">{t("exportCard.exporterEnCsv")}</p>
-                <p className="text-[10px] opacity-70 uppercase tracking-widest">
+                <p className="text-[11px] opacity-70 uppercase tracking-widest">
                   {t("misc.accountsSelected", { count: selectedAccounts.length })}
                 </p>
               </div>

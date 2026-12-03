@@ -218,7 +218,7 @@ const WorldMap: React.FC<WorldMapProps> = ({ data }) => {
       </div>
       
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 p-2 bg-white/80 backdrop-blur-xs rounded-lg border border-slate-200 text-[10px] text-slate-500 shadow-xs">
+      <div className="absolute bottom-4 left-4 p-2 bg-white/80 backdrop-blur-xs rounded-lg border border-slate-200 text-[11px] text-slate-500 shadow-xs">
         <div className="flex items-center gap-2 mb-1">
           <div className="w-24 h-1.5 bg-linear-to-r from-slate-100 via-indigo-400 to-indigo-950 rounded-full border border-slate-200" />
         </div>

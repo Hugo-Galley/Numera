@@ -104,7 +104,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
                     </div>
                   ))}
                   {availableTags.length === 0 && (
-                    <p className="text-[10px] text-slate-400">{t("tx.bulk.noTags")}</p>
+                    <p className="text-[11px] text-slate-400">{t("tx.bulk.noTags")}</p>
                   )}
                 </div>
               )}

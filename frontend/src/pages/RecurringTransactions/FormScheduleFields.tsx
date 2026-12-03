@@ -33,11 +33,11 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               <div>
                 <span>{t("formScheduleFields.moisIrreguliersExclusions")}</span>
                 {formData.excluded_months.length > 0 ? (
-                  <span className="ml-2 text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                  <span className="ml-2 text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
                     {i18n.t("misc.excludedList", { ns: "recurring", count: formData.excluded_months.length, months: formData.excluded_months.map(m => MONTHS.find(mon => mon.value === m)?.label).join(", ") })}
                   </span>
                 ) : (
-                  <span className="ml-2 text-[10px] text-slate-400 font-normal">{t("formScheduleFields.optionnel")}</span>
+                  <span className="ml-2 text-[11px] text-slate-400 font-normal">{t("formScheduleFields.optionnel")}</span>
                 )}
               </div>
             </div>
@@ -82,7 +82,7 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, excluded_months: [] }))}
-                    className="text-[10px] text-slate-400 hover:text-slate-600 underline"
+                    className="text-[11px] text-slate-400 hover:text-slate-600 underline"
                   >
                     {t("formScheduleFields.reinitialiserLesExclusions")}
                   </button>

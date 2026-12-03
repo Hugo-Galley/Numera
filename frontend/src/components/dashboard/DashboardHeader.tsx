@@ -142,7 +142,7 @@ export function DashboardHeader({
             >
               <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />
               <span className="flex min-w-0 flex-col leading-tight">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t("mainAccount.label")}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t("mainAccount.label")}</span>
                 <span className="truncate font-medium max-w-[240px] sm:max-w-[120px] md:max-w-[150px]">{mainAccount.name}</span>
               </span>
             </Link>

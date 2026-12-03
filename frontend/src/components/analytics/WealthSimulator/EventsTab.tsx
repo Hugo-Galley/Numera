@@ -21,7 +21,7 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2 space-y-1">
-              <Label htmlFor="events-tab-1" className="text-[10px]">{t("eventsTab.libelle")}</Label>
+              <Label htmlFor="events-tab-1" className="text-[11px]">{t("eventsTab.libelle")}</Label>
               <Input id="events-tab-1"
                 placeholder={t("eventsTab.achatVoitureAchatRp")}
                 value={newEvent.label}
@@ -30,7 +30,7 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="events-tab-2" className="text-[10px]">{t("eventsTab.annee")}</Label>
+              <Label htmlFor="events-tab-2" className="text-[11px]">{t("eventsTab.annee")}</Label>
               <Input id="events-tab-2"
                 type="number" inputMode="decimal"
                 min={1}
@@ -44,7 +44,7 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
 
           <div className="flex gap-2 items-end justify-between">
             <div className="space-y-1 flex-1">
-              <Label htmlFor="events-tab-3" className="text-[10px]">{t("eventsTab.montantNegatifDepense")}</Label>
+              <Label htmlFor="events-tab-3" className="text-[11px]">{t("eventsTab.montantNegatifDepense")}</Label>
               <Input id="events-tab-3"
                 type="number" inputMode="decimal"
                 placeholder={t("eventsTab.ex25000")}
@@ -77,7 +77,7 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
                 <div key={`${ev.year}-${ev.label}-${ev.amount}`} className="flex justify-between items-center p-2 border bg-white rounded-md text-xs hover:border-slate-300 group">
                   <div className="flex flex-col gap-0.5">
                     <span className="font-semibold text-slate-700">{ev.label}</span>
-                    <span className="text-[10px] text-slate-500">{t("misc.yearN", { year: ev.year })}</span>
+                    <span className="text-[11px] text-slate-500">{t("misc.yearN", { year: ev.year })}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`font-bold ${ev.amount >= 0 ? "text-emerald-600" : "text-rose-600"}`}>

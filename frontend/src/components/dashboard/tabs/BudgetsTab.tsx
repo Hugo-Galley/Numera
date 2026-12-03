@@ -53,7 +53,7 @@ export function BudgetsTab({ budgetAlerts, drilldownScope }: BudgetsTabProps) {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-bold text-slate-900">{alert.category_name}</p>
-                  <p className={`text-[10px] font-black uppercase tracking-wider ${
+                  <p className={`text-[11px] font-black uppercase tracking-wider ${
                     isOver ? "text-rose-500" : isWarning ? "text-amber-500" : "text-emerald-500"
                   }`}>
                     {isOver ? t("budgets.over") : isWarning ? t("budgets.near") : t("budgets.ok")}

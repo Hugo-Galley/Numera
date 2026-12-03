@@ -56,7 +56,7 @@ export function TransactionsMobileList({ ctx }: { ctx: AccountDetailView }) {
                 <div className="mt-1 flex items-start justify-between gap-x-2 text-xs text-slate-500">
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
                     <span className="shrink-0">{format(new Date(tx.date), "dd/MM/yy")}</span>
-                    {tx.is_upcoming && <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap border-none bg-sky-50 px-1.5 py-0 text-[10px] text-sky-700"><CalendarClock className="h-3 w-3" />{t("tx.upcoming")}</Badge>}
+                    {tx.is_upcoming && <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap border-none bg-sky-50 px-1.5 py-0 text-[11px] text-sky-700"><CalendarClock className="h-3 w-3" />{t("tx.upcoming")}</Badge>}
                     <span className="shrink-0 text-slate-300">·</span>
                     {tx.type === "Solde Initial" ? (
                       <span>{tc("txTypes.initial")}</span>
@@ -78,16 +78,16 @@ export function TransactionsMobileList({ ctx }: { ctx: AccountDetailView }) {
                 {((tx.reimbursement_offset ?? 0) > 0 || tx.is_transfer || (tx.tags && tx.tags.length > 0) || tx.currency !== account.currency) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
                     {tx.tags?.map((tag) => (
-                      <Badge key={tag.id} className="border-none px-1.5 py-0 text-[10px] font-bold text-white" style={{ backgroundColor: tag.color || "#64748b" }}>{tag.name}</Badge>
+                      <Badge key={tag.id} className="border-none px-1.5 py-0 text-[11px] font-bold text-white" style={{ backgroundColor: tag.color || "#64748b" }}>{tag.name}</Badge>
                     ))}
-                    {tx.is_transfer && <Badge variant="outline" className="gap-1 border-none bg-emerald-50 px-1.5 py-0 text-[10px] text-emerald-700"><ArrowRightLeft className="h-3 w-3" />{tc("txTypes.Virement")}</Badge>}
+                    {tx.is_transfer && <Badge variant="outline" className="gap-1 border-none bg-emerald-50 px-1.5 py-0 text-[11px] text-emerald-700"><ArrowRightLeft className="h-3 w-3" />{tc("txTypes.Virement")}</Badge>}
                     {(tx.reimbursement_offset ?? 0) > 0 && (
-                      <Badge variant="outline" className="gap-1 border-none bg-emerald-50 px-1.5 py-0 text-[10px] text-emerald-700 amount-blur">
+                      <Badge variant="outline" className="gap-1 border-none bg-emerald-50 px-1.5 py-0 text-[11px] text-emerald-700 amount-blur">
                         <HandCoins className="h-3 w-3" />{t("tx.net", { amount: formatCurrency(tx.amount - (tx.reimbursement_offset ?? 0)) })}
                       </Badge>
                     )}
                     {tx.currency !== account.currency && (
-                      <span className="text-[10px] text-slate-400 amount-blur">({formatValue(tx.original_amount, tx.currency)})</span>
+                      <span className="text-[11px] text-slate-400 amount-blur">({formatValue(tx.original_amount, tx.currency)})</span>
                     )}
                   </div>
                 )}

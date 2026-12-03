@@ -80,7 +80,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                           <>
                             <span className="whitespace-nowrap font-medium">{formatCurrency(h.current_price_eur || h.current_price)}</span>
                             {h.price_date && (
-                              <span className={cn("block text-[10px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
+                              <span className={cn("block text-[11px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
                                 {h.price_stale ? "⚠ " : ""}{new Date(h.price_date).toLocaleDateString(appLocale())}
                               </span>
                             )}

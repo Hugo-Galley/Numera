@@ -233,17 +233,17 @@ export function RulesTab() {
                       </p>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
                         {category && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 border-slate-200">
+                          <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-slate-200">
                              <div className="h-1.5 w-1.5 rounded-full mr-1.5" style={{ backgroundColor: category.color ?? undefined }} />
                              {category.name}
                           </Badge>
                         )}
                         {rule.transaction_type && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 border-amber-200 text-amber-700">
+                          <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-amber-200 text-amber-700">
                             Type → {rule.transaction_type === "Entree" ? t("rulesTab.entree") : rule.transaction_type}
                           </Badge>
                         )}
-                        <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{i18n.t("misc.priority", { ns: "classement", value: rule.priority })}</span>
+                        <span className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">{i18n.t("misc.priority", { ns: "classement", value: rule.priority })}</span>
                       </div>
                     </div>
                   </div>
