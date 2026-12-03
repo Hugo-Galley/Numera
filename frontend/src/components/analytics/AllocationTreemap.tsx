@@ -3,7 +3,7 @@ import { formatCurrency } from "@/lib/utils"
 import i18n from "i18next"
 import React from 'react';
 import { Treemap, Tooltip } from 'recharts';
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip";
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip";
 import { formatAmountWithShare, formatRate } from '@/lib/utils';
 import { categoryColor } from "@/lib/chartPalette";
 
@@ -139,7 +139,7 @@ export const AllocationTreemap: React.FC<AllocationTreemapProps> = ({ data, onIt
         >
           <Tooltip itemSorter={keepSeriesOrder} 
             formatter={numberFormatter((value: number, name: string) => [formatAmountWithShare(value, data.reduce((sum, i) => sum + (i.value || 0), 0)), name])}
-            contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
+            contentStyle={TOOLTIP_STYLE}
           />
         </Treemap>
       </ChartContainer>

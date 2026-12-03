@@ -68,7 +68,8 @@
     "historiqueDesFluxDEpargne": "Historial de flujos de ahorro",
     "repartitionDeVotreEpargneMensuelle": "Distribución de tu ahorro mensual a lo largo del año.",
     "evolutionDuTauxDEpargne": "Evolución de la tasa de ahorro (%)",
-    "visualisezLaRegulariteDeVos": "Visualiza la regularidad de tus esfuerzos."
+    "visualisezLaRegulariteDeVos": "Visualiza la regularidad de tus esfuerzos.",
+    "rateLabel": "Tasa"
   },
   "goalsGrid": {
     "modifierLObjectif": "Editar el objetivo",

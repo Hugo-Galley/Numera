@@ -1,11 +1,12 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import i18n from "i18next"
 import { Trans } from "react-i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useState } from "react"
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import { Coins, Link2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -164,15 +165,15 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
               <div className="h-56">
                 <ChartContainer label={t("dividendsCard.dividendes")} width="100%" height="100%">
                   <BarChart data={data.by_month} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.gridStrong} />
                     <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11 }} interval="preserveStartEnd" />
                     <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={(v) => formatCompactCurrency(v)} />
                     <Tooltip itemSorter={keepSeriesOrder}
                       labelFormatter={(key) => monthLabel(String(key))}
                       formatter={numberFormatter((value: number) => [formatCurrency(value), "Dividendes nets"])}
-                      contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="net_eur" fill="#10b981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="net_eur" fill={CHART_COLORS.positive} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ChartContainer>
               </div>

@@ -3,7 +3,7 @@ import i18n from "i18next"
 import { Trans } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
 import { Bar, BarChart, Cell, Tooltip, XAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import { Delta, hoursLabel, monthName, monthShort } from "./format"
 import { type ReactNode } from "react"
 import { type WrappedReport } from "@/types/wrapped"
@@ -179,7 +179,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
                   cursor={{ fill: "rgba(255,255,255,0.05)" }}
                   labelFormatter={(m) => monthName(Number(m))}
                   formatter={numberFormatter((v: number) => [formatCurrency(v), t("wrappedSlides.expensesLabel")])}
-                  contentStyle={{ borderRadius: "12px", border: "none" }}
+                  contentStyle={TOOLTIP_STYLE}
                 />
                 <Bar dataKey="real_expenses" radius={[4, 4, 0, 0]}>
                   {report.months.map((m) => (

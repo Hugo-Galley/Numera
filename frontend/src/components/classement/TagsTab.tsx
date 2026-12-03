@@ -1,3 +1,4 @@
+import { COLOR_CHOICES, NEUTRAL_COLOR } from "@/lib/chartPalette"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { useState, useEffect } from "react"
@@ -29,18 +30,7 @@ type TagType = {
   archived?: boolean
 }
 
-const COLOR_OPTIONS = [
-  { name: "Emerald", value: "#10b981" },
-  { name: "Blue", value: "#3b82f6" },
-  { name: "Indigo", value: "#6366f1" },
-  { name: "Violet", value: "#8b5cf6" },
-  { name: "Pink", value: "#ec4899" },
-  { name: "Rose", value: "#f43f5e" },
-  { name: "Orange", value: "#f97316" },
-  { name: "Amber", value: "#f59e0b" },
-  { name: "Slate", value: "#64748b" },
-  { name: "Black", value: "#0f172a" },
-]
+const COLOR_OPTIONS = COLOR_CHOICES
 
 export function TagsTab() {
   const { t } = useTranslation("classement")
@@ -52,13 +42,13 @@ export function TagsTab() {
   // -- New Tag Form --
   const [newOpen, setNewOpen] = useState(false)
   const [newName, setNewName] = useState("")
-  const [newColor, setNewColor] = useState("#64748b")
+  const [newColor, setNewColor] = useState(NEUTRAL_COLOR)
 
   // -- Edit Tag Form --
   const [editOpen, setEditOpen] = useState(false)
   const [editingTag, setEditingTag] = useState<TagType | null>(null)
   const [editName, setEditName] = useState("")
-  const [editColor, setEditColor] = useState("#64748b")
+  const [editColor, setEditColor] = useState(NEUTRAL_COLOR)
 
   const loadTags = async () => {
     try {
@@ -86,7 +76,7 @@ export function TagsTab() {
       })
       toast.success(t("tagsTab.tagAjoute"))
       setNewName("")
-      setNewColor("#64748b")
+      setNewColor(NEUTRAL_COLOR)
       setNewOpen(false)
       loadTags()
     } catch {
@@ -97,7 +87,7 @@ export function TagsTab() {
   const handleEditClick = (tag: TagType) => {
     setEditingTag(tag)
     setEditName(tag.name)
-    setEditColor(tag.color || "#64748b")
+    setEditColor(tag.color || NEUTRAL_COLOR)
     setEditOpen(true)
   }
 
@@ -216,7 +206,7 @@ export function TagsTab() {
                 <div className="p-3 pl-4 flex items-center justify-between gap-4 md:p-4">
                   <Badge 
                     className="px-3 py-1.5 font-bold shadow-xs border-none text-white truncate max-w-[200px] sm:max-w-[150px]"
-                    style={{ backgroundColor: tag.color || "#64748b" }}
+                    style={{ backgroundColor: tag.color || NEUTRAL_COLOR }}
                   >
                     <Tag className="h-3.5 w-3.5 mr-2" />
                     {tag.name}

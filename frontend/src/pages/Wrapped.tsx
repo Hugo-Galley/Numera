@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { useTranslation } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
 import { toast } from "sonner"
@@ -7,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Gift, Play, Receipt, Store, TrendingUp, Repeat, CalendarRange } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -188,17 +189,17 @@ export default function Wrapped() {
                 <div className="h-60 sm:h-72">
                   <ChartContainer label={t("wrapped.moisParMois")} width="100%" height="100%">
                     <BarChart data={report.months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                      <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748b" }} interval={0} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} tickFormatter={(v: number) => formatCompactCurrency(v)} width={52} />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
+                      <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} interval={0} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: CHART_COLORS.axis }} tickFormatter={(v: number) => formatCompactCurrency(v)} width={52} />
                       <Tooltip itemSorter={keepSeriesOrder}
                         labelFormatter={(m) => monthName(Number(m))}
                         formatter={numberFormatter((v: number) => formatCurrency(v))}
-                        contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
+                        contentStyle={TOOLTIP_STYLE}
                       />
                       <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="income" name={t("wrapped.revenus")} fill="#10b981" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="real_expenses" name={t("wrapped.depenses")} fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="income" name={t("wrapped.revenus")} fill={CHART_COLORS.positive} radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="real_expenses" name={t("wrapped.depenses")} fill={CHART_COLORS.negative} radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ChartContainer>
                 </div>

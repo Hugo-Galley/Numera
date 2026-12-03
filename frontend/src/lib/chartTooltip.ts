@@ -27,3 +27,6 @@ export function numberFormatter(
 
 /** `itemSorter` de Tooltip : conserve l'ordre des séries du graphique (Recharts 3 trie par nom par défaut). */
 export const keepSeriesOrder = (): number => 0;
+
+/** Style commun des infobulles Recharts (`contentStyle={TOOLTIP_STYLE}`) ; le thème sombre est géré par `styles.css`. */
+export const TOOLTIP_STYLE = { borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" } as const;

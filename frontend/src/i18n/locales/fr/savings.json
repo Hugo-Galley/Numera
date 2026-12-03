@@ -68,7 +68,8 @@
     "historiqueDesFluxDEpargne": "Historique des flux d'épargne",
     "repartitionDeVotreEpargneMensuelle": "Répartition de ton épargne mensuelle sur l'année.",
     "evolutionDuTauxDEpargne": "Évolution du taux d'épargne (%)",
-    "visualisezLaRegulariteDeVos": "Visualise la régularité de tes efforts."
+    "visualisezLaRegulariteDeVos": "Visualise la régularité de tes efforts.",
+    "rateLabel": "Taux"
   },
   "goalsGrid": {
     "modifierLObjectif": "Modifier l'objectif",

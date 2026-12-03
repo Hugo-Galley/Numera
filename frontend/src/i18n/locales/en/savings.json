@@ -68,7 +68,8 @@
     "historiqueDesFluxDEpargne": "Savings Flow History",
     "repartitionDeVotreEpargneMensuelle": "Breakdown of your monthly savings over the year.",
     "evolutionDuTauxDEpargne": "Savings Rate Over Time (%)",
-    "visualisezLaRegulariteDeVos": "See how consistent your efforts are."
+    "visualisezLaRegulariteDeVos": "See how consistent your efforts are.",
+    "rateLabel": "Rate"
   },
   "goalsGrid": {
     "modifierLObjectif": "Edit goal",

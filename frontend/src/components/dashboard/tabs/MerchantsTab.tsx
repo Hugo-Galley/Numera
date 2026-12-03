@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { CHART_COLORS } from "@/lib/chartPalette"
 import { Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { 
@@ -21,7 +22,7 @@ import {
   CartesianGrid,
   Tooltip
 } from "recharts"
-import { keepSeriesOrder, numberFormatter } from "@/lib/chartTooltip"
+import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
 import type { TopMerchants } from "../types"
 
 interface MerchantsTabProps {
@@ -53,13 +54,13 @@ export function MerchantsTab({ topMerchants, displayCurrency, drilldownScope }: 
       <CardContent className="p-2 pt-4 sm:p-6" style={{ height: isMobile ? Math.max(240, topMerchants.length * 36 + 24) : 500 }}>
         <ChartContainer label={t("merchants.title")} width="100%" height="100%">
           <BarChart data={topMerchants} layout="vertical" margin={isMobile ? { top: 4, right: 12, left: 0, bottom: 4 } : { top: 40, right: 50, left: 50, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
             <XAxis type="number" hide />
-            <YAxis dataKey="merchant" type="category" width={isMobile ? 104 : 150} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? 11 : 12, fontWeight: 500, fill: '#64748b' }} tickFormatter={(v: string) => (isMobile && v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
-            <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: '#f8fafc' }} formatter={numberFormatter(formatTooltip)} contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }} />
+            <YAxis dataKey="merchant" type="category" width={isMobile ? 104 : 150} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? 11 : 12, fontWeight: 500, fill: CHART_COLORS.axis }} tickFormatter={(v: string) => (isMobile && v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
+            <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: CHART_COLORS.hover }} formatter={numberFormatter(formatTooltip)} contentStyle={TOOLTIP_STYLE} />
             <Bar
               dataKey="total"
-              fill="#0f172a"
+              fill={CHART_COLORS.ink}
               radius={[0, 4, 4, 0]}
               barSize={isMobile ? 18 : 30}
               className="cursor-pointer"
