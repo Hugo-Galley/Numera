@@ -64,7 +64,8 @@ describe("useInvestmentsData", () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.allocation).toBeNull()
-    expect(await screen.findByText("Erreur lors du chargement de l'allocation")).toBeInTheDocument()
+    // L'échec se lit dans l'état d'erreur de la page (avec « Réessayer »), pas dans un toast
+    expect(result.current.failed).toBe(true)
   })
 
   it("actualiser les compositions relance l'émetteur puis relit le scanner", async () => {
