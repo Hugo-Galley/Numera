@@ -9,6 +9,8 @@ from app.core.sync_bridge import run_async
 from app.schemas.holding import (
     ApplyCostsRequest,
     BaselineInventoryRequest,
+    BaselinePreview,
+    BaselinePreviewRequest,
     CostEstimateRead,
     PortfolioHoldingCreate,
     PortfolioHoldingRead,
@@ -53,6 +55,12 @@ def get_cost_estimates(account_id: int = Query(...), db: Session = Depends(get_d
 def apply_costs(payload: ApplyCostsRequest, db: Session = Depends(get_db)) -> list[PortfolioHoldingRead]:
     """Enregistre les PRU validés dans l'inventaire Point Zéro, puis recalcule les positions."""
     return run_async(service.apply_costs(db, payload))
+
+
+@router.post("/baseline/preview", response_model=BaselinePreview)
+def preview_baseline_inventory(payload: BaselinePreviewRequest) -> BaselinePreview:
+    """Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie, sans rien enregistrer."""
+    return run_async(service.baseline_preview(payload))
 
 
 @router.post("/baseline", response_model=list[PortfolioHoldingRead])

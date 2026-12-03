@@ -183,6 +183,7 @@
  "POST /holdings",
  "POST /holdings/apply-costs",
  "POST /holdings/baseline",
+ "POST /holdings/baseline/preview",
  "POST /import/commit",
  "POST /import/preview",
  "POST /investment-transactions",

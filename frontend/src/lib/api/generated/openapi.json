@@ -1900,6 +1900,118 @@
     "title": "BaselineInventoryRequest",
     "type": "object"
    },
+   "BaselinePreview": {
+    "description": "Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie (rien n'est enregistré).",
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/BaselinePreviewLineRead"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "total_eur": {
+      "title": "Total Eur",
+      "type": "number"
+     }
+    },
+    "required": [
+     "total_eur",
+     "lines"
+    ],
+    "title": "BaselinePreview",
+    "type": "object"
+   },
+   "BaselinePreviewLine": {
+    "properties": {
+     "buy_price_avg": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Buy Price Avg"
+     },
+     "currency": {
+      "default": "EUR",
+      "title": "Currency",
+      "type": "string"
+     },
+     "current_price_eur": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Price Eur"
+     },
+     "quantity": {
+      "exclusiveMaximum": 1000000000000.0,
+      "minimum": 0.0,
+      "title": "Quantity",
+      "type": "number"
+     },
+     "ticker": {
+      "title": "Ticker",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ticker",
+     "quantity"
+    ],
+    "title": "BaselinePreviewLine",
+    "type": "object"
+   },
+   "BaselinePreviewLineRead": {
+    "properties": {
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "ticker": {
+      "title": "Ticker",
+      "type": "string"
+     },
+     "value_eur": {
+      "title": "Value Eur",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ticker",
+     "value_eur",
+     "source"
+    ],
+    "title": "BaselinePreviewLineRead",
+    "type": "object"
+   },
+   "BaselinePreviewRequest": {
+    "properties": {
+     "holdings": {
+      "items": {
+       "$ref": "#/components/schemas/BaselinePreviewLine"
+      },
+      "title": "Holdings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "holdings"
+    ],
+    "title": "BaselinePreviewRequest",
+    "type": "object"
+   },
    "BenchmarkCandidate": {
     "properties": {
      "name": {
@@ -24996,6 +25108,53 @@
      }
     ],
     "summary": "Set Baseline Inventory",
+    "tags": [
+     "holdings"
+    ]
+   }
+  },
+  "/holdings/baseline/preview": {
+   "post": {
+    "description": "Valeur EUR estimée d'un inventaire Point Zéro en cours de saisie, sans rien enregistrer.",
+    "operationId": "preview_baseline_inventory_holdings_baseline_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BaselinePreviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaselinePreview"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Preview Baseline Inventory",
     "tags": [
      "holdings"
     ]
