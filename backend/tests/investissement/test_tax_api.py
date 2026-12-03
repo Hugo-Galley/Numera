@@ -7,7 +7,12 @@ import app.integrations.yahoo_finance as yahoo_finance
 import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.domain.tax_rules import rules_for
+from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
+from app.models.system_setting import SystemSetting
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _account(client, name="PEA", type_="investissement", **extra) -> dict:
@@ -16,7 +21,7 @@ def _account(client, name="PEA", type_="investissement", **extra) -> dict:
     return resp.json()
 
 
-def test_account_keeps_tax_wrapper_and_opening_date(client):
+def test_account_keeps_tax_wrapper_and_opening_date(client, fresh_db):
     created = _account(client, tax_wrapper="pea", opened_at="2019-03-15")
     assert created["tax_wrapper"] == "pea"
     assert created["opened_at"] == "2019-03-15"
@@ -29,11 +34,16 @@ def test_account_keeps_tax_wrapper_and_opening_date(client):
     cleared = client.patch(f"/accounts/{created['id']}", json={"tax_wrapper": None})
     assert cleared.json()["tax_wrapper"] is None
     assert cleared.json()["opened_at"] == "2020-01-02"
+    with fresh_db() as s:
+        stored = s.get(Account, created["id"])
+        assert (stored.tax_wrapper, stored.opened_at.isoformat()) == (None, "2020-01-02")
 
 
-def test_account_rejects_unknown_wrapper(client):
+def test_account_rejects_unknown_wrapper(client, fresh_db):
     resp = client.post("/accounts", json={"name": "X", "type": "investissement", "currency": "EUR", "tax_wrapper": "pel"})
     assert resp.status_code == 422
+    with fresh_db() as s:
+        assert s.query(Account).count() == 0
 
 
 def _versement(client, account_id, amount, *, date_iso, type_="versement"):
@@ -41,15 +51,19 @@ def _versement(client, account_id, amount, *, date_iso, type_="versement"):
     assert resp.status_code == 201, resp.text
 
 
-def test_settings_have_defaults_then_persist(client):
+def test_settings_have_defaults_then_persist(client, fresh_db):
     assert client.get("/tax/settings").json() == {"tmi_pct": 30.0, "prior_year_pro_income": 0.0, "household": "single", "gross_annual_salary": 0.0}
     resp = client.patch("/tax/settings", json={"tmi_pct": 41, "prior_year_pro_income": 52000, "household": "couple", "gross_annual_salary": 61000})
     assert resp.status_code == 200
     assert client.get("/tax/settings").json() == {"tmi_pct": 41.0, "prior_year_pro_income": 52000.0, "household": "couple", "gross_annual_salary": 61000.0}
+    with fresh_db() as s:
+        assert s.get(SystemSetting, "tax_tmi_pct").value == "41.0"
 
 
-def test_settings_reject_invalid_tmi(client):
+def test_settings_reject_invalid_tmi(client, fresh_db):
     assert client.patch("/tax/settings", json={"tmi_pct": 80}).status_code == 422
+    with fresh_db() as s:
+        assert s.get(SystemSetting, "tax_tmi_pct") is None
 
 
 def test_overview_empty_without_wrapper(client):
@@ -71,7 +85,7 @@ def test_overview_pea_counts_contributions_and_ignores_withdrawals(client):
 
 def test_overview_per_counts_only_current_year_contributions(client):
     per = _account(client, name="PER", tax_wrapper="per", opened_at="2022-01-01")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     _versement(client, per["id"], 2_000.0, date_iso=f"{year}-01-15T00:00:00")
     _versement(client, per["id"], 9_999.0, date_iso=f"{year - 1}-06-15T00:00:00")
     client.patch("/tax/settings", json={"tmi_pct": 30, "prior_year_pro_income": 40_000})
@@ -85,7 +99,7 @@ def test_overview_livret_a_uses_account_balance(client):
     resp = client.post("/transactions", json={
         "account_id": la["id"], "date": "2026-01-01T00:00:00", "type": "Solde Initial", "merchant": "Solde initial", "amount": 12_000.0,
     })
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     card = next(w for w in client.get("/tax/overview").json()["wrappers"] if w["kind"] == "livret_a")
     assert card["current"] == 12_000.0
     assert card["remaining"] == pytest.approx(22_950.0 - 12_000.0)
@@ -105,7 +119,7 @@ def test_tax_routes_require_authentication(db_session):
 
     app.dependency_overrides.clear()
     with TestClient(app) as anonymous:
-        assert anonymous.get("/tax/overview").status_code in (401, 403)
+        assert anonymous.get("/tax/overview").status_code == 401
 
 
 @pytest.fixture()
@@ -124,11 +138,11 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 # Année entièrement passée et dates fixes : les tests annuels ne dépendent pas du jour d'exécution
-YEAR = date.today().year - 1
+YEAR = FROZEN_NOW.date().year - 1
 
 
 def _at(month: int, day: int, year: int = YEAR) -> str:
@@ -144,7 +158,7 @@ def _cto_with_sale_and_dividend(client, db_session, *, wrapper="cto"):
     assert resp.status_code == 200, resp.text
     for when, close in (((1, 5), 100.0), ((6, 15), 130.0)):
         security_prices.store_price(db_session, "CW8.PA", date(YEAR, *when), close, "EUR")
-    security_prices.store_price(db_session, "CW8.PA", date.today(), 120.0, "EUR")
+    security_prices.store_price(db_session, "CW8.PA", FROZEN_NOW.date(), 120.0, "EUR")
     db_session.commit()
     sale = client.post("/investment-transactions", json={
         "account_id": account["id"], "date": _at(6, 15), "type": "vente", "amount": 520.0,
@@ -266,7 +280,7 @@ def test_annual_report_does_not_fetch_market_quotes(client, db_session, offline_
 def test_overview_sums_contributions_across_per_accounts(client):
     first = _account(client, name="PER A", tax_wrapper="per", opened_at="2022-01-01")
     second = _account(client, name="PER B", tax_wrapper="per", opened_at="2023-01-01")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     _versement(client, first["id"], 3_000.0, date_iso=f"{year}-01-15T00:00:00")
     _versement(client, second["id"], 3_000.0, date_iso=f"{year}-02-15T00:00:00")
     client.patch("/tax/settings", json={"tmi_pct": 30, "prior_year_pro_income": 40_000})
@@ -295,7 +309,7 @@ def test_overview_livret_jeune_uses_balance_and_its_own_ceiling(client):
     resp = client.post("/transactions", json={
         "account_id": lj["id"], "date": "2026-01-01T00:00:00", "type": "Solde Initial", "merchant": "Solde initial", "amount": 900.0,
     })
-    assert resp.status_code in (200, 201), resp.text
+    assert resp.status_code == 201, resp.text
     card = next(w for w in client.get("/tax/overview").json()["wrappers"] if w["kind"] == "livret_jeune")
     assert card["current"] == 900.0
     assert card["ceiling"] == 1_600.0
@@ -304,7 +318,7 @@ def test_overview_livret_jeune_uses_balance_and_its_own_ceiling(client):
 
 def test_overview_pee_blocks_five_years_and_keeps_employer_contribution_out_of_the_cap(client):
     pee = _account(client, name="PEE", tax_wrapper="pee")
-    year = date.today().year
+    year = FROZEN_NOW.date().year
     client.patch("/tax/settings", json={"gross_annual_salary": 40_000})
     _versement(client, pee["id"], 1_000.0, date_iso="2018-03-01T00:00:00")
     _versement(client, pee["id"], 2_000.0, date_iso=f"{year}-01-10T00:00:00")

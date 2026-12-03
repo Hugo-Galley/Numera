@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +7,10 @@ from sqlalchemy.orm import Session
 from app.models.account import Account
 from app.models.etf_profile import EtfProfile
 from app.models.portfolio_holding import PortfolioHolding
+from tests.clock import FROZEN_NOW
 from tests.investissement.etf_profile_samples import add_sample_profiles
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_etf_profiles_listable(client: TestClient, db_session: Session):
@@ -41,7 +43,7 @@ def test_baseline_holdings_and_diversity_scanner(client: TestClient, db_session:
 
     # Add 10,000 EUR to Livret A
     from app.models.balance_snapshot import BalanceSnapshot
-    db_session.add(BalanceSnapshot(account_id=livret.id, date=datetime.now(), current_value=10000.0))
+    db_session.add(BalanceSnapshot(account_id=livret.id, date=FROZEN_NOW, current_value=10000.0))
     db_session.commit()
 
     # Get MSCI World & S&P 500 profiles
@@ -131,7 +133,7 @@ def test_investment_transaction_auto_increments_holding(client: TestClient, db_s
     # Post an investment transaction with quantity and ticker (buy 4 shares of MC.PA)
     tx_payload = {
         "account_id": account.id,
-        "date": datetime.now().isoformat(),
+        "date": FROZEN_NOW.isoformat(),
         "type": "versement",
         "amount": 1600.0,
         "currency": "EUR",
@@ -154,7 +156,7 @@ def test_investment_transaction_auto_increments_holding(client: TestClient, db_s
     # Buy 2 more shares
     tx_payload2 = {
         "account_id": account.id,
-        "date": datetime.now().isoformat(),
+        "date": FROZEN_NOW.isoformat(),
         "type": "versement",
         "amount": 800.0,
         "currency": "EUR",

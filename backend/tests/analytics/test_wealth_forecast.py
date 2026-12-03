@@ -4,13 +4,16 @@ import pytest
 
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _account_with_value(db, name, type_, value):
     acc = Account(name=name, type=type_, currency="EUR", active=True)
     db.add(acc)
     db.commit()
-    db.add(BalanceSnapshot(account_id=acc.id, date=datetime.now(), current_value=value))
+    db.add(BalanceSnapshot(account_id=acc.id, date=FROZEN_NOW, current_value=value))
     db.commit()
     return acc
 
@@ -67,7 +70,7 @@ def test_forecast_uses_average_savings_of_completed_months(client, db_session):
     acc = Account(name="Courant", type="courant", currency="EUR", active=True)
     db_session.add(acc)
     db_session.commit()
-    now = datetime.now()
+    now = FROZEN_NOW
     for back in (1, 2, 3):
         idx = now.year * 12 + (now.month - 1) - back
         d = datetime(idx // 12, idx % 12 + 1, 5)
@@ -107,7 +110,7 @@ def test_forecast_ignores_leading_months_without_expenses(client, db_session):
     acc = Account(name="Courant", type="courant", currency="EUR", active=True)
     db_session.add(acc)
     db_session.commit()
-    now = datetime.now()
+    now = FROZEN_NOW
 
     def add(back, type_, amount):
         idx = now.year * 12 + (now.month - 1) - back

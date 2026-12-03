@@ -12,6 +12,9 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 DAY = datetime(2025, 10, 10)
 PARAMS = {"month": 10, "year": 2025}
@@ -89,7 +92,7 @@ def test_kpi_history_exposes_real_expenses(client, db_session):
     invest = Category(name="Investissement", type="depense")
     db_session.add_all([courant, invest])
     db_session.commit()
-    last_month = datetime.now().replace(day=1)
+    last_month = FROZEN_NOW.replace(day=1)
     idx = last_month.year * 12 + last_month.month - 2
     day = datetime(idx // 12, idx % 12 + 1, 5)
     _tx(db_session, courant, "Entree", 2000.0, "SALAIRE", date=day)

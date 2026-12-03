@@ -1,7 +1,11 @@
-from datetime import datetime
+
+import pytest
 
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_investments_allocation_advanced(client, db_session):
@@ -34,8 +38,8 @@ def test_investments_allocation_advanced(client, db_session):
     db_session.commit()
 
     # Add snapshots for values
-    db_session.add(BalanceSnapshot(account_id=acc1.id, date=datetime.now(), current_value=1000))
-    db_session.add(BalanceSnapshot(account_id=acc2.id, date=datetime.now(), current_value=2000))
+    db_session.add(BalanceSnapshot(account_id=acc1.id, date=FROZEN_NOW, current_value=1000))
+    db_session.add(BalanceSnapshot(account_id=acc2.id, date=FROZEN_NOW, current_value=2000))
     db_session.commit()
 
     response = client.get("/analytics/investments-allocation-advanced")
@@ -71,7 +75,7 @@ def test_patrimoine_allocation(client, db_session):
 
     db_session.add(Transaction(
         account_id=acc1.id,
-        date=datetime.now(),
+        date=FROZEN_NOW,
         amount=1500.0,
         running_balance=1500.0,
         type="Entree",
@@ -80,9 +84,9 @@ def test_patrimoine_allocation(client, db_session):
         original_amount=1500.0
     ))
     # Add snapshot for Livret A
-    db_session.add(BalanceSnapshot(account_id=acc2.id, date=datetime.now(), current_value=5000))
+    db_session.add(BalanceSnapshot(account_id=acc2.id, date=FROZEN_NOW, current_value=5000))
     # Add snapshot for PEA
-    db_session.add(BalanceSnapshot(account_id=acc3.id, date=datetime.now(), current_value=3500))
+    db_session.add(BalanceSnapshot(account_id=acc3.id, date=FROZEN_NOW, current_value=3500))
     db_session.commit()
 
     response = client.get("/analytics/patrimoine-allocation")

@@ -1,11 +1,13 @@
 """Achats programmés en parts entières (PEA) : quantité arrondie à l'entier, montant = parts × cours."""
 import asyncio
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from freezegun import freeze_time
 from sqlalchemy.orm import Session
 
+from app.core.time import now_local
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.portfolio_holding import PortfolioHolding
@@ -14,6 +16,8 @@ from app.models.transaction import Transaction
 from app.services.budget.recurring import generate_recurring_transactions
 from tests.budget.test_recurring_deferred_credit import NOT_ARRIVAL_DAY, deferred_rule
 from tests.budget.test_recurring_transfers import accounts, fake_market
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")  # tests sans freeze_time propre
 
 
 @freeze_time(NOT_ARRIVAL_DAY)
@@ -77,7 +81,7 @@ def test_whole_shares_on_the_investment_account_itself(db_session: Session, monk
     pea = Account(name="PEA", type="investissement", currency="EUR", active=True)
     db_session.add(pea)
     db_session.commit()
-    past = datetime.now() - timedelta(days=45)
+    past = now_local() - timedelta(days=45)
     rd = RecurringTransaction(
         account_id=pea.id, name="Plan PEA", type="versement", amount=400.0, currency="EUR", frequency="monthly",
         day_of_month=16, start_date=past, is_active=True, auto_generate=True, ticker="CW8.PA", whole_shares=True,

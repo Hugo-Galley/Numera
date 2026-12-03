@@ -1,14 +1,18 @@
-from datetime import datetime
+
+import pytest
 
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _wealth(db, value):
     acc = Account(name="AV", type="assurance_vie", currency="EUR", active=True)
     db.add(acc)
     db.commit()
-    db.add(BalanceSnapshot(account_id=acc.id, date=datetime.now(), current_value=value))
+    db.add(BalanceSnapshot(account_id=acc.id, date=FROZEN_NOW, current_value=value))
     db.commit()
 
 

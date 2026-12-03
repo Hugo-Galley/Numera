@@ -10,6 +10,9 @@ from app.models.balance_snapshot import BalanceSnapshot
 from app.models.portfolio_holding import PortfolioHolding
 from app.models.transaction import Transaction
 from app.services.comptes import exchange_rates
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 # ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -310,7 +313,7 @@ def test_money_flow_excludes_solde_initial_from_income(client):
 
 def test_account_flow_summary_is_computed_by_backend_without_transfers(client, db_session):
     account_id = _account(client)
-    now = datetime.now()
+    now = FROZEN_NOW
     day = datetime(now.year, now.month, 1, 12)
     for i in range(120):  # plus que la pagination par défaut (100) du frontend
         db_session.add(Transaction(

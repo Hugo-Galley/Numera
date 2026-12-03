@@ -11,6 +11,9 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.salary_config import SalaryConfig
 from app.models.transaction import Transaction
 from app.services.budget.balances import recalculate_running_balances
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _tx(db: Session, account: Account, when: datetime, tx_type: str, amount: float, merchant: str, **kw) -> Transaction:
@@ -129,7 +132,7 @@ def test_wrapped_empty_and_future_year(client: TestClient):
     data = client.get("/analytics/wrapped", params={"year": 2020}).json()
     assert data["has_data"] is False
     assert data["biggest_expense"] is None
-    assert client.get("/analytics/wrapped", params={"year": datetime.now().year + 1}).status_code == 400
+    assert client.get("/analytics/wrapped", params={"year": FROZEN_NOW.year + 1}).status_code == 400
 
 
 def test_wrapped_skips_comparison_with_nearly_empty_previous_year(client: TestClient, db_session: Session):

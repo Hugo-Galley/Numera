@@ -6,11 +6,16 @@ existants sont tolérés via `clock_baseline.txt` (« fichier:fonction -> appel 
 aucune nouvelle entrée, une entrée corrigée doit être retirée).
 
     cd backend && PYTHONPATH=. python3.11 tests/garde_fous/test_clock_guard.py   # régénère la baseline
+
+Les tests suivent la même règle, sans baseline : une date « d'aujourd'hui » rend un test dépendant du jour où il
+tourne. Ils écrivent leurs dates relatives à `tests/clock.py::FROZEN_NOW` (fixture `frozen_clock`), ou lisent
+`app.core.time` à l'intérieur d'un `freeze_time`.
 """
 import ast
 from pathlib import Path
 
 APP_DIR = Path(__file__).parents[2] / "app"
+TESTS_DIR = Path(__file__).parents[1]
 BASELINE_PATH = Path(__file__).parent / "clock_baseline.txt"
 ALLOWED = {"app/core/time.py"}
 _CLOCK_CALLS = {"now", "today", "utcnow"}
@@ -45,11 +50,11 @@ class _Visitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def clock_violations(app_dir: Path) -> set[str]:
+def clock_violations(app_dir: Path, prefix: str = "app", allowed: set[str] = ALLOWED) -> set[str]:
     found: set[str] = set()
     for path in sorted(app_dir.rglob("*.py")):
-        rel = f"app/{path.relative_to(app_dir).as_posix()}"
-        if "__pycache__" in path.parts or rel in ALLOWED:
+        rel = f"{prefix}/{path.relative_to(app_dir).as_posix()}"
+        if "__pycache__" in path.parts or rel in allowed:
             continue
         visitor = _Visitor()
         visitor.visit(ast.parse(path.read_text(encoding="utf-8")))
@@ -76,6 +81,11 @@ def test_clock_goes_through_core_time():
     found, baseline = clock_violations(APP_DIR), _baseline()
     assert sorted(found - baseline) == [], "appel direct à l'horloge : utiliser app.core.time"
     assert sorted(baseline - found) == [], f"appels corrigés : les retirer de {BASELINE_PATH.name}"
+
+
+def test_tests_never_read_the_real_clock():
+    found = clock_violations(TESTS_DIR, prefix="tests", allowed=set())
+    assert sorted(found) == [], "date réelle dans un test : utiliser tests/clock.py::FROZEN_NOW (fixture frozen_clock)"
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -7,6 +8,9 @@ from app.models.account import Account
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
 from app.models.transaction import Transaction
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def test_categorization_rule_import(client: TestClient, db_session: Session):
@@ -59,7 +63,7 @@ def test_apply_rules_to_existing(client: TestClient, db_session: Session):
 
     tx = Transaction(
         account_id=account.id,
-        date=datetime.now(),
+        date=FROZEN_NOW,
         month_label="Juin",
         type="Sortie",
         merchant="Uber",

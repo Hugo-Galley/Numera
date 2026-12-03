@@ -1,9 +1,14 @@
 from datetime import datetime, timedelta
 
+import pytest
+
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.transaction import Transaction
 from app.services.budget.subscription_prices import detect_price_changes
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 NOW = datetime(2026, 10, 26)
 
@@ -90,7 +95,7 @@ def test_ignored_and_transfer_lines_are_excluded(db_session):
 
 def test_price_change_reaches_subscriptions_and_action_center(client, db_session):
     acc = _account(db_session)
-    now = datetime.now()
+    now = FROZEN_NOW
     _series(db_session, acc, "Netflix", [13.49, 13.49, 13.49, 15.99], end=now - timedelta(days=2))
 
     subs = client.get("/analytics/subscriptions").json()

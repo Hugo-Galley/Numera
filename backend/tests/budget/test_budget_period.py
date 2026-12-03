@@ -12,6 +12,9 @@ from app.models.salary_config import SalaryConfig
 from app.models.transaction import Transaction
 from app.services.budget import budget_period
 
+# Les fenêtres « des derniers mois » (kpi-history) partent d'aujourd'hui : date figée (tests/clock.py)
+pytestmark = pytest.mark.usefixtures("frozen_clock")
+
 
 def _tx(db: Session, account: Account, when: datetime, tx_type: str, amount: float, merchant: str, **kw) -> Transaction:
     tx = Transaction(

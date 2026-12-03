@@ -1,6 +1,6 @@
 """Valorisation d'un compte titres : mise en cache brève, invalidée par toute écriture en base."""
 import asyncio
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -9,6 +9,9 @@ import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.models.account import Account
 from app.services.investissement.portfolio.compute import compute_portfolio
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 @pytest.fixture(autouse=True)
@@ -27,7 +30,7 @@ def offline_market(monkeypatch):
 
 
 def _iso(days_ago: int) -> str:
-    return (datetime.now() - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
+    return (FROZEN_NOW - timedelta(days=days_ago)).replace(microsecond=0).isoformat()
 
 
 def _account(client, db_session) -> Account:
@@ -38,7 +41,7 @@ def _account(client, db_session) -> Account:
         "account_id": account_id, "date": _iso(200),
         "holdings": [{"ticker": "CW8.PA", "asset_name": "MSCI World", "quantity": 10, "buy_price_avg": 100.0, "currency": "EUR"}],
     })
-    security_prices.store_price(db_session, "CW8.PA", (datetime.now() - timedelta(days=1)).date(), 120.0, "EUR")
+    security_prices.store_price(db_session, "CW8.PA", (FROZEN_NOW - timedelta(days=1)).date(), 120.0, "EUR")
     db_session.commit()
     return db_session.get(Account, account_id)
 

@@ -1,11 +1,16 @@
 from datetime import date, datetime
 
+import pytest
+
 from app.models.account import Account
 from app.models.category import Category
 from app.models.salary_config import SalaryConfig
 from app.models.salary_month import SalaryMonth
 from app.models.transaction import Transaction
 from app.services.budget.salary_generation import find_missing_salary_months
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 def _setup(db_session, created_at=datetime(2026, 5, 1)):
@@ -54,7 +59,7 @@ def test_months_before_config_creation_are_ignored(db_session):
 
 
 def test_action_center_reports_missing_salary(client, db_session):
-    today = date.today()
+    today = FROZEN_NOW.date()
     _setup(db_session, created_at=datetime(today.year - 1, 1, 1))
 
     response = client.get("/analytics/actions")

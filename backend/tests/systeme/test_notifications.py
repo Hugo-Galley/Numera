@@ -11,6 +11,9 @@ import app.services.systeme.notifications as notif
 from app.db.system_settings import get_setting, set_setting
 from app.models.notification_log import NotificationLog
 from app.schemas.insight import ActionItem
+from tests.clock import FROZEN_NOW
+
+pytestmark = pytest.mark.usefixtures("frozen_clock")
 
 
 class FakeChannel:
@@ -253,7 +256,7 @@ def test_digest_body_sections_all_computed(db_session, monkeypatch):
     account = Account(name="Courant", type="courant", currency="EUR")
     db_session.add(account)
     db_session.flush()
-    now = datetime.now()
+    now = FROZEN_NOW
     db_session.add(Transaction(account_id=account.id, date=now.replace(day=1), amount=42.0, type="Sortie",
                                merchant="Boulangerie", currency="EUR", original_amount=42.0,
                                month_label=month_label_from_date(now), running_balance=-42.0))
