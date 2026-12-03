@@ -13,6 +13,7 @@ from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import utcnow_naive
+from app.domain.currency import to_eur
 from app.domain.finance import month_label_from_date
 from app.domain.transfers import Pair, match_pairs, matches_pattern
 from app.integrations import currency as currency_module
@@ -33,11 +34,10 @@ async def _eur_converter(accounts: dict[int, Account]) -> Callable[[float, int],
     """Convertisseur montant -> EUR selon la devise du compte (taux courants)."""
     rates = await currency_module.get_exchange_rates("EUR")
 
-    def to_eur(value: float, account_id: int) -> float:
-        currency = accounts[account_id].currency if account_id in accounts else "EUR"
-        return value / rates.get(currency, 1.0)
+    def account_eur(value: float, account_id: int) -> float:
+        return to_eur(value, accounts[account_id].currency if account_id in accounts else "EUR", rates)
 
-    return to_eur
+    return account_eur
 
 
 def _clear(leg: Leg, ignore: bool) -> None:

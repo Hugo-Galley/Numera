@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import now_local
+from app.domain.currency import to_eur
 from app.domain.finance import get_recurring_occurrences, is_lapsed
 from app.domain.subscription_prices import PriceChange, price_change_id
 from app.domain.subscriptions import (
@@ -77,7 +78,7 @@ async def compute_reste_a_vivre(db: Session) -> ResteAVivreResponse:
 
 def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, Any]) -> SubscriptionInsight:
     # Coût mensuel/annuel en EUR : le montant d'une récurrence est dans sa propre devise
-    monthly_cost, annual_cost = recurring_costs(rd.amount, rd.frequency, rates.get(rd.currency or "EUR", 1.0) or 1.0)
+    monthly_cost, annual_cost = recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency)
     is_savings_flow = bool(rd.transfer_to_account_id) or (
         rd.category is not None and rd.category.name in ("Investissement", "Epargne")
     )
@@ -160,5 +161,5 @@ async def get_subscription_total_for_period(month: int, year: int, db: Session) 
     rates = await get_exchange_rates("EUR")
     total_eur = 0.0
     for row in repo.subscription_category_rows(db, start, end, ticket_restaurant_account_ids(db)):
-        total_eur += row.total / rates.get(row.currency, 1.0)
+        total_eur += to_eur(row.total, row.currency, rates)
     return total_eur

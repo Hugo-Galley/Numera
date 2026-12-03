@@ -9,6 +9,7 @@ from sqlalchemy.sql.base import ReadOnlyColumnCollection
 from sqlalchemy.sql.elements import KeyedColumnElement
 
 from app.core.logging import get_logger
+from app.domain.currency import sum_eur
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
@@ -106,7 +107,7 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
         .group_by(Account.currency)
         .all()
     )
-    return float(sum(total / rates.get(currency, 1.0) for currency, total in rows))
+    return float(sum_eur(rows, rates))
 
 
 def savings_account_ids(db: Session) -> list[int]:

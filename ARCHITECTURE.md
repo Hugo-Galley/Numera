@@ -346,7 +346,7 @@ Pipeline:
 - Taux courants: Frankfurter, cache memoire 6h.
 - Taux historiques: Frankfurter, cache SQLite dans `historical_exchange_rates`.
 - Fallback offline EUR: `EUR=1.0`, `USD=1.08`, `GBP=0.84`, `CHF=0.95`.
-- Conversion vers EUR: `amount / rate` quand `rate` represente `1 EUR = X devise`.
+- Conversion vers EUR: `amount / rate` quand `rate` represente `1 EUR = X devise`, uniquement par `domain/currency.py` (`to_eur`, `eur_or_none`, `sum_eur`, `convert`, `rate_on` ; garde-fou `test_currency_guard.py`). Devise sans taux : jamais comptée au pair (`eur_or_none` → None, `to_eur` → 0.0, exclue des totaux et journalisée). `kpi-history` convertit chaque mois passé aux taux de ce mois.
 
 ## Sauvegardes
 

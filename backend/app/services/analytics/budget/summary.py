@@ -13,7 +13,8 @@ from app.core.errors import BusinessRuleError, DomainError, InternalError, NotFo
 from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import end_of_today, now_local
-from app.domain.budget import elapsed_days, savings_rate, to_eur
+from app.domain.budget import elapsed_days, savings_rate
+from app.domain.currency import convert, sum_eur
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.repositories.analytics import budget as repo
@@ -95,18 +96,18 @@ def _days(db: Session, start: datetime | None, end: datetime, monthly: bool) -> 
 def _global_flows(db: Session, start: datetime | None, end: datetime, rates: dict[str, Any], days: int) -> _Flows:
     """Flux de la vue globale en EUR (courant/épargne hors tickets restaurant, dividendes)."""
     tr_accounts = ticket_restaurant_account_ids(db)
-    revenus = to_eur(repo.income_by_currency(db, start, end, tr_accounts), rates)
-    revenus += to_eur(repo.dividends_total_by_currency(db, start, end), rates)
-    interets = to_eur(repo.interests_by_currency(db, start, end, tr_accounts), rates)
-    interets += to_eur(repo.dividends_by_currency(db, start, end), rates)
-    depenses = to_eur(repo.expenses_by_currency(db, start, end, tr_accounts), rates)
+    revenus = sum_eur(repo.income_by_currency(db, start, end, tr_accounts), rates)
+    revenus += sum_eur(repo.dividends_total_by_currency(db, start, end), rates)
+    interets = sum_eur(repo.interests_by_currency(db, start, end, tr_accounts), rates)
+    interets += sum_eur(repo.dividends_by_currency(db, start, end), rates)
+    depenses = sum_eur(repo.expenses_by_currency(db, start, end, tr_accounts), rates)
     # Les dépenses ne contiennent que les sorties catégorisées : on ne retranche
     # que celles-ci, jamais les versements (absents de `depenses`).
-    categorized = to_eur(repo.categorized_investments_by_currency(db, start, end, tr_accounts), rates)
-    investments = categorized + to_eur(repo.budget_versements_by_currency(db, start, end), rates)
+    categorized = sum_eur(repo.categorized_investments_by_currency(db, start, end, tr_accounts), rates)
+    investments = categorized + sum_eur(repo.budget_versements_by_currency(db, start, end), rates)
     real_depenses = depenses - categorized
     # Mis de côté : l'investi du mois + les virements nets du courant vers l'épargne (Livret A, assurance-vie…)
-    set_aside = investments + to_eur(repo.savings_transfers_by_currency(db, start, end), rates)
+    set_aside = investments + sum_eur(repo.savings_transfers_by_currency(db, start, end), rates)
     return _Flows(
         revenus=revenus, interets=interets, depenses=depenses, real_depenses=real_depenses,
         investments=investments, remaining=revenus - depenses, set_aside=set_aside,
@@ -183,7 +184,7 @@ async def _account_investment_value(db: Session, account: Account, end: datetime
     if account.type not in INVESTMENT_ACCOUNT_TYPES:
         return 0.0
     if account.id in positions_values:
-        return positions_values[account.id] * rates.get(account.currency, 1.0)
+        return convert(positions_values[account.id], "EUR", account.currency, rates)
     snapshot = balances.latest_snapshot(db, account.id, before=end)
     if snapshot:
         return float(snapshot.current_value)

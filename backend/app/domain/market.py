@@ -1,9 +1,5 @@
-"""Règles pures sur les cotations : devise d'un ticker Yahoo, cours en pence, conversion EUR, libellés d'actifs."""
+"""Règles pures sur les cotations : devise d'un ticker Yahoo, cours en pence, libellés d'actifs."""
 import re
-
-from app.core.logging import get_logger
-
-logger = get_logger(__name__)
 
 # Devise de cotation déduite du suffixe Yahoo (la recherche ne renvoie pas la devise)
 QUOTE_SUFFIX_CURRENCIES: dict[str, str] = {
@@ -29,14 +25,6 @@ def normalize_price(price: float, raw_currency: str) -> tuple[float, str]:
         # Cotations LSE en pence : on ramène en livres
         return float(price) / 100.0, "GBP"
     return float(price), (raw_currency or "EUR").upper()
-
-
-def to_eur(price: float, currency: str, rates: dict[str, float]) -> float | None:
-    rate = rates.get(currency)
-    if not rate:
-        logger.warning(f"No EUR exchange rate for {currency}: price left unconverted")
-        return None
-    return price / rate
 
 
 def extract_asset_clean_name(note: str) -> str | None:
