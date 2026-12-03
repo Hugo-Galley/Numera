@@ -108,15 +108,14 @@ def frozen_clock(request):
         yield frozen  # `frozen_clock.tick(secondes)` / `.move_to(date)` pour faire avancer le temps
 
 
-@pytest.fixture()
+@pytest.fixture
 def fresh_db(db_session):
     """`with fresh_db() as s:` ouvre une session neuve sur la même base : elle ne voit que ce qui a été commité
     (pas l'identité en mémoire de `db_session`). À utiliser pour vérifier l'effet d'une route qui doit commiter."""
-    factory = sessionmaker(autocommit=False, autoflush=False, bind=db_session.get_bind())
-    return factory
+    return sessionmaker(autocommit=False, autoflush=False, bind=db_session.get_bind())
 
 
-@pytest.fixture()
+@pytest.fixture
 def client(db_session: Session) -> Generator[TestClient, None, None]:
     login_rate_limiter.clear()
     totp_rate_limiter.clear()

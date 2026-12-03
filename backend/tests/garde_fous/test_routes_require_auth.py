@@ -36,11 +36,11 @@ def _concrete(path: str) -> str:
     return re.sub(r"\{[^}]+\}", "1", path)
 
 
-@pytest.fixture()
+@pytest.fixture
 def anonymous_client(client: TestClient):
     """Le client de test, mais avec la vraie dépendance d'authentification (comme `real_auth_client`)."""
     app.dependency_overrides.pop(get_current_user, None)
-    yield client
+    return client
 
 
 def test_public_routes_list_matches_existing_routes():

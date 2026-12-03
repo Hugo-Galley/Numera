@@ -40,7 +40,8 @@ def test_oversize_import_follows_language(client):
     files = {"file": ("big.csv", big, "text/csv")}
     assert client.post("/import/preview", files=files).json()["detail"] == "Fichier trop volumineux (10 Mo maximum)"
     res = client.post("/import/preview", files=files, headers=EN)
-    assert res.status_code == 413 and res.json()["detail"] == "File too large (10 MB maximum)"
+    assert res.status_code == 413
+    assert res.json()["detail"] == "File too large (10 MB maximum)"
 
 
 def test_demo_oversize_import_follows_language(client, monkeypatch):
@@ -101,7 +102,8 @@ def test_unhandled_error_follows_language(monkeypatch):
             res = c.get("/admin/backup/status", headers=EN)
     finally:
         app.dependency_overrides.pop(get_current_user, None)
-    assert res.status_code == 500 and res.json()["detail"] == "Internal server error"
+    assert res.status_code == 500
+    assert res.json()["detail"] == "Internal server error"
 
 
 def test_logo_errors_follow_language(client, monkeypatch):

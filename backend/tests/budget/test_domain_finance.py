@@ -56,5 +56,5 @@ def test_apply_transaction_to_balance(kind: str, expected: float):
 
 
 def test_apply_transaction_to_balance_rejects_unknown_type():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Unsupported transaction type"):
         apply_transaction_to_balance(100.0, "Virement", 30.0)

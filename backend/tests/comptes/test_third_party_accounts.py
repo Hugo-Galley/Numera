@@ -7,10 +7,10 @@ import app.services.investissement.market.quotes as market_quotes
 from app.integrations import yahoo_finance
 from app.models.account import Account
 from app.repositories.comptes import balances
+from app.repositories.investissement import security_prices
 from tests.clock import FROZEN_NOW
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")
-from app.repositories.investissement import security_prices
 
 
 @pytest.fixture(autouse=True)
