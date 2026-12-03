@@ -14,6 +14,7 @@ import { getAnalyticsAssetAllocationSuggestions, getAnalyticsSubscriptions, post
 import { getCategories } from "@/lib/api/classement"
 import { resetApiCache } from "@/lib/apiCache"
 import { deleteRecurringTransactionsById, getRecurringTransactions, patchRecurringTransactionsById, postRecurringTransactions, postRecurringTransactionsTrigger } from "@/lib/api/recurring"
+import { logger } from "@/lib/logger"
 
 /** Chargement et actions : création, modification, suppression, déclenchement, validation des détections. */
 export function useRecurringActions(p: ReturnType<typeof useRecurringState> & ReturnType<typeof useRecurringForm>) {
@@ -165,7 +166,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       setIsFormOpen(false)
       loadData()
     } catch (error) {
-      console.error("Error saving recurring tx:", error)
+      logger.error("Error saving recurring tx:", error)
       toast.error(errorMessage(error, i18n.t("useRecurringActions.erreurLorsDeLEnregistrement", { ns: "recurring" })))
     }
   })
@@ -177,7 +178,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("useRecurringActions.transactionRecurrenteSupprimee", { ns: "recurring" }))
       loadData()
     } catch (error) {
-      console.error("Error deleting recurring tx:", error)
+      logger.error("Error deleting recurring tx:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLaSuppression", { ns: "recurring" }))
     }
   }
@@ -188,7 +189,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("misc.generated", { ns: "recurring", count: count }))
       loadData()
     } catch (error) {
-      console.error("Error triggering generation:", error)
+      logger.error("Error triggering generation:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLaGeneration", { ns: "recurring" }))
     }
   })
@@ -251,7 +252,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       toast.success(i18n.t("useRecurringActions.suggestionIgnoree", { ns: "recurring" }))
       loadData()
     } catch (error) {
-      console.error("Error ignoring detection:", error)
+      logger.error("Error ignoring detection:", error)
       toast.error(i18n.t("useRecurringActions.erreurLorsDeLOperation", { ns: "recurring" }))
     }
   }

@@ -14,6 +14,7 @@ import { getAnalyticsAssetAllocationSuggestions, getAnalyticsInvestmentsById, ge
 import { getCategories, getTags } from "@/lib/api/classement"
 import { getHoldings } from "@/lib/api/investments"
 import { getTransactions, getTransactionsMerchants } from "@/lib/api/transactions"
+import { logger } from "@/lib/logger"
 
 /** Chargement du compte et de ses listes (complet au changement de compte, liste seule au changement de filtre). */
 export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState> & ReturnType<typeof useAccountForms>) {
@@ -170,7 +171,7 @@ export function useAccountDetailData(p: ReturnType<typeof useAccountDetailState>
         toast.error(errorMessage(error, i18n.t("load.dataError", { ns: "accountDetail" })))
       } else {
         // Page entière en erreur (avec « Réessayer ») : jamais confondue avec un compte inexistant
-        console.error("Failed to load account", error)
+        logger.error("Failed to load account", error)
         setLoadError(errorMessage(error, i18n.t("load.accountError", { ns: "accountDetail" })))
       }
     } finally {

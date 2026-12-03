@@ -11,6 +11,7 @@ import { getAccounts } from "@/lib/api/accounts"
 import { getCategories } from "@/lib/api/classement"
 import { deleteSalaryGenerateById, getSalaryConfig, getSalarySummaryById, getSalaryTelecommutingById, postSalaryConfig, postSalaryGenerateById, putSalaryConfig, putSalaryMonthsById, putSalaryTelecommutingById } from "@/lib/api/recurring"
 import { errorMessage } from "@/lib/utils"
+import { logger } from "@/lib/logger"
 
 const DEFAULT_CONFIG: SalaryConfig = {
   salary_account_id: "",
@@ -85,7 +86,7 @@ export function useSalaryData() {
         if (!(e instanceof ApiError && e.status === 404)) throw e
       }
     } catch (error) {
-      console.error("Failed to load initial data", error)
+      logger.error("Failed to load initial data", error)
       setConfigError(true)
       toast.error(i18n.t("useSalaryData.impossibleDeChargerLaConfiguration", { ns: "tools" }))
     } finally {
@@ -111,7 +112,7 @@ export function useSalaryData() {
       const days = await getSalaryTelecommutingById(year, month)
       setTtDays(days.map((d) => new Date(d.date)))
     } catch (error) {
-      console.error("Failed to load month data", error)
+      logger.error("Failed to load month data", error)
       toast.error(i18n.t("useSalaryData.impossibleDeChargerLesDonnees", { ns: "tools" }))
       setMonthLoadFailed(true)
       setSummary(null)

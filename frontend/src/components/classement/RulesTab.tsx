@@ -34,6 +34,7 @@ import {
 import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { deleteCategorizationRulesById, getCategories, getCategorizationRules, postCategorizationRules, postCategorizationRulesApplyAll } from "@/lib/api/classement"
+import { logger } from "@/lib/logger"
 
 export function RulesTab() {
   const { t } = useTranslation("classement")
@@ -66,7 +67,7 @@ export function RulesTab() {
       setCategories(cats)
       setLoadFailed(false)
     } catch (error) {
-      console.error("Failed to load rules", error)
+      logger.error("Failed to load rules", error)
       setLoadFailed(true)
     } finally {
       setLoading(false)

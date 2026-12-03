@@ -16,6 +16,7 @@ import { toast } from "sonner"
 import { postAnalyticsInsightsDismiss } from "@/lib/api/analytics"
 import i18n from "i18next"
 import type { Insights } from "../types"
+import { logger } from "@/lib/logger"
 
 /** Valeur d'un indicateur avec son unité, à la française : « 1 480,99 € », « 64,3 % », « 19,1 mois ». */
 function formatValue(value: number, unit?: string) {
@@ -39,7 +40,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
     try {
       await postAnalyticsInsightsDismiss({ key })
     } catch (err) {
-      console.error('Failed to dismiss insight permanently', err)
+      logger.error('Failed to dismiss insight permanently', err)
       // Rejet optimiste annulé : l'insight revient et l'utilisateur est prévenu
       setDismissedKeys(prev => prev.filter(k => k !== key))
       toast.error(t("insights.dismissError"))
