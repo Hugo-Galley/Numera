@@ -74,13 +74,8 @@ export function LoanView({ accountId }: { accountId: number }) {
       const [rows, yearTotals] = await Promise.all([getLoansSchedule<ScheduleRow[]>(summary.id), getLoansScheduleYears<ScheduleYear[]>(summary.id)])
       setLoan(summary)
       setSchedule(rows)
-<<<<<<< HEAD
-    } catch {
-=======
       setYears(yearTotals)
-    } catch (error) {
-      console.error("Failed to load loan", error)
->>>>>>> a935b8c3 (refactor(prets): sous-totaux annuels de l'échéancier calculés par le backend)
+    } catch {
       setFailed(true)
     } finally {
       setLoading(false)
