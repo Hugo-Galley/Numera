@@ -2,8 +2,9 @@
 
 Une comparaison `date <= end` / `<= at` / `<= end_of_today()` inclut le premier instant de la période
 suivante (ou les saisies de demain). Les exceptions légitimes (borne **inclusive** fournie par
-l'utilisateur ou date sans heure) se déclarent dans `ALLOWED` avec leur motif.
+l'utilisateur ou date sans heure) se déclarent dans `ALLOWED`, par fonction, avec leur motif.
 """
+import ast
 import re
 from pathlib import Path
 
@@ -13,24 +14,17 @@ LAYERS = ("repositories", "services", "domain")
 # Colonne ou variable de date comparée en `<=` à une borne de fin.
 INCLUSIVE_END = re.compile(r"(\bdate|date_val|\bat)\s*<=\s*(end\w*|at\b|until|end_of_today\(\))")
 
-# fichier -> motif de l'exception
-ALLOWED: dict[str, str] = {
-    "repositories/comptes/financial_events.py": "bornes incluses choisies par l'utilisateur (dates sans heure)",
-    "repositories/analytics/metrics.py": "average_expense : date de fin saisie par l'utilisateur, incluse",
-    "repositories/analytics/investments.py": "relevés des comptes titres à une date saisie par l'utilisateur",
-    "domain/loans.py": "échéances de prêt : dates sans heure, `at` est un jour inclus",
-    "services/investissement/investment_transactions.py": "cutoff = date du point zéro (jour inclus)",
-    "services/investissement/holdings/replay.py": "cutoff = date du point zéro (jour inclus)",
+# (fichier, fonction) -> motif de l'exception : une exemption ne couvre que sa fonction, jamais tout le fichier
+ALLOWED: dict[tuple[str, str], str] = {
+    ("repositories/comptes/financial_events.py", "list_between"): "bornes incluses choisies par l'utilisateur (dates sans heure)",
+    ("repositories/analytics/metrics.py", "average_expense"): "date de fin saisie par l'utilisateur, incluse",
+    ("repositories/analytics/investments.py", "latest_zero_point"): "relevés à une date saisie par l'utilisateur",
+    ("repositories/analytics/investments.py", "investment_operations"): "opérations jusqu'à une date saisie, incluse",
+    ("repositories/analytics/investments.py", "account_transactions"): "transactions jusqu'à une date saisie, incluse",
+    ("domain/loans.py", "remaining_principal"): "échéances de prêt : dates sans heure, `at` est un jour inclus",
     # Dette connue, à retirer avec la PR « fix(investissement) » (audit I2) qui borne les opérations futures
-    "repositories/investissement/investment_transactions.py": "`until` des rejeux d'investissement (PR investissement)",
-    "repositories/investissement/portfolio.py": "`until` des relevés d'investissement (PR investissement)",
-    "services/systeme/demo/data.py": "génération de démo : jours inclus",
-    "domain/reports.py": "boucle sur des jours inclus (`day <= end_date`)",
-    "domain/portfolio.py": "boucle sur des jours inclus",
-    "services/analytics/wrapped.py": "bornes semi-ouvertes `start <= x < end`",
-    "services/analytics/metrics/timeseries.py": "bornes semi-ouvertes `start <= now < end`",
-    "services/budget/budget_period.py": "bornes semi-ouvertes `start <= today < end`",
-    "domain/budget_period.py": "bornes semi-ouvertes `start <= x < end`",
+    ("repositories/investissement/investment_transactions.py", "trades"): "`until` des rejeux d'investissement",
+    ("repositories/investissement/portfolio.py", "latest_snapshot_until"): "`until` des relevés d'investissement",
 }
 
 
@@ -50,17 +44,50 @@ def test_detects_an_inclusive_end_bound():
     assert not inclusive_end_comparisons("if start <= row.first < end:")
 
 
+def test_an_exception_covers_its_function_only():
+    """Une exemption vaut pour une fonction, pas pour le fichier : un `<=` ajouté ailleurs dans le fichier est vu."""
+    text = "def allowed(q, end):\n    return q.filter(T.date <= end)\n\n\ndef added(q, end):\n    return q.filter(T.date <= end)\n"
+    assert unexpected_comparisons("domain/x.py", text, {("domain/x.py", "allowed"): "motif"}) == [
+        "domain/x.py:6 (added): return q.filter(T.date <= end)"]
+
+
+def _enclosing_functions(text: str) -> list[tuple[int, int, str]]:
+    tree = ast.parse(text)
+    return [(n.lineno, n.end_lineno or n.lineno, n.name) for n in ast.walk(tree)
+            if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]
+
+
+def unexpected_comparisons(relative: str, text: str, allowed: dict[tuple[str, str], str]) -> list[str]:
+    """`<=` sur une borne de fin, hors des fonctions exemptées : « fichier:ligne (fonction): code »."""
+    functions = _enclosing_functions(text)
+    found = []
+    for hit in inclusive_end_comparisons(text):
+        number = int(hit.split(":", 1)[0])
+        # La fonction la plus intérieure qui contient la ligne
+        names = [name for start, end, name in sorted(functions) if start <= number <= end]
+        name = names[-1] if names else "<module>"
+        if (relative, name) not in allowed:
+            found.append(f"{relative}:{number} ({name}):{hit.split(':', 1)[1]}")
+    return found
+
+
 def test_no_inclusive_end_bound_outside_the_declared_exceptions():
     found = []
     for layer in LAYERS:
         for path in sorted((APP / layer).rglob("*.py")):
             relative = path.relative_to(APP).as_posix()
-            if relative in ALLOWED:
-                continue
-            found += [f"{relative}:{hit}" for hit in inclusive_end_comparisons(path.read_text())]
+            found += unexpected_comparisons(relative, path.read_text(), ALLOWED)
     assert not found, "Borne de fin exclusive lue avec `<=` (règle 12) :\n" + "\n".join(found)
 
 
 def test_every_exception_still_exists():
-    stale = [name for name in ALLOWED if not (APP / name).exists()]
+    """Une exemption dont la fonction n'a plus de `<=` sur une borne de fin est obsolète."""
+    stale = []
+    for relative, function in ALLOWED:
+        path = APP / relative
+        if not path.exists():
+            stale.append((relative, function))
+            continue
+        if not any(f"({function})" in hit for hit in unexpected_comparisons(relative, path.read_text(), {})):
+            stale.append((relative, function))
     assert not stale, f"Exceptions obsolètes à retirer : {stale}"

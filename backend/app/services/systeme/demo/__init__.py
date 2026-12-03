@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
 from app.core.time import today_local
-from app.db.base import Base
-from app.models.system_setting import SystemSetting
+from app.db.system_settings import get_setting
+from app.repositories.systeme import maintenance
 from app.services.systeme.demo.generator import generate_demo_data
 from app.services.systeme.demo.guard import (
     DEMO_MAX_UPLOAD_BYTES,
@@ -40,17 +40,14 @@ def wipe_database(db: Session) -> None:
     db.close()
     with db.get_bind().engine.connect() as connection:
         # FK circulaires (transactions <-> investment_transactions) : suspendues le temps du vidage
-        connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
-        for table in reversed(Base.metadata.sorted_tables):
-            connection.execute(table.delete())
+        maintenance.delete_all_rows(connection)
         connection.commit()
-        connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+        maintenance.enable_foreign_keys(connection)
 
 
 async def ensure_demo_data(db: Session) -> bool:
     """Régénère la démo si elle n'a pas été produite aujourd'hui. Renvoie True si elle l'a été."""
-    stamp = db.get(SystemSetting, DEMO_STAMP_KEY)
-    if stamp is not None and stamp.value == today_local().isoformat():
+    if get_setting(db, DEMO_STAMP_KEY) == today_local().isoformat():
         return False
     logger.info("Demo mode: regenerating demo data")
     wipe_database(db)

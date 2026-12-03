@@ -55,7 +55,7 @@ class _Wealth:
 
 async def compute_budget(db: Session, month: int | None = None, year: int | None = None,
                          account_id: int | None = None) -> dict[str, Any]:
-    if account_id is not None and db.get(Account, account_id) is None:
+    if account_id is not None and accounts_repo.get(db, account_id) is None:
         raise NotFoundError(tr("errors.account_not_found"))
     if bool(month) != bool(year):
         raise BusinessRuleError(tr("errors.month_year_together"))
