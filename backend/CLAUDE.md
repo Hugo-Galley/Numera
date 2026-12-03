@@ -58,7 +58,7 @@ Complète le `CLAUDE.md` racine. Procédures pas-à-pas : skill `numera-backend`
 
 ## Tests
 
-- `PYTHONPATH=. python3.11 -m pytest tests -q` depuis `backend/` (~1240 tests, ~2 min 40 en série ; `-n auto` via pytest-xdist : ~90 s, utilisé par `make test`, `make coverage` et la CI). `make test` détecte l'interpréteur (`backend/.venv` créé par `uv sync`, sinon python3.12/3.11) ; `venv_new` est en Python 3.14 sans pytest.
+- `PYTHONPATH=. python3.11 -m pytest tests -q` depuis `backend/` (~1950 tests au 2026-11-30 ; `-n auto` via pytest-xdist, utilisé par `make test`, `make coverage` et la CI : ~2 min 45 en CI, nettement plus en série). `make test` détecte l'interpréteur (`backend/.venv` créé par `uv sync`, sinon python3.12/3.11) ; `venv_new` est en Python 3.14 sans pytest.
 - Couverture : `make coverage` (`pytest --cov`, config `backend/.coveragerc`) échoue sous le seuil `fail_under` (94 % sur lignes + branches, `branch = True` ; mesuré au 2026-11-29 : 94,08 % au total, lignes 95,79 %, branches 86,12 %). Cliquet : ne jamais le baisser, le relever quand la couverture progresse ; vérifié par `make validate` et la CI.
 - Fixtures (`tests/conftest.py`) : `db_session` (SQLite temporaire par test, `Base.metadata.create_all`) et `client` (TestClient, override de `get_db` et `get_current_user` → `"admin"`, rate limiter réinitialisé). Vérifier l'état en base après l'appel API.
 - Un test par bug corrigé / fonctionnalité ajoutée, nommé `tests/<domaine>/test_<sujet>.py`. Correctif de performance : test qui borne le nombre de requêtes SQL avec la fixture `measure_queries` (`measure_queries(lambda: client.get(...))` → `(résultat, nombre)`) sur ≥ 1 000 lignes ; `tests/garde_fous/test_async_endpoints.py` interdit un `async def` sans `await` dans `controllers/`.

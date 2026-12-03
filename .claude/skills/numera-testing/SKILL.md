@@ -10,7 +10,7 @@ description: Comment lancer, écrire et déboguer les tests de Numera (pytest ba
 Depuis `backend/` (le `PYTHONPATH` est obligatoire, sinon `ModuleNotFoundError: app`) :
 
 ```bash
-PYTHONPATH=. python3.11 -m pytest tests -q                       # tout : ~1240 tests, ~2 min 40 en série ; ajouter -n auto (pytest-xdist) : ~90 s
+PYTHONPATH=. python3.11 -m pytest tests -q                       # tout : ~1950 tests ; ajouter -n auto (pytest-xdist) : ~2 min 45 en CI
 PYTHONPATH=. python3.11 -m pytest tests/budget/test_merchants.py -v     # un fichier
 PYTHONPATH=. python3.11 -m pytest tests/budget/test_tags.py::test_x -v  # un test
 ```
@@ -49,7 +49,7 @@ Le test s'écrit **avant** le code et doit être vu rouge (skill `numera-tdd`, q
 ## Frontend
 
 ```bash
-cd frontend && npm test                                   # tout (vitest run) ; make test-front depuis la racine
+cd frontend && npm test                                   # tout (vitest run, ~1500 tests) ; make test-front depuis la racine
 cd frontend && npx vitest run src/test/lib/utils.test.ts       # un fichier
 cd frontend && npx vitest run -t "formatCurrency"         # par nom de test
 cd frontend && npm run test:watch                         # en continu

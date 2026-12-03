@@ -55,7 +55,7 @@ backend/
     schemas/            schemas Pydantic
   data/                 SQLite dev
   scripts/              backup, backup_scheduler, restore, seed_demo, backfill
-  tests/                pytest backend (~910 tests, ~1 min 45)
+  tests/                pytest backend (~1950 tests)
 frontend/
   src/
     components/         layout, ui (shadcn), dashboard (+ tabs/), investments, settings, classement, import, audit, tools, analytics

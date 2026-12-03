@@ -66,7 +66,7 @@ cd frontend && npm run typecheck    # tsc seul
 # Un seul test
 cd backend && PYTHONPATH=. python3.11 -m pytest tests/budget/test_tags.py -v   # PYTHONPATH=. requis
 cd backend && PYTHONPATH=. python3.11 -m pytest tests/budget/test_tags.py::test_name -v
-cd backend && PYTHONPATH=. python3.11 -m pytest tests -q     # suite complète : ~1240 tests, ~90 s en parallèle (xdist, -n auto), ~2 min 40 en série
+cd backend && PYTHONPATH=. python3.11 -m pytest tests -q     # suite complète : ~1950 tests, ~2 min 45 en parallèle en CI (xdist, -n auto) ; frontend : ~1500 tests Vitest (npm test)
 
 # Mot de passe admin (hash à mettre dans ADMIN_PASSWORD_HASH ; doubler les $ dans docker-compose)
 python scripts/ops/change_password.py <mot-de-passe>
