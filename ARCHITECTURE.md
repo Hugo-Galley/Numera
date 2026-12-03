@@ -65,6 +65,7 @@ frontend/
     providers/          AuthProvider, UIProvider
     i18n/               i18next (fr/en/es), catalogues par domaine, formats de dates et montants
 mcp-server/             serveur MCP en lecture seule (server.py + package numera_mcp/ : tools/<domaine>.py, resources, prompts, api_client, auth)
+landing/                page de présentation statique (index.html, captures dans img/, logo dans logo/), sans build ; logo de l'appli : frontend/public/logo.svg
 infra/                  docker-compose.yml (dev), .prod.yml, .demo.yml, .images.yml (joint aux releases)
 Makefile, setup.sh, install.sh
 ```
