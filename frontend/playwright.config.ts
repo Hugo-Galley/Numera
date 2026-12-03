@@ -38,10 +38,11 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], baseURL: SEC_APP, storageState: "e2e/.auth/security.json" },
     },
   ],
+  // Deux serveurs Vite du même projet (app de démo et app « security ») : Vite ≥ 8.4 refuse le second sans --bypass-lock
   webServer: [
     { command: "sh e2e/backend.sh", url: `${API}/health`, timeout: 120_000, reuseExistingServer: !process.env.CI },
     {
-      command: "npm run dev -- --port 5174 --strictPort",
+      command: "npm run dev -- --port 5174 --strictPort --bypass-lock",
       url: APP,
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
@@ -50,7 +51,7 @@ export default defineConfig({
     { command: "sh e2e/backend-security.sh", url: `${SEC_API}/health`, timeout: 120_000, reuseExistingServer: !process.env.CI },
     { command: "node e2e/mock-external.mjs", url: "http://127.0.0.1:8103/health", timeout: 30_000, reuseExistingServer: !process.env.CI },
     {
-      command: "npm run dev -- --port 5175 --strictPort",
+      command: "npm run dev -- --port 5175 --strictPort --bypass-lock",
       url: SEC_APP,
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
