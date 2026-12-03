@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/utils"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
@@ -79,9 +80,9 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               </p>
               {formData.amount && formData.unit_price && Number(formData.unit_price) > 0 && (
                 <div className="pt-1.5 text-[11px] font-semibold text-blue-900 flex items-center justify-between border-t border-blue-200/40">
-                  <span className="text-blue-700/80">Estimation au cours actuel ({Number(formData.unit_price).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €) :</span>
+                  <span className="text-blue-700/80">{t("misc.estimateAtPrice", { price: formatCurrency(Number(formData.unit_price)) })}</span>
                   <span className="font-mono font-bold text-blue-950 bg-white px-2 py-0.5 rounded shadow-2xs">
-                    ~ {(Number(formData.amount) / Number(formData.unit_price)).toFixed(4)} parts
+                    {t("misc.unitsApprox", { value: (Number(formData.amount) / Number(formData.unit_price)).toLocaleString(appLocale(), { maximumFractionDigits: 4 }) })}
                   </span>
                 </div>
               )}

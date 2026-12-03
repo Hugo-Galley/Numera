@@ -49,9 +49,9 @@ describe("HoldingsDesktopTable", () => {
     const row = rowOf("Apple")
 
     expect(row.getByText(/250,00\s€/)).toBeInTheDocument()
-    expect(row.getByText("(270.00 USD)")).toBeInTheDocument()
+    expect(row.getByText(/^\(270,00\s\$US\)$/)).toBeInTheDocument()
     expect(row.getByTitle("Cours non rafraîchi : dernier cours connu")).toHaveTextContent("⚠ 13/11/2026")
-    expect(row.getByText("300.00 USD")).toBeInTheDocument()
+    expect(row.getByText(/^300,00\s\$US$/)).toBeInTheDocument()
     expect(row.getByText(/10,00\s€ sur 12 mois/)).toBeInTheDocument()
   })
 

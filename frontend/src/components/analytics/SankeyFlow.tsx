@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next"
-import { appLocale } from "@/i18n/locale"
 import { formatCurrency } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NODE_WIDTH, SankeyData, computeLayout } from "./sankeyLayout";
 
 const formatCurrencyShort = (value: number, currency: string) =>
-  new Intl.NumberFormat(appLocale(), { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+  formatCurrency(value, currency, { maximumFractionDigits: 0 });
 
 interface SankeyFlowProps {
   /** `null` tant que l'API n'a pas répondu. */

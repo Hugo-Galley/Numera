@@ -51,7 +51,7 @@ describe("HoldingsMobileList", () => {
     expect(world.getByText("ETF décomposé")).toBeInTheDocument()
     expect(world.getAllByText("12.5").length).toBeGreaterThan(0)
     expect(world.getByText(/6\s505,00\s€/)).toBeInTheDocument()
-    expect(world.getByText("480.00 EUR")).toBeInTheDocument()
+    expect(world.getByText(/^480,00\s€$/)).toBeInTheDocument()
 
     const stock = cardOf("Air Liquide")
     expect(stock.getByText("Action")).toBeInTheDocument()
@@ -73,7 +73,7 @@ describe("HoldingsMobileList", () => {
     const writes = serveWrites()
     const { user, onRefresh } = setup()
 
-    await user.click(cardOf("Amundi MSCI World").getByRole("button", { name: /480\.00 EUR/ }))
+    await user.click(cardOf("Amundi MSCI World").getByRole("button", { name: /480,00\s€/ }))
     const input = cardOf("Amundi MSCI World").getByPlaceholderText("PRU (EUR)")
     await user.clear(input)
     await user.type(input, "455,5")

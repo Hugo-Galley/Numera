@@ -165,7 +165,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                   <span className="text-[11px] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 inline-flex items-center gap-1">
                                     <Sparkles className="h-2.5 w-2.5 text-blue-500" />
                                     {t("recurringListTab.partsAuto")}
-                                    {tx.unit_price ? ` (~${(tx.amount / tx.unit_price).toFixed(2)}p)` : ""}
+                                    {tx.unit_price ? ` (${t("misc.unitsApprox", { value: (tx.amount / tx.unit_price).toLocaleString(appLocale(), { maximumFractionDigits: 2 }) })})` : ""}
                                   </span>
                                 </>
                               ) : null}

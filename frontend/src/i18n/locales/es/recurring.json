@@ -312,7 +312,9 @@
     "lateBy": "con {{count}} d de retraso",
     "today": "hoy",
     "inDays": "en {{count}} d",
-    "onDay": " · el {{day}}"
+    "onDay": " · el {{day}}",
+    "unitsApprox": "~ {{value}} participaciones",
+    "estimateAtPrice": "Estimación al precio actual ({{price}}):"
   },
   "essentials": {
     "essential": "Esencial",

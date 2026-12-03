@@ -38,7 +38,7 @@ describe("PointZeroRows", () => {
     setup()
 
     expect(screen.getAllByText(/2\s000,00\s€/).length).toBeGreaterThan(0) // 4 parts × 500 €
-    expect(screen.getAllByText("270.00 USD").length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^270,00\s\$US$/).length).toBeGreaterThan(0)
     expect(screen.getByText(/~250,00\s€/)).toBeInTheDocument() // cours converti, bureau seulement
     expect(screen.getAllByText("Suggéré")).toHaveLength(2) // carte mobile + ligne de bureau, Apple seulement
     expect(screen.getAllByText("ETF")).toHaveLength(2)

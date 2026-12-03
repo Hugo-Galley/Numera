@@ -1,4 +1,3 @@
-import { appLocale } from "@/i18n/locale"
 import React, { useMemo, useState } from "react";
 import {
   ComposableMap,
@@ -11,7 +10,7 @@ import {
 } from "react-simple-maps";
 import { scaleLinear } from "d3-scale";
 import { useUI } from "@/providers/UIProvider";
-import { formatRate } from "@/lib/utils"
+import { formatCurrency, formatRate } from "@/lib/utils"
 
 const geoUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
 
@@ -188,7 +187,7 @@ const WorldMap: React.FC<WorldMapProps> = ({ data }) => {
             <div className="flex justify-between gap-4 text-xs">
               <span className="text-slate-400">Investi</span>
               <span className="font-mono font-bold">
-                {new Intl.NumberFormat(appLocale(), { style: 'currency', currency: 'EUR' }).format(hoveredCountry.value)}
+                {formatCurrency(hoveredCountry.value)}
               </span>
             </div>
             <div className="flex justify-between gap-4 text-xs">
