@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { downloadExportTransactionsCsv } from "@/lib/api/settings"
 import { getAccounts } from "@/lib/api/accounts"
 import { errorMessage } from "@/lib/utils"
+import { logger } from "@/lib/logger"
 
 type Account = {
   id: number
@@ -31,7 +32,7 @@ export function ExportCard() {
       // Par défaut, on sélectionne tout
       setSelectedAccounts(activeAccounts.map(a => a.id))
     } catch (error) {
-      console.error("Erreur chargement comptes", error)
+      logger.error("Erreur chargement comptes", error)
       toast.error(t("exportCard.impossibleDeChargerLesComptes"))
     }
   }, [t])

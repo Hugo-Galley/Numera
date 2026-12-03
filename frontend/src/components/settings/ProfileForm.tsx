@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { putAdminProfile } from "@/lib/api/settings"
+import { logger } from "@/lib/logger"
 
 type ProfilePayload = {
   username?: string
@@ -40,7 +41,7 @@ function useProfileUpdate() {
       return true
     } catch (error) {
       toast.error(error instanceof Error && error.message ? error.message : i18n.t("profileForm.erreurLorsDeLaMise", { ns: "settings" }))
-      console.error(error)
+      logger.error(error)
       return false
     } finally {
       setLoading(false)

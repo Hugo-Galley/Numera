@@ -18,6 +18,7 @@ import { syncServerLanguage } from "@/lib/serverLanguage"
 import { errorMessage } from "@/lib/utils"
 import { useReauth } from "./ReauthDialog"
 import { getNotificationsSettings, postNotificationsTest, putNotificationsSettings } from "@/lib/api/settings"
+import { logger } from "@/lib/logger"
 
 // Destinations d'envoi et masquage des montants : changer l'un d'eux exige le mot de passe actuel
 const SENSITIVE_FIELDS = [
@@ -80,7 +81,7 @@ export function NotificationsTab() {
       setSettings(data)
       setDraft(data)
     } catch (error) {
-      console.error("Failed to load notification settings", error)
+      logger.error("Failed to load notification settings", error)
       setFailed(true)
     }
   }

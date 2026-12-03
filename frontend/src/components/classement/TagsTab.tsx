@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { ErrorState } from "@/components/layout/ErrorState"
 import { deleteTagsById, getTags, patchTagsById, postTags } from "@/lib/api/classement"
+import { logger } from "@/lib/logger"
 
 type TagType = {
   id: number
@@ -65,7 +66,7 @@ export function TagsTab() {
       setTags(data)
       setLoadFailed(false)
     } catch (error) {
-      console.error("Failed to load tags", error)
+      logger.error("Failed to load tags", error)
       setLoadFailed(true)
     } finally {
       setLoading(false)

@@ -19,6 +19,7 @@ import { formatCompactCurrency, formatCurrency } from "@/lib/utils"
 import { useWorkTime } from "@/providers/WorkTimeProvider"
 import type { WrappedReport } from "@/types/wrapped"
 import { getAnalyticsWrapped } from "@/lib/api/analytics"
+import { logger } from "@/lib/logger"
 
 function Kpi({ label, value, delta }: { label: string; value: string; delta?: ReactNode }) {
   return (
@@ -77,7 +78,7 @@ export default function Wrapped() {
       if (id === requestId.current) setReport(data)
     } catch (error) {
       if (id !== requestId.current) return
-      console.error("Erreur lors du chargement du bilan annuel", error)
+      logger.error("Erreur lors du chargement du bilan annuel", error)
       setLoadFailed(true)
       toast.error(t("wrapped.impossibleDeChargerLeBilan"))
     } finally {

@@ -23,6 +23,13 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
       // espaces insécables fines dans les regex de montants français : voulu
       "no-irregular-whitespace": ["error", { skipRegExps: true }],
+      // Pas de console en production : passer par lib/logger.ts (n'écrit qu'en développement)
+      "no-console": "error",
     },
+  },
+  {
+    // Seuls le logger, les tests, les E2E et les scripts de config écrivent directement en console
+    files: ["src/lib/logger.ts", "src/test/**", "e2e/**", "*.ts", "*.js", "scripts/**"],
+    rules: { "no-console": "off" },
   },
 )

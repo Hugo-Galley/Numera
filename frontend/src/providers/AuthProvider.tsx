@@ -4,6 +4,7 @@ import { isTokenExpired } from "@/lib/utils"
 import { ApiError, TOKEN_REFRESHED_EVENT } from "@/lib/api"
 import { getAdminProfile } from "@/lib/api/settings"
 import { resetApiCache } from "@/lib/apiCache"
+import { logger } from "@/lib/logger"
 
 interface UserProfile {
   username: string
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       // lib/api a déjà vidé le jeton sur un 401 / 403 de session : l'état React suit
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) logout()
-      else console.error("Failed to fetch profile:", error)
+      else logger.error("Failed to fetch profile:", error)
     }
   }
 

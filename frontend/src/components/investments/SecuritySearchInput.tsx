@@ -10,6 +10,7 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Search, CheckCircle2, AlertCircle, RefreshCw, X } from "lucide-react"
 import { getMarketSearch, getMarketValidate } from "@/lib/api/investments"
 import { useCombobox } from "@/hooks/useCombobox"
+import { logger } from "@/lib/logger"
 
 export interface SelectedAsset {
   symbol: string
@@ -82,7 +83,7 @@ export function SecuritySearchInput({
         setResults(res || [])
         setIsOpen(true)
       } catch (err) {
-        if (!cancelled) console.error("Market search error:", err)
+        if (!cancelled) logger.error("Market search error:", err)
       } finally {
         if (!cancelled) setIsSearching(false)
       }

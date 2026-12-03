@@ -9,6 +9,7 @@ import {
 } from "@/lib/api/analytics"
 import { getMonthReviewClosures } from "@/lib/api/monthReview"
 import type { BudgetAlert, BudgetOverview, CashflowProjection, ExpensesByCategory, Insights, KpiHistoryPoint, PatrimoineAllocation, SankeyData, SubscriptionsData, TagSpending, Timeseries, TopMerchants } from "./types"
+import { logger } from "@/lib/logger"
 
 export interface Milestone {
   year: number
@@ -66,7 +67,7 @@ export function useDashboardData(selectedAccountId: string, month: number, year:
     try {
       setEvents(await getFinancialEvents<FinancialEvent[]>())
     } catch (e) {
-      console.error("Error loading /financial-events:", e)
+      logger.error("Error loading /financial-events:", e)
     }
   }, [])
 
@@ -101,7 +102,7 @@ export function useDashboardData(selectedAccountId: string, month: number, year:
         const data = await load()
         if (!cancelled) setter(data)
       } catch (e) {
-        console.error(`Error loading ${label}:`, e)
+        logger.error(`Error loading ${label}:`, e)
         failed += 1
       }
     }

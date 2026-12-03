@@ -37,6 +37,7 @@ import { toast } from "sonner"
 import { yearOptions } from "@/lib/years"
 import { getAnalyticsBudget, getAnalyticsExpensesByCategory } from "@/lib/api/analytics"
 import type { ApiResponse } from "@/lib/api/types"
+import { logger } from "@/lib/logger"
 
 /** Une période comparée : totaux du budget et dépenses par catégorie. */
 interface PeriodData {
@@ -109,7 +110,7 @@ export default function Comparison() {
       })
     } catch (error) {
       if (id !== requestId.current) return
-      console.error("Comparison load error:", error)
+      logger.error("Comparison load error:", error)
       setFailed(true)
       toast.error(t("comparison.erreurLorsDuChargementDe"))
     } finally {

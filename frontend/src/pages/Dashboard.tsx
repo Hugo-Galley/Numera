@@ -20,6 +20,7 @@ import { MonthReviewReminder } from "@/components/month-review/MonthReviewRemind
 import type { DrilldownScope } from "@/hooks/useDrilldown"
 import { fetchCurrentBudgetMonth, formatPeriodRange, periodProgress, useBudgetPeriod } from "@/lib/budgetPeriod"
 import { getAccounts } from "@/lib/api/accounts"
+import { logger } from "@/lib/logger"
 
 export default function Dashboard() {
   const { t } = useTranslation("dashboard")
@@ -70,7 +71,7 @@ export default function Dashboard() {
         current === "all" || list.some(a => String(a.id) === current && a.active) ? current : "all"
       )
     } catch (error) {
-      console.error("Failed to load accounts", error)
+      logger.error("Failed to load accounts", error)
       toast.error(t("accountsLoadError"))
     }
   }, [t])

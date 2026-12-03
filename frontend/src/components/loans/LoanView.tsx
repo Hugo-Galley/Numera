@@ -72,8 +72,7 @@ export function LoanView({ accountId }: { accountId: number }) {
       const rows = await getLoansSchedule<ScheduleRow[]>(summary.id)
       setLoan(summary)
       setSchedule(rows)
-    } catch (error) {
-      console.error("Failed to load loan", error)
+    } catch {
       setFailed(true)
     } finally {
       setLoading(false)

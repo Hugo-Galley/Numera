@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { useEffect, useState } from "react"
 import { BaselineRow, PointZeroModalProps } from "./types"
 import { getHoldings, getHoldingsSuggestions, getMarketQuote, getMarketSearch, postEtfProfilesAutoDecompose, postHoldingsBaseline, postHoldingsBaselinePreview } from "@/lib/api/investments"
+import { logger } from "@/lib/logger"
 
 /** Lignes du point zéro : suggestions, recherche de titres, édition et enregistrement. */
 export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpenChange: PointZeroModalProps["onOpenChange"]; accountId: PointZeroModalProps["accountId"]; accountName: PointZeroModalProps["accountName"]; onBaselineSaved: PointZeroModalProps["onBaselineSaved"] }) {
@@ -80,7 +81,7 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
           }
         }
       } catch (err) {
-        console.error("Error loading baseline data:", err)
+        logger.error("Error loading baseline data:", err)
       } finally {
         setLoadingSuggestions(false)
       }
@@ -104,7 +105,7 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
         setSearchResults(results || [])
         setShowSearchDropdown(true)
       } catch (err) {
-        console.error("Search error:", err)
+        logger.error("Search error:", err)
       } finally {
         setIsSearching(false)
       }

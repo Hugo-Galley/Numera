@@ -6,6 +6,7 @@ import { WealthForecast } from "@/components/tools/WealthForecast"
 import { FireProjection } from "@/components/tools/FireProjection"
 import { Button } from "@/components/ui/button"
 import { getAnalyticsInvestmentsAllocation } from "@/lib/api/analytics"
+import { logger } from "@/lib/logger"
 
 export default function Tools() {
   const { t } = useTranslation("tools")
@@ -19,7 +20,7 @@ export default function Tools() {
         const basic = await getAnalyticsInvestmentsAllocation()
         setTotalValue(basic.total_current_value || 0)
       } catch (error) {
-        console.error("Erreur lors du chargement de l'allocation", error)
+        logger.error("Erreur lors du chargement de l'allocation", error)
         toast.error(t("tools.impossibleDeChargerLAllocation"))
       } finally {
         setLoading(false)
