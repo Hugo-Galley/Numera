@@ -1,6 +1,6 @@
 """Ensemble (méthode, chemin) des routes de l'API, figé pour les renommages de modules (phase 6).
 
-Régénération : `UPDATE_SNAPSHOTS=1 PYTHONPATH=. python3.11 -m pytest tests/test_openapi_routes.py`.
+Régénération : `UPDATE_SNAPSHOTS=1 PYTHONPATH=. python3.11 -m pytest tests/garde_fous/test_openapi_routes.py`.
 """
 import json
 import os
