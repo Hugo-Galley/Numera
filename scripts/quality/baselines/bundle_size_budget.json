@@ -1,0 +1,12 @@
+{
+  "index": 160,
+  "vendor-charts": 165,
+  "vendor-react": 70,
+  "vendor-radix": 45,
+  "vendor-router": 15,
+  "vendor-date": 11,
+  "vendor-ui": 10,
+  "_chunk_max": 45,
+  "_total_js": 800,
+  "_total_css": 23
+}
