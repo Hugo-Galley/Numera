@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.i18n import tr
 from app.domain.reports import money_flow_block, top_items
 from app.domain.transactions import net_amount
 from app.integrations.currency import get_exchange_rates
@@ -75,7 +76,7 @@ def _classify(rows: list[Any], rates: dict[str, Any]) -> dict[str, Any]:
         tx = row.Transaction
         if tx.type != "Sortie":
             continue
-        cat_name = row.cat_name or "Sans catégorie"
+        cat_name = row.cat_name or tr("reports.uncategorized")
         # `amount` est déjà dans la devise du compte : convertir avec celle-ci, pas la devise de saisie
         amount_eur = net_amount(tx) / rates.get(row.acc_currency, 1.0)
         if cat_name in ["Epargne", "Épargne"]:
@@ -92,7 +93,7 @@ def _classify(rows: list[Any], rates: dict[str, Any]) -> dict[str, Any]:
             flows["variable_expenses"] += amount_eur
             # Dépense découpée : chaque part va à sa catégorie, remboursement réparti au prorata
             shares = (
-                [(part.category.name if part.category else "Sans catégorie", part.amount / tx.amount) for part in tx.splits]
+                [(part.category.name if part.category else tr("reports.uncategorized"), part.amount / tx.amount) for part in tx.splits]
                 if tx.splits and tx.amount
                 else [(cat_name, 1.0)]
             )

@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.i18n import tr
 from app.domain.reports import sankey_graph
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import reports as repo
@@ -35,7 +36,7 @@ def _income_sources(db: Session, start: datetime, end: datetime, account_id: int
     income_sources = []
     total_income = 0.0
     for row in repo.sankey_income_rows(db, start, end, account_id, tr_accounts):
-        name = row.Category.name if row.Category else "Autres Revenus"
+        name = row.Category.name if row.Category else tr("reports.sankey.other_income")
         color = row.Category.color if row.Category else "#10b981"
         val = row.total / rates.get(row.currency, 1.0)
         if val > 0:
@@ -45,6 +46,6 @@ def _income_sources(db: Session, start: datetime, end: datetime, account_id: int
     for curr, amt in repo.dividend_rows(db, start, end, account_id):
         div_total += amt / rates.get(curr, 1.0)
     if div_total > 0:
-        income_sources.append({"name": "Dividendes", "total": div_total, "color": "#10b981"})
+        income_sources.append({"name": tr("reports.sankey.dividends"), "total": div_total, "color": "#10b981"})
         total_income += div_total
     return income_sources, total_income

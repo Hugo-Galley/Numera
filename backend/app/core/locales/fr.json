@@ -348,5 +348,13 @@
   "benchmark.warn_no_reference": "Aucun ETF détenu ni référence choisie : impossible de comparer le stock picking.",
   "benchmark.warn_distributes": "{ticker} verse des dividendes : le portefeuille fantôme les ignore (référence supposée capitalisante), ce qui le désavantage.",
   "benchmark.warn_no_quote": "Aucun cours actuel pour la référence {ticker} : comparaison impossible.",
-  "benchmark.warn_incomplete": "Cours ou montant manquant pour {tickers} : lignes exclues des totaux."
+  "benchmark.warn_incomplete": "Cours ou montant manquant pour {tickers} : lignes exclues des totaux.",
+  "reports.sankey.budget": "Budget",
+  "reports.sankey.investments": "Investissements",
+  "reports.sankey.savings": "Épargne",
+  "reports.sankey.deficit": "Déficit / Trésorerie",
+  "reports.sankey.adjustment": "Reliquat / Ajustement",
+  "reports.sankey.other_income": "Autres Revenus",
+  "reports.sankey.dividends": "Dividendes",
+  "reports.uncategorized": "Sans catégorie"
 }
