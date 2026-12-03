@@ -15,7 +15,8 @@ def _raw(db, key: str) -> str | None:
 
 def test_encrypt_roundtrip_and_plain_legacy_values_are_read_as_is():
     stored = encrypt_secret("JBSWY3DPEHPK3PXP")
-    assert stored.startswith(ENCRYPTED_PREFIX) and "JBSWY3DPEHPK3PXP" not in stored
+    assert stored.startswith(ENCRYPTED_PREFIX)
+    assert "JBSWY3DPEHPK3PXP" not in stored
     assert decrypt_secret(stored) == "JBSWY3DPEHPK3PXP"
     assert decrypt_secret("JBSWY3DPEHPK3PXP") == "JBSWY3DPEHPK3PXP"  # ancienne valeur en clair
     assert encrypt_secret("") == ""
@@ -34,7 +35,8 @@ def test_totp_secret_is_encrypted_and_login_still_works(client, db_session):
     assert client.post("/auth/totp/enable", json={"code": code}).status_code == 200
     db_session.expire_all()
     raw = _raw(db_session, core_totp.SECRET_KEY_SETTING)
-    assert raw.startswith(ENCRYPTED_PREFIX) and secret not in raw
+    assert raw.startswith(ENCRYPTED_PREFIX)
+    assert secret not in raw
     assert get_secret_setting(db_session, core_totp.SECRET_KEY_SETTING) == secret
     assert core_totp.check_second_factor(db_session, core_totp.code_for(secret))
 

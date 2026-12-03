@@ -28,7 +28,8 @@ def test_backup_without_key_is_refused_outside_tests(tmp_path, app_env):
     backup_dir = tmp_path / "backups"
     env = {**os.environ, "DB_PATH": str(_db(tmp_path / "app.db")), "BACKUP_DIR": str(backup_dir),
            "APP_ENV": app_env, "PYTHONPATH": str(BACKEND), "BACKUP_KEY": "", "GITHUB_BACKUP_REPO": ""}
-    result = subprocess.run([sys.executable, "scripts/backup.py"], cwd=BACKEND, env=env, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, "scripts/backup.py"], cwd=BACKEND, env=env, capture_output=True, text=True,
+                            check=False)
     assert result.returncode == 1
     assert not list(backup_dir.glob("suivi_budget_*"))
     status = json.loads((backup_dir / "status.json").read_text())

@@ -29,7 +29,7 @@ def request_dir(backup_dir: Path | str) -> Path:
 def run_backup(trigger: str = "auto") -> "subprocess.CompletedProcess[str]":
     logging.info("Triggering backup script (%s)...", trigger)
     result = subprocess.run(
-        ["python", str(BACKUP_SCRIPT)], capture_output=True, text=True,
+        ["python", str(BACKUP_SCRIPT)], capture_output=True, text=True, check=False,
         env={**os.environ, "BACKUP_TRIGGER": trigger},
     )
     if result.stderr:
