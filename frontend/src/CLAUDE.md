@@ -1,6 +1,6 @@
 # Frontend — conventions (React 19 / Vite / TypeScript / Tailwind / shadcn)
 
-Complète le `CLAUDE.md` racine. Procédures : skill `numera-frontend`. Le frontend est **purement présentatif** : aucun KPI calculé ici, tout vient de `/analytics/*`. Exceptions admises (présentation, pas un KPI) : parts en % d'un graphique, tri, et calculs sur les lignes déjà chargées d'une liste. Restent à déplacer au backend : variations de la page Comparaison, total du drill-down (affiché seulement si la liste n'est pas tronquée à 500), répartition fonds euros / UC d'une assurance-vie, sous-totaux annuels de l'échéancier de prêt, valeur totale des positions filtrées, moyenne en mode recherche.
+Complète le `CLAUDE.md` racine. Procédures : skill `numera-frontend`. Le frontend est **purement présentatif** : aucun KPI calculé ici, tout vient de `/analytics/*`. Exceptions admises (présentation, pas un KPI) : parts en % d'un graphique, tri, et calculs sur les lignes déjà chargées d'une liste. Les sous-totaux du patrimoine (`by_type`, `by_institution`) et la part fonds euros / UC d'une assurance-vie viennent du backend. Restent à déplacer au backend : variations de la page Comparaison, total du drill-down (affiché seulement si la liste n'est pas tronquée à 500), sous-totaux annuels de l'échéancier de prêt, valeur totale des positions filtrées, moyenne en mode recherche.
 
 ## Structure
 

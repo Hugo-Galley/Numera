@@ -676,7 +676,7 @@
    }
   },
   "get_patrimoine_allocation": {
-   "description": "Répartition complète du patrimoine global : courant, épargne, investissements, assurance-vie.\n\n    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine.\n    Complément idéal à get_diversity_scanner pour avoir une vue d'ensemble.\n    ",
+   "description": "Répartition complète du patrimoine global : courant, épargne, investissements, assurance-vie.\n\n    Vue macro de tous les comptes actifs avec leur valeur actuelle, type et part du patrimoine,\n    plus les sous-totaux calculés par type (`by_type`) et par établissement (`by_institution`).\n    Complément idéal à get_diversity_scanner pour avoir une vue d'ensemble.\n    ",
    "inputSchema": {
     "properties": {},
     "title": "get_patrimoine_allocationArguments",

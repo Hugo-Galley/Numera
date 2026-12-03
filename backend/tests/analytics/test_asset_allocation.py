@@ -108,6 +108,18 @@ def test_patrimoine_allocation(client, db_session):
     assert items["PEA"]["percentage"] == 35.0
     assert items["PEA"]["institution"] is None
 
+    # Sous-totaux calculés par le backend (le frontend ne les recalcule plus)
+    assert data["by_type"] == [
+        {"type": "courant", "total_eur": 1500.0, "percentage": 15.0},
+        {"type": "epargne", "total_eur": 5000.0, "percentage": 50.0},
+        {"type": "investissement", "total_eur": 3500.0, "percentage": 35.0},
+    ]
+    assert data["by_institution"] == [
+        {"institution": "Societe Generale", "total_eur": 5000.0, "percentage": 50.0},
+        {"institution": None, "total_eur": 3500.0, "percentage": 35.0},
+        {"institution": "BRED", "total_eur": 1500.0, "percentage": 15.0},
+    ]
+
 
 def test_account_creation_and_update_with_institution(client, db_session):
     # Test Create Account with institution
