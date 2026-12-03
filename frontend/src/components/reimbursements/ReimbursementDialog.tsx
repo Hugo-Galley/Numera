@@ -11,10 +11,10 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ApiError } from "@/lib/api"
 import { formatCurrency } from "@/lib/utils"
-import type { Claim, EntryClaims, ReimbursableTransaction } from "@/types/reimbursements"
+import type { Claim, EntryClaims, ExpenseClaims, ReimbursableTransaction } from "@/types/reimbursements"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { useSubmit } from "@/hooks/useSubmit"
-import { deleteReimbursementsAllocationsById, deleteReimbursementsClaimsById, getReimbursementsClaims, getReimbursementsEntriesClaims, patchReimbursementsClaimsById, postReimbursementsClaims, postReimbursementsClaimsAllocations } from "@/lib/api/reimbursements"
+import { deleteReimbursementsAllocationsById, deleteReimbursementsClaimsById, getReimbursementsEntriesClaims, getReimbursementsExpensesClaims, patchReimbursementsClaimsById, postReimbursementsClaims, postReimbursementsClaimsAllocations } from "@/lib/api/reimbursements"
 
 interface Props {
   open: boolean
@@ -30,6 +30,8 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
   const { t } = useTranslation("reimbursements")
   const confirm = useConfirm()
   const [claims, setClaims] = useState<Claim[]>([])
+  // Total déclaré sur la dépense : calculé par le backend
+  const [declared, setDeclared] = useState(0)
   const [entry, setEntry] = useState<EntryClaims | null>(null)
   const [debtor, setDebtor] = useState("")
   const [expected, setExpected] = useState("")
@@ -42,8 +44,9 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
     if (!transaction) return
     try {
       if (transaction.type === "Sortie") {
-        const all = await getReimbursementsClaims<Claim[]>("?status=all")
-        setClaims(all.filter((c) => c.expense.id === transaction.id))
+        const expense = await getReimbursementsExpensesClaims<ExpenseClaims>(transaction.id)
+        setClaims(expense.claims)
+        setDeclared(expense.declared)
       } else {
         setEntry(await getReimbursementsEntriesClaims<EntryClaims>(transaction.id))
       }
@@ -58,12 +61,11 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
       setExpected("")
       setAllocInputs({})
       setClaims([])
+      setDeclared(0)
       setEntry(null)
       load()
     }
   }, [open, load])
-
-  const declared = claims.reduce((sum, c) => sum + c.expected_amount, 0)
 
   // « Ajouter » et « Répartir » partagent un verrou : un double clic ne crée pas deux fois les créances
   const [submit, submitting] = useSubmit((action: () => Promise<void>) => action())

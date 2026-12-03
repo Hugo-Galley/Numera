@@ -1110,7 +1110,7 @@
    }
   },
   "list_reimbursement_claims": {
-   "description": "Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.\n    `status` : open (reste dû > 0, défaut), settled ou all.",
+   "description": "Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.\n    `status` : open (reste dû > 0, défaut), settled ou all. `expense_id` : toutes les créances d'une dépense\n    et le total déclaré calculé par le backend (`status` et `debtor` sont alors ignorés).",
    "inputSchema": {
     "properties": {
      "debtor": {
@@ -1124,6 +1124,18 @@
       ],
       "default": null,
       "title": "Debtor"
+     },
+     "expense_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Expense Id"
      },
      "status": {
       "default": "open",

@@ -13,7 +13,7 @@ const expense = { id: 30, type: "Sortie", merchant: "Restaurant", date: "2026-06
 function setup(onPost: () => Response | Promise<Response> = () => HttpResponse.json({ id: 1 })) {
   const posted: Body[] = []
   server.use(
-    http.get(apiUrl("/reimbursements/claims"), () => HttpResponse.json([])),
+    http.get(apiUrl("/reimbursements/expenses/:id/claims"), () => HttpResponse.json({ expense_id: 30, amount: 100, declared: 0, undeclared: 100, claims: [] })),
     http.post(apiUrl("/reimbursements/claims"), async ({ request }) => {
       posted.push((await request.json()) as Body)
       return onPost()

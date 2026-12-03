@@ -301,6 +301,21 @@ def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
     return out[:CANDIDATE_LIMIT]
 
 
+def claims_for_expense(db: Session, sortie: Transaction) -> dict[str, Any]:
+    """Créances d'une dépense et total déclaré (la fenêtre de remboursement n'additionne rien)."""
+    if sortie.type != "Sortie":
+        _refuse(tr("reimbursements.claim_on_expense_only"))
+    claims = claim_views(db, repo.claims_of(db, sortie.id))
+    declared = cents(sum(c["expected_amount"] for c in claims))
+    return {
+        "expense_id": sortie.id,
+        "amount": cents(sortie.amount),
+        "declared": declared,
+        "undeclared": cents(sortie.amount - declared),
+        "claims": claims,
+    }
+
+
 def claims_for_entree(db: Session, entree: Transaction) -> dict[str, Any]:
     """Créances ouvertes auxquelles affecter `entree` (débiteur reconnu dans le libellé d'abord)."""
     if entree.type != "Entree":

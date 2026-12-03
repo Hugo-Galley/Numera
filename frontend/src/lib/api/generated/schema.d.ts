@@ -2692,6 +2692,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reimbursements/expenses/{sortie_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expense Claims
+         * @description Créances déclarées sur une dépense et leur total.
+         */
+        get: operations["expense_claims_reimbursements_expenses__sortie_id__claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reimbursements/summary": {
         parameters: {
             query?: never;
@@ -5356,6 +5376,22 @@ export interface components {
             ticker?: string | null;
             /** Weight */
             weight: number;
+        };
+        /**
+         * ExpenseClaims
+         * @description Créances d'une dépense : `declared` = somme des montants attendus, `undeclared` = reste de la dépense.
+         */
+        ExpenseClaims: {
+            /** Amount */
+            amount: number;
+            /** Claims */
+            claims: components["schemas"]["ClaimRead"][];
+            /** Declared */
+            declared: number;
+            /** Expense Id */
+            expense_id: number;
+            /** Undeclared */
+            undeclared: number;
         };
         /** ExpenseRef */
         ExpenseRef: {
@@ -14698,6 +14734,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntryClaims"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    expense_claims_reimbursements_expenses__sortie_id__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sortie_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseClaims"];
                 };
             };
             /** @description Validation Error */

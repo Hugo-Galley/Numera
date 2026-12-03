@@ -6561,6 +6561,43 @@
     "title": "EtfSheetLine",
     "type": "object"
    },
+   "ExpenseClaims": {
+    "description": "Créances d'une dépense : `declared` = somme des montants attendus, `undeclared` = reste de la dépense.",
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "claims": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimRead"
+      },
+      "title": "Claims",
+      "type": "array"
+     },
+     "declared": {
+      "title": "Declared",
+      "type": "number"
+     },
+     "expense_id": {
+      "title": "Expense Id",
+      "type": "integer"
+     },
+     "undeclared": {
+      "title": "Undeclared",
+      "type": "number"
+     }
+    },
+    "required": [
+     "expense_id",
+     "amount",
+     "declared",
+     "undeclared",
+     "claims"
+    ],
+    "title": "ExpenseClaims",
+    "type": "object"
+   },
    "ExpenseRef": {
     "properties": {
      "account_id": {
@@ -28053,6 +28090,54 @@
      }
     ],
     "summary": "Entry Claims",
+    "tags": [
+     "reimbursements"
+    ]
+   }
+  },
+  "/reimbursements/expenses/{sortie_id}/claims": {
+   "get": {
+    "description": "Créances déclarées sur une dépense et leur total.",
+    "operationId": "expense_claims_reimbursements_expenses__sortie_id__claims_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sortie_id",
+      "required": true,
+      "schema": {
+       "title": "Sortie Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExpenseClaims"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Expense Claims",
     "tags": [
      "reimbursements"
     ]

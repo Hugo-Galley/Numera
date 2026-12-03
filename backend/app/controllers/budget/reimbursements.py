@@ -11,6 +11,7 @@ from app.schemas.reimbursement import (
     ClaimRead,
     ClaimUpdate,
     EntryClaims,
+    ExpenseClaims,
     ReimbursementSummary,
 )
 from app.services.budget import reimbursements as remb
@@ -61,6 +62,12 @@ def allocate(claim_id: int, payload: AllocationCreate, db: Session = Depends(get
 @router.delete("/allocations/{allocation_id}", status_code=204)
 def remove_allocation(allocation_id: int, db: Session = Depends(get_db)) -> None:
     remb.remove_allocation(db, remb.require_allocation(db, allocation_id))
+
+
+@router.get("/expenses/{sortie_id}/claims", response_model=ExpenseClaims)
+def expense_claims(sortie_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Créances déclarées sur une dépense et leur total."""
+    return remb.claims_for_expense(db, remb.get_transaction(db, sortie_id))
 
 
 @router.get("/entries/{entree_id}/claims", response_model=EntryClaims)

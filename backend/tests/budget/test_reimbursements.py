@@ -292,3 +292,29 @@ def test_salary_telecommuting_cannot_drop_below_allocations(client, db_session, 
     assert r.status_code == 400
     db_session.expire_all()
     assert db_session.get(Transaction, salary.id).amount == 2000.0
+
+
+def test_expense_claims_route_lists_claims_and_declared_total(client, db_session, resto):
+    """Créances d'une dépense et total déclaré, calculés par le backend (la fenêtre ne fait plus la somme)."""
+    main, sortie = resto
+    other = tx(db_session, main, "Sortie", 40.0, datetime(2026, 9, 29), "CINE")
+    remb.create_claim(db_session, sortie.id, "Denis", 30.0)
+    remb.create_claim(db_session, sortie.id, "Julie", 25.5)
+    remb.create_claim(db_session, other.id, "Paul", 10.0)  # autre dépense : absente
+    db_session.commit()
+
+    body = client.get(f"/reimbursements/expenses/{sortie.id}/claims").json()
+
+    # 30 + 25,50 = 55,50 € déclarés sur 90 € : 34,50 € restent à déclarer
+    assert body["expense_id"] == sortie.id
+    assert body["amount"] == 90.0
+    assert body["declared"] == 55.5
+    assert body["undeclared"] == 34.5
+    assert sorted(c["debtor"] for c in body["claims"]) == ["Denis", "Julie"]
+
+
+def test_expense_claims_route_refuses_an_entree(client, db_session, resto):
+    main, _ = resto
+    entree = tx(db_session, main, "Entree", 50.0, datetime(2026, 10, 1), "VIR DENIS")
+    assert client.get(f"/reimbursements/expenses/{entree.id}/claims").status_code == 400
+    assert client.get("/reimbursements/expenses/9999/claims").status_code == 404
