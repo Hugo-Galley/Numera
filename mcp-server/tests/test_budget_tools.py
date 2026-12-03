@@ -178,6 +178,7 @@ def test_loans_table(api_routes, comptes):
 def test_loan_schedule_filters_by_year(api_routes, comptes):
     api_routes.routes["/loans/3/schedule"] = [{"date": "2026-12-01", "interest": 10.0},
                                               {"date": "2027-01-01", "interest": 9.0}]
+    api_routes.routes["/loans/3/schedule/years"] = [{"year": 2026, "interest": 10.0}, {"year": 2027, "interest": 9.0}]
 
     assert comptes.get_loan_schedule(3, year=2027).startswith("📅 1 échéance(s)")
     assert comptes.get_loan_schedule(3, year=2030) == "Aucune échéance pour cette période."

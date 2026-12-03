@@ -537,7 +537,7 @@
    }
   },
   "get_loan_schedule": {
-   "description": "Tableau d'amortissement d'un crédit (échéance, intérêts, capital, assurance, capital restant dû).\n\n    Args:\n        loan_id: Identifiant du crédit (voir list_loans)\n        year: Ne garder que les échéances de cette année (optionnel)\n    ",
+   "description": "Tableau d'amortissement d'un crédit (échéance, intérêts, capital, assurance, capital restant dû),\n    suivi des sous-totaux par année calculés par le backend.\n\n    Args:\n        loan_id: Identifiant du crédit (voir list_loans)\n        year: Ne garder que les échéances et le sous-total de cette année (optionnel)\n    ",
    "inputSchema": {
     "properties": {
      "loan_id": {

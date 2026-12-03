@@ -6,7 +6,15 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFoundError
 from app.core.i18n import tr
 from app.core.time import today_local
-from app.domain.loans import add_months, build_schedule, monthly_payment, remaining_principal, simulate_prepayment, terms_of
+from app.domain.loans import (
+    add_months,
+    build_schedule,
+    monthly_payment,
+    remaining_principal,
+    simulate_prepayment,
+    terms_of,
+    yearly_totals,
+)
 from app.models.account import Account
 from app.models.loan import Loan, LoanPrepayment
 from app.repositories.comptes import loans as repo
@@ -17,6 +25,7 @@ from app.schemas.loan import (
     PrepaymentCreate,
     PrepaymentRead,
     ScheduleRowRead,
+    ScheduleYearRead,
     SimulationRequest,
     SimulationResult,
 )
@@ -117,6 +126,11 @@ def delete_loan(db: Session, loan_id: int) -> None:
 def get_schedule(db: Session, loan_id: int) -> list[ScheduleRowRead]:
     terms, prepayments = terms_of(_get(db, loan_id))
     return [ScheduleRowRead(**row.__dict__) for row in build_schedule(terms, prepayments)]
+
+
+def get_schedule_years(db: Session, loan_id: int) -> list[ScheduleYearRead]:
+    terms, prepayments = terms_of(_get(db, loan_id))
+    return [ScheduleYearRead(**year.__dict__) for year in yearly_totals(build_schedule(terms, prepayments))]
 
 
 def simulate(db: Session, loan_id: int, payload: SimulationRequest) -> SimulationResult:

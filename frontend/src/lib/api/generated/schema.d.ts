@@ -2175,6 +2175,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loans/{loan_id}/schedule/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Schedule Years
+         * @description Sous-totaux de l'échéancier par année civile.
+         */
+        get: operations["get_schedule_years_loans__loan_id__schedule_years_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loans/{loan_id}/simulate-prepayment": {
         parameters: {
             query?: never;
@@ -8107,6 +8127,28 @@ export interface components {
             remaining: number;
         };
         /**
+         * ScheduleYearRead
+         * @description Sous-totaux d'une année civile de l'échéancier (restant dû après sa dernière échéance).
+         */
+        ScheduleYearRead: {
+            /** Count */
+            count: number;
+            /** Insurance */
+            insurance: number;
+            /** Interest */
+            interest: number;
+            /** Payment */
+            payment: number;
+            /** Prepayment */
+            prepayment: number;
+            /** Principal */
+            principal: number;
+            /** Remaining */
+            remaining: number;
+            /** Year */
+            year: number;
+        };
+        /**
          * SecurityProposal
          * @description Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.
          */
@@ -13706,6 +13748,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleRowRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_schedule_years_loans__loan_id__schedule_years_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleYearRead"][];
                 };
             };
             /** @description Validation Error */

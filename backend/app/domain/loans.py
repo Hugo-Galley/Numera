@@ -102,6 +102,38 @@ def build_schedule(terms: LoanTerms, prepayments: list[Prepayment] | None = None
     return rows
 
 
+@dataclass(frozen=True)
+class YearTotal:
+    year: int
+    count: int  # nombre d'échéances de l'année
+    payment: float
+    interest: float
+    principal: float
+    insurance: float
+    prepayment: float
+    remaining: float  # restant dû après la dernière échéance de l'année
+
+
+def yearly_totals(rows: list[ScheduleRow]) -> list[YearTotal]:
+    """Sous-totaux de l'échéancier par année civile (sommes arrondies au centime), dans l'ordre chronologique."""
+    by_year: dict[int, list[ScheduleRow]] = {}
+    for row in rows:
+        by_year.setdefault(row.date.year, []).append(row)
+    return [
+        YearTotal(
+            year=year,
+            count=len(year_rows),
+            payment=round(sum(r.payment for r in year_rows), 2),
+            interest=round(sum(r.interest for r in year_rows), 2),
+            principal=round(sum(r.principal for r in year_rows), 2),
+            insurance=round(sum(r.insurance for r in year_rows), 2),
+            prepayment=round(sum(r.prepayment for r in year_rows), 2),
+            remaining=year_rows[-1].remaining,
+        )
+        for year, year_rows in sorted(by_year.items())
+    ]
+
+
 def remaining_principal(terms: LoanTerms, prepayments: list[Prepayment], at: date) -> float:
     """Capital restant dû au soir du jour `at`."""
     rows = build_schedule(terms, prepayments)
