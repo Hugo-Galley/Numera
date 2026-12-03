@@ -153,7 +153,8 @@ describe("SplitTransactionDialog", () => {
     const { user, onOpenChange } = setup()
     expect(screen.queryByRole("button", { name: "Annuler le découpage" })).not.toBeInTheDocument()
 
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fermer" }))
+    // Le bouton du pied et la croix du dialogue s'appellent tous deux « Fermer » : on prend celui du pied (le premier)
+    await user.click(within(screen.getByRole("dialog")).getAllByRole("button", { name: "Fermer" })[0])
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
