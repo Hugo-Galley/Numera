@@ -12,9 +12,9 @@ import pytest
 
 
 def _tools():
-    from numera_mcp.tools import analytics, budget, budget_revue, comptes, etf, investissement, projections
+    from numera_mcp.tools import analytics, budget, budget_revue, comptes, diversite, etf, investissement, projections
 
-    return [tool for module in (budget, budget_revue, comptes, investissement, etf, analytics, projections)
+    return [tool for module in (budget, budget_revue, comptes, investissement, etf, diversite, analytics, projections)
             for tool in module.TOOLS]
 
 
