@@ -45,8 +45,10 @@ def test_batch_versions_match_single_lookups(db_session):
     txs = balances.latest_balances_by_account(db_session, [a.id, b.id], before)
     snaps = balances.latest_snapshots_by_account(db_session, [a.id, b.id], before)
 
-    assert set(txs) == {a.id} and txs[a.id].running_balance == 25.0  # b : sa seule transaction est à la borne (exclue)
-    assert set(snaps) == {a.id} and snaps[a.id].current_value == 111.0
+    assert set(txs) == {a.id}
+    assert txs[a.id].running_balance == 25.0
+    assert set(snaps) == {a.id}
+    assert snaps[a.id].current_value == 111.0
     assert balances.latest_balances_by_account(db_session, [a.id, b.id])[b.id].running_balance == 99.0
     assert balances.latest_balances_by_account(db_session, []) == {}
 

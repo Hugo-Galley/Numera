@@ -32,7 +32,7 @@ def _git(*args: str, cwd: Path | None = None) -> str:
         "GIT_CONFIG_KEY_0": "http.extraheader",
         "GIT_CONFIG_VALUE_0": f"Authorization: Basic {auth}",
     }
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, env=env)
+    result = subprocess.run(["git", *args], cwd=cwd, check=False, capture_output=True, text=True, env=env)
     if result.returncode != 0:
         # stderr peut citer l'URL mais pas l'en-tête ; on masque le token par prudence.
         raise RuntimeError(f"git {args[0]} : {result.stderr.replace(TOKEN, '***').strip()}")

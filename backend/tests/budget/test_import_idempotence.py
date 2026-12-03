@@ -99,4 +99,5 @@ def test_apply_all_skips_type_change_on_split_expense(client, db_session):
 
     db_session.expire_all()
     tx = db_session.get(Transaction, tx.id)
-    assert tx.type == "Sortie" and len(tx.splits) == 2
+    assert tx.type == "Sortie"
+    assert len(tx.splits) == 2

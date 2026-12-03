@@ -36,7 +36,8 @@ def test_sankey_fixed_nodes_follow_language():
     names = _names(_graph(3000, 500, 1000))
     assert {"Budget", "Investments", "Savings"} <= set(names)
     assert "Deficit / Cash" in _names(_graph(1000, 0, 1500))
-    assert "Courses" in names and "Salaire" in names  # données : jamais traduites
+    assert "Courses" in names
+    assert "Salaire" in names
     set_language("es")
     assert {"Presupuesto", "Inversiones", "Ahorro"} <= set(_names(_graph(3000, 500, 1000)))
 
@@ -68,8 +69,11 @@ def test_sankey_route_other_income_and_dividends_follow_language(client, db_sess
     fr = [n["name"] for n in client.get("/analytics/sankey", params=params).json()["nodes"]]
     en = [n["name"] for n in client.get("/analytics/sankey", params=params, headers={"Accept-Language": "en"})
           .json()["nodes"]]
-    assert "Autres Revenus" in fr and "Dividendes" in fr
-    assert "Other income" in en and "Dividends" in en and "Autres Revenus" not in en
+    assert "Autres Revenus" in fr
+    assert "Dividendes" in fr
+    assert "Other income" in en
+    assert "Dividends" in en
+    assert "Autres Revenus" not in en
 
 
 def test_expenses_by_category_uncategorized_follows_language(client, db_session, frozen_clock):
@@ -88,4 +92,5 @@ def test_expenses_by_category_uncategorized_follows_language(client, db_session,
     fr = client.get("/analytics/expenses-by-category", params=params).json()
     en = client.get("/analytics/expenses-by-category", params=params, headers={"Accept-Language": "en"}).json()
     assert "Sans catégorie" in str(fr)
-    assert "Uncategorized" in str(en) and "Sans catégorie" not in str(en)
+    assert "Uncategorized" in str(en)
+    assert "Sans catégorie" not in str(en)

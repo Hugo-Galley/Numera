@@ -32,7 +32,8 @@ def test_rule_crud_and_validation(client, db_session: Session):
     r = client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": b.id, "pattern": "livret"})
     assert r.status_code == 201
     rid = r.json()["id"]
-    assert r.json()["day_tolerance"] == 5 and r.json()["amount_tolerance_pct"] == 1.0
+    assert r.json()["day_tolerance"] == 5
+    assert r.json()["amount_tolerance_pct"] == 1.0
 
     assert client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": a.id}).status_code == 422
     assert client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": 999}).status_code == 404
@@ -51,7 +52,8 @@ def test_apply_dry_run_then_apply(client, db_session: Session):
     client.post("/transfer-rules", json={"source_account_id": a.id, "dest_account_id": b.id})
 
     preview = client.post("/transfer-rules/apply", params={"dry_run": True}).json()
-    assert preview["count"] == 1 and preview["dry_run"] is True
+    assert preview["count"] == 1
+    assert preview["dry_run"] is True
     assert preview["pairs"][0]["sortie"]["id"] == s.id
     db_session.refresh(s)
     assert s.is_transfer is False
@@ -59,7 +61,8 @@ def test_apply_dry_run_then_apply(client, db_session: Session):
     done = client.post("/transfer-rules/apply").json()
     assert done["count"] == 1
     db_session.refresh(s)
-    assert s.is_transfer is True and s.link_origin == "rule"
+    assert s.is_transfer is True
+    assert s.link_origin == "rule"
 
 
 def test_new_transaction_triggers_auto_link(client, db_session: Session):
@@ -72,7 +75,8 @@ def test_new_transaction_triggers_auto_link(client, db_session: Session):
     })
     assert resp.status_code == 201
     db_session.refresh(s)
-    assert s.is_transfer is True and s.link_origin == "rule"
+    assert s.is_transfer is True
+    assert s.link_origin == "rule"
     assert resp.json()["id"] == s.linked_transaction_id
 
 

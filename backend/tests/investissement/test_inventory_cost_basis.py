@@ -3,8 +3,8 @@ from datetime import datetime
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.holding_baseline_item import HoldingBaselineItem
 from app.models.portfolio_holding import PortfolioHolding
 from tests.clock import FROZEN_NOW

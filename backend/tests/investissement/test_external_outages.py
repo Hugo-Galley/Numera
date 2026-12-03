@@ -13,7 +13,7 @@ from app.services.comptes import exchange_rates
 from app.services.investissement.market import quotes
 
 
-@pytest.fixture()
+@pytest.fixture
 def network(monkeypatch):
     """`network(handler)` branche le handler sur tous les `httpx.AsyncClient` ; renvoie la liste des requêtes vues."""
     real = httpx.AsyncClient

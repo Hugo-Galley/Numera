@@ -5,9 +5,9 @@ from app.models.account import Account
 from app.models.portfolio_holding import PortfolioHolding
 
 
-@pytest.fixture()
+@pytest.fixture
 def priced(monkeypatch):
-    import app.services.investissement.holdings.enrich as enrich
+    from app.services.investissement.holdings import enrich
 
     prices = {"CW8.PA": 100.0, "AI.PA": 50.0, "MC.PA": 250.0}
 

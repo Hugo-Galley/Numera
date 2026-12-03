@@ -39,7 +39,8 @@ def test_commit_import_end_to_end(client, db_session):
     body = _post(client, account_id, mapping={"Logement": "CREATE", "Divers": courses.id}).json()
     assert {k: body[k] for k in ("imported", "skipped", "errors", "created_categories")} == {
         "imported": 5, "skipped": 0, "errors": 1, "created_categories": 2}
-    assert body["error_details"][0]["line"] == 7 and "Date invalide" in body["error_details"][0]["reason"]
+    assert body["error_details"][0]["line"] == 7
+    assert "Date invalide" in body["error_details"][0]["reason"]
 
     db_session.expire_all()
     rows = db_session.query(Transaction).order_by(Transaction.date, Transaction.id).all()
@@ -47,10 +48,12 @@ def test_commit_import_end_to_end(client, db_session):
         ("CB CARREFOUR", "Sortie", 42.5), ("LOYER JANVIER", "Sortie", 700.0),
         ("Boulangerie", "Sortie", 3.2), ("Boulangerie", "Sortie", 3.2), ("Salaire", "Entree", 2500.0)]
     assert rows[0].merchant_obj.name == "Carrefour"  # la règle rattache le marchand sans toucher au libellé
-    assert rows[0].category_id == courses.id and rows[2].category_id == courses.id
+    assert rows[0].category_id == courses.id
+    assert rows[2].category_id == courses.id
     assert {c.name for c in db_session.query(Category).all()} >= {"Logement", "Revenus"}
     assert [round(t.running_balance, 2) for t in rows] == [-42.5, -742.5, -745.7, -748.9, 1751.1]
-    assert rows[1].note == "loyer" and rows[0].note == "Imported CSV"
+    assert rows[1].note == "loyer"
+    assert rows[0].note == "Imported CSV"
 
     again = _post(client, account_id, mapping={"Logement": "CREATE", "Divers": courses.id}).json()
     assert (again["imported"], again["skipped"], again["errors"]) == (0, 5, 1)
@@ -63,14 +66,16 @@ def test_commit_import_rejects_unknown_account_and_bad_mapping(client):
     account_id = client.post("/accounts", json={"name": "C", "type": "courant", "currency": "EUR"}).json()["id"]
     files = {"file": ("x.csv", CSV.encode(), "text/csv")}
     response = client.post("/import/commit", data={"account_id": str(account_id), "category_mapping": "{oops"}, files=files)
-    assert response.status_code == 422 and response.json() == {"detail": "JSON category_mapping invalide"}
+    assert response.status_code == 422
+    assert response.json() == {"detail": "JSON category_mapping invalide"}
 
 
 def test_preview_reports_errors_and_repeats(client):
     files = {"file": ("releve.csv", CSV.encode("utf-8"), "text/csv")}
     body = client.post("/import/preview", data={"sample_size": "3"}, files=files).json()
     assert (body["total_rows"], body["invalid_rows"], body["delimiter"]) == (6, 1, ";")
-    assert len(body["preview"]) == 3 and body["preview"][1]["Type"] == "Sortie"
+    assert len(body["preview"]) == 3
+    assert body["preview"][1]["Type"] == "Sortie"
     assert any("identique" in w for w in body["warnings"])
 
 

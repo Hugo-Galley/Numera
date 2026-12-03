@@ -23,7 +23,8 @@ def test_token_is_passed_through_environment_not_argv(monkeypatch):
     import base64
     encoded = base64.b64encode(b"x-access-token:ghp_secret_token_value").decode()
     assert not any("ghp_secret_token_value" in a or encoded in a for a in seen["cmd"])
-    assert seen["cmd"][0] == "git" and "fetch" in seen["cmd"]
+    assert seen["cmd"][0] == "git"
+    assert "fetch" in seen["cmd"]
     assert encoded in seen["env"]["GIT_CONFIG_VALUE_0"]
     assert seen["env"]["GIT_CONFIG_KEY_0"] == "http.extraheader"
     assert seen["env"]["GIT_CONFIG_COUNT"] == "1"

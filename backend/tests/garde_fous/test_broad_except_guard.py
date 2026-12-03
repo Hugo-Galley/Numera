@@ -68,4 +68,4 @@ def test_no_new_silent_broad_except():
 
 if __name__ == "__main__":
     BASELINE_PATH.write_text(json.dumps(silent_broad_excepts(APP_DIR), indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"Baseline écrite : {BASELINE_PATH}")
+    print(f"Baseline écrite : {BASELINE_PATH}")  # noqa: T201 - régénération en ligne de commande

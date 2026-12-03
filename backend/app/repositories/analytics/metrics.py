@@ -21,7 +21,7 @@ from app.repositories.budget.transactions import with_search
 from app.repositories.types import QueryT, Rows
 
 
-def _budget_scope(db: Session, query: QueryT, account_id: int | None, tr_accounts: set[int]) -> QueryT:
+def _budget_scope(query: QueryT, account_id: int | None, tr_accounts: set[int]) -> QueryT:
     """Un compte, ou le périmètre du budget (courant/épargne hors tickets restaurant)."""
     if account_id:
         return query.filter(Transaction.account_id == account_id)
@@ -46,7 +46,7 @@ def tag_spending_rows(db: Session, start: datetime | None, end: datetime, accoun
     if start:
         query = query.filter(Transaction.date >= start)
     query = query.filter(Transaction.date < end)
-    return _budget_scope(db, query, account_id, tr_accounts).group_by(Tag.id, Account.currency).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(Tag.id, Account.currency).all()
 
 
 def category_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
@@ -71,7 +71,7 @@ def category_expense_rows(db: Session, start: datetime, end: datetime, account_i
         )
     )
     # Même périmètre que le budget : le total de la répartition doit égaler `depenses_totales`
-    return _budget_scope(db, query, account_id, tr_accounts).group_by(Category.id, Account.currency).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(Category.id, Account.currency).all()
 
 
 def merchant_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
@@ -94,7 +94,7 @@ def merchant_expense_rows(db: Session, start: datetime, end: datetime, account_i
             func.coalesce(Category.name, "").notin_(INVESTMENT_CATEGORIES),
         )
     )
-    query = _budget_scope(db, query, account_id, tr_accounts)
+    query = _budget_scope(query, account_id, tr_accounts)
     return query.group_by(func.coalesce(Merchant.name, Transaction.merchant), Account.currency).all()
 
 
@@ -231,7 +231,7 @@ def kpi_category_interest_rows(db: Session, label: ColumnElement[Any], start: da
         Transaction.type != "Interets",
         Category.name.in_(INTEREST_CATEGORIES)
     )
-    return _budget_scope(db, query, account_id, tr_accounts).group_by(label, Account.currency).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(label, Account.currency).all()
 
 
 # --- timeseries ---

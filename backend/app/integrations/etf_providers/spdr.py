@@ -43,7 +43,7 @@ class Spdr:
     async def lookup(self, isin: str) -> ProviderFund | None:
         return (await self._catalog.get()).get(isin.strip().upper())
 
-    def find_isin_by_ticker(self, symbol: str) -> Awaitable[str | None]:
+    def find_isin_by_ticker(self, symbol: str) -> Awaitable[str | None]:  # noqa: ARG002 - interface commune des émetteurs
         """Le catalogue ne donne qu'une cotation par fonds, parfois en désaccord avec sa place : aucun ISIN n'en est déduit."""
         return asyncio.sleep(0, None)
 

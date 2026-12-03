@@ -49,7 +49,8 @@ def test_update_and_delete(client, db_session):
     assert res.status_code == 200
     stored = db_session.get(FinancialEvent, event["id"])
     db_session.refresh(stored)
-    assert stored.title == "Résilié Basic-Fit" and stored.note == "Économie 30 €/mois"
+    assert stored.title == "Résilié Basic-Fit"
+    assert stored.note == "Économie 30 €/mois"
     assert client.delete(f"/financial-events/{event['id']}").status_code == 204
     db_session.expire_all()
     assert db_session.get(FinancialEvent, event["id"]) is None

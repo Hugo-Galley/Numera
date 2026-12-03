@@ -37,7 +37,7 @@ def _live_database(path: Path) -> sqlite3.Connection:
 def _run_backup(db: Path, backup_dir: Path, key: str | None) -> Path:
     env = {**os.environ, "DB_PATH": str(db), "BACKUP_DIR": str(backup_dir), "APP_ENV": "test",
            "PYTHONPATH": str(BACKEND), "BACKUP_KEY": key or "", "GITHUB_BACKUP_REPO": "", "GITHUB_BACKUP_TOKEN": ""}
-    result = subprocess.run([sys.executable, "scripts/backup.py"], cwd=BACKEND, env=env, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, "scripts/backup.py"], cwd=BACKEND, env=env, check=False, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     files = list(backup_dir.glob("suivi_budget_*"))
     assert len(files) == 1

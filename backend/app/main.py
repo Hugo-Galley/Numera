@@ -221,7 +221,7 @@ def integrity_error_handler(_: Request, exc: IntegrityError) -> JSONResponse:
 
 
 @app.exception_handler(OverflowError)
-def overflow_error_handler(_: Request, exc: OverflowError) -> JSONResponse:
+def overflow_error_handler(_: Request, _exc: OverflowError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": tr("errors.numeric_overflow")})
 
 

@@ -53,14 +53,16 @@ def test_password_login_requires_code(client, db_session):
     assert client.get("/auth/totp/status").json() == {"enabled": True, "recovery_codes_left": 10}
 
     first = _login(client).json()
-    assert first["mfa_required"] is True and "access_token" not in first
+    assert first["mfa_required"] is True
+    assert "access_token" not in first
 
     wrong = client.post("/auth/totp/login", json={"mfa_token": first["mfa_token"], "code": "12345"})
     assert wrong.status_code == 401
 
     code = totp.code_for(secret)
     ok = client.post("/auth/totp/login", json={"mfa_token": first["mfa_token"], "code": code})
-    assert ok.status_code == 200 and ok.json()["token_type"] == "bearer"
+    assert ok.status_code == 200
+    assert ok.json()["token_type"] == "bearer"
     assert int(get_setting(db_session, "totp_last_step")) == totp.current_step()
 
     # Même code rejoué : refusé

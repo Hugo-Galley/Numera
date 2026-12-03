@@ -2,9 +2,9 @@
 import asyncio
 from datetime import datetime
 
-import app.services.audit as audit
 from app.models.account import Account
 from app.models.transaction import Transaction
+from app.services import audit
 
 EXPECTED_ORDER = [
     "uncategorized", "duplicates", "missing_snapshots", "missing_salary", "benefits",

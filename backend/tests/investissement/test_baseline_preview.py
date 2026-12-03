@@ -5,9 +5,9 @@ import pytest
 from app.models.portfolio_holding import PortfolioHolding
 
 
-@pytest.fixture()
+@pytest.fixture
 def rates(monkeypatch):
-    import app.services.investissement.holdings.inventory as inventory
+    from app.services.investissement.holdings import inventory
 
     async def fake_rates(base="EUR"):
         return {"EUR": 1.0, "USD": 1.25}

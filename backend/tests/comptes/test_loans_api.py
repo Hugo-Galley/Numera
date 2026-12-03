@@ -40,7 +40,8 @@ def test_create_loan_creates_credit_account(client, db_session):
     assert account.type == "credit"
     assert account.name == "Prêt immo"
     stored = db_session.query(Loan).one()
-    assert stored.account_id == account.id and stored.principal == 200_000
+    assert stored.account_id == account.id
+    assert stored.principal == 200_000
     assert loan["monthly_payment"] == pytest.approx(1012.01, abs=0.01)
     assert 0 < loan["remaining_principal"] < 200_000
     assert loan["total_interest"] > 0

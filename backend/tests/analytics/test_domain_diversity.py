@@ -79,7 +79,8 @@ def test_direct_and_etf_apple_with_same_isin_are_one_company():
     out = look_through(holdings, lambda vh: etf if vh["ticker"] == "ETF1" else None, {})
     assert list(out.companies) == ["ISIN:US0378331005"]
     comp = out.companies["ISIN:US0378331005"]
-    assert comp["direct_value_eur"] == 200.0 and comp["indirect_value_eur"] == 100.0
+    assert comp["direct_value_eur"] == 200.0
+    assert comp["indirect_value_eur"] == 100.0
 
 
 def _etf(profile_id=1, name="ETF", countries="{}", sectors="{}", top="[]", sources="{}"):

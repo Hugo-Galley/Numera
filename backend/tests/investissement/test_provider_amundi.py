@@ -153,7 +153,8 @@ def test_a_us_symbol_never_takes_a_line_listed_elsewhere(bbg):
 
 def test_an_internal_identifier_is_not_an_isin():
     line = _composition("IE000BI8OT95", _with_line(isin="_CURRENCY_EUR", type="CASH")).lines[0]
-    assert line.isin is None and line.asset_class == "CASH"
+    assert line.isin is None
+    assert line.asset_class == "CASH"
 
 
 @pytest.mark.parametrize(

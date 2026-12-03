@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.i18n import tr
 from app.core.mcp_tokens import is_mcp_token
-from app.db.session import get_db as get_db  # ré-exporté : les controllers l'importent d'ici
+from app.db.session import get_db as get_db  # noqa: PLC0414 - ré-export explicite (mypy no_implicit_reexport) : les controllers l'importent d'ici
 from app.db.system_settings import get_setting
 from app.services.systeme.mcp_access import authenticate_mcp_token
 

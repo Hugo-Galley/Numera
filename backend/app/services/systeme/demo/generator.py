@@ -179,7 +179,7 @@ class DemoBuilder:
 
     # Comptes ------------------------------------------------------------------
 
-    def build_bank(self, accounts: dict[str, Account], recurring: dict[str, RecurringTransaction], vacation: Tag) -> None:
+    def build_bank(self, accounts: dict[str, Account], recurring: dict[str, RecurringTransaction], vacation: Tag) -> None:  # noqa: PLR0912 - antérieur à l'activation de la règle ; à découper au prochain changement
         courant, livret, av = accounts["courant"], accounts["livret"], accounts["av"]
         rng = self.rng
         self.tx(courant, self.start, "Solde Initial", "Solde initial", 2400.0, hour=0)
@@ -204,9 +204,8 @@ class DemoBuilder:
 
             for name, category, amount, day_number, _ in FIXED_EXPENSES:
                 if day := self.day_in(month, day_number):
-                    if name == "EDF":  # facture plus lourde l'hiver
-                        amount = {12: 118.0, 1: 124.0, 2: 109.0, 11: 96.0}.get(month.month, 61.0)
-                    recurring_tx(name, day, "Sortie", name, amount, category)
+                    bill = {12: 118.0, 1: 124.0, 2: 109.0, 11: 96.0}.get(month.month, 61.0) if name == "EDF" else amount  # EDF plus lourd l'hiver
+                    recurring_tx(name, day, "Sortie", name, bill, category)
 
             if day := self.day_in(month, TRANSFER_DAY):
                 self.transfer(courant, livret, day, TO_LIVRET, "Virement Livret A", "Virement depuis compte courant",

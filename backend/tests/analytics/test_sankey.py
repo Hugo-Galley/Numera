@@ -20,7 +20,7 @@ def _tx(account_id: int, date: datetime, merchant: str, amount: float, type: str
         is_transfer=False
     )
 
-def test_sankey_flow_nodes_grouping_and_sorting(client, db_session):
+def test_sankey_flow_nodes_grouping_and_sorting(client, db_session):  # noqa: PLR0915 - antérieur à l'activation de la règle ; à découper au prochain changement
     # 1. Create a current account
     account = Account(name="Courant", type="courant", currency="EUR", active=True)
     db_session.add(account)
@@ -81,7 +81,8 @@ def test_sankey_flow_nodes_grouping_and_sorting(client, db_session):
     by_name = {n["name"]: n for n in nodes}
     assert by_name["Nourriture"]["category_id"] == cat_nourriture.id
     assert by_name["Transports"]["category_id"] == cat_transport.id
-    assert "category_id" not in by_name["Fixe"] and "category_id" not in by_name["Budget"]
+    assert "category_id" not in by_name["Fixe"]
+    assert "category_id" not in by_name["Budget"]
 
     # Check relative positioning of grouped categories.
     # Group "Fixe" is larger (214.0) than Group "Loisirs" (156.0).

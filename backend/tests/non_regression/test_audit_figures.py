@@ -240,7 +240,8 @@ def test_month_gain_is_not_computed_when_valuation_predates_the_deposit(client, 
     data = client.get("/analytics/investments", params={"month": 10, "year": 2026}).json()
     item = data["items"][0]
     assert item["value_stale"] is True
-    assert item["gain_eur"] is None and item["performance_pct"] is None
+    assert item["gain_eur"] is None
+    assert item["performance_pct"] is None
     assert data["total_gain_eur"] == 0.0  # un compte non évaluable n'est pas compté comme une perte
 
 

@@ -196,7 +196,7 @@ def test_passkey_state_without_challenge_is_400(client):
 
 
 @pytest.mark.parametrize(
-    "path,body",
+    ("path", "body"),
     [("/accounts", {"name": None}), ("/categories", {"name": None})],
 )
 def test_patch_null_on_required_column_is_not_500(client, db_session, account, path, body):

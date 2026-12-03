@@ -17,7 +17,7 @@ def _tx(account_id, merchant, amount, type_="Sortie", category_id=None, note=Non
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def account(db_session):
     acc = Account(name="Courant", type="courant", currency="EUR", active=True)
     food = Category(name="Courses", type="depense")

@@ -58,9 +58,12 @@ def test_notes_group_by_type_and_hide_noise():
         "0.2.0",
         [commit("feat(budget): revue du mois"), commit("fix(ui): menu"), commit("test: e2e"), commit("docs: readme")],
     )
-    assert "## ✨ À la une" in notes and "### Revue du mois" in notes
-    assert "## 🐛 Corrections" in notes and "**Interface** · Menu" in notes
-    assert "e2e" not in notes and "readme" not in notes
+    assert "## ✨ À la une" in notes
+    assert "### Revue du mois" in notes
+    assert "## 🐛 Corrections" in notes
+    assert "**Interface** · Menu" in notes
+    assert "e2e" not in notes
+    assert "readme" not in notes
 
 
 def test_notes_flag_breaking_changes_first():
@@ -72,7 +75,8 @@ def test_pr_number_becomes_a_link_not_text():
     c = commit("fix(budget): bornes exclusives (#62)")
     assert (c.description, c.pr) == ("bornes exclusives", 62)
     notes = rn.render_notes("0.3.0", [c], repo="o/r")
-    assert "([#62](https://github.com/o/r/pull/62))" in notes and "(#62)" not in notes.replace("[#62]", "")
+    assert "([#62](https://github.com/o/r/pull/62))" in notes
+    assert "(#62)" not in notes.replace("[#62]", "")
 
 
 def test_highlights_use_body_summary_without_trailers_and_prefer_documented_feats():
@@ -82,7 +86,8 @@ def test_highlights_use_body_summary_without_trailers_and_prefer_documented_feat
     )
     highlights = notes.split("## ✨ À la une")[1].split("\n## ")[0]
     assert "Pourquoi : le solde bougeait trop tôt. Suite de la phrase." in highlights
-    assert "détail technique" not in highlights and "Co-Authored" not in notes
+    assert "détail technique" not in highlights
+    assert "Co-Authored" not in notes
     assert highlights.count("### ") == rn.HIGHLIGHTS_MAX
     assert highlights.index("Avec corps") < highlights.index("Sans corps")
 
@@ -91,19 +96,23 @@ def test_highlighted_feats_are_not_repeated_in_the_list():
     notes = rn.render_notes("0.3.0", [commit("feat(a): un"), commit("feat(a): deux"), commit("feat(a): trois"), commit("feat(a): quatre")])
     assert "## 🆕 Nouveautés" in notes
     rest = notes.split("## 🆕 Nouveautés")[1]
-    assert "Quatre" in rest and "Un" not in rest.split("## Mettre")[0].replace("Quatre", "")
+    assert "Quatre" in rest
+    assert "Un" not in rest.split("## Mettre")[0].replace("Quatre", "")
 
 
 def test_tooling_scopes_and_refactors_go_under_the_hood():
     notes = rn.render_notes("0.3.0", [commit("feat(qualité): mypy"), commit("refactor(budget): découpage"), commit("fix(x): y")])
     hood = notes.split("## 🔧 Sous le capot")[1]
-    assert "Mypy" in hood and "Découpage" in hood
+    assert "Mypy" in hood
+    assert "Découpage" in hood
     assert "À la une" not in notes
 
 
 def test_summary_is_cut_on_a_word_boundary():
     text = rn.summary(commit("feat: x", "mot " * 200))
-    assert text.endswith("…") and len(text) <= rn.SUMMARY_MAX + 1 and "mo…" not in text
+    assert text.endswith("…")
+    assert len(text) <= rn.SUMMARY_MAX + 1
+    assert "mo…" not in text
 
 
 def test_notes_end_with_update_help_and_compare_link():

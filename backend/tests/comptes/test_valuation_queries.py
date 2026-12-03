@@ -85,8 +85,10 @@ def test_list_claims_queries_do_not_grow_with_claims(client, db_session, measure
     response, queries = measure_queries(lambda: client.get("/reimbursements/claims?status=all"))
 
     body = response.json()
-    assert response.status_code == 200 and len(body) == 60
-    assert body[0]["received"] == 10.0 and body[0]["remaining"] == 15.0
+    assert response.status_code == 200
+    assert len(body) == 60
+    assert body[0]["received"] == 10.0
+    assert body[0]["remaining"] == 15.0
     assert body[0]["allocations"][0]["label"] == "M"
     assert queries < 15, f"{queries} requêtes SQL : plusieurs par créance"
 

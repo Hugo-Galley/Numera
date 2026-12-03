@@ -132,7 +132,7 @@ def run_migrations() -> None:
         result = subprocess.run(
             [sys.executable, "-m", "alembic", "upgrade", "head"],
             cwd=str(backend_root),
-            capture_output=True,
+            check=False, capture_output=True,
             text=True,
             env=env
         )

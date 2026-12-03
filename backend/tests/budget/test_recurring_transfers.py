@@ -47,10 +47,13 @@ def test_transfer_recurrence_creates_both_legs_linked(db_session: Session):
     assert len(sorties) == len(entrees) >= 2
     for s in sorties:
         e = db_session.get(Transaction, s.linked_transaction_id)
-        assert e.account_id == livret.id and e.linked_transaction_id == s.id
-        assert s.is_transfer and e.is_transfer
+        assert e.account_id == livret.id
+        assert e.linked_transaction_id == s.id
+        assert s.is_transfer
+        assert e.is_transfer
         assert s.link_origin == e.link_origin == "recurring"
-        assert e.amount == 500.0 and e.recurring_transaction_id == rd.id
+        assert e.amount == 500.0
+        assert e.recurring_transaction_id == rd.id
     # soldes recalculés des deux côtés
     assert max(e.running_balance for e in entrees) == 500.0 * len(entrees)
 
@@ -68,7 +71,8 @@ def test_transfer_recurrence_to_investment_account_creates_versement(db_session:
     assert versements
     for v in versements:
         s = db_session.get(Transaction, v.linked_transaction_id)
-        assert s.linked_investment_transaction_id == v.id and v.link_origin == "recurring"
+        assert s.linked_investment_transaction_id == v.id
+        assert v.link_origin == "recurring"
 
 
 def test_transfer_recurrence_validation(client, db_session: Session):
@@ -113,7 +117,9 @@ def test_dca_transfer_buys_shares_at_historical_price(db_session: Session, monke
         assert v.unit_price == price
         assert abs(v.quantity - 500.0 / price) < 1e-5
         s = db_session.get(Transaction, v.linked_transaction_id)
-        assert s.account_id == main.id and s.type == "Sortie" and s.linked_investment_transaction_id == v.id
+        assert s.account_id == main.id
+        assert s.type == "Sortie"
+        assert s.linked_investment_transaction_id == v.id
         assert v.link_origin == s.link_origin == "recurring"
 
     holding = db_session.query(PortfolioHolding).filter_by(account_id=pea.id, ticker="CW8.PA").one()

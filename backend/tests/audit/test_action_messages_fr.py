@@ -58,8 +58,10 @@ def test_subscription_price_change_reads_in_french_amounts(monkeypatch, db_sessi
     monkeypatch.setattr(subscription_prices, "detect_price_changes", lambda db: [change])
     (item,) = subscription_prices.detect(audit_context.AuditContext(db=db_session, now=datetime(2026, 6, 15)))
     assert "61,00\u00a0€ → 96,00\u00a0€" in item.description
-    assert "420,00\u00a0€" in item.description and "+57,4 %" in item.description
-    assert "EUR" not in item.description and "61.00" not in item.description
+    assert "420,00\u00a0€" in item.description
+    assert "+57,4 %" in item.description
+    assert "EUR" not in item.description
+    assert "61.00" not in item.description
 
 
 def test_budget_alert_amounts_in_french(monkeypatch, db_session):

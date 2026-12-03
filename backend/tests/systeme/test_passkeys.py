@@ -64,12 +64,11 @@ def _register(client, authenticator, **auth):
     opts = client.post(
         "/auth/passkey/register/options", headers=headers, json={"current_password": auth["current_password"]}
     ).json()
-    resp = client.post(
+    return client.post(
         "/auth/passkey/register/verify",
         headers=headers,
         json={"state": opts["state"], "credential": authenticator.register(opts["options"]), "name": "iPhone", **auth},
     )
-    return resp
 
 
 def test_register_then_login_with_passkey(client):

@@ -27,7 +27,7 @@ def tx(db: Session, account, type_, amount, date, merchant="x"):
     return t
 
 
-@pytest.fixture()
+@pytest.fixture
 def resto(db_session: Session):
     main = make_account(db_session)
     sortie = tx(db_session, main, "Sortie", 90.0, datetime(2026, 9, 28), "RESTO LE PETIT")
@@ -107,7 +107,8 @@ def test_rules_are_enforced(db_session, resto):
     with pytest.raises(InvalidOperationError):
         remb.update_claim(db_session, claim, {"expected_amount": 15.0})     # < reçu
     remb.update_claim(db_session, claim, {"expected_amount": 20.0, "debtor": "Denis M."})
-    assert claim.expected_amount == 20.0 and claim.debtor == "Denis M."
+    assert claim.expected_amount == 20.0
+    assert claim.debtor == "Denis M."
 
 
 def test_transfer_cannot_be_used(db_session, resto):
@@ -139,7 +140,8 @@ def test_delete_claim_resets_offsets(db_session, resto):
     remb.delete_claim(db_session, claim)
     db_session.refresh(sortie)
     db_session.refresh(entree)
-    assert sortie.reimbursement_offset == 0.0 and entree.reimbursement_offset == 0.0
+    assert sortie.reimbursement_offset == 0.0
+    assert entree.reimbursement_offset == 0.0
 
 
 def test_api_flow(client, db_session, resto):
@@ -156,8 +158,10 @@ def test_api_flow(client, db_session, resto):
     assert cands[0]["available"] == 30.0
 
     body = client.post(f"/reimbursements/claims/{claim_id}/allocations", json={"entree_id": entree.id}).json()
-    assert body["received"] == 30.0 and body["remaining"] == 0.0
-    assert body["expense"]["id"] == sortie.id and body["allocations"][0]["entree_id"] == entree.id
+    assert body["received"] == 30.0
+    assert body["remaining"] == 0.0
+    assert body["expense"]["id"] == sortie.id
+    assert body["allocations"][0]["entree_id"] == entree.id
 
     assert [c["debtor"] for c in client.get("/reimbursements/claims").json()] == ["Julie"]
     assert [c["debtor"] for c in client.get("/reimbursements/claims", params={"status": "settled"}).json()] == ["Denis"]
@@ -167,7 +171,8 @@ def test_api_flow(client, db_session, resto):
 
     listed = client.get("/transactions", params={"account_id": main.id}).json()
     by_id = {t["id"]: t for t in listed}
-    assert by_id[sortie.id]["has_claims"] is True and by_id[sortie.id]["reimbursement_offset"] == 30.0
+    assert by_id[sortie.id]["has_claims"] is True
+    assert by_id[sortie.id]["reimbursement_offset"] == 30.0
     assert by_id[sortie.id]["reimbursement_expected"] == 60.0
     assert by_id[entree.id]["reimbursement_offset"] == 30.0
 
@@ -196,7 +201,8 @@ def test_guards_on_transaction_mutations(client, db_session, resto):
     autre = tx(db_session, main, "Entree", 90.0, datetime(2026, 10, 4))
     assert client.post(f"/transactions/{sortie.id}/link/{autre.id}").status_code == 400
     db_session.refresh(sortie)
-    assert sortie.amount == 90.0 and sortie.type == "Sortie"
+    assert sortie.amount == 90.0
+    assert sortie.type == "Sortie"
     assert client.patch(f"/transactions/{sortie.id}", json={"amount": 95}).status_code == 200
 
 

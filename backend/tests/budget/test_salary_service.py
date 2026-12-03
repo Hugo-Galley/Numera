@@ -22,9 +22,11 @@ def test_regenerating_salary_month_keeps_single_salary(client, db_session):
     _setup(client)
     assert client.post("/salary/generate/2026/9").json() == {"status": "ok"}
     again = client.post("/salary/generate/2026/9")
-    assert again.status_code == 400 and again.json() == {"detail": "Déjà généré pour ce mois"}
+    assert again.status_code == 400
+    assert again.json() == {"detail": "Déjà généré pour ce mois"}
     [salary] = _salaries(db_session)
-    assert salary.amount == 2500.0 and salary.running_balance == 2500.0
+    assert salary.amount == 2500.0
+    assert salary.running_balance == 2500.0
 
 
 def test_telecommuting_update_adjusts_generated_salary(client, db_session):
@@ -33,7 +35,8 @@ def test_telecommuting_update_adjusts_generated_salary(client, db_session):
     days = ["2026-09-01", "2026-09-02", "2026-09-02"]
     assert client.put("/salary/telecommuting/2026/9", json={"dates": days}).json() == {"status": "ok"}
     [salary] = _salaries(db_session)
-    assert salary.amount == 2491.0 and salary.running_balance == 2491.0
+    assert salary.amount == 2491.0
+    assert salary.running_balance == 2491.0
     summary = client.get("/salary/summary/2026/9").json()
     assert (summary["tt_days_count"], summary["real_salary"], summary["is_generated"]) == (2, 2491.0, True)
 
@@ -41,9 +44,11 @@ def test_telecommuting_update_adjusts_generated_salary(client, db_session):
 def test_telecommuting_validation_errors(client):
     _setup(client)
     weekend = client.put("/salary/telecommuting/2026/9", json={"dates": ["2026-09-05"]})
-    assert weekend.status_code == 400 and weekend.json() == {"detail": "Date 2026-09-05 is a weekend"}
+    assert weekend.status_code == 400
+    assert weekend.json() == {"detail": "Date 2026-09-05 is a weekend"}
     other_month = client.put("/salary/telecommuting/2026/9", json={"dates": ["2026-10-01"]})
-    assert other_month.status_code == 422 and other_month.json() == {"detail": "Date 2026-10-01 hors du mois 2026-09"}
+    assert other_month.status_code == 422
+    assert other_month.json() == {"detail": "Date 2026-10-01 hors du mois 2026-09"}
 
 
 def test_reset_generation_deletes_salary_and_allows_regeneration(client, db_session):
@@ -57,7 +62,8 @@ def test_reset_generation_deletes_salary_and_allows_regeneration(client, db_sess
 
 def test_missing_config_is_404(client):
     response = client.get("/salary/config")
-    assert response.status_code == 404 and response.json() == {"detail": "Configuration du salaire introuvable"}
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Configuration du salaire introuvable"}
 
 
 def test_salary_amount_subtracts_telework_tickets():

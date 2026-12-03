@@ -14,7 +14,7 @@ from app.services.investissement import investment_transactions as service
 BASELINE = datetime(2026, 1, 10, 12, 0)
 
 
-@pytest.fixture()
+@pytest.fixture
 def pea(db_session) -> Account:
     account = Account(name="PEA", type="investissement", currency="EUR", holdings_baseline_date=BASELINE)
     db_session.add(account)

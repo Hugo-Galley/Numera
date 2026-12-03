@@ -170,7 +170,8 @@ def test_pee_voluntary_cap_is_a_quarter_of_gross_salary_and_excludes_employer_co
 
 def test_pee_without_gross_salary_has_no_ceiling_and_says_why():
     status = pee_status([PeeLot(date(2026, 2, 1), 100.0, False)], 0.0, 0.0, PEE_TODAY, RULES)
-    assert status["ceiling"] is None and status["remaining"] is None
+    assert status["ceiling"] is None
+    assert status["remaining"] is None
     assert any("salaire brut" in a.lower() for a in status["alerts"])
 
 
@@ -182,4 +183,5 @@ def test_pee_over_the_voluntary_ceiling_alerts():
 
 def test_pee_with_no_contribution_is_empty_not_an_error():
     status = pee_status([], 0.0, 40_000.0, PEE_TODAY, RULES)
-    assert status["total_contributed"] == 0.0 and status["next_unlock_date"] is None
+    assert status["total_contributed"] == 0.0
+    assert status["next_unlock_date"] is None

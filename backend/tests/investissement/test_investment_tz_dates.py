@@ -29,7 +29,8 @@ def test_trade_with_utc_date_after_point_zero_is_accepted(client, db_session):
     r = client.post("/investment-transactions", json=_buy(acc.id, "2026-10-16T11:18:00.000Z"))
     assert r.status_code == 201, r.text
     tx = db_session.query(InvestmentTransaction).filter_by(account_id=acc.id).one()
-    assert tx.date.tzinfo is None and tx.date.isoformat() == "2026-10-16T11:18:00"
+    assert tx.date.tzinfo is None
+    assert tx.date.isoformat() == "2026-10-16T11:18:00"
 
 
 def test_trade_with_offset_date_before_point_zero_is_refused(client, db_session):

@@ -53,7 +53,8 @@ def test_generates_provisional_entry_on_payment_day(db_session):
 
     [tx] = _generated(db_session)
     assert (tx.account_id, tx.type, tx.amount, tx.date) == (acc.id, "Entree", 250.0, datetime(2026, 11, 5))
-    assert tx.benefit_id == benefit.id and tx.is_provisional is True
+    assert tx.benefit_id == benefit.id
+    assert tx.is_provisional is True
     assert tx.merchant == "Prime d'activité"
     assert tx.recurring_logo == "si:caf"
     assert tx.running_balance == 250.0  # soldes recalculés
@@ -97,7 +98,8 @@ def test_provisional_entry_does_not_count_as_received(db_session):
     _benefit(db_session, _courant(db_session))
     generate_benefit_transactions(db_session, today=date(2026, 11, 12))
     [state] = compute_states(db_session, today=date(2026, 11, 12))
-    assert state.status == "late" and state.payments == []
+    assert state.status == "late"
+    assert state.payments == []
 
 
 def test_real_payment_replaces_provisional(db_session):
@@ -110,7 +112,9 @@ def test_real_payment_replaces_provisional(db_session):
 
     db_session.expire_all()
     [only] = db_session.query(Transaction).filter(Transaction.account_id == acc.id).all()
-    assert only.id == real.id and only.amount == 243.12 and only.is_provisional is False
+    assert only.id == real.id
+    assert only.amount == 243.12
+    assert only.is_provisional is False
     assert only.benefit_id == benefit.id  # le vrai versement hérite du logo
     assert only.running_balance == 243.12  # le doublon n'a pas faussé le solde
     [state] = compute_states(db_session, today=date(2026, 11, 7))
@@ -147,7 +151,8 @@ def test_generating_benefit_requires_receiving_account(db_session):
         name="Prime", organization="CAF", amount=250.0, match_pattern="CAF",
         account_id=acc.id, auto_generate=True, logo="si:caf",
     ))
-    assert created["logo"] == "si:caf" and created["auto_generate"] is True
+    assert created["logo"] == "si:caf"
+    assert created["auto_generate"] is True
     with pytest.raises(BusinessRuleError):
         update_benefit(db_session, created["id"], BenefitUpdate(account_id=None))
 
@@ -164,7 +169,8 @@ def test_csv_import_replaces_provisional_entry(client, db_session):
         files={"file": ("import.csv", csv.encode("utf-8"), "text/csv")},
     )
 
-    assert resp.status_code == 200 and resp.json()["imported"] == 1
+    assert resp.status_code == 200
+    assert resp.json()["imported"] == 1
     db_session.expire_all()
     [only] = db_session.query(Transaction).filter(Transaction.account_id == acc.id).all()
     assert (only.amount, only.is_provisional, only.merchant) == (243.12, False, "VIR CAF DE PARIS")

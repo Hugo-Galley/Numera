@@ -154,7 +154,7 @@ async def create_holding(db: Session, payload: PortfolioHoldingCreate) -> Portfo
     return (await enrich_all(db, [holding]))[0]
 
 
-async def update_holding(db: Session, holding_id: int, payload: PortfolioHoldingUpdate) -> PortfolioHoldingRead:
+async def update_holding(db: Session, holding_id: int, payload: PortfolioHoldingUpdate) -> PortfolioHoldingRead:  # noqa: PLR0912 - antérieur à l'activation de la règle ; à découper au prochain changement
     """Métadonnées modifiées directement ; quantité, PRU, devise via la ligne d'inventaire du titre."""
     holding = repo.get(db, holding_id)
     if not holding:

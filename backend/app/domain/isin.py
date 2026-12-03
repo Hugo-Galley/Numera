@@ -65,7 +65,7 @@ def is_valid_isin(value: str) -> bool:
 
 def isin_from_symbol(symbol: str) -> str | None:
     """`IE0002XZSHO1.SG` -> `IE0002XZSHO1` ; un symbole qui n'est pas un ISIN valide -> None."""
-    base = symbol.split(".")[0].strip().upper()
+    base = symbol.split(".", maxsplit=1)[0].strip().upper()
     return base if is_valid_isin(base) else None
 
 

@@ -24,5 +24,6 @@ def test_export_runs_in_few_queries_and_keeps_every_row(client, db_session, meas
     lines = response.text.strip().splitlines()
     assert response.status_code == 200
     assert len(lines) == 1201  # en-tête + 1200 lignes
-    assert "Courant" in lines[1] and "M0" in lines[1]
+    assert "Courant" in lines[1]
+    assert "M0" in lines[1]
     assert queries <= 8, f"{queries} requêtes SQL"

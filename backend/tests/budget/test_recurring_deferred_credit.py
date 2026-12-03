@@ -59,12 +59,16 @@ def test_deferred_transfer_credits_on_arrival_day(db_session: Session, monkeypat
         arrival = transfer_credit_date(s.date, 16)
         if arrival <= now:
             v = db_session.get(InvestmentTransaction, s.linked_investment_transaction_id)
-            assert v.account_id == pea.id and v.date == arrival and v.amount == 400.0
+            assert v.account_id == pea.id
+            assert v.date == arrival
+            assert v.amount == 400.0
             assert v.unit_price == 100.0 + 16  # achat au cours du jour d'arrivée
-            assert v.recurring_transaction_id == rd.id and v.link_origin == "recurring"
+            assert v.recurring_transaction_id == rd.id
+            assert v.link_origin == "recurring"
             credited += 1
         else:
-            assert s.linked_investment_transaction_id is None and not s.is_transfer  # en transit
+            assert s.linked_investment_transaction_id is None
+            assert not s.is_transfer
             assert s.transfer_credit_due == arrival
     assert credited == db_session.query(InvestmentTransaction).filter_by(account_id=pea.id).count() >= 2
 
@@ -92,7 +96,8 @@ def test_deferred_transfer_credits_later_once_arrival_day_passes(db_session: Ses
 
     db_session.refresh(s)
     e = db_session.get(Transaction, s.linked_transaction_id)
-    assert e.account_id == livret.id and e.date == transfer_credit_date(debit, 16)
+    assert e.account_id == livret.id
+    assert e.date == transfer_credit_date(debit, 16)
     assert e.running_balance == 400.0
     assert s.transfer_credit_due is None
 
@@ -134,7 +139,8 @@ def test_deferred_credit_skipped_when_linked_meanwhile(db_session: Session):
 
     asyncio.run(generate_recurring_transactions(db_session))
     db_session.refresh(s)
-    assert s.transfer_credit_due is None and s.linked_transaction_id == imported.id
+    assert s.transfer_credit_due is None
+    assert s.linked_transaction_id == imported.id
     assert db_session.query(Transaction).filter_by(account_id=livret.id).count() == 1
 
 
@@ -145,7 +151,8 @@ def test_credit_day_requires_transfer_destination(client, db_session: Session):
     assert client.post("/recurring-transactions/", json={**base, "transfer_credit_day": 16}).status_code == 422
     assert client.post("/recurring-transactions/", json={**base, "transfer_to_account_id": livret.id, "transfer_credit_day": 32}).status_code == 422
     r = client.post("/recurring-transactions/", json={**base, "transfer_to_account_id": livret.id, "transfer_credit_day": 16})
-    assert r.status_code == 200 and r.json()["transfer_credit_day"] == 16
+    assert r.status_code == 200
+    assert r.json()["transfer_credit_day"] == 16
 
 
 @freeze_time("2026-11-16 12:00:00")
@@ -160,4 +167,5 @@ def test_arrival_today_buys_at_the_live_quote(db_session: Session, monkeypatch):
 
     prices = {v.date: v.unit_price for v in db_session.query(InvestmentTransaction).filter_by(account_id=pea.id)}
     assert prices.pop(datetime(2026, 11, 16)) == 999.0
-    assert prices and all(p == 116.0 for p in prices.values())
+    assert prices
+    assert all(p == 116.0 for p in prices.values())

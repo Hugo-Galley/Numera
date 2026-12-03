@@ -102,11 +102,11 @@ def floating_shell_images(text: str) -> list[str]:
                 continue
             if tok.startswith("-"):
                 continue
-            tok = tok.strip("\"'")
-            if tok.startswith("$"):  # variable : sa valeur est contrôlée par la règle *_IMAGE
+            image = tok.strip("\"'")
+            if image.startswith("$"):  # variable : sa valeur est contrôlée par la règle *_IMAGE
                 break
-            if not PINNED_IMAGE.search(tok):
-                images.append(tok)
+            if not PINNED_IMAGE.search(image):
+                images.append(image)
             break
     return images
 

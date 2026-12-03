@@ -4,10 +4,10 @@ from datetime import timedelta
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
-import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.account import Account
+from app.repositories.investissement import security_prices
 from app.services.investissement.portfolio.compute import compute_portfolio
 from tests.clock import FROZEN_NOW
 

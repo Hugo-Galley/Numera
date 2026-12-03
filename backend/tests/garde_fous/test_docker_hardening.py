@@ -25,7 +25,8 @@ def final_user(dockerfile: str) -> str | None:
 def test_final_stage_runs_as_non_root():
     for dockerfile in PROD_DOCKERFILES:
         user = final_user(dockerfile)
-        assert user and NON_ROOT.match(user), f"{dockerfile}: USER final = {user!r}"
+        assert user, f"{dockerfile}: pas de USER final"
+        assert NON_ROOT.match(user), f"{dockerfile}: USER final = {user!r}"
 
 
 def test_images_declare_a_healthcheck():

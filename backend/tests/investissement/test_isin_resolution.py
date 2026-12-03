@@ -18,7 +18,7 @@ ISRG_ETF = "FR001400SDL2"
 SG_ETF = "IE0002XZSHO1"
 
 
-@pytest.fixture()
+@pytest.fixture
 def account(db_session):
     acc = Account(name="CTO", type="investissement", currency="EUR", active=True)
     db_session.add(acc)

@@ -24,7 +24,7 @@ def _boom(*_args, **_kwargs):
     raise RuntimeError("recalcul impossible")
 
 
-@pytest.fixture()
+@pytest.fixture
 def account_id(client):
     resp = client.post("/accounts/", json={"name": "Courant", "type": "courant", "currency": "EUR"})
     assert resp.status_code == 201, resp.text

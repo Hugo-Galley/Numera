@@ -86,7 +86,9 @@ def test_max_drawdown_none_without_history_and_zero_when_always_rising():
 
     assert max_drawdown([(date(2025, 1, 1), 100.0, 0.0)]) is None
     rising = max_drawdown([(date(2025, 1, 1), 100.0, 0.0), (date(2025, 2, 1), 110.0, 0.0)])
-    assert rising["max_drawdown_pct"] == 0.0 and rising["trough_date"] is None and rising["current_drawdown_pct"] == 0.0
+    assert rising["max_drawdown_pct"] == 0.0
+    assert rising["trough_date"] is None
+    assert rising["current_drawdown_pct"] == 0.0
 
 
 def test_combine_points_sums_accounts_and_treats_a_late_account_as_a_deposit():

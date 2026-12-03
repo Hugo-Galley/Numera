@@ -41,14 +41,17 @@ def test_missing_benchmark_price_marks_the_line_instead_of_counting_zero():
     events = [LineEvent(date(2025, 1, 1), "buy", 1000.0, benchmark_price_eur=None)]
     line = compare_line("AAPL", events, value_eur=1500.0, benchmark_price_eur=120.0, today=TODAY)
     assert line["missing_price"] is True
-    assert line["benchmark_total_eur"] is None and line["gap_eur"] is None
+    assert line["benchmark_total_eur"] is None
+    assert line["gap_eur"] is None
     assert line["stock_total_eur"] == pytest.approx(1500.0)
 
 
 def test_missing_stock_price_marks_the_line():
     line = compare_line("AAPL", [LineEvent(date(2025, 1, 1), "buy", 1000.0, benchmark_price_eur=100.0)],
                         value_eur=None, benchmark_price_eur=120.0, today=TODAY)
-    assert line["missing_price"] is True and line["gap_eur"] is None and line["stock_total_eur"] is None
+    assert line["missing_price"] is True
+    assert line["gap_eur"] is None
+    assert line["stock_total_eur"] is None
 
 
 def test_totals_add_complete_lines_and_list_incomplete_ones():
@@ -65,19 +68,22 @@ def test_totals_add_complete_lines_and_list_incomplete_ones():
     assert totals["gap_eur"] == pytest.approx(100.0)
     assert totals["start_date"] == date(2025, 1, 1)
     assert totals["incomplete_tickers"] == ["TSLA"]
-    assert totals["stock_xirr_pct"] is not None and totals["benchmark_xirr_pct"] is not None
+    assert totals["stock_xirr_pct"] is not None
+    assert totals["benchmark_xirr_pct"] is not None
 
 
 def test_no_xirr_on_a_too_short_period():
     line = compare_line("AAPL", [LineEvent(date(2025, 12, 28), "buy", 1000.0, benchmark_price_eur=100.0)],
                         value_eur=1010.0, benchmark_price_eur=100.0, today=TODAY)
-    assert line["stock_xirr_pct"] is None and line["benchmark_xirr_pct"] is None
+    assert line["stock_xirr_pct"] is None
+    assert line["benchmark_xirr_pct"] is None
 
 
 def test_unknown_amount_marks_the_line():
     line = compare_line("MC.PA", [LineEvent(date(2025, 1, 1), "buy", None, benchmark_price_eur=100.0)],
                         value_eur=1200.0, benchmark_price_eur=120.0, today=TODAY)
-    assert line["missing_price"] is True and line["gap_eur"] is None
+    assert line["missing_price"] is True
+    assert line["gap_eur"] is None
 
 
 def test_line_events_skip_etfs_and_reinvested_dividends():

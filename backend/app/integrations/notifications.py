@@ -53,7 +53,7 @@ class TelegramChannel:
         self.chat_id = chat_id
         self.transport = transport
 
-    async def send(self, title: str, body: str, priority: str = "default", url: str | None = None) -> None:
+    async def send(self, title: str, body: str, priority: str = "default", url: str | None = None) -> None:  # noqa: ARG002 - Telegram n'a pas de priorité
         text = f"{title}\n\n{body}" + (f"\n{url}" if url else "")
         payload = {"chat_id": self.chat_id, "text": text, "disable_web_page_preview": True}
         async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_S, transport=self.transport) as client:

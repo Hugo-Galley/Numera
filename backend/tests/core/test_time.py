@@ -22,3 +22,9 @@ def test_utc_helpers_are_aware_or_naive_as_named():
 @freeze_time("2026-03-04 22:30:00")
 def test_end_of_today_is_tomorrow_midnight():
     assert clock.end_of_today() == datetime(2026, 3, 5)
+
+
+def test_local_date_of_timestamp_is_the_server_local_date():
+    """Horodatage Unix (cotation Yahoo) → date locale du serveur, comme `datetime.fromtimestamp(ts).date()`."""
+    ts = datetime(2026, 3, 4, 23, 59).timestamp()  # minuit moins une, heure locale
+    assert clock.local_date_of(ts) == date(2026, 3, 4)

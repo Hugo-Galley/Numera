@@ -40,9 +40,7 @@ def test_categorization_rule_import(client: TestClient, db_session: Session):
     data = {"account_id": account.id, "create_missing_categories": False}
 
     response = client.post("/import/commit", data=data, files=files)
-    if response.status_code == 422:
-        print(f"DEBUG 422: {response.json()}")
-    assert response.status_code == 200
+    assert response.status_code == 200, response.json()
 
     # Check transactions
     txs = db_session.query(Transaction).all()
@@ -80,10 +78,6 @@ def test_apply_rules_to_existing(client: TestClient, db_session: Session):
     rule = CategorizationRule(pattern="Uber", category_id=cat.id)
     db_session.add(rule)
     db_session.commit()
-
-    # Check if we can query it directly
-    rules = db_session.query(CategorizationRule).all()
-    print(f"DEBUG: Found {len(rules)} rules in db_session")
 
     # Apply rules
     response = client.post("/categorization-rules/apply-all")

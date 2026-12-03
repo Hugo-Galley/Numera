@@ -29,7 +29,7 @@ async def compute_cashflow_projection(db: Session, days: int = 30, account_id: i
     now = now_local()
     end_date = now + timedelta(days=days)
     rates = await get_exchange_rates("EUR")
-    current_bal, counted_ids = await _current_balance(db, account_id, rates)
+    current_bal, counted_ids = await _current_balance(db, account_id)
     scheduled, entered = _scheduled_events(db, account_id, rates, end_date)
     events = scheduled + _projected_events(db, account_id, counted_ids, rates, now, end_date, entered)
     events.sort(key=lambda x: x.date)
@@ -46,7 +46,7 @@ async def compute_cashflow_projection(db: Session, days: int = 30, account_id: i
     )
 
 
-async def _current_balance(db: Session, account_id: int | None, rates: dict[str, Any]) -> tuple[float, set[int]]:
+async def _current_balance(db: Session, account_id: int | None) -> tuple[float, set[int]]:
     """Valeur actuelle du compte, ou somme EUR des comptes actifs hors tickets restaurant (et leurs ids).
 
     Valeurs par `account_values` (source unique) ; les opérations à venir ne comptent qu'à leur date."""

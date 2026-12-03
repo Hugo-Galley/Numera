@@ -56,7 +56,8 @@ def test_goal_status_rules():
     assert goal_status(850.0, 1000.0, None, today)[2] == "ahead"
     assert goal_status(100.0, 1000.0, today - timedelta(days=1), today)[2] == "behind"
     days, monthly, status = goal_status(400.0, 1000.0, today + timedelta(days=61), today)
-    assert (days, status) == (61, "on_track") and round(monthly, 2) == round(600 / (61 / 30.44), 2)
+    assert (days, status) == (61, "on_track")
+    assert round(monthly, 2) == round(600 / (61 / 30.44), 2)
 
 
 def test_create_and_update_move_the_zero_point_under_the_unique_index(db_session):

@@ -91,7 +91,8 @@ def test_ecarter_un_insight_ne_masque_que_ce_mois_et_cet_objet(client, db_sessio
         return [i for i in items if i["title"] == "Grosse dépense isolée"]
 
     oct_items = large(10)
-    assert len(oct_items) == 2 and len({i["key"] for i in oct_items}) == 2
+    assert len(oct_items) == 2
+    assert len({i["key"] for i in oct_items}) == 2
     client.post("/analytics/insights/dismiss", json={"key": oct_items[0]["key"]})
     assert len(large(10)) == 1
     assert len(large(9)) == 1

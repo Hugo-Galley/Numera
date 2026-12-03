@@ -15,8 +15,8 @@ import pytest
 from freezegun import freeze_time
 
 import app.integrations.currency as currency_mod
-import app.integrations.yahoo_finance as yahoo_finance
 import app.services.investissement.market.quotes as market_quotes
+from app.integrations import yahoo_finance
 from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
@@ -46,7 +46,7 @@ def _normalize(obj):
     return obj
 
 
-def _first_diff(expected, actual, path="$"):
+def _first_diff(expected, actual, path="$"):  # noqa: PLR0911 - antérieur à l'activation de la règle ; à découper au prochain changement
     if type(expected) is not type(actual):
         return f"{path}: {expected!r} != {actual!r}"
     if isinstance(expected, dict):
@@ -203,7 +203,7 @@ def _add_action_center_cases(db) -> None:
     db.commit()
 
 
-@pytest.fixture()
+@pytest.fixture
 def snapshot_client(client, db_session, monkeypatch, tmp_path):
     async def no_chart(http_client, sym, params):
         return None

@@ -3,13 +3,13 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-import app.integrations.yahoo_finance as yahoo_finance
-import app.repositories.investissement.security_prices as security_prices
 import app.services.investissement.market.quotes as market_quotes
 from app.domain.tax_rules import rules_for
+from app.integrations import yahoo_finance
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.system_setting import SystemSetting
+from app.repositories.investissement import security_prices
 from tests.clock import FROZEN_NOW
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")
@@ -122,7 +122,7 @@ def test_tax_routes_require_authentication(db_session):
         assert anonymous.get("/tax/overview").status_code == 401
 
 
-@pytest.fixture()
+@pytest.fixture
 def offline_market(monkeypatch):
     async def no_chart(client, sym, params):
         return None
@@ -203,7 +203,9 @@ def test_annual_report_empty_year_is_all_zero_not_an_error(client, db_session, o
     report = client.get("/tax/annual-report?year=2001")
     assert report.status_code == 200
     body = report.json()
-    assert body["box_2dc"] == 0.0 and body["box_3vg"] == 0.0 and body["estimated_pfu_eur"] == 0.0
+    assert body["box_2dc"] == 0.0
+    assert body["box_3vg"] == 0.0
+    assert body["estimated_pfu_eur"] == 0.0
     assert body["accounts"][0]["realized_eur"] == 0.0
 
 

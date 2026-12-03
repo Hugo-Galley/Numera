@@ -25,7 +25,8 @@ def test_match_pairs_respects_day_tolerance():
     sortie, entree = _leg(1, 1, "Sortie", 100.0), _leg(2, 2, "Entree", 100.0, DAY + timedelta(days=4))
     assert match_pairs([sortie], [("regular", entree)], _eur, day_tolerance=3, amount_tolerance_pct=1.0) == []
     [pair] = match_pairs([sortie], [("regular", entree)], _eur, day_tolerance=5, amount_tolerance_pct=1.0)
-    assert pair.day_gap == 4 and not pair.ambiguous
+    assert pair.day_gap == 4
+    assert not pair.ambiguous
 
 
 def test_match_pairs_never_pairs_same_account():
@@ -37,7 +38,8 @@ def test_equal_candidates_are_returned_as_ambiguous():
     sortie = _leg(1, 1, "Sortie", 100.0)
     first, second = _leg(2, 2, "Entree", 100.0), _leg(3, 3, "Entree", 100.0)
     pairs = match_pairs([sortie], [("regular", first), ("regular", second)], _eur, day_tolerance=3, amount_tolerance_pct=1.0)
-    assert len(pairs) == 2 and all(p.ambiguous for p in pairs)
+    assert len(pairs) == 2
+    assert all(p.ambiguous for p in pairs)
 
 
 def test_closest_entree_wins_and_serves_only_one_sortie():

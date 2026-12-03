@@ -38,7 +38,9 @@ def test_fire_target_and_progress_with_overrides(client, db_session):
 def test_fire_already_reached_and_unreachable(client, db_session):
     _wealth(db_session, 1_000_000.0)
     reached = client.get("/analytics/fire", params={"annual_expenses": 20_000, "monthly_savings": 0, "return_pct": 0, "inflation_pct": 0}).json()
-    assert reached["years_to_fi"] == 0.0 and reached["progress_pct"] == 100.0
+    assert reached["years_to_fi"] == 0.0
+    assert reached["progress_pct"] == 100.0
 
     never = client.get("/analytics/fire", params={"annual_expenses": 200_000, "monthly_savings": 0, "return_pct": 0, "inflation_pct": 0}).json()
-    assert never["years_to_fi"] is None and never["fi_year"] is None
+    assert never["years_to_fi"] is None
+    assert never["fi_year"] is None

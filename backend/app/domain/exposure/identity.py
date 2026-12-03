@@ -37,7 +37,7 @@ class ExposureGroup:
     holdings: tuple[Holding, ...]  # par valeur décroissante
 
 
-def _never(a: Holding, b: Holding) -> bool:
+def _never(_a: Holding, _b: Holding) -> bool:
     return False
 
 

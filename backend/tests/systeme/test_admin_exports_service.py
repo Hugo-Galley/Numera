@@ -26,7 +26,8 @@ def test_revoke_unknown_token_is_not_found(db_session):
 
 def test_csv_safe_prefixes_formulas():
     assert csv_safe("=HYPERLINK(\"x\")") == "'=HYPERLINK(\"x\")"
-    assert csv_safe("-12") == "'-12" and csv_safe("Carrefour") == "Carrefour"
+    assert csv_safe("-12") == "'-12"
+    assert csv_safe("Carrefour") == "Carrefour"
 
 
 def test_export_neutralizes_formula_injection(db_session):
@@ -40,4 +41,6 @@ def test_export_neutralizes_formula_injection(db_session):
     db_session.commit()
     lines = export_service.export_transactions_csv(db_session, None).splitlines()
     assert lines[0] == "Compte,Date,Mois,Type,Commercant,Categorie,Montant,Solde Compte"
-    assert lines[1].startswith("Courant,01/09/2026 08:30,") and "'=cmd" in lines[1] and lines[1].endswith("12.50,-12.50")
+    assert lines[1].startswith("Courant,01/09/2026 08:30,")
+    assert "'=cmd" in lines[1]
+    assert lines[1].endswith("12.50,-12.50")

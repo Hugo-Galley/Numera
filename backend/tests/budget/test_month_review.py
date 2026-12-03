@@ -85,7 +85,7 @@ def test_exceptional_investment_category_not_double_counted(client, db_session):
 PARAMS = {"year": 2025, "month": 10}
 
 
-@pytest.fixture()
+@pytest.fixture
 def october(db_session):
     acc = _courant(db_session, last_verified_at=datetime(2025, 10, 15))
     courses = Category(name="Courses", type="depense")

@@ -279,7 +279,8 @@ def test_direct_stock_absent_from_partial_market_is_overweight(db_session: Sessi
 
     rows = {r.name: r for r in view.gaps["companies"].rows}
     assert rows["ASML"].portfolio_pct == pytest.approx(10.0)
-    assert rows["ASML"].market_pct == pytest.approx(0.8) and rows["ASML"].market_pct_is_upper_bound
+    assert rows["ASML"].market_pct == pytest.approx(0.8)
+    assert rows["ASML"].market_pct_is_upper_bound
     assert is_overweight(rows["ASML"])
     assert rows[APPLE_ISIN].market_pct == pytest.approx(4.3)
     assert not is_overweight(rows[APPLE_ISIN])

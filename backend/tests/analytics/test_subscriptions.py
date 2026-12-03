@@ -53,9 +53,7 @@ def test_subscriptions_analytics(client: TestClient, db_session: Session):
     db_session.commit()
 
     response = client.get("/analytics/subscriptions")
-    if response.status_code == 422:
-        print(f"DEBUG 422: {response.json()}")
-    assert response.status_code == 200
+    assert response.status_code == 200, response.json()
     data = response.json()
 
     # Check Netflix
@@ -142,7 +140,8 @@ def test_subscriptions_expose_totals_by_kind(client: TestClient, db_session: Ses
     assert totals["subscriptions"] == {"monthly": 10.0, "annual": 120.0}
     assert totals["investments"] == {"monthly": 200.0, "annual": 2400.0}
     assert totals["other"] == {"monthly": 2000.0, "annual": 24000.0}
-    assert data["total_monthly"] == 10.0 and data["total_annual"] == 120.0
+    assert data["total_monthly"] == 10.0
+    assert data["total_annual"] == 120.0
 
 
 def _essentials_setup(db_session: Session):
@@ -183,9 +182,12 @@ def test_subscriptions_carry_effective_essential_flag_and_totals(client: TestCli
 
     data = client.get("/analytics/subscriptions").json()
     by_name = {s["name"]: s for s in data["subscriptions"]}
-    assert by_name["MAIF"]["is_essential"] is True and by_name["MAIF"]["is_essential_source"] == "auto"
-    assert by_name["Claude"]["is_essential"] is False and by_name["Claude"]["is_essential_source"] == "auto"
-    assert by_name["Free"]["is_essential"] is True and by_name["Free"]["is_essential_source"] == "manual"
+    assert by_name["MAIF"]["is_essential"] is True
+    assert by_name["MAIF"]["is_essential_source"] == "auto"
+    assert by_name["Claude"]["is_essential"] is False
+    assert by_name["Claude"]["is_essential_source"] == "auto"
+    assert by_name["Free"]["is_essential"] is True
+    assert by_name["Free"]["is_essential_source"] == "manual"
     assert by_name["Free"]["recurring_id"] == rows["Free"].id
     assert data["totals_by_essential"] == {
         "essential": {"monthly": 60.0, "annual": 720.0},
@@ -201,13 +203,15 @@ def test_patch_is_essential_then_back_to_auto(client: TestClient, db_session: Se
     db_session.expire_all()
     assert db_session.get(RecurringTransaction, rid).is_essential is False
     maif = next(s for s in client.get("/analytics/subscriptions").json()["subscriptions"] if s["name"] == "MAIF")
-    assert maif["is_essential"] is False and maif["is_essential_source"] == "manual"
+    assert maif["is_essential"] is False
+    assert maif["is_essential_source"] == "manual"
 
     assert client.patch(f"/recurring-transactions/{rid}", json={"is_essential": None}).status_code == 200
     db_session.expire_all()
     assert db_session.get(RecurringTransaction, rid).is_essential is None
     maif = next(s for s in client.get("/analytics/subscriptions").json()["subscriptions"] if s["name"] == "MAIF")
-    assert maif["is_essential"] is True and maif["is_essential_source"] == "auto"
+    assert maif["is_essential"] is True
+    assert maif["is_essential_source"] == "auto"
 
 
 def test_reste_a_vivre_route(client: TestClient, db_session: Session):

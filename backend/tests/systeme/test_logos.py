@@ -38,7 +38,8 @@ def test_serve_simple_icon_svg(client):
     res = client.get("/logos/img/si:claude")
     assert res.status_code == 200
     assert res.headers["content-type"].startswith("image/svg+xml")
-    assert "<path" in res.text and "fill=" in res.text
+    assert "<path" in res.text
+    assert "fill=" in res.text
 
 
 @pytest.mark.parametrize("ref", ["si:nope_nope", "file:abc.png", "../../etc/passwd", "file:../x.png", "si:"])
@@ -57,10 +58,12 @@ def test_from_domain_stores_and_serves(client, monkeypatch, logos_dir):
     res = client.post("/logos/from-domain", json={"domain": "https://www.Navigo.fr/tarifs?x=1"})
     assert res.status_code == 200
     ref = res.json()["ref"]
-    assert ref.startswith("file:") and ref.endswith(".png")
+    assert ref.startswith("file:")
+    assert ref.endswith(".png")
     assert len(list(logos_dir.glob("*.png"))) == 1
     img = client.get(f"/logos/img/{ref}")
-    assert img.status_code == 200 and img.content == b"\x89PNG-fake"
+    assert img.status_code == 200
+    assert img.content == b"\x89PNG-fake"
     assert img.headers["content-type"] == "image/png"
     # idempotent : même domaine → même fichier
     assert client.post("/logos/from-domain", json={"domain": "navigo.fr"}).json()["ref"] == ref
@@ -92,7 +95,8 @@ def test_recurrence_logo_persisted(client, db_session):
         "logo": "si:claude",
     }
     res = client.post("/recurring-transactions/", json=payload)
-    assert res.status_code == 200 and res.json()["logo"] == "si:claude"
+    assert res.status_code == 200
+    assert res.json()["logo"] == "si:claude"
     rid = res.json()["id"]
     assert db_session.get(RecurringTransaction, rid).logo == "si:claude"
 
@@ -151,7 +155,8 @@ def test_calendar_events_expose_logo(client, db_session):
     y, m = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
     res = client.get(f"/analytics/calendar?month={m}&year={y}&account_id={acc.id}").json()
     proj = [e for e in res["events"] if e["is_projected"]]
-    assert proj and proj[0]["logo"] == "si:claude"
+    assert proj
+    assert proj[0]["logo"] == "si:claude"
 
     db_session.add(Transaction(account_id=acc.id, date=datetime(2026, 3, 15), month_label="2026-03", type="Sortie",
                                merchant="CLAUDE.AI", amount=20.0, currency="EUR", original_amount=20.0,

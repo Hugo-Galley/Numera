@@ -40,10 +40,9 @@ def configure(db_path: str) -> None:
 def seed(db_path: str, months: int, multiply: int) -> None:
     """Base de démo sur `months` mois (≈ 31 transactions par mois), puis dupliquée `multiply` fois."""
     configure(db_path)
-    import app.services.systeme.demo.generator as generator
     from app.core.migrations import run_migrations
     from app.db.session import SessionLocal
-    from app.services.systeme.demo import generate_demo_data, wipe_database
+    from app.services.systeme.demo import generate_demo_data, generator, wipe_database
 
     setattr(generator, "DEMO_MONTHS", months)  # noqa: B010 - réglage du module de démo, hors de son API
     run_migrations()
@@ -123,8 +122,8 @@ def profile(db_path: str, routes: list[str]) -> None:
     """
     configure(db_path)
     import fastapi.dependencies.utils as dependency_utils
-    import fastapi.routing as routing
     import httpx
+    from fastapi import routing
     from sqlalchemy import event
 
     from app.db.session import engine
@@ -137,11 +136,11 @@ def profile(db_path: str, routes: list[str]) -> None:
     statements: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
 
     @event.listens_for(engine, "before_cursor_execute")
-    def before(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:
+    def before(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:  # noqa: ARG001 - signature imposée par SQLAlchemy
         context._started = time.perf_counter()
 
     @event.listens_for(engine, "after_cursor_execute")
-    def after(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:
+    def after(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, executemany: bool) -> None:  # noqa: ARG001 - signature imposée par SQLAlchemy
         entry = statements[" ".join(statement.split())[:110]]
         entry[0] += 1
         entry[1] += time.perf_counter() - context._started

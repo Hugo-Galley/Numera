@@ -80,7 +80,8 @@ def test_fetch_returns_every_line():
     cash = [line for line in composition.lines if line.asset_class in ("Cash", "Money Market")]
     assert len(cash) == 3
     assert not any(is_equity_line(line.asset_class, None) for line in cash)
-    assert cash[0].isin is None and cash[0].exchange is None
+    assert cash[0].isin is None
+    assert cash[0].exchange is None
 
 
 @pytest.mark.parametrize(
