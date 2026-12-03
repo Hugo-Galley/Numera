@@ -12,8 +12,7 @@ describe("Comparison", () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date(2027, 0, 5))
     server.use(
-      http.get(apiUrl("/analytics/budget"), () => HttpResponse.json({})),
-      http.get(apiUrl("/analytics/expenses-by-category"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/analytics/month-comparison"), () => HttpResponse.json(null)),
     )
   })
   afterEach(() => vi.useRealTimers())

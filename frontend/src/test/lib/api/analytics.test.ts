@@ -39,6 +39,7 @@ describeApiCases("analytics", analytics, [
   { fn: "getAnalyticsBudgetPeriod", args: ["?a=1"], method: "GET", path: "/analytics/budget-period", query: "?a=1" },
   { fn: "putAnalyticsBudgetPeriod", args: [BODY], method: "PUT", path: "/analytics/budget-period", body: BODY },
   { fn: "getAnalyticsFire", args: ["?a=1"], method: "GET", path: "/analytics/fire", query: "?a=1" },
+  { fn: "getAnalyticsMonthComparison", args: ["?month_a=3"], method: "GET", path: "/analytics/month-comparison", query: "?month_a=3" },
   { fn: "getAnalyticsExpensesByCategory", args: ["?a=1"], method: "GET", path: "/analytics/expenses-by-category", query: "?a=1" },
   { fn: "getAnalyticsMonthlyReport", args: ["?a=1"], method: "GET", path: "/analytics/monthly-report", query: "?a=1" },
   { fn: "getAnalyticsBudgetAlerts", args: ["?a=1"], method: "GET", path: "/analytics/budget-alerts", query: "?a=1" },

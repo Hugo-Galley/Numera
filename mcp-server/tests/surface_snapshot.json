@@ -609,6 +609,37 @@
     "type": "object"
    }
   },
+  "get_month_comparison": {
+   "description": "Compare deux mois choisis librement (A face à B) : revenus, dépenses réelles, épargne réalisée,\n    écart A − B et variation en % de B (null sans montant en B), puis dépenses par catégorie triées\n    par écart décroissant. Mêmes chiffres que la page Comparaison.\n\n    Args:\n        month_a: Mois de la période A (1-12)\n        year_a: Année de la période A\n        month_b: Mois de la période B, la référence (1-12)\n        year_b: Année de la période B\n    ",
+   "inputSchema": {
+    "properties": {
+     "month_a": {
+      "title": "Month A",
+      "type": "integer"
+     },
+     "month_b": {
+      "title": "Month B",
+      "type": "integer"
+     },
+     "year_a": {
+      "title": "Year A",
+      "type": "integer"
+     },
+     "year_b": {
+      "title": "Year B",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month_a",
+     "year_a",
+     "month_b",
+     "year_b"
+    ],
+    "title": "get_month_comparisonArguments",
+    "type": "object"
+   }
+  },
   "get_month_review": {
    "description": "Revue de fin de mois : points à traiter (dépenses sans catégorie, comptes non vérifiés),\n    comparaison au budget avec et sans dépenses exceptionnelles, et statut de clôture.\n\n    Args:\n        month: Mois (1-12, optionnel, défaut: mois budgétaire précédent)\n        year: Année (optionnel, défaut: année du mois précédent)\n    ",
    "inputSchema": {
