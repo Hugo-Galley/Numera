@@ -24,6 +24,8 @@ interface DrilldownTransaction {
   category: { id: number; name: string } | null
   merchant_obj?: { name: string } | null
   splits?: { category_id: number | null; amount: number; category?: { name: string } | null }[]
+  /** Part nette de la ligne dans la sélection (catégorie filtrée d'une dépense découpée, remboursements déduits) : backend */
+  net_share?: number | null
 }
 
 interface AccountOption {
@@ -42,8 +44,9 @@ export function DrilldownSheet() {
   const filters = useMemo(() => readDrilldown(searchParams), [searchParams])
   const { closeDrilldown } = useDrilldown()
   const [rows, setRows] = useState<DrilldownTransaction[]>([])
-  // Nombre et total net calculés par le backend sur toute la sélection (la liste, elle, est tronquée)
-  const [summary, setSummary] = useState<{ count: number; total: number } | null>(null)
+  // Nombre et total net calculés par le backend sur toute la sélection (la liste, elle, est tronquée) ;
+  // `currency` vaut null si la sélection mêle plusieurs devises (total non additionnable, donc masqué)
+  const [summary, setSummary] = useState<{ count: number; total: number; currency?: string | null } | null>(null)
   const [accounts, setAccounts] = useState<Record<number, AccountOption>>({})
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -98,19 +101,7 @@ export function DrilldownSheet() {
     }
   }, [key, reload])
 
-  // Part affichée sur chaque ligne : la part de la catégorie filtrée pour une dépense découpée, nette des remboursements
-  // (le total de la sélection, lui, vient du backend : `GET /transactions/total`)
-  const shareOf = (tx: DrilldownTransaction) => {
-    const net = tx.amount - (tx.reimbursement_offset ?? 0)
-    if (filters?.categoryId && tx.splits?.length) {
-      const part = tx.splits.filter((s) => s.category_id === filters.categoryId).reduce((sum, s) => sum + s.amount, 0)
-      return tx.amount ? (net * part) / tx.amount : 0
-    }
-    return net
-  }
-
   const currencyOf = (tx: DrilldownTransaction) => accounts[tx.account_id]?.currency ?? "EUR"
-  const sameCurrency = rows.every((tx) => currencyOf(tx) === "EUR")
 
   return (
     <Sheet open={filters !== null} onOpenChange={(open) => !open && closeDrilldown()}>
@@ -123,7 +114,7 @@ export function DrilldownSheet() {
           <SheetDescription>
             {t("drilldownSheet.expensesOf", { period: filters ? `${monthName(filters.month).toLowerCase()} ${filters.year}` : "" })}
             {filters?.accountId && accounts[filters.accountId] ? ` · ${accounts[filters.accountId].name}` : ""}
-            {!loading && summary && rows.length > 0 && sameCurrency && <> · {summary.count} opérations · {formatCurrency(summary.total)}</>}
+            {!loading && summary?.currency && rows.length > 0 && <> · {summary.count} opérations · {formatCurrency(summary.total, summary.currency)}</>}
           </SheetDescription>
         </SheetHeader>
 
@@ -136,7 +127,7 @@ export function DrilldownSheet() {
         ) : (
           <ul className="divide-y rounded-xl border">
             {rows.map((tx) => {
-              const share = shareOf(tx)
+              const share = tx.net_share ?? 0
               const isPart = filters?.categoryId && (tx.splits?.length ?? 0) > 0
               return (
                 <li key={tx.id}>

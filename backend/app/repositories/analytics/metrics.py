@@ -16,6 +16,7 @@ from app.models.telecommuting_day import TelecommutingDay
 from app.models.transaction import Transaction
 from app.repositories.analytics.budget import INTEREST_CATEGORIES, INVESTMENT_CATEGORIES
 from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, income_criterion
+from app.repositories.budget.transactions import with_search
 from app.repositories.types import QueryT, Rows
 
 
@@ -118,7 +119,9 @@ def flow_by_type(db: Session, account_id: int, start: datetime, end: datetime) -
     return {t: float(v) for t, v in rows}
 
 
-def average_expense(db: Session, account_id: int, start: datetime | None, end: datetime | None) -> float:
+def average_expense(db: Session, account_id: int, start: datetime | None, end: datetime | None,
+                    search: str | None = None) -> float:
+    """Montant moyen des dépenses du compte (virements exclus) ; `search` : même recherche texte que la liste."""
     query = db.query(func.coalesce(func.avg(Transaction.amount), 0.0)).filter(
         Transaction.account_id == account_id,
         Transaction.type == "Sortie",
@@ -128,6 +131,8 @@ def average_expense(db: Session, account_id: int, start: datetime | None, end: d
         query = query.filter(Transaction.date >= start)
     if end is not None:
         query = query.filter(Transaction.date <= end)
+    if search:
+        query = with_search(query, search)
     return float(query.scalar() or 0.0)
 
 

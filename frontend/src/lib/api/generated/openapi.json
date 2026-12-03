@@ -16648,6 +16648,17 @@
       "title": "Month Label",
       "type": "string"
      },
+     "net_share": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Share"
+     },
      "note": {
       "anyOf": [
        {
@@ -17050,6 +17061,17 @@
      "count": {
       "title": "Count",
       "type": "integer"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
      },
      "total": {
       "title": "Total",
@@ -19534,6 +19556,24 @@
         }
        ],
        "title": "End Date"
+      }
+     },
+     {
+      "description": "Recherche texte de la liste : dépense moyenne des lignes trouvées",
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Recherche texte de la liste : dépense moyenne des lignes trouvées",
+       "title": "Search"
       }
      }
     ],

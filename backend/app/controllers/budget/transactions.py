@@ -70,7 +70,7 @@ def list_transactions(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=1000),
     db: Session = Depends(get_db),
-) -> "list[Transaction]":
+) -> list[TransactionRead]:
     return service.list_transactions(db, filters, skip, limit)
 
 
