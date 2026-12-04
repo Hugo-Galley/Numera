@@ -16,6 +16,7 @@ logger = get_logger(__name__)
 
 ICONS_FILE = Path(__file__).resolve().parent.parent / "assets" / "simple_icons" / "icons.json"
 LOGOS_DIR = Path(settings.logos_dir)
+BUNDLED_FAVICONS_DIR = ICONS_FILE.parent.parent / "demo_logos"  # favicons livrés pour la démo (hors ligne)
 
 SI_REF_RE = re.compile(r"^si:([a-z0-9]{1,60})$")
 FILE_REF_RE = re.compile(r"^file:([0-9a-f]{16}\.png)$")
@@ -101,9 +102,21 @@ def _store(path: Path, content: bytes) -> None:
     path.write_bytes(content)
 
 
+def _favicon_name(domain: str) -> str:
+    return hashlib.sha256(domain.encode()).hexdigest()[:16] + ".png"
+
+
+def install_bundled_favicon(domain: str) -> str:
+    """Copie le favicon livré avec l'application pour ce domaine et renvoie sa référence `file:<hash>.png`."""
+    name = _favicon_name(domain)
+    LOGOS_DIR.mkdir(parents=True, exist_ok=True)
+    (LOGOS_DIR / name).write_bytes((BUNDLED_FAVICONS_DIR / f"{domain}.png").read_bytes())
+    return f"file:{name}"
+
+
 async def fetch_favicon_ref(domain: str) -> str:
     """Télécharge (une seule fois) le favicon du domaine et renvoie sa référence `file:<hash>.png`."""
-    name = hashlib.sha256(domain.encode()).hexdigest()[:16] + ".png"
+    name = _favicon_name(domain)
     ref = f"file:{name}"
     path = LOGOS_DIR / name
     if path.exists():

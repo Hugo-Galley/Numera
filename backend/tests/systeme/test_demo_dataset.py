@@ -40,6 +40,32 @@ def test_demo_logos_all_exist_in_the_catalog(db_session: Session):
     assert missing == []
 
 
+def test_demo_subscriptions_all_have_a_servable_logo(db_session: Session, tmp_path, monkeypatch):
+    """Sans logo, une ligne d'abonnement de la démo est une pastille grise : chaque dépense fixe en a un."""
+    monkeypatch.setattr(logos, "LOGOS_DIR", tmp_path / "logos")
+    _generate(db_session)
+    fixed = [r for r in db_session.query(RecurringTransaction).all() if r.type == "Sortie" and not r.transfer_to_account_id]
+
+    assert fixed
+    assert [r.name for r in fixed if not r.logo] == []
+    files = [r.logo for r in fixed if r.logo.startswith("file:")]
+    assert files
+    assert all(logos.favicon_path(ref).is_file() for ref in files)
+
+
+def test_demo_etfs_are_broken_down_offline(db_session: Session):
+    """Les ETF de la démo (synthétiques) sont décomposés par l'ETF physique de leur indice, sans appel réseau."""
+    _generate(db_session)
+    demo = [p for p in db_session.query(EtfProfile).all() if p.ticker in ("CW8.PA", "PAEEM.PA")]
+
+    assert len(demo) == 2
+    for profile in demo:
+        assert profile.replication == "synthetic"
+        reference = db_session.get(EtfProfile, profile.exposure_profile_id)
+        assert reference is not None
+        assert reference.lines_count > 500
+
+
 def test_demo_salary_funds_the_following_month(db_session: Session):
     _generate(db_session)
 
@@ -64,11 +90,11 @@ def test_demo_salary_config_is_readable_and_current(client, db_session: Session)
     assert response.json()["net_salary"] == last_salary.amount
 
 
-def test_demo_etfs_have_their_own_profile_without_composition(db_session: Session):
-    """Les deux ETF fictifs sont reconnus comme tels : un profil par fonds (identifiants seuls, aucune composition)."""
+def test_demo_etfs_have_their_own_profile(db_session: Session):
+    """Les deux ETF sont reconnus comme tels : un profil par fonds, sans composition propre (synthétiques)."""
     _generate(db_session)
 
-    profiles = {p.ticker: p for p in db_session.query(EtfProfile).all()}
+    profiles = {p.ticker: p for p in db_session.query(EtfProfile).all() if p.ticker in ("CW8.PA", "PAEEM.PA")}
     held = {h.ticker: h.etf_profile_id for h in db_session.query(PortfolioHolding).all()}
 
     assert {t: (p.isin, p.sectors, p.countries, p.top_holdings, p.is_system) for t, p in profiles.items()} == {

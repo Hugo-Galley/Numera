@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.time import today_local
 from app.domain.finance import month_label_from_date
+from app.integrations import logos
 from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
@@ -47,7 +48,7 @@ from app.services.systeme.demo.data import (
     _price_series,
 )
 from app.services.systeme.demo.guard import DEMO_STAMP_KEY
-from app.services.systeme.demo.investments import build_life_insurance, build_pea, store_prices
+from app.services.systeme.demo.investments import build_life_insurance, build_pea, load_etf_compositions, store_prices
 from app.services.systeme.seeds import seed_all
 
 
@@ -162,7 +163,8 @@ class DemoBuilder:
             recurring[name] = RecurringTransaction(
                 account_id=courant.id, name=name, type="Sortie", amount=amount,
                 category_id=self.categories[category].id, frequency="monthly", day_of_month=day,
-                start_date=start, is_active=True, auto_generate=False, logo=logo,
+                start_date=start, is_active=True, auto_generate=False,
+                logo=logo if logo.startswith("si:") else logos.install_bundled_favicon(logo),
             )
         self.db.add_all(recurring.values())
         self.db.flush()
@@ -277,6 +279,7 @@ class DemoBuilder:
 
         for account in accounts.values():
             recalculate_running_balances(self.db, account.id)
+        await load_etf_compositions(self.db)
         await rebuild_holdings(self.db, accounts["pea"].id)
         self.db.commit()
 

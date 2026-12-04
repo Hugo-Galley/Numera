@@ -135,7 +135,7 @@
    "id": "tx_531",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:0bcbbb4139b6ea24.png",
    "name": "Foncia — Loyer",
    "running_balance": 5627.39,
    "type": "Sortie"
@@ -219,7 +219,7 @@
    "id": "tx_532",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:5705bc8cd2e5dcb6.png",
    "name": "Navigo",
    "running_balance": 4770.12,
    "type": "Sortie"
@@ -331,7 +331,7 @@
    "id": "tx_533",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:b0dfd4a217c0fb8d.png",
    "name": "Free Mobile",
    "running_balance": 4470.08,
    "type": "Sortie"
@@ -415,7 +415,7 @@
    "id": "tx_536",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:b3140021761b6723.png",
    "name": "EDF",
    "running_balance": 4288.71,
    "type": "Sortie"
@@ -457,7 +457,7 @@
    "id": "tx_537",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:deee01fcd9b34401.png",
    "name": "Basic-Fit",
    "running_balance": 4162.54,
    "type": "Sortie"
@@ -485,7 +485,7 @@
    "id": "tx_538",
    "is_projected": false,
    "is_upcoming": false,
-   "logo": null,
+   "logo": "file:29c7a9bf98732730.png",
    "name": "MAIF — Assurance habitation",
    "running_balance": 4051.14,
    "type": "Sortie"
