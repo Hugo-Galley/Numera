@@ -22,6 +22,7 @@ import { useConfirm } from "@/providers/ConfirmProvider"
 
 import { LoanDialog } from "./LoanDialog"
 import { LoanRepaymentCard } from "./LoanRepaymentCard"
+import { LoanScheduleMobile } from "./LoanScheduleMobile"
 import {
   formatDateFr,
   formatMonths,
@@ -83,6 +84,13 @@ export function LoanView({ accountId }: { accountId: number }) {
   }, [accountId])
 
   useEffect(() => { load() }, [load])
+
+  const toggleYear = (year: string) => setOpenYears((prev) => {
+    const next = new Set(prev)
+    if (next.has(year)) next.delete(year)
+    else next.add(year)
+    return next
+  })
 
   // Sous-totaux de chaque année : backend ; ici, seules les lignes chargées sont rangées sous leur année
   const byYear = useMemo(
@@ -265,7 +273,8 @@ export function LoanView({ accountId }: { accountId: number }) {
           <CardDescription>{t("loanView.scheduleCount", { count: schedule.length })}</CardDescription>
         </CardHeader>
         <CardContent className="px-2 sm:px-6">
-          <div className="overflow-x-auto rounded-md border">
+          <LoanScheduleMobile byYear={byYear} openYears={openYears} onToggle={toggleYear} />
+          <div className="hidden overflow-x-auto rounded-md border md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -279,12 +288,7 @@ export function LoanView({ accountId }: { accountId: number }) {
               <TableBody>
                 {byYear.map(([year, total, rows]) => {
                   const open = openYears.has(year)
-                  const toggle = () => setOpenYears((prev) => {
-                    const next = new Set(prev)
-                    if (next.has(year)) next.delete(year)
-                    else next.add(year)
-                    return next
-                  })
+                  const toggle = () => toggleYear(year)
                   return [
                     <TableRow key={year} className="cursor-pointer bg-slate-50 font-semibold hover:bg-slate-100" onClick={toggle}>
                       <TableCell>
@@ -302,7 +306,7 @@ export function LoanView({ accountId }: { accountId: number }) {
                       <TableRow key={`${year}-${row.n}`}>
                         <TableCell className="pl-8 text-sm">
                           {formatDateFr(row.date)}
-                          {row.prepayment > 0 && <Badge variant="secondary" className="ml-2">+ {formatCurrency(row.prepayment)} anticipé</Badge>}
+                          {row.prepayment > 0 && <Badge variant="secondary" className="ml-2">{t("loanView.prepaymentBadge", { amount: formatCurrency(row.prepayment) })}</Badge>}
                         </TableCell>
                         <TableCell className="text-right text-sm tabular-nums">{formatCurrency(row.payment)}</TableCell>
                         <TableCell className="text-right text-sm tabular-nums">{formatCurrency(row.interest)}</TableCell>
