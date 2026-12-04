@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="frontend/public/logo.svg" alt="" width="88" height="88">
+
 <h1>Numera</h1>
 
 <p><strong>Votre budget, votre épargne et vos investissements, au même endroit. Chez vous.</strong></p>

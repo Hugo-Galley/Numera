@@ -1,3 +1,4 @@
+import { BrandMark } from "./BrandMark"
 import { Suspense, useEffect, useRef } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
@@ -5,7 +6,7 @@ import { Sidebar } from "./Sidebar"
 import { Omnibox } from "./Omnibox"
 import { Toaster } from "@/components/ui/sonner"
 import { Button } from "@/components/ui/button"
-import { CreditCard, Eye, EyeOff, FlaskConical, Search } from "lucide-react"
+import { Eye, EyeOff, FlaskConical, Search } from "lucide-react"
 import { MobileNav } from "./MobileNav"
 import { useUI } from "@/providers/UIProvider"
 import { useAuth } from "@/providers/AuthProvider"
@@ -39,7 +40,7 @@ export function AppLayout() {
         {/* En-tête mobile : marque + confidentialité + recherche ; la navigation est dans MobileNav */}
         <header className="flex h-14 items-center justify-between border-b bg-white px-4 md:hidden shrink-0 pt-[env(safe-area-inset-top)] box-content">
           <div className="flex items-center">
-            <CreditCard className="h-5 w-5 mr-2" />
+            <BrandMark className="mr-2 h-6 w-6" />
             <span className="text-lg font-bold tracking-tight text-slate-900">Numera</span>
           </div>
           <div className="flex items-center">

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numera — budget, épargne et investissements, chez vous</title>
+<meta name="description" content="Numera est une application de finances personnelles open source et auto-hébergée : budget, épargne, investissements et ETF décortiqués, dans un fichier SQLite qui reste sur votre machine.">
+<meta property="og:title" content="Numera — vos finances, chez vous">
+<meta property="og:description" content="Budget, épargne et investissements au même endroit. Open source, auto-hébergé, sans connexion bancaire.">
+<meta property="og:image" content="img/dashboard.jpg">
+<link rel="icon" type="image/svg+xml" href="logo/numera.svg">
+<meta name="theme-color" content="#0f172a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..800,100,1;1,9..144,500..800,100,1&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --paper:#fff; --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0; --line-2:#cbd5e1;
+  --green:#059669; --green-2:#10b981; --green-soft:#ecfdf5;
+  --red:#e11d48; --red-soft:#fff1f2;
+  --blue:#2563eb; --blue-soft:#eff6ff;
+  --amber:#d97706; --amber-soft:#fffbeb;
+  --night:#0f172a; --night-2:#1e293b; --night-line:#1e293b;
+  --r:16px; --wrap:1200px; --pad:clamp(16px,4vw,40px);
+  --ease:cubic-bezier(.2,.7,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
+  --display:"Fraunces",Georgia,serif;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 12px 32px -12px rgba(15,23,42,.18);
+  --shadow-lg:0 1px 2px rgba(15,23,42,.06),0 40px 80px -30px rgba(15,23,42,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.disp{font-family:var(--display);font-variation-settings:"SOFT" 50,"WONK" 0;font-weight:600;letter-spacing:-.03em}
+em.it{font-style:italic;font-weight:500;font-variation-settings:"SOFT" 100,"WONK" 1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border-radius:12px;font-weight:600;font-size:16px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(0) scale(.98)}
+.btn-main{background:var(--ink);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px -10px rgba(15,23,42,.6)}
+.btn-main:hover{background:#1e293b;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 16px 30px -12px rgba(15,23,42,.6)}
+.btn-alt{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2),0 1px 2px rgba(15,23,42,.05)}
+.btn-alt:hover{box-shadow:inset 0 0 0 1px var(--ink-2),0 8px 20px -10px rgba(15,23,42,.25)}
+.btn svg{width:18px;height:18px;transition:transform .25s var(--spring)}
+.btn:hover svg{transform:translateX(4px)}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s}
+header.scrolled{background:rgba(246,247,249,.94);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 1px 0 var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;font-style:italic;font-weight:600;font-size:27px;letter-spacing:-.03em;display:inline-flex;align-items:baseline}
+.logo i{width:7px;height:7px;border-radius:50%;background:var(--green-2);margin-left:3px;display:inline-block;transition:transform .4s var(--spring)}
+.logo{gap:10px;align-items:center}.logo .mark{border-radius:8px;transition:transform .4s var(--spring)}.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
+.nav-links{display:flex;gap:30px;font-size:15.5px;font-weight:500;color:var(--ink-2)}
+.nav-links a{position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--green-2);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav .btn{height:40px;padding:0 16px;font-size:15px;border-radius:10px}
+.gh{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink-2);transition:color .2s}
+.gh:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:clamp(40px,7vh,90px) 0 0;text-align:center;position:relative}
+.hero::before{content:"";position:absolute;inset:-70px 0 auto;height:820px;z-index:-1;pointer-events:none;
+  background:radial-gradient(50% 45% at 50% 10%,rgba(16,185,129,.10),transparent 70%),radial-gradient(35% 35% at 85% 40%,rgba(37,99,235,.07),transparent 70%)}
+.hero::after{content:"";position:absolute;inset:-70px 0 auto;height:820px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:24px 24px;opacity:.55;
+  mask-image:radial-gradient(60% 55% at 50% 30%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(60% 55% at 50% 30%,#000 20%,transparent 75%)}
+h1{font-size:clamp(50px,8vw,108px);line-height:.96;margin:0 auto;max-width:12ch}
+h1 .u{position:relative;display:inline-block;color:var(--green)}
+h1 .u svg{position:absolute;left:0;bottom:-.08em;width:100%;height:.22em;overflow:visible}
+h1 .u path{stroke:var(--green-2);stroke-opacity:.45;stroke-width:6;fill:none;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1s .7s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lede{font-size:clamp(18px,1.7vw,21px);color:var(--ink-2);max-width:54ch;margin:28px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.cta-note{margin-top:18px;font-size:14.5px;color:var(--muted)}
+.cta-note code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink);background:var(--paper);padding:2px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
+
+.stage{position:relative;perspective:1800px;margin-top:clamp(56px,8vh,90px)}
+.frame{position:relative;border-radius:18px;background:var(--paper);padding:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08),var(--shadow-lg);
+  transform:rotateX(var(--tilt,14deg)) scale(var(--sc,.95));transform-origin:50% 0;will-change:transform}
+.frame-bar{display:flex;align-items:center;gap:7px;padding:6px 8px 12px}
+.frame-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.frame-bar span{margin:0 auto;font:12px "JetBrains Mono",monospace;color:var(--muted);background:var(--bg);padding:4px 14px;border-radius:7px}
+.frame img{border-radius:10px;width:100%;height:auto;aspect-ratio:1920/1200;object-fit:cover;background:#f8fafc}
+
+/* floating cards, quieter */
+.sticker{position:absolute;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 0 0 1px rgba(15,23,42,.07),0 18px 40px -16px rgba(15,23,42,.3);padding:12px 16px;text-align:left;font-size:14px;line-height:1.35;
+  transform:rotate(var(--r,0deg));animation:bob 6s ease-in-out infinite;transition:transform .35s var(--spring)}
+.sticker:hover{transform:rotate(0deg) translateY(-3px)}
+@keyframes bob{50%{translate:0 -7px}}
+.sticker small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:3px}
+.sticker small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--green-2))}
+.sticker b{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.s1{--r:-2deg;left:-30px;top:18%}.s1 b{color:var(--green)}
+.s2{--r:2deg;right:-26px;top:9%;animation-delay:-1.5s}
+.s3{--r:-1.5deg;right:-16px;bottom:24%;animation-delay:-3s;--c:var(--blue)}.s3 b{color:var(--blue)}
+.s4{--r:1.5deg;left:-18px;bottom:15%;animation-delay:-2.2s;--c:var(--red)}
+.raw{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(225,29,72,.6);text-decoration-thickness:1.5px}
+.clean{font-weight:600;font-size:16px;display:flex;align-items:center;gap:7px}
+.clean::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-2)}
+
+/* enter */
+[data-enter]>*{opacity:0;transform:translateY(16px);animation:enter .9s var(--ease) forwards}
+[data-enter]>*:nth-child(2){animation-delay:.08s}[data-enter]>*:nth-child(3){animation-delay:.16s}
+[data-enter]>*:nth-child(4){animation-delay:.24s}[data-enter]>*:nth-child(5){animation-delay:.36s}
+@keyframes enter{to{opacity:1;transform:none}}
+
+/* marquee */
+.marquee{margin-top:clamp(70px,9vw,110px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;position:relative;
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:slide 45s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.m-item{display:flex;align-items:center;gap:14px;padding:22px 34px;white-space:nowrap}
+.m-item .raw{font-size:13px}
+.m-item svg{width:16px;height:16px;color:var(--line-2);flex:none}
+.m-item .clean{font-size:16px}
+.m-item:nth-child(3n+2) .clean::before{background:var(--blue)}
+.m-item:nth-child(3n+3) .clean::before{background:var(--amber)}
+.m-label{display:none}
+
+section{padding:clamp(90px,12vw,150px) 0}
+.kicker{display:inline-flex;align-items:center;gap:10px;font:500 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
+h2{font-size:clamp(38px,4.8vw,62px);line-height:1.02;margin-top:16px;max-width:17ch}
+h2 em{color:var(--green)}
+.sub{color:var(--ink-2);font-size:18.5px;max-width:54ch;margin-top:20px}
+
+/* tour */
+.tour{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:clamp(28px,4vw,60px);margin-top:56px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:100px}
+.tab{text-align:left;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;padding:16px 18px;border-radius:14px;transition:background .2s,box-shadow .2s}
+.tab:hover{background:rgba(15,23,42,.035)}
+.tab h3{font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px;color:var(--muted);transition:color .2s}
+.tab h3 .ix{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:500 12px "JetBrains Mono",monospace;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);transition:all .3s var(--spring)}
+.tab p{font-size:15.5px;color:var(--ink-2);max-height:0;overflow:hidden;opacity:0;transition:max-height .45s var(--ease),opacity .3s,margin .3s;padding-left:40px}
+.tab[aria-selected=true]{background:var(--paper);box-shadow:0 0 0 1px var(--line),var(--shadow)}
+.tab[aria-selected=true] h3{color:var(--ink)}
+.tab[aria-selected=true] h3 .ix{background:var(--c);color:#fff;box-shadow:none}
+.tab[aria-selected=true] p{max-height:140px;opacity:1;margin-top:8px}
+.tab:nth-child(1){--c:var(--green)}.tab:nth-child(2){--c:var(--red)}.tab:nth-child(3){--c:var(--amber)}.tab:nth-child(4){--c:var(--blue)}.tab:nth-child(5){--c:var(--ink)}
+.shot{position:relative;border-radius:18px;background:var(--paper);padding:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08),var(--shadow-lg)}
+.shot::before{content:"";position:absolute;inset:auto 10% -14px;height:40px;border-radius:50%;background:var(--shot-c,var(--green));filter:blur(30px);opacity:.28;z-index:-1;transition:background .5s}
+.shot-view{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1920/1200;background:#f8fafc}
+.shot-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.02);transition:opacity .5s var(--ease),transform .7s var(--ease)}
+.shot-view img.on{opacity:1;transform:none}
+
+/* privacy */
+.night{background:var(--night);color:#e2e8f0}
+.night .kicker{color:#34d399}
+.night h2 em{color:#34d399}
+.priv{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,80px);align-items:center}
+.plist{margin-top:40px;display:grid;border-top:1px solid var(--night-line)}
+.plist li{list-style:none;display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;color:#94a3b8;font-size:16.5px;padding:18px 0;border-bottom:1px solid var(--night-line)}
+.plist li b{color:#fff;font-weight:600}
+.plist .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--night-2);color:#34d399}
+.plist .ic svg{width:18px;height:18px}
+.flow{width:100%;height:auto}
+.flow .pulse{stroke-dasharray:8 260;animation:pulse 3.2s linear infinite}
+.flow .pulse.b{animation-delay:1.6s}
+@keyframes pulse{from{stroke-dashoffset:268}to{stroke-dashoffset:0}}
+
+/* claude */
+.mcp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);align-items:center}
+.chat{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);padding:22px;display:grid;gap:14px;min-height:470px;align-content:start}
+.chat-top{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.chat-top .tool{font:500 12px "JetBrains Mono",monospace;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green-2);box-shadow:0 0 0 3px var(--green-soft)}
+.msg{max-width:88%;padding:13px 17px;border-radius:16px;font-size:15.5px;line-height:1.5}
+.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.ai{background:var(--bg);border-bottom-left-radius:4px;color:var(--ink-2)}
+.ai b{color:var(--ink);font-weight:700}
+.call{font:12px "JetBrains Mono",monospace;color:var(--muted);display:flex;align-items:center;gap:8px}
+.call span{background:var(--green-soft);color:var(--green);padding:3px 9px;border-radius:7px}
+.bars{display:grid;gap:9px;margin-top:12px}
+.bar{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13.5px}
+.bar i{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;position:relative}
+.bar i::after{content:"";position:absolute;inset:0;width:0;background:var(--ink-2);border-radius:4px;transition:width 1s 1.6s var(--ease)}
+.chat.play .bar i::after{width:var(--w)}
+.bar:first-child i::after{background:var(--red)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.chat .msg,.chat .call{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.chat.play .msg,.chat.play .call{opacity:1;transform:none}
+.chat.play > :nth-child(3){transition-delay:.6s}.chat.play > :nth-child(4){transition-delay:1.2s}
+.qs{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px}
+.qs li{list-style:none;font-size:15px;color:var(--ink-2);padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);transition:transform .2s var(--ease),box-shadow .2s}
+.qs li:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow)}
+.ro{margin-top:28px;font-size:15px;color:var(--muted);max-width:52ch}
+.ro b{color:var(--ink)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:56px}
+.card{background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 0 0 1px var(--line);transition:transform .25s var(--ease),box-shadow .25s var(--ease);display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line-2),var(--shadow)}
+.card h3{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.card p{font-size:15px;color:var(--muted);margin-top:6px}
+.span3{grid-column:span 3}.span2{grid-column:span 2}
+.viz{border-radius:14px;padding:16px;min-height:124px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--bg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:9px 12px;font-size:14px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,23,42,.04)}
+.row b{font-weight:600;font-variant-numeric:tabular-nums}
+.row .neg{color:var(--red);font-weight:600}
+.tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.curr{display:flex;gap:10px;justify-content:center}
+.curr span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:600;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(15,23,42,.15);transition:transform .45s var(--spring)}
+.curr span:nth-child(2){background:var(--ink);color:#fff}
+.card:hover .curr span:nth-child(1){transform:translateX(-6px)}
+.card:hover .curr span:nth-child(3){transform:translateX(6px)}
+.card:hover .curr span:nth-child(2){transform:scale(1.08)}
+.blur{filter:blur(6px);transition:filter .35s var(--ease)}
+.card:hover .blur{filter:none}
+.gauge{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+.gauge i{display:block;height:100%;width:var(--w);background:var(--blue);border-radius:4px}
+.wrapped{border-radius:14px;background:var(--ink);color:#fff;padding:18px;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.wrapped::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.55),transparent 70%);transition:transform .8s var(--ease)}
+.card:hover .wrapped::after{transform:translate(-20px,20px) scale(1.2)}
+.wrapped b{font-family:var(--display);font-style:italic;font-size:34px;font-weight:500;letter-spacing:-.03em;position:relative;z-index:1;line-height:1}
+.wrapped small{font-size:12.5px;color:#94a3b8;position:relative;z-index:1}
+
+/* install */
+.install{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(32px,5vw,80px);align-items:center}
+.term{background:var(--night);border-radius:18px;color:#cbd5e1;box-shadow:var(--shadow-lg);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:7px;padding:14px 16px;border-bottom:1px solid var(--night-line)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#334155}
+.term-bar span{margin-left:auto;font:12px "JetBrains Mono",monospace;color:#64748b}
+.term pre{font:14px/1.75 "JetBrains Mono",monospace;padding:22px 22px 26px;white-space:pre-wrap;word-break:break-all}
+.term .p{color:#34d399}.term .c{color:#64748b}.term .ok{color:#34d399}
+.copy{display:inline-flex;align-items:center;gap:8px;margin:0 22px 22px;height:42px;padding:0 16px;border-radius:10px;background:#1e293b;color:#fff;border:0;font:500 14px "Schibsted Grotesk",sans-serif;cursor:pointer;transition:background .2s,transform .15s}
+.copy:hover{background:#334155}.copy:active{transform:scale(.97)}
+.steps{margin-top:36px;display:grid;gap:22px;counter-reset:s}
+.steps li{list-style:none;display:grid;grid-template-columns:42px 1fr;gap:14px;counter-increment:s;align-items:start}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:9px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:500 14px "JetBrains Mono",monospace;color:var(--green)}
+.steps b{font-weight:600;display:block;font-size:17.5px}
+.steps span{color:var(--muted);font-size:15.5px}
+
+/* close */
+.close{background:var(--night);color:#fff;padding:clamp(110px,14vw,170px) 0;text-align:center;overflow:hidden;position:relative}
+.close::before{content:"";position:absolute;left:50%;top:-20%;width:900px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(16,185,129,.22),transparent);pointer-events:none}
+.close h2{margin:0 auto;font-size:clamp(52px,9vw,124px);max-width:none;line-height:.94;position:relative}
+.close h2 em{color:#34d399}
+.close .sub{margin:28px auto 0;color:#94a3b8;position:relative}
+.close .cta{margin-top:40px;position:relative}
+.close .btn-main{background:#fff;color:var(--ink)}
+.close .btn-main:hover{background:#ecfdf5}
+.close .btn-alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #334155}
+.close .btn-alt:hover{box-shadow:inset 0 0 0 1px #64748b}
+.coin{display:none}
+footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px solid var(--night-line)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:28px;padding-bottom:28px;flex-wrap:wrap}
+.foot .logo{color:#fff;font-size:22px}.foot .mark{box-shadow:0 0 0 1px #334155}
+.foot a:hover{color:#fff}
+.foot nav{display:flex;gap:24px}
+
+@media (max-width:1100px){.sticker{display:none}}
+@media (max-width:960px){
+  .nav-links{display:none}
+  .tour,.priv,.mcp,.install{grid-template-columns:1fr}
+  .tabs{position:static;flex-direction:row;overflow-x:auto;gap:6px;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 10px}
+  .tab{flex:none;padding:10px 14px}.tab p{display:none}
+  .tab h3{font-size:15px}
+  .bento{grid-template-columns:1fr 1fr}
+  .span3,.span2{grid-column:span 1}
+}
+@media (max-width:600px){
+  .bento{grid-template-columns:1fr}
+  .cta .btn{width:100%;justify-content:center}
+  .gh span{display:none}
+  .frame{transform:none!important}
+  .chat{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  [data-enter]>*{opacity:1;transform:none}
+  h1 .u path{stroke-dashoffset:0}
+  .frame{transform:none!important}
+  .chat .msg,.chat .call{opacity:1;transform:none}
+  .bar i::after{width:var(--w)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header id="top-bar">
+  <div class="wrap nav">
+    <a class="logo" href="#" aria-label="Numera, accueil"><img src="logo/numera.svg" width="30" height="30" alt="" class="mark">numera</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#visite">L'appli</a>
+      <a href="#confidentialite">Vos données</a>
+      <a href="#claude">Claude</a>
+      <a href="#installer">Installer</a>
+    </nav>
+    <div style="display:flex;gap:20px;align-items:center">
+      <a class="gh" href="https://github.com/Hugo-Galley/numera"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap" data-enter>
+      <h1 class="disp">Votre argent, <span class="u"><em class="it">enfin</em><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 60 6, 110 26, 160 14 S 250 6, 296 16"/></svg></span> lisible.</h1>
+      <p class="lede">Budget, épargne et investissements dans une seule appli que vous hébergez vous-même. Vos relevés vivent dans un fichier SQLite, sur votre machine, et nulle part ailleurs.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-alt" href="#installer">L'installer chez moi</a>
+      </div>
+      <div class="stage">
+        <div class="sticker s1" aria-hidden="true"><small>Épargné en octobre</small><b>+839 €</b></div>
+        <div class="sticker s2" aria-hidden="true"><div class="raw">CB CARREFOUR 1234 PARIS</div><div class="clean">Carrefour</div></div>
+        <div class="sticker s3" aria-hidden="true"><small>Portefeuille</small><b>+7,66 %</b></div>
+        <div class="sticker s4" aria-hidden="true"><small>Abonnements</small><b>612 €/an</b></div>
+        <div class="frame" id="hero-frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="img/dashboard.webp" width="2880" height="1800" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-label="Exemples de libellés bancaires nettoyés par Numera">
+    <div class="m-label">Avant → après</div>
+    <div class="marquee-track" id="mq">
+      <div class="m-item"><span class="raw">PRLV SEPA NETFLIX.COM 0923</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Netflix</span></div>
+      <div class="m-item"><span class="raw">CB SNCF CONNECT 14/09</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">SNCF</span></div>
+      <div class="m-item"><span class="raw">CARTE X4821 BOULANGERIE DU C</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Boulangerie</span></div>
+      <div class="m-item"><span class="raw">VIR SEPA LOYER APPT OCT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Loyer</span></div>
+      <div class="m-item"><span class="raw">CB SPOTIFY P2F1A9 STOCKHOLM</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Spotify</span></div>
+      <div class="m-item"><span class="raw">PRLV FREE MOBILE 06XXXX</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Forfait mobile</span></div>
+      <div class="m-item"><span class="raw">CB PICARD SA 2209 LYON</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Picard</span></div>
+      <div class="m-item"><span class="raw">VIR INST VERS LIVRET A</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Virement interne</span></div>
+    </div>
+  </div>
+
+  <!-- TOUR -->
+  <section id="visite">
+    <div class="wrap">
+      <p class="kicker">Ce que fait Numera</p>
+      <h2 class="disp">Un tableur de moins, <em class="it">une vue d'ensemble</em> de plus.</h2>
+      <div class="tour">
+        <div class="tabs" role="tablist" aria-label="Écrans de Numera">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="shot" data-c="var(--green)"><h3><span class="ix">01</span>Le bilan du mois</h3><p>Ce qui est entré, ce qui est sorti, ce qui a été mis de côté, et les catégories qui ont bougé depuis le mois dernier.</p></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--red)"><h3><span class="ix">02</span>Le centre d'actions</h3><p>Budgets dépassés, transactions sans catégorie, soldes à vérifier : une liste à traiter, puis c'est fini.</p></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--amber)"><h3><span class="ix">03</span>Abonnements et échéances</h3><p>Loyer, forfait, streaming, salaire : Numera repère ce qui revient et vous dit ce que ça coûte sur l'année.</p></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--blue)"><h3><span class="ix">04</span>L'épargne qui grossit</h3><p>Patrimoine net, taux d'épargne, nombre de mois tenables sans revenus, objectifs et leur avancement.</p></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--ink)"><h3><span class="ix">05</span>Les ETF, décortiqués</h3><p>Positions, prix de revient et performance au cours du jour. Vos ETF ouverts ligne à ligne, pour voir votre exposition réelle.</p></button>
+        </div>
+        <div class="shot" id="shot" role="tabpanel">
+          <div class="shot-view">
+            <img class="on" src="img/bilan-mois.webp" width="2880" height="1800" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
+            <img src="img/centre-actions.webp" width="2880" height="1800" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
+            <img src="img/echeances.webp" width="2880" height="1800" alt="Échéances : abonnements confirmés avec coût mensuel et annuel" loading="lazy">
+            <img src="img/epargne.webp" width="2880" height="1800" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
+            <img src="img/investissements.webp" width="2880" height="1800" alt="Investissements : valeur totale, performance et répartition par enveloppe" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section id="confidentialite" class="night">
+    <div class="wrap priv">
+      <div>
+        <p class="kicker">Vos données</p>
+        <h2 class="disp">Vos comptes ne quittent <em class="it">jamais</em> votre machine.</h2>
+        <ul class="plist">
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span><span><b>Aucun cloud.</b> Pas de compte à créer, pas de serveur tiers qui lit vos dépenses.</span></li>
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg></span><span><b>Import CSV.</b> De n'importe quelle banque, sans doublon même si vous réimportez le même fichier.</span></li>
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span><b>Sauvegardes chiffrées.</b> Une copie toutes les 24 heures, sept jours gardés au chaud.</span></li>
+        </ul>
+      </div>
+      <svg class="flow" viewBox="0 0 560 440" role="img" aria-label="Schéma : votre serveur contient Numera et sa base SQLite ; seules deux requêtes sortent, vers les taux de change et les cours de bourse.">
+        
+        <rect x="20" y="60" width="300" height="320" rx="24" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
+        <text x="44" y="98" fill="#64748b" font-family="JetBrains Mono" font-size="12" font-weight="600" letter-spacing="1">VOTRE SERVEUR</text>
+        <rect x="44" y="120" width="252" height="72" rx="14" fill="#10b981" stroke="#0b1220" stroke-width="2"/>
+        <text x="66" y="153" fill="#fff" font-family="Fraunces" font-style="italic" font-size="22" font-weight="700">numera</text>
+        <text x="66" y="175" fill="#d1fae5" font-family="JetBrains Mono" font-size="12">React · FastAPI</text>
+        <rect x="44" y="214" width="252" height="72" rx="14" fill="#f8fafc" stroke="#0b1220" stroke-width="2"/>
+        <text x="66" y="246" fill="#14213d" font-family="Schibsted Grotesk" font-size="17" font-weight="700">suivi_budget.db</text>
+        <text x="66" y="268" fill="#64748b" font-family="JetBrains Mono" font-size="12">SQLite · le seul endroit</text>
+        <line x1="170" y1="192" x2="170" y2="214" stroke="#0b1220" stroke-width="2"/>
+        <rect x="44" y="308" width="252" height="48" rx="12" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/>
+        <text x="66" y="337" fill="#64748b" font-family="JetBrains Mono" font-size="12">banque : aucune connexion</text>
+        <path d="M296 150 C 400 150, 400 110, 440 110" fill="none" stroke="#334155" stroke-width="2"/>
+        <path d="M296 170 C 400 170, 400 300, 440 300" fill="none" stroke="#334155" stroke-width="2"/>
+        <path class="pulse" d="M296 150 C 400 150, 400 110, 440 110" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+        <path class="pulse b" d="M296 170 C 400 170, 400 300, 440 300" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+        <rect x="440" y="82" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
+        <text x="492" y="106" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Taux</text>
+        <text x="492" y="124" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de change</text>
+        <rect x="440" y="272" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
+        <text x="492" y="296" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Cours</text>
+        <text x="492" y="314" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de bourse</text>
+        <text x="420" y="206" text-anchor="middle" fill="#34d399" font-family="Fraunces" font-style="italic" font-size="15" font-weight="600">les deux seules</text>
+        <text x="420" y="225" text-anchor="middle" fill="#34d399" font-family="Fraunces" font-style="italic" font-size="15" font-weight="600">sorties</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- CLAUDE -->
+  <section id="claude">
+    <div class="wrap mcp">
+      <div>
+        <p class="kicker">Demander à Claude</p>
+        <h2 class="disp">Posez la question, <em class="it">en français.</em></h2>
+        <p class="sub">Numera embarque un serveur MCP. Branchez-le à Claude et parlez de vos finances comme à quelqu'un qui connaît vos comptes par cœur. Les chiffres sont exactement ceux de l'appli.</p>
+        <ul class="qs">
+          <li>« Fais-moi le bilan de septembre. »</li>
+          <li>« Mon portefeuille est trop US ? »</li>
+          <li>« Mes abonnements, ça fait combien par an ? »</li>
+        </ul>
+        <p class="ro"><b>Lecture seule</b>, imposée par l'API elle-même. Chaque jeton se révoque, et un interrupteur coupe tout d'un coup.</p>
+      </div>
+      <div class="chat" id="chat" aria-label="Exemple de conversation avec Claude">
+        <div class="chat-top"><span>Claude</span><span class="tool"><span class="dot"></span>numera · connecté</span></div>
+        <div class="msg me">Combien j'ai dépensé en restaurants ce trimestre ?</div>
+        <div class="call"><span>get_expenses_by_category</span> T3 2026</div>
+        <div class="msg ai"><b>412,60 €</b> en restaurants de juillet à septembre, soit 18 % de plus qu'au trimestre précédent. Juillet pèse le plus lourd
+          <div class="bars">
+            <div class="bar"><span>Juillet</span><i style="--w:100%"></i><em>178 €</em></div>
+            <div class="bar"><span>Août</span><i style="--w:72%"></i><em>128 €</em></div>
+            <div class="bar"><span>Septembre</span><i style="--w:60%"></i><em>107 €</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO -->
+  <section id="aussi" style="padding-top:0">
+    <div class="wrap">
+      <p class="kicker">Et aussi</p>
+      <h2 class="disp">Les petits détails <em class="it">qu'un tableur oublie.</em></h2>
+      <div class="bento">
+        <div class="card span3">
+          <div class="viz">
+            <div class="row"><span class="raw">CB CARREFOUR 1234 PARIS</span><span class="tag">Courses</span></div>
+            <div class="row"><b>Carrefour</b><span class="neg">− 54,20 €</span></div>
+          </div>
+          <div><h3>Classement automatique</h3><p>Les libellés illisibles de la banque deviennent des noms, rangés dans la bonne catégorie.</p></div>
+        </div>
+        <div class="card span3">
+          <div class="viz">
+            <div class="row"><span>Compte courant → Livret A</span><b>500 €</b></div>
+            <div class="row" style="opacity:.6"><span>Compté en dépense ?</span><b>Non</b></div>
+          </div>
+          <div><h3>Virements internes</h3><p>Repérés tout seuls, ils ne gonflent ni vos revenus ni vos dépenses.</p></div>
+        </div>
+        <div class="card span2">
+          <div class="viz">
+            <div class="row"><span>PEA</span><b>62 %</b></div>
+            <div class="gauge"><i style="--w:62%"></i></div>
+          </div>
+          <div><h3>Fiscalité</h3><p>PEA, PER, assurance-vie, livrets : plafonds et avantages.</p></div>
+        </div>
+        <div class="card span2">
+          <div class="viz"><div class="curr"><span>$</span><span>€</span><span>£</span></div></div>
+          <div><h3>Multi-devises</h3><p>Dollars, livres ou francs suisses, convertis au taux du jour.</p></div>
+        </div>
+        <div class="card span2">
+          <div class="viz">
+            <div class="row"><span>Solde</span><b class="blur">3 482,10 €</b></div>
+            <div class="row"><span>Épargne</span><b class="blur">12 940 €</b></div>
+          </div>
+          <div><h3>Mode discret</h3><p>Un bouton floute tous les montants. Survolez pour voir.</p></div>
+        </div>
+        <div class="card span3">
+          <div class="wrapped"><small>Votre année 2026</small><b>214 cafés.</b><small>Et 31 % de taux d'épargne.</small></div>
+          <div><h3>Bilan annuel</h3><p>Votre année en un coup d'œil, façon Wrapped.</p></div>
+        </div>
+        <div class="card span3">
+          <div class="viz">
+            <div class="row"><span>Salaire d'octobre</span><b>2 822 €</b></div>
+            <div class="row"><span>12 jours de télétravail</span><span class="tag">pris en compte</span></div>
+          </div>
+          <div><h3>Salaire et tickets resto</h3><p>Télétravail et part salariale calculés, sans tableur à côté.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="installer" style="padding-top:0">
+    <div class="wrap install">
+      <div>
+        <p class="kicker">Installer</p>
+        <h2 class="disp">Une commande, <em class="it">une minute.</em></h2>
+        <ol class="steps">
+          <li><div><b>Lancez le script</b><span>Il télécharge les images prêtes à l'emploi, Raspberry Pi et NAS compris.</span></div></li>
+          <li><div><b>Choisissez un mot de passe</b><span>Le script s'occupe des clés et de la configuration.</span></div></li>
+          <li><div><b>Importez un premier relevé</b><span>Numera tourne sur localhost:8082. Le reste se range tout seul.</span></div></li>
+        </ol>
+      </div>
+      <div class="term">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+<pre><span class="c"># Docker et curl suffisent</span>
+<span class="p">$</span> <span id="cmd">bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hugo-Galley/numera/main/install.sh)"</span>
+
+<span class="c">  Mode : 1) Docker</span>
+<span class="ok">✓</span> Images téléchargées
+<span class="ok">✓</span> Sauvegardes chiffrées activées
+<span class="ok">✓</span> Numera tourne sur http://localhost:8082</pre>
+        <button class="copy" id="copy" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copier la commande</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close" id="fin">
+    
+    <div class="wrap">
+      <h2 class="disp">Reprenez la main<br>sur vos <em class="it">chiffres.</em></h2>
+      <p class="sub">Gratuit, open source, et pensé pour une seule personne : vous.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-alt" href="https://github.com/Hugo-Galley/numera">Lire le code sur GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="logo"><img src="logo/numera.svg" width="30" height="30" alt="" class="mark">numera</span>
+    <nav aria-label="Pied de page">
+      <a href="https://github.com/Hugo-Galley/numera">GitHub</a>
+      <a href="https://github.com/Hugo-Galley/numera/releases">Versions</a>
+      <a href="https://github.com/Hugo-Galley/numera/blob/main/LICENSE">Licence MIT</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bar = document.getElementById('top-bar');
+  const frame = document.getElementById('hero-frame');
+
+  const onScroll = () => {
+    const y = scrollY;
+    bar.classList.toggle('scrolled', y > 8);
+    if (!reduce && innerWidth > 600) {
+      const p = Math.min(1, y / 420);
+      // à plat, plus aucune transformation : l'image reste nette
+      frame.style.transform = p >= 1 ? 'none' : '';
+      frame.style.setProperty('--tilt', (14 * (1 - p)).toFixed(2) + 'deg');
+      frame.style.setProperty('--sc', (0.95 + 0.05 * p).toFixed(3));
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // marquee: duplicate for a seamless loop
+  const mq = document.getElementById('mq');
+  mq.innerHTML += mq.innerHTML;
+  [...mq.children].slice(mq.children.length / 2).forEach((n) => n.setAttribute('aria-hidden', 'true'));
+
+  // tabs
+  const tabs = [...document.querySelectorAll('.tab')];
+  const imgs = [...document.querySelectorAll('.shot-view img')];
+  const shot = document.getElementById('shot');
+  const select = (i) => {
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    shot.style.setProperty('--shot-c', tabs[i].dataset.c);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; select(n); tabs[n].focus(); }
+    });
+  });
+  select(0);
+
+  // chat plays once in view
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
+  }), { threshold: .35 });
+  io.observe(document.getElementById('chat'));
+
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    const label = btn.querySelector('span');
+    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); label.textContent = 'Copiée !'; }
+    catch { label.textContent = 'Sélectionnez la ligne'; }
+    setTimeout(() => (label.textContent = 'Copier la commande'), 1800);
+  });
+})();
+</script>
+</body>
+</html>

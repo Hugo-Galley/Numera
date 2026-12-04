@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/layout/BrandMark"
 import { useEffect, useRef, useState } from "react"
 import { Navigate, useNavigate, useLocation, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
@@ -187,6 +188,7 @@ export default function Login() {
     <div className="flex min-h-dvh items-start justify-center bg-muted/40 px-4 pb-8 pt-[12dvh] sm:items-center sm:py-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1 text-center">
+          <BrandMark className="mx-auto mb-2 h-12 w-12 rounded-xl" />
           <CardTitle className="text-3xl font-bold sm:text-2xl">Numera</CardTitle>
           <p className="text-sm text-muted-foreground">
             {t("subtitle")}

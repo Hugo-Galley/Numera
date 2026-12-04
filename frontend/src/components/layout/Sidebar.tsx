@@ -1,3 +1,4 @@
+import { BrandMark } from "./BrandMark"
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import {
@@ -5,7 +6,6 @@ import {
   Wallet,
   TrendingUp,
   Settings,
-  CreditCard,
   PiggyBank,
   Eye,
   EyeOff,
@@ -120,7 +120,7 @@ export function Sidebar({ className, onItemClick, hideBrand }: { className?: str
     <div className={cn("flex flex-col bg-white", className)}>
       {!hideBrand && (
         <div className="flex h-16 items-center border-b px-6">
-          <CreditCard className="h-6 w-6 mr-2" />
+          <BrandMark className="mr-2.5" />
           <span className="text-lg font-bold tracking-tight">Numera</span>
         </div>
       )}
