@@ -301,9 +301,13 @@ interface CompanyLogoProps {
   fallback?: ReactNode
 }
 
+// Adresses déjà en échec pendant la session : un composant remonté (liste de résultats rafraîchie)
+// ne retente pas une image cassée et garde directement son repli.
+const failedUrls = new Set<string>()
+
 export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", alt, decorative = false, fallback }: CompanyLogoProps) {
   const candidates = useMemo(
-    () => (logo ? [logoUrl(logo)] : resolveCandidates(ticker, name, isin)),
+    () => (logo ? [logoUrl(logo)] : resolveCandidates(ticker, name, isin)).filter((url) => !failedUrls.has(url)),
     [logo, ticker, name, isin],
   )
   const [candidateIndex, setCandidateIndex] = useState(0)
@@ -339,6 +343,7 @@ export function CompanyLogo({ ticker, name, isin, logo, className = "h-7 w-7", a
         alt={decorative ? "" : alt || name || ticker || i18n.t("labels.companyLogo", { ns: "common" })}
         className="w-full h-full object-contain p-0.5"
         onError={() => {
+          failedUrls.add(currentUrl)
           if (candidateIndex + 1 < candidates.length) {
             setCandidateIndex((prev) => prev + 1)
           } else {
