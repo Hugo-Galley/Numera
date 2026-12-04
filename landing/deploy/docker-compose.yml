@@ -1,0 +1,17 @@
+name: numera-landing
+services:
+  web:
+    build: .
+    container_name: numera-landing
+    # Publié seulement en local : le tunnel Cloudflare expose ce port sur le domaine public.
+    ports:
+      - "127.0.0.1:8096:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    restart: always
