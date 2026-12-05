@@ -17,7 +17,7 @@ SECURITIES = {
     "PAEEM.PA": ("Amundi PEA MSCI Emerging Markets", "FR0013412020", 22.0, 0.05, 0.18),
     "TTE.PA": ("TotalEnergies", "FR0000120271", 58.0, 0.03, 0.20),
 }
-DEMO_ETFS = ("CW8.PA", "PAEEM.PA")  # fonds de la démo : un profil chacun (identifiants seuls, aucune composition)
+DEMO_ETFS = ("CW8.PA", "PAEEM.PA")  # fonds de la démo : compositions figées (assets/demo_etf_compositions.json.gz)
 
 
 def _price_series(rng: random.Random, start: date, end: date) -> dict[str, dict[date, float]]:
@@ -91,16 +91,17 @@ SHOPPING = ["Amazon", "Fnac", "Decathlon", "Zara", "IKEA", "Leroy Merlin"]
 TRANSPORT = [("SNCF Connect", 35, 95), ("Uber", 9, 26), ("TotalEnergies Station", 40, 70)]
 HEALTH = [("Pharmacie du Centre", 6, 35), ("Dr Martin — consultation", 30, 30)]
 
-# (nom, catégorie, montant, jour, logo)
+# (nom, catégorie, montant, jour, logo) ; logo = « si:<slug> » (Simple Icons) ou domaine dont le favicon est
+# livré dans app/assets/demo_logos/ (marques absentes de Simple Icons)
 FIXED_EXPENSES = [
-    ("Foncia — Loyer", "Logement", 890.0, 2, None),
-    ("Navigo", "Transport", 86.40, 5, None),
-    ("Free Mobile", "Abonnement", 19.99, 8, None),  # pas d'icône Free dans Simple Icons
+    ("Foncia — Loyer", "Logement", 890.0, 2, "foncia.com"),
+    ("Navigo", "Transport", 86.40, 5, "iledefrance-mobilites.fr"),
+    ("Free Mobile", "Abonnement", 19.99, 8, "free.fr"),
     ("Netflix", "Abonnement", 13.49, 10, "si:netflix"),
     ("Spotify", "Abonnement", 11.12, 12, "si:spotify"),
-    ("EDF", "Énergie", 72.0, 15, None),
-    ("Basic-Fit", "Sport", 29.99, 18, None),
-    ("MAIF — Assurance habitation", "Assurances", 21.40, 20, None),
+    ("EDF", "Énergie", 72.0, 15, "particulier.edf.fr"),
+    ("Basic-Fit", "Sport", 29.99, 18, "basic-fit.com"),
+    ("MAIF — Assurance habitation", "Assurances", 21.40, 20, "maif.fr"),
 ]
 SALARY = 2740.0
 SALARY_DAY = 27

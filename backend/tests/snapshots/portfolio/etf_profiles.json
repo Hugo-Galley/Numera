@@ -4,22 +4,22 @@
    "CW8.PA",
    "LU1681043599"
   ],
-  "composition_as_of": null,
-  "composition_refreshed_at": null,
+  "composition_as_of": "2026-12-03",
+  "composition_refreshed_at": "2026-06-15T10:00:00",
   "composition_sources": {},
   "countries": {},
-  "coverage_pct": null,
+  "coverage_pct": 99.76,
   "created_at": "2026-06-15T10:00:00",
-  "exposure_profile_id": null,
-  "exposure_profile_name": null,
+  "exposure_profile_id": 3,
+  "exposure_profile_name": "iShares Core MSCI World UCITS ETF",
   "id": 1,
-  "index_name": null,
+  "index_name": "MSCI World",
   "is_system": false,
   "isin": "LU1681043599",
   "lines_count": 0,
   "name": "Amundi MSCI World",
-  "provider": null,
-  "replication": "unknown",
+  "provider": "demo",
+  "replication": "synthetic",
   "sectors": {},
   "ticker": "CW8.PA",
   "top_holdings": [],
@@ -30,25 +30,261 @@
    "PAEEM.PA",
    "FR0013412020"
   ],
-  "composition_as_of": null,
-  "composition_refreshed_at": null,
+  "composition_as_of": "2026-12-03",
+  "composition_refreshed_at": "2026-06-15T10:00:00",
   "composition_sources": {},
   "countries": {},
-  "coverage_pct": null,
+  "coverage_pct": 99.48,
   "created_at": "2026-06-15T10:00:00",
-  "exposure_profile_id": null,
-  "exposure_profile_name": null,
+  "exposure_profile_id": 4,
+  "exposure_profile_name": "iShares MSCI EM UCITS ETF USD (Acc)",
   "id": 2,
-  "index_name": null,
+  "index_name": "MSCI Emerging Markets",
   "is_system": false,
   "isin": "FR0013412020",
   "lines_count": 0,
   "name": "Amundi PEA MSCI Emerging Markets",
-  "provider": null,
-  "replication": "unknown",
+  "provider": "demo",
+  "replication": "synthetic",
   "sectors": {},
   "ticker": "PAEEM.PA",
   "top_holdings": [],
+  "updated_at": "2026-06-15T10:00:00"
+ },
+ {
+  "aliases": [
+   "IE00B4L5Y983"
+  ],
+  "composition_as_of": "2026-12-03",
+  "composition_refreshed_at": "2026-06-15T10:00:00",
+  "composition_sources": {
+   "countries": "demo",
+   "sectors": "demo",
+   "top_holdings": "demo"
+  },
+  "countries": {
+   "AUS": 1.5526,
+   "AUT": 0.0817,
+   "BEL": 0.3023,
+   "CAN": 3.4246,
+   "CHE": 2.3409,
+   "DEU": 2.0476,
+   "DNK": 0.4225,
+   "ESP": 0.9282,
+   "FIN": 0.2598,
+   "FRA": 2.3116,
+   "GBR": 3.5311,
+   "HKG": 0.4433,
+   "IRL": 0.0942,
+   "ISR": 0.2602,
+   "ITA": 0.758,
+   "JPN": 5.7026,
+   "NLD": 1.2401,
+   "NOR": 0.1554,
+   "NZL": 0.0404,
+   "PRT": 0.0517,
+   "SGP": 0.3773,
+   "SWE": 0.8507,
+   "USA": 72.5802
+  },
+  "coverage_pct": 99.76,
+  "created_at": "2026-06-15T10:00:00",
+  "exposure_profile_id": null,
+  "exposure_profile_name": null,
+  "id": 3,
+  "index_name": "MSCI World",
+  "is_system": false,
+  "isin": "IE00B4L5Y983",
+  "lines_count": 1286,
+  "name": "iShares Core MSCI World UCITS ETF",
+  "provider": "demo",
+  "replication": "physical",
+  "sectors": {
+   "Biens de consommation": 5.5399,
+   "Consommation discrétionnaire": 9.2682,
+   "Finance": 16.2316,
+   "Immobilier": 1.5557,
+   "Industrie": 11.0724,
+   "Matériaux": 3.1958,
+   "Santé": 10.4072,
+   "Services aux collectivités": 2.6285,
+   "Services de communication": 7.6004,
+   "Technologie": 28.0818,
+   "Énergie": 4.1755
+  },
+  "ticker": "IE00B4L5Y983",
+  "top_holdings": [
+   {
+    "name": "APPLE",
+    "ticker": "AAPL",
+    "weight": 5.77894
+   },
+   {
+    "name": "NVIDIA",
+    "ticker": "NVDA",
+    "weight": 3.93605
+   },
+   {
+    "name": "MICROSOFT",
+    "ticker": "MSFT",
+    "weight": 3.76229
+   },
+   {
+    "name": "AMAZON.COM INC",
+    "ticker": "AMZN",
+    "weight": 2.86832
+   },
+   {
+    "name": "ALPHABET CLASS A",
+    "ticker": "GOOGL",
+    "weight": 1.95444
+   },
+   {
+    "name": "BROADCOM INC",
+    "ticker": "AVGO",
+    "weight": 1.78161
+   },
+   {
+    "name": "META PLATFORMS CLASS A",
+    "ticker": "META",
+    "weight": 1.58035
+   },
+   {
+    "name": "ALPHABET CLASS C",
+    "ticker": "GOOG",
+    "weight": 1.54344
+   },
+   {
+    "name": "TESLA INC",
+    "ticker": "TSLA",
+    "weight": 1.38982
+   },
+   {
+    "name": "ELI LILLY",
+    "ticker": "LLY",
+    "weight": 1.27076
+   }
+  ],
+  "updated_at": "2026-06-15T10:00:00"
+ },
+ {
+  "aliases": [
+   "IE00B4L5YC18"
+  ],
+  "composition_as_of": "2026-12-03",
+  "composition_refreshed_at": "2026-06-15T10:00:00",
+  "composition_sources": {
+   "countries": "demo",
+   "sectors": "demo",
+   "top_holdings": "demo"
+  },
+  "countries": {
+   "ARE": 1.5366,
+   "BRA": 1.9726,
+   "CHL": 0.4242,
+   "CHN": 15.9593,
+   "COL": 0.1644,
+   "CZE": 0.1111,
+   "DEU": 1.8588,
+   "EGY": 0.0451,
+   "GRC": 0.6309,
+   "HUN": 0.3204,
+   "IDN": 0.4398,
+   "IND": 13.5725,
+   "IRL": 3.5263,
+   "KOR": 19.176,
+   "KWT": 0.5725,
+   "MEX": 1.7436,
+   "MYS": 0.9093,
+   "PER": 0.3763,
+   "PHL": 0.253,
+   "POL": 1.1839,
+   "QAT": 0.511,
+   "RUS": 0.0,
+   "SAU": 2.4894,
+   "THA": 0.9501,
+   "TUR": 0.3439,
+   "TWN": 27.4016,
+   "ZAF": 3.0073
+  },
+  "coverage_pct": 99.48,
+  "created_at": "2026-06-15T10:00:00",
+  "exposure_profile_id": null,
+  "exposure_profile_name": null,
+  "id": 4,
+  "index_name": "MSCI Emerging Markets",
+  "is_system": false,
+  "isin": "IE00B4L5YC18",
+  "lines_count": 820,
+  "name": "iShares MSCI EM UCITS ETF USD (Acc)",
+  "provider": "demo",
+  "replication": "physical",
+  "sectors": {
+   "Biens de consommation": 2.5406,
+   "Consommation discrétionnaire": 7.5278,
+   "Finance": 24.9459,
+   "Immobilier": 1.0845,
+   "Industrie": 5.7081,
+   "Matériaux": 4.985,
+   "Santé": 2.872,
+   "Services aux collectivités": 1.6,
+   "Services de communication": 5.764,
+   "Technologie": 39.3156,
+   "Énergie": 3.1363
+  },
+  "ticker": "IE00B4L5YC18",
+  "top_holdings": [
+   {
+    "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
+    "ticker": "2330",
+    "weight": 15.59706
+   },
+   {
+    "name": "SAMSUNG ELECTRONICS LTD",
+    "ticker": "005930",
+    "weight": 6.39466
+   },
+   {
+    "name": "SK HYNIX",
+    "ticker": "000660",
+    "weight": 5.1569
+   },
+   {
+    "name": "ISH MSCI CHINA A ETF USD ACC",
+    "ticker": "CNYA",
+    "weight": 3.52632
+   },
+   {
+    "name": "TENCENT HOLDINGS",
+    "ticker": "700",
+    "weight": 2.40828
+   },
+   {
+    "name": "ISHARES MSCI BRAZIL UCITS ET USDHA",
+    "ticker": "4BRZ",
+    "weight": 1.85879
+   },
+   {
+    "name": "ALIBABA GROUP HOLDING",
+    "ticker": "9988",
+    "weight": 1.72505
+   },
+   {
+    "name": "MEDIATEK",
+    "ticker": "2454",
+    "weight": 1.59149
+   },
+   {
+    "name": "CHINA CONSTRUCTION BANK CORP H",
+    "ticker": "939",
+    "weight": 0.96222
+   },
+   {
+    "name": "HDFC BANK",
+    "ticker": "HDFCBANK",
+    "weight": 0.9523
+   }
+  ],
   "updated_at": "2026-06-15T10:00:00"
  }
 ]

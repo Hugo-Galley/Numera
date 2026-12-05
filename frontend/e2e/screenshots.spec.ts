@@ -6,16 +6,19 @@ test.skip(!process.env.SCREENSHOTS, "captures du README : lancer `npm run screen
 
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
 
-const PAGES: [string, string][] = [
+// [nom, route, titre jusqu'auquel défiler (facultatif)]
+const PAGES: [string, string, string?][] = [
   ["dashboard", "/"],
   ["bilan-mois", "/month/bilan"],
   ["centre-actions", "/audit"],
   ["echeances", "/recurring"],
+  ["abonnements", "/recurring", "Abonnements confirmés"],
   ["epargne", "/savings"],
   ["investissements", "/investments"],
+  ["etf", "/investments?tab=exposure"],
 ]
 
-for (const [name, route] of PAGES) {
+for (const [name, route, scrollTo] of PAGES) {
   test(`capture ${name}`, async ({ page }) => {
     await page.goto(route)
     await page.waitForLoadState("networkidle")
@@ -24,6 +27,10 @@ for (const [name, route] of PAGES) {
     if (await dialog.isVisible({ timeout: 1500 }).catch(() => false)) {
       await page.keyboard.press("Escape")
       await dialog.waitFor({ state: "hidden" })
+    }
+    if (scrollTo) {
+      await page.getByText(scrollTo, { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "start" }))
+      await page.mouse.wheel(0, -24)
     }
     await page.addStyleTag({ content: "*, *::before, *::after { caret-color: transparent !important }" })
     await page.waitForTimeout(2000) // fin des animations des graphiques

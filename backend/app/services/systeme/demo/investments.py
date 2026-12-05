@@ -8,12 +8,15 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
+from app.integrations.etf_providers.demo_snapshot import DemoSnapshot
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.etf_profile import EtfProfile
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.security_price import SecurityPrice
+from app.repositories.investissement import etf_profiles as etf_profiles_repo
 from app.services.budget.transfers import link_pair
+from app.services.investissement import etf_composition
 from app.services.systeme.demo.data import DEMO_ETFS, SECURITIES, TO_AV, TO_PEA, TRANSFER_DAY, _price_on
 
 if TYPE_CHECKING:
@@ -29,6 +32,12 @@ def _etf_profiles(db: Session) -> dict[str, int]:
     db.add_all(created.values())
     db.flush()
     return {ticker: profile.id for ticker, profile in created.items()}
+
+async def load_etf_compositions(db: Session) -> None:
+    """Compositions figées (la démo bloque l'actualisation) : synthétiques décomposés par l'ETF de leur indice."""
+    for profile in etf_profiles_repo.get_many(db, set(etf_profiles_repo.ids_by_isin(db, {SECURITIES[t][1] for t in DEMO_ETFS}).values())):
+        await etf_composition.refresh(db, profile, providers=[DemoSnapshot()])
+
 
 def build_pea(b: DemoBuilder, pea: Account, courant: Account, prices: dict[str, dict[date, float]]) -> None:
     """PEA : versements mensuels liés au courant, achats d'ETF, dividendes."""

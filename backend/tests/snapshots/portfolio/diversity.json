@@ -1,5 +1,15 @@
 {
- "alerts": [],
+ "alerts": [
+  {
+   "category": "overlap",
+   "dimension": null,
+   "item_name": "TOTALENERGIES, APPLE",
+   "message": "Ces sociétés te sont exposées par plusieurs chemins (en direct et via un fonds, ou via des fonds d'indices différents), notamment TOTALENERGIES, APPLE. Leur pondération réelle s'additionne.",
+   "title": "Doublons d'exposition détectés (2 titres)",
+   "type": "info",
+   "value_pct": 0.0
+  }
+ ],
  "concentration": {
   "blocks": [],
   "effective_bets": 2.96,
@@ -14,47 +24,398 @@
   {
    "market_pct": null,
    "name": "Non renseigné",
-   "percentage_stocks": 100.0,
-   "percentage_total_wealth": 51.39,
-   "value_eur": 19744.4
+   "percentage_stocks": 31.67,
+   "percentage_total_wealth": 16.27,
+   "value_eur": 6253.0
+  },
+  {
+   "market_pct": null,
+   "name": "USA",
+   "percentage_stocks": 31.52,
+   "percentage_total_wealth": 16.2,
+   "value_eur": 6222.7
+  },
+  {
+   "market_pct": null,
+   "name": "FRA",
+   "percentage_stocks": 8.86,
+   "percentage_total_wealth": 4.55,
+   "value_eur": 1749.78
+  },
+  {
+   "market_pct": null,
+   "name": "TWN",
+   "percentage_stocks": 4.93,
+   "percentage_total_wealth": 2.53,
+   "value_eur": 972.7
+  },
+  {
+   "market_pct": null,
+   "name": "KOR",
+   "percentage_stocks": 3.45,
+   "percentage_total_wealth": 1.77,
+   "value_eur": 680.71
+  },
+  {
+   "market_pct": null,
+   "name": "CHN",
+   "percentage_stocks": 2.87,
+   "percentage_total_wealth": 1.47,
+   "value_eur": 566.52
+  },
+  {
+   "market_pct": null,
+   "name": "IND",
+   "percentage_stocks": 2.44,
+   "percentage_total_wealth": 1.25,
+   "value_eur": 481.79
+  },
+  {
+   "market_pct": null,
+   "name": "JPN",
+   "percentage_stocks": 2.27,
+   "percentage_total_wealth": 1.16,
+   "value_eur": 447.23
+  },
+  {
+   "market_pct": null,
+   "name": "GBR",
+   "percentage_stocks": 1.4,
+   "percentage_total_wealth": 0.72,
+   "value_eur": 276.93
+  },
+  {
+   "market_pct": null,
+   "name": "CAN",
+   "percentage_stocks": 1.36,
+   "percentage_total_wealth": 0.7,
+   "value_eur": 268.57
+  },
+  {
+   "market_pct": null,
+   "name": "DEU",
+   "percentage_stocks": 1.15,
+   "percentage_total_wealth": 0.59,
+   "value_eur": 226.57
+  },
+  {
+   "market_pct": null,
+   "name": "CHE",
+   "percentage_stocks": 0.93,
+   "percentage_total_wealth": 0.48,
+   "value_eur": 183.59
+  },
+  {
+   "market_pct": null,
+   "name": "IRL",
+   "percentage_stocks": 0.67,
+   "percentage_total_wealth": 0.35,
+   "value_eur": 132.56
+  },
+  {
+   "market_pct": null,
+   "name": "AUS",
+   "percentage_stocks": 0.62,
+   "percentage_total_wealth": 0.32,
+   "value_eur": 121.76
+  },
+  {
+   "market_pct": null,
+   "name": "ZAF",
+   "percentage_stocks": 0.54,
+   "percentage_total_wealth": 0.28,
+   "value_eur": 106.75
+  },
+  {
+   "market_pct": null,
+   "name": "NLD",
+   "percentage_stocks": 0.49,
+   "percentage_total_wealth": 0.25,
+   "value_eur": 97.26
+  },
+  {
+   "market_pct": null,
+   "name": "SAU",
+   "percentage_stocks": 0.45,
+   "percentage_total_wealth": 0.23,
+   "value_eur": 88.37
+  },
+  {
+   "market_pct": null,
+   "name": "ESP",
+   "percentage_stocks": 0.37,
+   "percentage_total_wealth": 0.19,
+   "value_eur": 72.8
+  },
+  {
+   "market_pct": null,
+   "name": "BRA",
+   "percentage_stocks": 0.35,
+   "percentage_total_wealth": 0.18,
+   "value_eur": 70.02
+  },
+  {
+   "market_pct": null,
+   "name": "SWE",
+   "percentage_stocks": 0.34,
+   "percentage_total_wealth": 0.17,
+   "value_eur": 66.72
+  },
+  {
+   "market_pct": null,
+   "name": "MEX",
+   "percentage_stocks": 0.31,
+   "percentage_total_wealth": 0.16,
+   "value_eur": 61.89
+  },
+  {
+   "market_pct": null,
+   "name": "ITA",
+   "percentage_stocks": 0.3,
+   "percentage_total_wealth": 0.15,
+   "value_eur": 59.45
+  },
+  {
+   "market_pct": null,
+   "name": "ARE",
+   "percentage_stocks": 0.28,
+   "percentage_total_wealth": 0.14,
+   "value_eur": 54.55
+  },
+  {
+   "market_pct": null,
+   "name": "POL",
+   "percentage_stocks": 0.21,
+   "percentage_total_wealth": 0.11,
+   "value_eur": 42.02
+  },
+  {
+   "market_pct": null,
+   "name": "Liquidités et dérivés",
+   "percentage_stocks": 0.19,
+   "percentage_total_wealth": 0.1,
+   "value_eur": 37.53
+  },
+  {
+   "market_pct": null,
+   "name": "HKG",
+   "percentage_stocks": 0.18,
+   "percentage_total_wealth": 0.09,
+   "value_eur": 34.77
+  },
+  {
+   "market_pct": null,
+   "name": "THA",
+   "percentage_stocks": 0.17,
+   "percentage_total_wealth": 0.09,
+   "value_eur": 33.73
+  },
+  {
+   "market_pct": null,
+   "name": "DNK",
+   "percentage_stocks": 0.17,
+   "percentage_total_wealth": 0.09,
+   "value_eur": 33.14
+  },
+  {
+   "market_pct": null,
+   "name": "MYS",
+   "percentage_stocks": 0.16,
+   "percentage_total_wealth": 0.08,
+   "value_eur": 32.28
+  },
+  {
+   "market_pct": null,
+   "name": "SGP",
+   "percentage_stocks": 0.15,
+   "percentage_total_wealth": 0.08,
+   "value_eur": 29.59
+  },
+  {
+   "market_pct": null,
+   "name": "BEL",
+   "percentage_stocks": 0.12,
+   "percentage_total_wealth": 0.06,
+   "value_eur": 23.71
+  },
+  {
+   "market_pct": null,
+   "name": "GRC",
+   "percentage_stocks": 0.11,
+   "percentage_total_wealth": 0.06,
+   "value_eur": 22.4
+  },
+  {
+   "market_pct": null,
+   "name": "ISR",
+   "percentage_stocks": 0.1,
+   "percentage_total_wealth": 0.05,
+   "value_eur": 20.41
+  },
+  {
+   "market_pct": null,
+   "name": "FIN",
+   "percentage_stocks": 0.1,
+   "percentage_total_wealth": 0.05,
+   "value_eur": 20.38
+  },
+  {
+   "market_pct": null,
+   "name": "KWT",
+   "percentage_stocks": 0.1,
+   "percentage_total_wealth": 0.05,
+   "value_eur": 20.32
+  },
+  {
+   "market_pct": null,
+   "name": "QAT",
+   "percentage_stocks": 0.09,
+   "percentage_total_wealth": 0.05,
+   "value_eur": 18.14
+  },
+  {
+   "market_pct": null,
+   "name": "IDN",
+   "percentage_stocks": 0.08,
+   "percentage_total_wealth": 0.04,
+   "value_eur": 15.61
+  },
+  {
+   "market_pct": null,
+   "name": "CHL",
+   "percentage_stocks": 0.08,
+   "percentage_total_wealth": 0.04,
+   "value_eur": 15.06
+  },
+  {
+   "market_pct": null,
+   "name": "PER",
+   "percentage_stocks": 0.07,
+   "percentage_total_wealth": 0.03,
+   "value_eur": 13.36
+  },
+  {
+   "market_pct": null,
+   "name": "TUR",
+   "percentage_stocks": 0.06,
+   "percentage_total_wealth": 0.03,
+   "value_eur": 12.21
+  },
+  {
+   "market_pct": null,
+   "name": "NOR",
+   "percentage_stocks": 0.06,
+   "percentage_total_wealth": 0.03,
+   "value_eur": 12.19
+  },
+  {
+   "market_pct": null,
+   "name": "HUN",
+   "percentage_stocks": 0.06,
+   "percentage_total_wealth": 0.03,
+   "value_eur": 11.37
+  },
+  {
+   "market_pct": null,
+   "name": "PHL",
+   "percentage_stocks": 0.05,
+   "percentage_total_wealth": 0.02,
+   "value_eur": 8.98
+  },
+  {
+   "market_pct": null,
+   "name": "AUT",
+   "percentage_stocks": 0.03,
+   "percentage_total_wealth": 0.02,
+   "value_eur": 6.41
+  },
+  {
+   "market_pct": null,
+   "name": "COL",
+   "percentage_stocks": 0.03,
+   "percentage_total_wealth": 0.02,
+   "value_eur": 5.84
+  },
+  {
+   "market_pct": null,
+   "name": "PRT",
+   "percentage_stocks": 0.02,
+   "percentage_total_wealth": 0.01,
+   "value_eur": 4.05
+  },
+  {
+   "market_pct": null,
+   "name": "CZE",
+   "percentage_stocks": 0.02,
+   "percentage_total_wealth": 0.01,
+   "value_eur": 3.95
+  },
+  {
+   "market_pct": null,
+   "name": "NZL",
+   "percentage_stocks": 0.02,
+   "percentage_total_wealth": 0.01,
+   "value_eur": 3.17
+  },
+  {
+   "market_pct": null,
+   "name": "EGY",
+   "percentage_stocks": 0.01,
+   "percentage_total_wealth": 0.0,
+   "value_eur": 1.6
+  },
+  {
+   "market_pct": null,
+   "name": "RUS",
+   "percentage_stocks": 0.0,
+   "percentage_total_wealth": 0.0,
+   "value_eur": 0.0
   }
  ],
  "coverage": {
-  "composition_pct": 42.3,
+  "composition_pct": 100.0,
   "with_prices_pct": 100.0
  },
  "etf_compositions": [
   {
-   "composition_as_of": null,
-   "coverage_pct": null,
-   "exposure_profile_id": null,
-   "exposure_profile_name": null,
-   "index_name": null,
-   "lines_count": 0,
+   "composition_as_of": "2026-12-03",
+   "coverage_pct": 99.76,
+   "exposure_profile_id": 3,
+   "exposure_profile_name": "iShares Core MSCI World UCITS ETF",
+   "index_name": "MSCI World",
+   "lines_count": 1286,
    "profile_id": 1,
    "profile_name": "Amundi MSCI World",
-   "provider": null,
-   "refreshed_at": null,
-   "replication": "unknown",
-   "sources": {},
+   "provider": "demo",
+   "refreshed_at": "2026-06-15T10:00:00",
+   "replication": "synthetic",
+   "sources": {
+    "countries": "demo",
+    "sectors": "demo",
+    "top_holdings": "demo"
+   },
    "tickers": [
     "CW8.PA"
    ],
    "value_eur": 7842.56
   },
   {
-   "composition_as_of": null,
-   "coverage_pct": null,
-   "exposure_profile_id": null,
-   "exposure_profile_name": null,
-   "index_name": null,
-   "lines_count": 0,
+   "composition_as_of": "2026-12-03",
+   "coverage_pct": 99.48,
+   "exposure_profile_id": 4,
+   "exposure_profile_name": "iShares MSCI EM UCITS ETF USD (Acc)",
+   "index_name": "MSCI Emerging Markets",
+   "lines_count": 820,
    "profile_id": 2,
    "profile_name": "Amundi PEA MSCI Emerging Markets",
-   "provider": null,
-   "refreshed_at": null,
-   "replication": "unknown",
-   "sources": {},
+   "provider": "demo",
+   "refreshed_at": "2026-06-15T10:00:00",
+   "replication": "synthetic",
+   "sources": {
+    "countries": "demo",
+    "sectors": "demo",
+    "top_holdings": "demo"
+   },
    "tickers": [
     "PAEEM.PA"
    ],
@@ -192,7 +553,7 @@
    "etf_profile_id": null,
    "id": 5,
    "is_etf": false,
-   "isin": null,
+   "isin": "US0378331005",
    "name": "Apple Inc",
    "price_eur": 176.8519,
    "quantity": 3.0,
@@ -207,9 +568,93 @@
   {
    "market_pct": null,
    "name": "Non renseigné",
-   "percentage_stocks": 100.0,
-   "percentage_total_wealth": 51.39,
-   "value_eur": 19744.4
+   "percentage_stocks": 31.67,
+   "percentage_total_wealth": 16.27,
+   "value_eur": 6253.0
+  },
+  {
+   "market_pct": null,
+   "name": "Technologie",
+   "percentage_stocks": 20.91,
+   "percentage_total_wealth": 10.75,
+   "value_eur": 4128.5
+  },
+  {
+   "market_pct": null,
+   "name": "Finance",
+   "percentage_stocks": 10.93,
+   "percentage_total_wealth": 5.62,
+   "value_eur": 2158.5
+  },
+  {
+   "market_pct": null,
+   "name": "Énergie",
+   "percentage_stocks": 10.17,
+   "percentage_total_wealth": 5.22,
+   "value_eur": 2007.3
+  },
+  {
+   "market_pct": null,
+   "name": "Industrie",
+   "percentage_stocks": 5.42,
+   "percentage_total_wealth": 2.79,
+   "value_eur": 1070.98
+  },
+  {
+   "market_pct": null,
+   "name": "Consommation discrétionnaire",
+   "percentage_stocks": 5.03,
+   "percentage_total_wealth": 2.59,
+   "value_eur": 994.09
+  },
+  {
+   "market_pct": null,
+   "name": "Santé",
+   "percentage_stocks": 4.65,
+   "percentage_total_wealth": 2.39,
+   "value_eur": 918.14
+  },
+  {
+   "market_pct": null,
+   "name": "Services de communication",
+   "percentage_stocks": 4.06,
+   "percentage_total_wealth": 2.08,
+   "value_eur": 800.67
+  },
+  {
+   "market_pct": null,
+   "name": "Biens de consommation",
+   "percentage_stocks": 2.66,
+   "percentage_total_wealth": 1.37,
+   "value_eur": 524.66
+  },
+  {
+   "market_pct": null,
+   "name": "Matériaux",
+   "percentage_stocks": 2.17,
+   "percentage_total_wealth": 1.11,
+   "value_eur": 427.59
+  },
+  {
+   "market_pct": null,
+   "name": "Services aux collectivités",
+   "percentage_stocks": 1.33,
+   "percentage_total_wealth": 0.68,
+   "value_eur": 262.94
+  },
+  {
+   "market_pct": null,
+   "name": "Immobilier",
+   "percentage_stocks": 0.81,
+   "percentage_total_wealth": 0.42,
+   "value_eur": 160.51
+  },
+  {
+   "market_pct": null,
+   "name": "Liquidités et dérivés",
+   "percentage_stocks": 0.19,
+   "percentage_total_wealth": 0.1,
+   "value_eur": 37.53
   }
  ],
  "stock_picking": [
@@ -226,8 +671,8 @@
   },
   {
    "correlation_with_core": -0.04,
-   "indirect_pct": 0.0,
-   "indirect_value_eur": 0.0,
+   "indirect_pct": 0.99,
+   "indirect_value_eur": 15.45,
    "key": "exp:TTE.PA",
    "name": "TotalEnergies",
    "redundant": false,
@@ -237,8 +682,8 @@
   },
   {
    "correlation_with_core": 0.14,
-   "indirect_pct": 0.0,
-   "indirect_value_eur": 0.0,
+   "indirect_pct": 85.42,
+   "indirect_value_eur": 453.22,
    "key": "exp:AAPL",
    "name": "Apple Inc",
    "redundant": false,
@@ -267,29 +712,39 @@
   },
   {
    "direct_value_eur": 1568.5,
-   "has_overlap": false,
-   "indirect_value_eur": 0.0,
-   "name": "TotalEnergies",
-   "pct_stocks": 7.94,
-   "pct_total_wealth": 4.08,
+   "has_overlap": true,
+   "indirect_value_eur": 15.45,
+   "name": "TOTALENERGIES",
+   "pct_stocks": 8.02,
+   "pct_total_wealth": 4.12,
    "sources": [
+    {
+     "pct_in_source": 0.2,
+     "source": "Amundi MSCI World",
+     "value_eur": 15.45
+    },
     {
      "pct_in_source": 100.0,
      "source": "En direct",
      "value_eur": 1568.5
     }
    ],
-   "ticker": "TTE.PA",
-   "total_value_eur": 1568.5
+   "ticker": "TTE",
+   "total_value_eur": 1583.95
   },
   {
    "direct_value_eur": 530.56,
-   "has_overlap": false,
-   "indirect_value_eur": 0.0,
-   "name": "Apple Inc",
-   "pct_stocks": 2.69,
-   "pct_total_wealth": 1.38,
+   "has_overlap": true,
+   "indirect_value_eur": 453.22,
+   "name": "APPLE",
+   "pct_stocks": 4.98,
+   "pct_total_wealth": 2.56,
    "sources": [
+    {
+     "pct_in_source": 5.78,
+     "source": "Amundi MSCI World",
+     "value_eur": 453.22
+    },
     {
      "pct_in_source": 100.0,
      "source": "En direct",
@@ -297,7 +752,211 @@
     }
    ],
    "ticker": "AAPL",
-   "total_value_eur": 530.56
+   "total_value_eur": 983.78
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 553.66,
+   "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
+   "pct_stocks": 2.8,
+   "pct_total_wealth": 1.44,
+   "sources": [
+    {
+     "pct_in_source": 15.6,
+     "source": "Amundi PEA MSCI Emerging Markets",
+     "value_eur": 553.66
+    }
+   ],
+   "ticker": "2330",
+   "total_value_eur": 553.66
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 308.69,
+   "name": "NVIDIA",
+   "pct_stocks": 1.56,
+   "pct_total_wealth": 0.8,
+   "sources": [
+    {
+     "pct_in_source": 3.94,
+     "source": "Amundi MSCI World",
+     "value_eur": 308.69
+    }
+   ],
+   "ticker": "NVDA",
+   "total_value_eur": 308.69
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 295.06,
+   "name": "MICROSOFT",
+   "pct_stocks": 1.49,
+   "pct_total_wealth": 0.77,
+   "sources": [
+    {
+     "pct_in_source": 3.76,
+     "source": "Amundi MSCI World",
+     "value_eur": 295.06
+    }
+   ],
+   "ticker": "MSFT",
+   "total_value_eur": 295.06
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 227.0,
+   "name": "SAMSUNG ELECTRONICS LTD",
+   "pct_stocks": 1.15,
+   "pct_total_wealth": 0.59,
+   "sources": [
+    {
+     "pct_in_source": 6.39,
+     "source": "Amundi PEA MSCI Emerging Markets",
+     "value_eur": 227.0
+    }
+   ],
+   "ticker": "005930",
+   "total_value_eur": 227.0
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 224.95,
+   "name": "AMAZON.COM INC",
+   "pct_stocks": 1.14,
+   "pct_total_wealth": 0.59,
+   "sources": [
+    {
+     "pct_in_source": 2.87,
+     "source": "Amundi MSCI World",
+     "value_eur": 224.95
+    }
+   ],
+   "ticker": "AMZN",
+   "total_value_eur": 224.95
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 183.06,
+   "name": "SK HYNIX",
+   "pct_stocks": 0.93,
+   "pct_total_wealth": 0.48,
+   "sources": [
+    {
+     "pct_in_source": 5.16,
+     "source": "Amundi PEA MSCI Emerging Markets",
+     "value_eur": 183.06
+    }
+   ],
+   "ticker": "000660",
+   "total_value_eur": 183.06
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 153.28,
+   "name": "ALPHABET CLASS A",
+   "pct_stocks": 0.78,
+   "pct_total_wealth": 0.4,
+   "sources": [
+    {
+     "pct_in_source": 1.95,
+     "source": "Amundi MSCI World",
+     "value_eur": 153.28
+    }
+   ],
+   "ticker": "GOOGL",
+   "total_value_eur": 153.28
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 139.72,
+   "name": "BROADCOM INC",
+   "pct_stocks": 0.71,
+   "pct_total_wealth": 0.36,
+   "sources": [
+    {
+     "pct_in_source": 1.78,
+     "source": "Amundi MSCI World",
+     "value_eur": 139.72
+    }
+   ],
+   "ticker": "AVGO",
+   "total_value_eur": 139.72
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 125.18,
+   "name": "ISH MSCI CHINA A ETF USD ACC",
+   "pct_stocks": 0.63,
+   "pct_total_wealth": 0.33,
+   "sources": [
+    {
+     "pct_in_source": 3.53,
+     "source": "Amundi PEA MSCI Emerging Markets",
+     "value_eur": 125.18
+    }
+   ],
+   "ticker": "CNYA",
+   "total_value_eur": 125.18
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 123.94,
+   "name": "META PLATFORMS CLASS A",
+   "pct_stocks": 0.63,
+   "pct_total_wealth": 0.32,
+   "sources": [
+    {
+     "pct_in_source": 1.58,
+     "source": "Amundi MSCI World",
+     "value_eur": 123.94
+    }
+   ],
+   "ticker": "META",
+   "total_value_eur": 123.94
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 121.05,
+   "name": "ALPHABET CLASS C",
+   "pct_stocks": 0.61,
+   "pct_total_wealth": 0.32,
+   "sources": [
+    {
+     "pct_in_source": 1.54,
+     "source": "Amundi MSCI World",
+     "value_eur": 121.05
+    }
+   ],
+   "ticker": "GOOG",
+   "total_value_eur": 121.05
+  },
+  {
+   "direct_value_eur": 0.0,
+   "has_overlap": false,
+   "indirect_value_eur": 109.0,
+   "name": "TESLA INC",
+   "pct_stocks": 0.55,
+   "pct_total_wealth": 0.28,
+   "sources": [
+    {
+     "pct_in_source": 1.39,
+     "source": "Amundi MSCI World",
+     "value_eur": 109.0
+    }
+   ],
+   "ticker": "TSLA",
+   "total_value_eur": 109.0
   }
  ],
  "totals": {
