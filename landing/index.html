@@ -64,66 +64,75 @@ header.scrolled{background:rgba(246,247,249,.94);backdrop-filter:saturate(1.4) b
 .gh{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink-2);transition:color .2s}
 .gh:hover{color:var(--ink)}
 
-/* hero */
-.hero{padding:clamp(40px,7vh,90px) 0 0;text-align:center;position:relative}
-.hero::before{content:"";position:absolute;inset:-70px 0 auto;height:820px;z-index:-1;pointer-events:none;
-  background:radial-gradient(50% 45% at 50% 10%,rgba(16,185,129,.10),transparent 70%),radial-gradient(35% 35% at 85% 40%,rgba(37,99,235,.07),transparent 70%)}
-.hero::after{content:"";position:absolute;inset:-70px 0 auto;height:820px;z-index:-1;pointer-events:none;
-  background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:24px 24px;opacity:.55;
-  mask-image:radial-gradient(60% 55% at 50% 30%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(60% 55% at 50% 30%,#000 20%,transparent 75%)}
-h1{font-size:clamp(50px,8vw,108px);line-height:.96;margin:0 auto;max-width:12ch}
-h1 .u{position:relative;display:inline-block;color:var(--green)}
-h1 .u svg{position:absolute;left:0;bottom:-.08em;width:100%;height:.22em;overflow:visible}
-h1 .u path{stroke:var(--green-2);stroke-opacity:.45;stroke-width:6;fill:none;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1s .7s var(--ease) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.lede{font-size:clamp(18px,1.7vw,21px);color:var(--ink-2);max-width:54ch;margin:28px auto 0}
-.cta{display:flex;gap:12px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+/* hero : la capture de l'appli, à plat, et trois cartes d'interface posées sur ses bords */
+.hero{padding:clamp(48px,8vh,96px) 0 0;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:100%;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;background-position:center -1px;opacity:.55;
+  mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 14px 0 6px;border-radius:999px;background:var(--paper);
+  box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(15,23,42,.04);font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:28px;transition:box-shadow .2s}
+.eyebrow:hover{box-shadow:inset 0 0 0 1px var(--line-2),0 4px 12px -6px rgba(15,23,42,.2)}
+.eyebrow b,.eyebrow span{white-space:nowrap}.eb-short{display:none}
+@media (max-width:600px){.eb-long{display:none}.eb-short{display:inline}}
+.eyebrow b{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12.5px;font-weight:600}
+.eyebrow svg{width:14px;height:14px;color:var(--muted);transition:transform .25s var(--spring)}
+.eyebrow:hover svg{transform:translateX(3px)}
+h1{font-size:clamp(46px,7vw,96px);line-height:.98;margin:0 auto;max-width:13ch;letter-spacing:-.025em}
+h1 em{color:var(--green)}
+.lede{font-size:clamp(18px,1.6vw,20px);color:var(--ink-2);max-width:56ch;margin:24px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
 .cta-note{margin-top:18px;font-size:14.5px;color:var(--muted)}
 .cta-note code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink);background:var(--paper);padding:2px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
 
-.stage{position:relative;perspective:1800px;margin-top:clamp(56px,8vh,90px)}
-.frame{position:relative;border-radius:18px;background:var(--paper);padding:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08),var(--shadow-lg);
-  transform:rotateX(var(--tilt,14deg)) scale(var(--sc,.95));transform-origin:50% 0;will-change:transform}
-.frame-bar{display:flex;align-items:center;gap:7px;padding:6px 8px 12px}
+.stage{position:relative;margin:clamp(56px,8vh,84px) auto 0;max-width:1120px}
+.stage::before{content:"";position:absolute;inset:8% 6% auto;height:70%;z-index:-1;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(16,185,129,.18),rgba(37,99,235,.08) 60%,transparent);filter:blur(30px)}
+.frame{position:relative;border-radius:16px 16px 0 0;background:rgba(255,255,255,.7);padding:6px 6px 0;
+  box-shadow:0 0 0 1px rgba(15,23,42,.08),0 30px 80px -30px rgba(15,23,42,.35);overflow:hidden;
+  mask-image:linear-gradient(#000 72%,transparent);-webkit-mask-image:linear-gradient(#000 72%,transparent)}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+  background:linear-gradient(110deg,transparent 35%,rgba(16,185,129,.9) 50%,transparent 65%) 200% 0/250% 100% no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:sweep 2.2s 1.1s var(--ease) both}
+@keyframes sweep{from{background-position:200% 0}to{background-position:-100% 0}}
+.frame-bar{display:flex;align-items:center;gap:7px;padding:8px 10px 12px}
 .frame-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
-.frame-bar span{margin:0 auto;font:12px "JetBrains Mono",monospace;color:var(--muted);background:var(--bg);padding:4px 14px;border-radius:7px}
-.frame img{border-radius:10px;width:100%;height:auto;aspect-ratio:1920/1200;object-fit:cover;background:#f8fafc}
+.frame-bar span{margin:0 auto;font:12px "JetBrains Mono",monospace;color:var(--muted);background:var(--bg);padding:4px 14px;border-radius:7px;transform:translateX(-24px)}
+.frame img{display:block;border-radius:10px 10px 0 0;width:100%;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top;background:#f8fafc}
 
-/* floating cards, quieter */
-.sticker{position:absolute;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 0 0 1px rgba(15,23,42,.07),0 18px 40px -16px rgba(15,23,42,.3);padding:12px 16px;text-align:left;font-size:14px;line-height:1.35;
-  transform:rotate(var(--r,0deg));animation:bob 6s ease-in-out infinite;transition:transform .35s var(--spring)}
-.sticker:hover{transform:rotate(0deg) translateY(-3px)}
-@keyframes bob{50%{translate:0 -7px}}
-.sticker small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:3px}
-.sticker small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--green-2))}
-.sticker b{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.s1{--r:-2deg;left:-30px;top:18%}.s1 b{color:var(--green)}
-.s2{--r:2deg;right:-26px;top:9%;animation-delay:-1.5s}
-.s3{--r:-1.5deg;right:-16px;bottom:24%;animation-delay:-3s;--c:var(--blue)}.s3 b{color:var(--blue)}
-.s4{--r:1.5deg;left:-18px;bottom:15%;animation-delay:-2.2s;--c:var(--red)}
-.raw{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(225,29,72,.6);text-decoration-thickness:1.5px}
-.clean{font-weight:600;font-size:16px;display:flex;align-items:center;gap:7px}
-.clean::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-2)}
+/* cartes d'interface : alignées, sans rotation ni flottement, posées une fois au chargement */
+.chip{position:absolute;z-index:3;width:272px;text-align:left;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.35;box-shadow:0 0 0 1px rgba(15,23,42,.07),0 20px 44px -18px rgba(15,23,42,.32);
+  opacity:0;translate:0 12px;animation:chip .7s var(--ease) forwards;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.chip:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(15,23,42,.1),0 26px 50px -18px rgba(15,23,42,.38)}
+@keyframes chip{to{opacity:1;translate:0 0}}
+.chip-k{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:8px}
+.chip-k i{font-style:normal;font:500 11px "JetBrains Mono",monospace;color:var(--green);background:var(--green-soft);padding:2px 7px;border-radius:6px}
+.c-sort{left:-56px;top:20%;animation-delay:1s}
+.c-save{right:-56px;top:12%;animation-delay:1.2s}
+.c-sub{right:-40px;top:52%;animation-delay:1.4s}
 
-/* enter */
-[data-enter]>*{opacity:0;transform:translateY(16px);animation:enter .9s var(--ease) forwards}
-[data-enter]>*:nth-child(2){animation-delay:.08s}[data-enter]>*:nth-child(3){animation-delay:.16s}
-[data-enter]>*:nth-child(4){animation-delay:.24s}[data-enter]>*:nth-child(5){animation-delay:.36s}
-@keyframes enter{to{opacity:1;transform:none}}
+/* classement : un libellé bancaire devient un marchand, toutes les 3,2 s */
+.sort{position:relative;height:58px}
+.sort-row{position:absolute;inset:0;display:grid;grid-template-rows:auto auto;gap:6px;opacity:0;transition:opacity .45s var(--ease),translate .45s var(--ease);translate:0 6px}
+.sort-row.on{opacity:1;translate:0 0}
+.sort-row .raw{font:12px "JetBrains Mono",monospace;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(225,29,72,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sort-row .to{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
+.sort-row .to img{width:22px;height:22px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.sort-row .to em{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;color:var(--ink-2);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);padding:2px 8px;border-radius:999px}
 
-/* marquee */
-.marquee{margin-top:clamp(70px,9vw,110px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;position:relative;
-  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marquee-track{display:flex;width:max-content;animation:slide 45s linear infinite}
-.marquee:hover .marquee-track{animation-play-state:paused}
-@keyframes slide{to{transform:translateX(-50%)}}
-.m-item{display:flex;align-items:center;gap:14px;padding:22px 34px;white-space:nowrap}
-.m-item .raw{font-size:13px}
-.m-item svg{width:16px;height:16px;color:var(--line-2);flex:none}
-.m-item .clean{font-size:16px}
-.m-item:nth-child(3n+2) .clean::before{background:var(--blue)}
-.m-item:nth-child(3n+3) .clean::before{background:var(--amber)}
-.m-label{display:none}
+.c-save b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--green);font-variant-numeric:tabular-nums}
+.c-save svg{display:block;width:100%;height:34px;margin-top:6px}
+.c-save path{fill:none;stroke:var(--green-2);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:line 1.4s 1.6s var(--ease) forwards}
+.c-save .area{stroke:none;fill:url(#g-save);opacity:0;animation:fade .8s 2.4s forwards}
+@keyframes line{to{stroke-dashoffset:0}} @keyframes fade{to{opacity:1}}
+
+.c-sub ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.c-sub li{display:flex;align-items:center;gap:9px;font-weight:500}
+.c-sub li img{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1px var(--line)}
+.c-sub li span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.c-sub li.up span{color:var(--amber)}
 
 section{padding:clamp(90px,12vw,150px) 0}
 .kicker{display:inline-flex;align-items:center;gap:10px;font:500 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
@@ -255,7 +264,8 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
 .foot a:hover{color:#fff}
 .foot nav{display:flex;gap:24px}
 
-@media (max-width:1100px){.sticker{display:none}}
+@media (max-width:1180px){.c-sort{left:-12px}.c-save,.c-sub{right:-12px}}
+@media (max-width:960px){.chip{display:none}}
 @media (max-width:960px){
   .nav-links{display:none}
   .tour,.priv,.mcp,.install{grid-template-columns:1fr}
@@ -269,14 +279,13 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   .bento{grid-template-columns:1fr}
   .cta .btn{width:100%;justify-content:center}
   .gh span{display:none}
-  .frame{transform:none!important}
   .chat{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   [data-enter]>*{opacity:1;transform:none}
-  h1 .u path{stroke-dashoffset:0}
-  .frame{transform:none!important}
+  .chip{opacity:1;translate:none}
+  .c-save path{stroke-dashoffset:0}.c-save .area{opacity:1}
   .chat .msg,.chat .call{opacity:1;transform:none}
   .bar i::after{width:var(--w)}
 }
@@ -306,37 +315,40 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   <!-- HERO -->
   <div class="hero">
     <div class="wrap" data-enter>
-      <h1 class="disp">Votre argent, <span class="u"><em class="it">enfin</em><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 60 6, 110 26, 160 14 S 250 6, 296 16"/></svg></span> lisible.</h1>
+      <a class="eyebrow" href="https://github.com/Hugo-Galley/numera"><b>Open source</b><span class="eb-long">Licence MIT, hébergé chez vous</span><span class="eb-short">Licence MIT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <h1 class="disp">Votre argent, <em class="it">enfin</em> lisible.</h1>
       <p class="lede">Budget, épargne et investissements dans une seule appli que vous hébergez vous-même. Vos relevés vivent dans un fichier SQLite, sur votre machine, et nulle part ailleurs.</p>
       <div class="cta">
-        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-alt" href="#installer">L'installer chez moi</a>
       </div>
       <div class="stage">
-        <div class="sticker s1" aria-hidden="true"><small>Épargné en octobre</small><b>+839 €</b></div>
-        <div class="sticker s2" aria-hidden="true"><div class="raw">CB CARREFOUR 1234 PARIS</div><div class="clean">Carrefour</div></div>
-        <div class="sticker s3" aria-hidden="true"><small>Portefeuille</small><b>+7,66 %</b></div>
-        <div class="sticker s4" aria-hidden="true"><small>Abonnements</small><b>612 €/an</b></div>
-        <div class="frame" id="hero-frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="img/dashboard.webp" width="2880" height="1800" alt="Tableau de bord de Numera : revenus, dépenses et épargne du mois, puis le diagramme des flux financiers du salaire vers les postes de dépense" fetchpriority="high">
+        <div class="chip c-sort" aria-hidden="true">
+          <div class="chip-k">Classement automatique <i>auto</i></div>
+          <div class="sort" id="sort">
+            <div class="sort-row on"><span class="raw">PRLV SEPA FREE MOBILE 06XXXX</span><span class="to"><img src="img/logos/free.fr.png" alt="">Free Mobile<em>Abonnement</em></span></div>
+            <div class="sort-row"><span class="raw">PRLV NAVIGO ANNUEL IDF 0412</span><span class="to"><img src="img/logos/iledefrance-mobilites.fr.png" alt="">Navigo<em>Transport</em></span></div>
+            <div class="sort-row"><span class="raw">PRLV EDF CLIENTS PARTICULIERS</span><span class="to"><img src="img/logos/particulier.edf.fr.png" alt="">EDF<em>Énergie</em></span></div>
+          </div>
+        </div>
+        <div class="chip c-save" aria-hidden="true">
+          <div class="chip-k">Épargné en novembre</div>
+          <b>+839 €</b>
+          <svg viewBox="0 0 240 34" preserveAspectRatio="none"><defs><linearGradient id="g-save" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".22"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs><path class="area" d="M2 28 C 30 26, 50 22, 80 24 S 130 14, 160 16 S 210 6, 238 4 L238 34 L2 34Z"/><path d="M2 28 C 30 26, 50 22, 80 24 S 130 14, 160 16 S 210 6, 238 4"/></svg>
+        </div>
+        <div class="chip c-sub" aria-hidden="true">
+          <div class="chip-k">Prochains prélèvements</div>
+          <ul>
+            <li><img src="img/logos/iledefrance-mobilites.fr.png" alt="">Navigo<span>86,40 €</span></li>
+            <li><img src="img/logos/free.fr.png" alt="">Free Mobile<span>19,99 €</span></li>
+            <li class="up"><img src="img/logos/particulier.edf.fr.png" alt="">EDF<span>96,00 €</span></li>
+          </ul>
+        </div>
+        <div class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>numera.local</span></div>
+          <img src="img/dashboard.webp" width="2880" height="1800" alt="Tableau de bord de Numera : revenus, dépenses et solde du mois, puis le diagramme des flux du salaire vers les postes de dépense et l'épargne" fetchpriority="high">
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MARQUEE -->
-  <div class="marquee" aria-label="Exemples de libellés bancaires nettoyés par Numera">
-    <div class="m-label">Avant → après</div>
-    <div class="marquee-track" id="mq">
-      <div class="m-item"><span class="raw">PRLV SEPA NETFLIX.COM 0923</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Netflix</span></div>
-      <div class="m-item"><span class="raw">CB SNCF CONNECT 14/09</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">SNCF</span></div>
-      <div class="m-item"><span class="raw">CARTE X4821 BOULANGERIE DU C</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Boulangerie</span></div>
-      <div class="m-item"><span class="raw">VIR SEPA LOYER APPT OCT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Loyer</span></div>
-      <div class="m-item"><span class="raw">CB SPOTIFY P2F1A9 STOCKHOLM</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Spotify</span></div>
-      <div class="m-item"><span class="raw">PRLV FREE MOBILE 06XXXX</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Forfait mobile</span></div>
-      <div class="m-item"><span class="raw">CB PICARD SA 2209 LYON</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Picard</span></div>
-      <div class="m-item"><span class="raw">VIR INST VERS LIVRET A</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="clean">Virement interne</span></div>
     </div>
   </div>
 
@@ -544,25 +556,15 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bar = document.getElementById('top-bar');
-  const frame = document.getElementById('hero-frame');
 
-  const onScroll = () => {
-    const y = scrollY;
-    bar.classList.toggle('scrolled', y > 8);
-    if (!reduce && innerWidth > 600) {
-      const p = Math.min(1, y / 420);
-      // à plat, plus aucune transformation : l'image reste nette
-      frame.style.transform = p >= 1 ? 'none' : '';
-      frame.style.setProperty('--tilt', (14 * (1 - p)).toFixed(2) + 'deg');
-      frame.style.setProperty('--sc', (0.95 + 0.05 * p).toFixed(3));
-    }
-  };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 8), { passive: true });
 
-  // marquee: duplicate for a seamless loop
-  const mq = document.getElementById('mq');
-  mq.innerHTML += mq.innerHTML;
-  [...mq.children].slice(mq.children.length / 2).forEach((n) => n.setAttribute('aria-hidden', 'true'));
+  // carte « classement » : un libellé toutes les 3,2 s, à l'arrêt si le mouvement est réduit
+  const rows = [...document.querySelectorAll('#sort .sort-row')];
+  if (!reduce) {
+    let k = 0;
+    setInterval(() => { rows[k].classList.remove('on'); k = (k + 1) % rows.length; rows[k].classList.add('on'); }, 3200);
+  }
 
   // tabs
   const tabs = [...document.querySelectorAll('.tab')];
