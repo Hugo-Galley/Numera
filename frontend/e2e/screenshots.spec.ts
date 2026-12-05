@@ -28,6 +28,9 @@ for (const [name, route, scrollTo] of PAGES) {
       await page.keyboard.press("Escape")
       await dialog.waitFor({ state: "hidden" })
     }
+    // Bandeau « Démo » masqué : les captures montrent l'appli telle qu'on l'installe
+    const banner = page.getByText("Démo — données fictives, remises à zéro chaque jour")
+    if (await banner.isVisible().catch(() => false)) await banner.locator("..").evaluate((el) => el.remove())
     if (scrollTo) {
       await page.getByText(scrollTo, { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "start" }))
       await page.mouse.wheel(0, -24)
