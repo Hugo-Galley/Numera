@@ -296,6 +296,27 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   .chat .msg,.chat .call{opacity:1;transform:none}
   .bar i::after{width:var(--w)}
 }
+/* tarif */
+.price-wrap{text-align:center}
+.price-wrap h2{margin-left:auto;margin-right:auto}
+.price{margin:56px auto 0;max-width:980px;display:grid;grid-template-columns:1fr 1.25fr;text-align:left;background:var(--paper);border-radius:24px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);overflow:hidden}
+.price-l{padding:40px;background:var(--night);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px}
+.price-l::after{content:"";position:absolute;right:-80px;bottom:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(16,185,129,.35),transparent)}
+.price-l .plan{font-size:15px;color:#94a3b8;font-weight:500}
+.price-l .amount{display:flex;align-items:baseline;gap:10px;position:relative;z-index:1}
+.price-l .amount{flex-wrap:wrap}.price-l .amount b{white-space:nowrap;font-family:var(--display);font-size:96px;font-weight:600;letter-spacing:-.05em;line-height:.9}
+.price-l .amount span{color:#94a3b8;font-size:16px}
+.price-l p{color:#cbd5e1;font-size:15.5px;position:relative;z-index:1}
+.price-l .btn{position:relative;z-index:1;align-self:flex-start;background:#fff;color:var(--ink);margin-top:auto}
+.price-r{padding:36px 40px}
+.price-r h3{font-size:15px;font-weight:600;color:var(--muted)}
+.feat{list-style:none;margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+.feat li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15.5px;align-items:start}
+.feat svg{width:18px;height:18px;color:var(--green);margin-top:2px}
+.nope{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14.5px;color:var(--muted)}
+.nope span{display:inline-flex;align-items:center;gap:8px}
+.nope span::before{content:"";width:12px;height:2px;border-radius:2px;background:var(--line-2)}
+@media (max-width:860px){.price{grid-template-columns:1fr}.feat{grid-template-columns:1fr}.price-l,.price-r{padding:28px}}
 </style>
 <script src="umami.js" defer></script>
 </head>
@@ -502,6 +523,36 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
             <div class="row"><span>12 jours de télétravail</span><span class="tag">pris en compte</span></div>
           </div>
           <div><h3>Salaire et tickets resto</h3><p>Télétravail et part salariale calculés, sans tableur à côté.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARIF -->
+  <section id="tarif" style="padding-top:0">
+    <div class="wrap price-wrap">
+      <p class="kicker">Tarif</p>
+      <h2 class="disp">Tout ce qu'on attend d'une appli payante. <em class="it">Pour 0 €.</em></h2>
+      <div class="price">
+        <div class="price-l">
+          <span class="plan">Numera, version complète</span>
+          <div class="amount"><b>0 €</b><span>par mois, pour toujours</span></div>
+          <p>Licence MIT. Le code est public, vous l'hébergez où vous voulez et personne ne peut vous le retirer.</p>
+          <a class="btn btn-main" href="#installer">L'installer gratuitement <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="price-r">
+          <h3>Tout est inclus</h3>
+          <ul class="feat">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Bilan et revue du mois</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Centre d'actions</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Abonnements et échéances</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Épargne et objectifs</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Investissements et ETF décortiqués</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Import CSV de toutes les banques</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Questions à Claude (MCP)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Sauvegardes chiffrées</li>
+          </ul>
+          <div class="nope"><span>Pas de version Pro</span><span>Pas de publicité</span><span>Pas de connexion bancaire</span><span>Pas de compte à créer</span></div>
         </div>
       </div>
     </div>
