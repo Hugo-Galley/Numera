@@ -13,11 +13,11 @@ const data = (extra: Partial<BreakdownData> = {}): BreakdownData => ({
 describe("viewsFor", () => {
   it("propose secteurs et pays dès qu'il y a des données, même sans aucun ETF", () => {
     expect(viewsFor(data({ sectors: [{ name: "Technologie", value_eur: 800 }], countries: [{ name: "USA", value_eur: 800 }] })))
-      .toEqual(["companies", "sectors", "countries"])
+      .toEqual(["sectors", "countries"])
   })
 
   it("propose chaque vue seulement si elle a une valeur", () => {
-    expect(viewsFor(data({ sectors: [{ name: "Crypto-actifs", value_eur: 500 }] }))).toEqual(["companies", "sectors"])
+    expect(viewsFor(data({ sectors: [{ name: "Crypto-actifs", value_eur: 500 }] }))).toEqual(["sectors"])
     expect(viewsFor(data({ countries: [{ name: "USA", value_eur: 0 }] }))).toEqual(["companies"])
   })
 })

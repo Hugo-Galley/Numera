@@ -3,7 +3,7 @@ import { Archive, ArrowDown, ArrowRight, ArrowUp, Star } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency, formatRate } from "@/lib/utils"
@@ -13,6 +13,12 @@ import type { AccountsCtx } from "./useAccounts"
 export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
   const { t } = useTranslation("accounts")
   const { t: tc } = useTranslation()
+  const navigate = useNavigate()
+  /** Clic sur la carte ou la ligne : ouvre le compte, sauf si on a cliqué un bouton ou un lien. */
+  const openAccount = (e: React.MouseEvent, id: number) => {
+    if (e.target instanceof Element && e.target.closest("button, a")) return
+    navigate(`/accounts/${id}`)
+  }
   const { getTypeIcon, getTypeLabel, handleDeleteAccount, handleSort, handleToggleMain, loading, openEdit, sortField, sortOrder, visibleAccounts } = ctx
   return (
     <>
@@ -29,7 +35,7 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
               <p className="py-8 text-center text-muted-foreground">{t("list.empty")}</p>
             ) : (
               visibleAccounts.map((account) => (
-                <div key={account.id} className="rounded-xl border bg-white p-3">
+                <div key={account.id} className="cursor-pointer rounded-xl border bg-white p-3 hover:bg-slate-50" onClick={(e) => openAccount(e, account.id)}>
                   <div className="flex items-start gap-1">
                     <Button
                       variant="ghost"
@@ -150,7 +156,7 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
                   </TableRow>
                 ) : (
                   visibleAccounts.map((account) => (
-                    <TableRow key={account.id}>
+                    <TableRow key={account.id} className="cursor-pointer" onClick={(e) => openAccount(e, account.id)}>
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
                           <Button aria-label={t("list.favorite")} 

@@ -69,7 +69,7 @@ export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
   if (base <= 0) return null
 
   const views = viewsFor(data)
-  const current = views.includes(view) ? view : "companies"
+  const current = views.includes(view) ? view : views[0]
   const sourceChoice = hasSourceChoice(data, current)
   const currentSource = sourceChoice ? source : "all"
   const total = totalFor(data, currentSource)
