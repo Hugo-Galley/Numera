@@ -30,12 +30,16 @@ export interface BreakdownData {
   countries: { name: string; value_eur: number }[]
 }
 
-/** Secteurs et pays dès que le scanner en donne (les actions en direct ont les leurs), les positions à partir de deux lignes. */
+/**
+ * Entreprises dès qu'au moins une est connue (sinon le donut n'aurait qu'une part « Autres », ex. un compte crypto),
+ * positions à partir de deux lignes, secteurs et pays dès que le scanner en donne. Jamais vide : entreprises en repli.
+ */
 export function viewsFor(data: BreakdownData): BreakdownView[] {
-  const views: BreakdownView[] = ["companies"]
+  const views: BreakdownView[] = []
+  if (data.top_underlying_companies.some((c) => c.total_value_eur > 0)) views.push("companies")
   if (data.holdings.length > 1) views.push("positions")
   for (const view of ["sectors", "countries"] as const) if (data[view].some((row) => row.value_eur > 0)) views.push(view)
-  return views
+  return views.length > 0 ? views : ["companies"]
 }
 
 /** Le choix de provenance n'apparaît que s'il y a à la fois des lignes en direct et des ETF, pour entreprises et positions. */

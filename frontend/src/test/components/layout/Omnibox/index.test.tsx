@@ -151,8 +151,14 @@ describe("Omnibox : logos", () => {
     expect(logo).toHaveAttribute("src", expect.stringContaining("/logos/img/si:netflix"))
     expect(button).not.toHaveAccessibleName(/Netflix.*Netflix/)
 
+    // La liste peut se re-rendre après la saisie (recherche) : on relit le bouton courant jusqu'à ce que le logo parte
     fireEvent.error(logo)
-    expect(within(button).queryByRole("presentation")).not.toBeInTheDocument()
-    expect(within(button).queryByText("NE")).not.toBeInTheDocument()
+    await waitFor(() => {
+      const current = screen.getByRole("button", { name: /Netflix/ })
+      const img = within(current).queryByRole("presentation")
+      if (img) fireEvent.error(img)
+      expect(within(current).queryByRole("presentation")).not.toBeInTheDocument()
+    })
+    expect(within(screen.getByRole("button", { name: /Netflix/ })).queryByText("NE")).not.toBeInTheDocument()
   })
 })
