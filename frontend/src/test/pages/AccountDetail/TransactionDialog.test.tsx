@@ -34,6 +34,14 @@ describe("TransactionDialog", () => {
     expect(backend.writes[0].body).not.toHaveProperty("custom_icon")
   })
 
+  it("commerçant : suggestions de marchands sans autocomplete=off (Firefox masque alors la datalist)", async () => {
+    serveAccount()
+    await openNew()
+    const merchant = within(dialog()).getByLabelText("Commerçant / Libellé")
+    expect(merchant).toHaveAttribute("list", "merchant-list")
+    expect(merchant).not.toHaveAttribute("autocomplete", "off")
+  })
+
   it("montant : placeholder « 0,00 » et saisie avec virgule acceptée", async () => {
     const backend = serveAccount()
     const { user } = await openNew()
