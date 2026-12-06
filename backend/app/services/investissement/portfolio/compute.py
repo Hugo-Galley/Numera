@@ -27,7 +27,7 @@ from app.services.investissement.portfolio.books import FxBook, PriceBook, ensur
 from app.services.investissement.portfolio.cash import Capital, anchor_on_inventory, capital
 from app.services.investissement.portfolio.history import history_series
 from app.services.investissement.portfolio.income import dividend_totals, fees_eur, realized_summary
-from app.services.investissement.portfolio.opening import opening_value
+from app.services.investissement.portfolio.opening import inventory_cost, opening_value
 from app.services.investissement.portfolio.positions import PositionsValuation, value_positions
 
 
@@ -63,8 +63,9 @@ def _performance(cap: Capital, baseline_date: datetime | None, opening: float, v
 def _xirr(cap: Capital, value: float, today_day: date_type, enabled: bool) -> tuple[list[tuple[date_type, float]], float | None, int]:
     """XIRR : valeur d'ouverture, flux externes, puis valeur actuelle. Renvoie (flux, XIRR, durée en jours)."""
     xirr_flows: list[tuple[date_type, float]] = []
-    if cap.reference_date is not None and cap.reference_value > 0:
-        xirr_flows.append((cap.reference_date.date(), -cap.reference_value))
+    start_value = cap.xirr_reference_value if cap.xirr_reference_value is not None else cap.reference_value
+    if cap.reference_date is not None and start_value > 0:
+        xirr_flows.append((cap.reference_date.date(), -start_value))
     xirr_flows += [(e.date.date(), -e.external) for e in cap.flow_events]
     xirr_flows.append((today_day, value))
     first_flow_day = min((d for d, _ in xirr_flows), default=today_day)
@@ -196,7 +197,8 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
     opening, opening_cash, opening_approx = await opening_value(db, account.id, replay, book, fx, currency)
     if opening_approx:
         warnings.append(tr("portfolio.warn_zero_point_quotes"))
-    anchor_on_inventory(cap, baseline_date, opening)
+    cost = await inventory_cost(replay, fx, currency)
+    anchor_on_inventory(cap, baseline_date, opening, cost + opening_cash if cost is not None else None)
 
     cash = opening_cash + sum(e.cash for e in cap.events)
     value = convert(positions.value_eur, "EUR", currency, rates) + cash
