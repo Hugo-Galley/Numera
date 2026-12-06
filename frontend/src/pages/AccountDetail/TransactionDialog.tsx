@@ -64,7 +64,6 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
               <Input 
                 id="merchant" 
                 list="merchant-list" 
-                autoComplete="off"
                 value={txMerchant} 
                 onChange={(e) => setTxMerchant(e.target.value)} 
                 placeholder={t("tx.dialog.merchantPlaceholder")} 
