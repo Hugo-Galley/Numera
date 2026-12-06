@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 
 from app.controllers.deps import get_db
 from app.core.sync_bridge import run_async
+from app.schemas.annual_switch import AnnualSwitchRequest, AnnualSwitchSimulation
 from app.schemas.recurring_transaction import RecurringTransactionCreate, RecurringTransactionRead, RecurringTransactionUpdate
+from app.schemas.types import MAX_AMOUNT
+from app.services.budget import annual_switch
 from app.services.budget import recurring_transactions as service
 
 router = APIRouter(prefix="/recurring-transactions", tags=["recurring-transactions"])
@@ -42,3 +45,18 @@ def update_recurring_transaction(
 @router.delete("/{recurring_tx_id}")
 def delete_recurring_transaction(*, db: Session = Depends(get_db), recurring_tx_id: int) -> Any:
     return service.delete_recurring_transaction(db, recurring_tx_id)
+
+
+@router.get("/{recurring_tx_id}/annual-switch", response_model=AnnualSwitchSimulation)
+def simulate_annual_switch(
+    *, db: Session = Depends(get_db), recurring_tx_id: int,
+    annual_amount: float = Query(gt=0, lt=MAX_AMOUNT), remaining_amount: float = Query(default=0.0, ge=0, lt=MAX_AMOUNT),
+) -> Any:
+    """Simule le passage d'un abonnement mensuel au paiement annuel (économie, verdict)."""
+    return annual_switch.simulate(db, recurring_tx_id, annual_amount, remaining_amount)
+
+
+@router.post("/{recurring_tx_id}/annual-switch", response_model=RecurringTransactionRead)
+def switch_to_annual(*, db: Session = Depends(get_db), recurring_tx_id: int, data: AnnualSwitchRequest) -> Any:
+    """Passe la récurrence mensuelle au paiement annuel."""
+    return run_async(annual_switch.switch_to_annual(db, recurring_tx_id, data))

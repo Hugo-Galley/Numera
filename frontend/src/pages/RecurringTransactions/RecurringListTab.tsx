@@ -11,12 +11,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TabsContent } from "@/components/ui/tabs"
 import { format } from "date-fns"
 import { frequencyLabel } from "@/lib/utils"
+import { AnnualSwitchButton } from "@/components/recurring/AnnualSwitch"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
 /** Onglet liste : toutes les récurrences (cartes mobile, tableau bureau). */
 export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { accounts, handleDelete, handleOpenEdit, loading, recurringTxs, toggleActive } = ctx
+  const { accounts, handleDelete, handleOpenEdit, loadData, loading, recurringTxs, toggleActive } = ctx
   return (
     <>
       <TabsContent value="recurring" className="space-y-6">
@@ -79,7 +80,8 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                           {t("recurringListTab.actif")}
                           {tx.auto_generate && <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />{t("recurringListTab.auto")}</span>}
                         </label>
-                        <div className="flex gap-1">
+                        <div className="flex items-center gap-1">
+                          {tx.type === "Sortie" && !tx.transfer_to_account_id && <AnnualSwitchButton sub={{ name: tx.name, recurring_id: tx.id, frequency: tx.frequency }} onSwitched={loadData} compact />}
                           <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500" onClick={() => handleOpenEdit(tx)} aria-label={t("recurringListTab.modifier")}>
                             <Pencil className="h-4 w-4" />
                           </Button>
@@ -218,6 +220,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
+                          {tx.type === "Sortie" && !tx.transfer_to_account_id && <AnnualSwitchButton sub={{ name: tx.name, recurring_id: tx.id, frequency: tx.frequency }} onSwitched={loadData} compact />}
                           <Button aria-label={t("recurringListTab.modifier")} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-900" onClick={() => handleOpenEdit(tx)}>
                             <Pencil className="h-4 w-4" />
                           </Button>

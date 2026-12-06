@@ -1350,6 +1350,111 @@
     "title": "AnnualReport",
     "type": "object"
    },
+   "AnnualSwitchRequest": {
+    "properties": {
+     "annual_amount": {
+      "exclusiveMaximum": 1000000000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Annual Amount",
+      "type": "number"
+     },
+     "switch_date": {
+      "format": "date-time",
+      "title": "Switch Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "annual_amount",
+     "switch_date"
+    ],
+    "title": "AnnualSwitchRequest",
+    "type": "object"
+   },
+   "AnnualSwitchSimulation": {
+    "properties": {
+     "annual_amount": {
+      "title": "Annual Amount",
+      "type": "number"
+     },
+     "annual_monthly_equivalent": {
+      "title": "Annual Monthly Equivalent",
+      "type": "number"
+     },
+     "annual_saving": {
+      "title": "Annual Saving",
+      "type": "number"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "current_annual_cost": {
+      "title": "Current Annual Cost",
+      "type": "number"
+     },
+     "first_year_cost": {
+      "title": "First Year Cost",
+      "type": "number"
+     },
+     "first_year_saving": {
+      "title": "First Year Saving",
+      "type": "number"
+     },
+     "free_months": {
+      "title": "Free Months",
+      "type": "number"
+     },
+     "monthly_amount": {
+      "title": "Monthly Amount",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "recurring_id": {
+      "title": "Recurring Id",
+      "type": "integer"
+     },
+     "remaining_amount": {
+      "title": "Remaining Amount",
+      "type": "number"
+     },
+     "saving_pct": {
+      "title": "Saving Pct",
+      "type": "number"
+     },
+     "verdict": {
+      "enum": [
+       "worth_it",
+       "worth_it_later",
+       "neutral",
+       "not_worth_it"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "recurring_id",
+     "name",
+     "currency",
+     "monthly_amount",
+     "annual_amount",
+     "remaining_amount",
+     "current_annual_cost",
+     "annual_monthly_equivalent",
+     "first_year_cost",
+     "annual_saving",
+     "first_year_saving",
+     "saving_pct",
+     "free_months",
+     "verdict"
+    ],
+    "title": "AnnualSwitchSimulation",
+    "type": "object"
+   },
    "ApplyCostLine": {
     "properties": {
      "buy_price_avg": {
@@ -28444,6 +28549,133 @@
      }
     ],
     "summary": "Update Recurring Transaction",
+    "tags": [
+     "recurring-transactions"
+    ]
+   }
+  },
+  "/recurring-transactions/{recurring_tx_id}/annual-switch": {
+   "get": {
+    "description": "Simule le passage d'un abonnement mensuel au paiement annuel (économie, verdict).",
+    "operationId": "simulate_annual_switch_recurring_transactions__recurring_tx_id__annual_switch_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recurring_tx_id",
+      "required": true,
+      "schema": {
+       "title": "Recurring Tx Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "annual_amount",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000000.0,
+       "exclusiveMinimum": 0,
+       "title": "Annual Amount",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "remaining_amount",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "exclusiveMaximum": 1000000000000.0,
+       "minimum": 0,
+       "title": "Remaining Amount",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnnualSwitchSimulation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Simulate Annual Switch",
+    "tags": [
+     "recurring-transactions"
+    ]
+   },
+   "post": {
+    "description": "Passe la récurrence mensuelle au paiement annuel.",
+    "operationId": "switch_to_annual_recurring_transactions__recurring_tx_id__annual_switch_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recurring_tx_id",
+      "required": true,
+      "schema": {
+       "title": "Recurring Tx Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnnualSwitchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecurringTransactionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Switch To Annual",
     "tags": [
      "recurring-transactions"
     ]

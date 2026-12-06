@@ -254,6 +254,7 @@
   "errors.passkey_not_found": "Passkey no encontrada",
   "errors.holding_zero_nothing_to_add": "Posición nula: nada que añadir",
   "errors.provision_not_found": "Provisión no encontrada",
+  "errors.annual_switch_needs_monthly": "Solo una suscripción mensual puede pasar a pago anual",
   "errors.recurring_not_found": "Transacción periódica no encontrada",
   "errors.early_repayment_not_found": "Amortización anticipada no encontrada",
   "errors.dividend_only_options": "La retención en origen y la reinversión solo se aplican a los dividendos",

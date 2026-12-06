@@ -37,6 +37,9 @@ def series_rows(db: Session, since: datetime, latest: datetime, account_id: int 
             Transaction.date >= since,
             Transaction.date <= latest,
             (Category.name.is_(None)) | (Category.name.notin_(("Investissement", "Epargne"))),
+            # Changement de formule (mensuel → annuel) : seuls les prélèvements depuis le passage comptent
+            (RecurringTransaction.frequency_changed_at.is_(None))
+            | (Transaction.date >= RecurringTransaction.frequency_changed_at),
         )
         .order_by(Transaction.date.asc(), Transaction.id.asc())
     )
