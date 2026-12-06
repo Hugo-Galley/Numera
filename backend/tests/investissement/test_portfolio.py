@@ -432,3 +432,13 @@ def test_xirr_is_not_annualized_over_a_very_short_period(client, db_session):
     p = _portfolio(client, account_id)
     assert p["period_days"] < 30
     assert p["xirr_pct"] is None  # annualiser quelques jours n'a pas de sens
+
+
+def test_inventory_counts_as_invested_at_its_cost_not_its_market_value(client, db_session):
+    """Inventaire saisi avec un PRU sous le cours du jour : le gain se mesure depuis l'achat (PRU), pas depuis la saisie."""
+    account_id = _setup(client, db_session, pru=80.0)  # cours au Point Zéro : 100
+    p = _portfolio(client, account_id)
+
+    assert p["net_invested"] == pytest.approx(800.0)
+    assert p["gain"] == pytest.approx(400.0)  # 10 × 120 − 800
+    assert p["gain"] == pytest.approx(p["unrealized_eur"])

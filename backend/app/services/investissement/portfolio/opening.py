@@ -35,3 +35,19 @@ async def opening_value(db: Session, account_id: int, replay: Replay, book: Pric
     if snapshot is not None:
         return max(snapshot.current_value, inventory_value), max(0.0, snapshot.current_value - inventory_value), opening_approx
     return inventory_value, 0.0, opening_approx
+
+
+async def inventory_cost(replay: Replay, fx: FxBook, currency: str) -> float | None:
+    """Coût de l'inventaire au PRU (devise du compte, taux du Point Zéro) ; None si une ligne n'a pas de PRU."""
+    baseline_date = replay.baseline_date
+    if baseline_date is None or not replay.baseline:
+        return None
+    total = 0.0
+    for pos in replay.baseline.values():
+        if not pos.cost:
+            return None
+        converted = await fx.convert(pos.cost, pos.currency, currency, baseline_date.date())
+        if converted is None:
+            return None
+        total += converted
+    return total

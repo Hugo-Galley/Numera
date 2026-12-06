@@ -54,6 +54,7 @@ class Capital:
     reference_value: float
     flow_events: list[CashEvent]
     external_total: float
+    xirr_reference_value: float | None = None  # valeur de marché d'ouverture quand la référence est un coût (XIRR)
 
     def invested_at(self, day: date_type) -> float:
         return self.reference_value + sum(e.external for e in self.flow_events if e.date.date() <= day)
@@ -73,11 +74,15 @@ def capital(db: Session, account_id: int, baseline_date: datetime | None, before
     return Capital(events, reference, reference_date, reference_value, flow_events, sum(e.external for e in flow_events))
 
 
-def anchor_on_inventory(cap: Capital, baseline_date: datetime | None, opening_value: float) -> None:
+def anchor_on_inventory(cap: Capital, baseline_date: datetime | None, opening_value: float,
+                        opening_cost: float | None = None) -> None:
     """Sans snapshot Point Zéro ni versement antérieur à l'inventaire, rien ne justifie le capital déjà en
-    portefeuille : on le compte comme investi à la valeur d'ouverture (sinon tout le portefeuille serait « gain »).
+    portefeuille : on le compte comme investi à son coût (PRU saisi, `opening_cost`, espèces comprises), sinon à
+    la valeur d'ouverture (sinon tout le portefeuille serait « gain »). Le XIRR part de la valeur d'ouverture.
     """
     if cap.reference is None and baseline_date is not None and not any(e.date <= baseline_date for e in cap.flow_events):
-        cap.reference_date, cap.reference_value = baseline_date, opening_value
+        cap.reference_date = baseline_date
+        cap.reference_value = opening_cost if opening_cost is not None else opening_value
+        cap.xirr_reference_value = opening_value
         cap.flow_events = [e for e in cap.flow_events if e.date > baseline_date]
         cap.external_total = sum(e.external for e in cap.flow_events)
