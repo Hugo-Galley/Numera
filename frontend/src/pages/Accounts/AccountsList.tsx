@@ -16,7 +16,7 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
   const navigate = useNavigate()
   /** Clic sur la carte ou la ligne : ouvre le compte, sauf si on a cliqué un bouton ou un lien. */
   const openAccount = (e: React.MouseEvent, id: number) => {
-    if ((e.target as HTMLElement).closest("button, a")) return
+    if (e.target instanceof Element && e.target.closest("button, a")) return
     navigate(`/accounts/${id}`)
   }
   const { getTypeIcon, getTypeLabel, handleDeleteAccount, handleSort, handleToggleMain, loading, openEdit, sortField, sortOrder, visibleAccounts } = ctx
