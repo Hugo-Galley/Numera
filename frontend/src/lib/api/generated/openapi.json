@@ -479,6 +479,11 @@
       ],
       "title": "Tax Wrapper"
      },
+     "third_party_balance": {
+      "default": 0.0,
+      "title": "Third Party Balance",
+      "type": "number"
+     },
      "type": {
       "title": "Type",
       "type": "string"
@@ -11413,6 +11418,28 @@
       ],
       "title": "Gain Pct"
      },
+     "held_for": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For"
+     },
+     "held_for_quantity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For Quantity"
+     },
      "id": {
       "title": "Id",
       "type": "integer"
@@ -11614,6 +11641,31 @@
       ],
       "title": "Etf Profile Id"
      },
+     "held_for": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For"
+     },
+     "held_for_quantity": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For Quantity"
+     },
      "isin": {
       "anyOf": [
        {
@@ -11717,6 +11769,38 @@
        }
       ],
       "title": "Fx Effect Eur"
+     },
+     "held_for": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For"
+     },
+     "held_for_cost_eur": {
+      "default": 0.0,
+      "title": "Held For Cost Eur",
+      "type": "number"
+     },
+     "held_for_quantity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held For Quantity"
+     },
+     "held_for_value_eur": {
+      "default": 0.0,
+      "title": "Held For Value Eur",
+      "type": "number"
      },
      "market_gain_eur": {
       "anyOf": [
@@ -11896,6 +11980,14 @@
        "$ref": "#/components/schemas/PortfolioRead"
       },
       "title": "Third Party Accounts",
+      "type": "array"
+     },
+     "third_party_holdings": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ThirdPartyHolding"
+      },
+      "title": "Third Party Holdings",
       "type": "array"
      },
      "unrealized_eur": {
@@ -12083,6 +12175,11 @@
       "title": "Net Invested Eur",
       "type": "number"
      },
+     "own_value_eur": {
+      "default": 0.0,
+      "title": "Own Value Eur",
+      "type": "number"
+     },
      "performance_pct": {
       "anyOf": [
        {
@@ -12151,6 +12248,14 @@
        "type": "string"
       },
       "title": "Stale Tickers",
+      "type": "array"
+     },
+     "third_party_shares": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ThirdPartyShare"
+      },
+      "title": "Third Party Shares",
       "type": "array"
      },
      "twr_pct": {
@@ -16405,6 +16510,63 @@
      "dates"
     ],
     "title": "TelecommutingDaysUpdate",
+    "type": "object"
+   },
+   "ThirdPartyHolding": {
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "account_name": {
+      "title": "Account Name",
+      "type": "string"
+     },
+     "cost_eur": {
+      "title": "Cost Eur",
+      "type": "number"
+     },
+     "held_for": {
+      "title": "Held For",
+      "type": "string"
+     },
+     "value_eur": {
+      "title": "Value Eur",
+      "type": "number"
+     }
+    },
+    "required": [
+     "held_for",
+     "value_eur",
+     "cost_eur",
+     "account_id",
+     "account_name"
+    ],
+    "title": "ThirdPartyHolding",
+    "type": "object"
+   },
+   "ThirdPartyShare": {
+    "description": "Part d'un compte détenue pour un tiers (positions qui lui sont attribuées).",
+    "properties": {
+     "cost_eur": {
+      "title": "Cost Eur",
+      "type": "number"
+     },
+     "held_for": {
+      "title": "Held For",
+      "type": "string"
+     },
+     "value_eur": {
+      "title": "Value Eur",
+      "type": "number"
+     }
+    },
+    "required": [
+     "held_for",
+     "value_eur",
+     "cost_eur"
+    ],
+    "title": "ThirdPartyShare",
     "type": "object"
    },
    "Timeseries": {

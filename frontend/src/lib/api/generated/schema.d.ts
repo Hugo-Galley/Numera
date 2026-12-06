@@ -3499,6 +3499,11 @@ export interface components {
             sector?: string | null;
             /** Tax Wrapper */
             tax_wrapper?: ("pea" | "per" | "cto" | "assurance_vie" | "livret_a" | "livret_jeune" | "pee" | "ldds" | "lep") | null;
+            /**
+             * Third Party Balance
+             * @default 0
+             */
+            third_party_balance?: number;
             /** Type */
             type: string;
             /**
@@ -6973,6 +6978,10 @@ export interface components {
             gain_eur?: number | null;
             /** Gain Pct */
             gain_pct?: number | null;
+            /** Held For */
+            held_for?: string | null;
+            /** Held For Quantity */
+            held_for_quantity?: number | null;
             /** Id */
             id: number;
             /**
@@ -7033,6 +7042,10 @@ export interface components {
             currency?: string | null;
             /** Etf Profile Id */
             etf_profile_id?: number | null;
+            /** Held For */
+            held_for?: string | null;
+            /** Held For Quantity */
+            held_for_quantity?: number | null;
             /** Isin */
             isin?: string | null;
             /** Pays Dividends */
@@ -7056,6 +7069,20 @@ export interface components {
             discount_eur?: number | null;
             /** Fx Effect Eur */
             fx_effect_eur?: number | null;
+            /** Held For */
+            held_for?: string | null;
+            /**
+             * Held For Cost Eur
+             * @default 0
+             */
+            held_for_cost_eur?: number;
+            /** Held For Quantity */
+            held_for_quantity?: number | null;
+            /**
+             * Held For Value Eur
+             * @default 0
+             */
+            held_for_value_eur?: number;
             /** Market Gain Eur */
             market_gain_eur?: number | null;
             /** Price */
@@ -7116,6 +7143,11 @@ export interface components {
              * @default []
              */
             third_party_accounts?: components["schemas"]["PortfolioRead"][];
+            /**
+             * Third Party Holdings
+             * @default []
+             */
+            third_party_holdings?: components["schemas"]["ThirdPartyHolding"][];
             /** Unrealized Eur */
             unrealized_eur?: number | null;
             /** Value Eur */
@@ -7179,6 +7211,11 @@ export interface components {
             net_invested: number;
             /** Net Invested Eur */
             net_invested_eur: number;
+            /**
+             * Own Value Eur
+             * @default 0
+             */
+            own_value_eur?: number;
             /** Performance Pct */
             performance_pct?: number | null;
             /**
@@ -7211,6 +7248,11 @@ export interface components {
              * @default []
              */
             stale_tickers?: string[];
+            /**
+             * Third Party Shares
+             * @default []
+             */
+            third_party_shares?: components["schemas"]["ThirdPartyShare"][];
             /** Twr Pct */
             twr_pct?: number | null;
             /** Unrealized Eur */
@@ -8542,6 +8584,31 @@ export interface components {
         TelecommutingDaysUpdate: {
             /** Dates */
             dates: string[];
+        };
+        /** ThirdPartyHolding */
+        ThirdPartyHolding: {
+            /** Account Id */
+            account_id: number;
+            /** Account Name */
+            account_name: string;
+            /** Cost Eur */
+            cost_eur: number;
+            /** Held For */
+            held_for: string;
+            /** Value Eur */
+            value_eur: number;
+        };
+        /**
+         * ThirdPartyShare
+         * @description Part d'un compte détenue pour un tiers (positions qui lui sont attribuées).
+         */
+        ThirdPartyShare: {
+            /** Cost Eur */
+            cost_eur: number;
+            /** Held For */
+            held_for: string;
+            /** Value Eur */
+            value_eur: number;
         };
         /** Timeseries */
         Timeseries: {

@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.domain.holdings import EPSILON, Position, Replay
+from app.domain.holdings import EPSILON, Position, Replay, third_party_quantity
 from app.models.portfolio_holding import PortfolioHolding
 from app.services.investissement.portfolio.books import FxBook
 
@@ -15,6 +15,9 @@ class PositionsValuation:
     unrealized_cost_eur: float = 0.0
     fx_effect_eur: float = 0.0
     discount_eur: float = 0.0  # part de la plus-value latente due à la décote d'achat
+    third_party_value_eur: float = 0.0  # parts détenues pour un tiers (incluses dans `value_eur`)
+    third_party_cost_eur: float = 0.0
+    third_party_unrealized_eur: float = 0.0  # part de `unrealized_eur` qui revient aux tiers
     unpriced: list[str] = field(default_factory=list)
     stale: list[str] = field(default_factory=list)
 
@@ -43,7 +46,25 @@ def _line(ticker: str, pos: Position, meta: PortfolioHolding | None, quote: dict
         # Plus-value latente = décote d'achat + gain de marché (seulement si un cours de référence a été saisi)
         "discount_eur": round(discount, 2) if discount is not None else None,
         "market_gain_eur": round(unrealized - discount, 2) if discount is not None and unrealized is not None else None,
+        "held_for": meta.held_for if meta else None,
+        "held_for_quantity": meta.held_for_quantity if meta else None,
+        "held_for_value_eur": 0.0,
+        "held_for_cost_eur": 0.0,
     }
+
+
+def _third_party_share(line: dict[str, Any], pos: Position, out: PositionsValuation) -> None:
+    """Valeur et coût des parts de la ligne détenues pour un tiers, au prorata des quantités."""
+    held = third_party_quantity(pos.quantity, line["held_for"], line["held_for_quantity"])
+    if held <= EPSILON or pos.quantity <= EPSILON:
+        return
+    ratio = held / pos.quantity
+    line["held_for_value_eur"] = round(line["value_eur"] * ratio, 2)
+    line["held_for_cost_eur"] = round((line["cost_eur"] or 0.0) * ratio, 2)
+    out.third_party_value_eur += line["value_eur"] * ratio
+    out.third_party_cost_eur += (line["cost_eur"] or 0.0) * ratio
+    if line["unrealized_eur"] is not None:
+        out.third_party_unrealized_eur += line["unrealized_eur"] * ratio
 
 
 async def value_positions(replay: Replay, tickers: list[str], quotes: dict[str, Any], fx: FxBook,
@@ -90,4 +111,5 @@ async def value_positions(replay: Replay, tickers: list[str], quotes: dict[str, 
         out.value_eur += value_eur
         out.lines.append(_line(ticker, pos, holdings_meta.get(ticker), quote, pru, cost_eur, priced, price, value_eur,
                                line_unrealized, line_unrealized_pct, line_local, line_fx, line_discount))
+        _third_party_share(out.lines[-1], pos, out)
     return out

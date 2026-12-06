@@ -73,6 +73,18 @@ def _xirr(cap: Capital, value: float, today_day: date_type, enabled: bool) -> tu
     return xirr_flows, (xirr(xirr_flows) if enabled and period_days >= MIN_XIRR_DAYS else None), period_days
 
 
+def _third_party_shares(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Valeur et coût EUR des positions détenues pour chaque tiers, par nom."""
+    shares: dict[str, dict[str, Any]] = {}
+    for line in lines:
+        if line["held_for"] and line["held_for_value_eur"] > 0:
+            share = shares.setdefault(line["held_for"], {"held_for": line["held_for"], "value_eur": 0.0, "cost_eur": 0.0})
+            share["value_eur"] += line["held_for_value_eur"]
+            share["cost_eur"] += line["held_for_cost_eur"]
+    return [{**s, "value_eur": round(s["value_eur"], 2), "cost_eur": round(s["cost_eur"], 2)}
+            for s in sorted(shares.values(), key=lambda s: s["held_for"])]
+
+
 def _result(account: Account, rates: dict[str, float], valued: bool, baseline_date: datetime | None, positions: PositionsValuation,
             figures: dict[str, Any], realized: tuple[dict[int, dict[str, Any]], float, int], dividends: tuple[float, float, float],
             history: tuple[list[dict[str, Any]] | None, list[tuple[date_type, float, float]], list[dict[str, Any]] | None],
@@ -98,6 +110,11 @@ def _result(account: Account, rates: dict[str, float], valued: bool, baseline_da
         "value": round(value, 2),
         "value_eur": round(eur(value), 2),
         "positions_value_eur": round(positions.value_eur, 2),
+        # Part de la valeur détenue pour des tiers (positions attribuées) : le reste, `own_value_eur`, est à soi
+        "own_value_eur": round(eur(value) - positions.third_party_value_eur, 2),
+        "third_party_shares": _third_party_shares(positions.lines),
+        "_third_party_cost_eur": positions.third_party_cost_eur,
+        "_third_party_unrealized_eur": positions.third_party_unrealized_eur,
         "cash": round(cash, 2),
         "net_invested": round(net_invested, 2),
         "net_invested_eur": round(eur(net_invested), 2),
@@ -210,17 +227,20 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
                    (series, twr_points, reconciliation), balances.latest_snapshot(db, account.id), warnings, xirr_flows)
 
 
-async def positions_values_eur(db: Session, accounts: list[Account]) -> dict[int, float]:
-    """Valeur actuelle en EUR (positions × cours + espèces) des comptes valorisés par leurs positions.
+async def positions_values_eur(db: Session, accounts: list[Account]) -> dict[int, tuple[float, float]]:
+    """Valeur actuelle en EUR (positions × cours + espèces, hors parts détenues pour un tiers) des comptes valorisés
+    par leurs positions, avec la valeur des parts détenues pour des tiers : `{id: (à soi, tiers)}`.
 
     Source unique pour toute vue qui affiche la valeur courante d'un compte titres (patrimoine,
     budget, investissements) : les autres comptes restent valorisés par relevé ou solde.
     """
-    values: dict[int, float] = {}
+    values: dict[int, tuple[float, float]] = {}
     for account in accounts:
         # Seuls les comptes titres / assurance-vie en mode « positions » sont rejoués (aucune requête pour les autres)
         if account.type not in ("investissement", "assurance_vie") or account.valuation_mode != "positions":
             continue
         if uses_positions(account, await replay_account(db, account.id)):
-            values[account.id] = (await compute_portfolio(db, account, history=False))["value_eur"]
+            # Seule la part à soi : les positions détenues pour un tiers sortent du patrimoine
+            portfolio = await compute_portfolio(db, account, history=False)
+            values[account.id] = (portfolio["own_value_eur"], round(portfolio["value_eur"] - portfolio["own_value_eur"], 2))
     return values

@@ -371,5 +371,6 @@
   "projections.event_default": "Evento",
   "security.global_lockout.title": "Numera: inicios de sesión bloqueados",
   "security.global_lockout.body": "Demasiados intentos fallidos de inicio de sesión en una hora, desde todas las direcciones. El inicio con contraseña queda suspendido {minutes} min; la passkey sigue disponible. Consulta el registro de conexiones en Ajustes → Seguridad.",
-  "validation.url_not_public": "Dirección rechazada: el servidor debe ser público (sin dirección local, privada ni servicio interno)"
+  "validation.url_not_public": "Dirección rechazada: el servidor debe ser público (sin dirección local, privada ni servicio interno)",
+  "errors.holding_held_for_quantity_too_high": "La parte del tercero supera la posición ({quantity} participaciones)."
 }

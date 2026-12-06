@@ -184,7 +184,7 @@ async def _account_investment_value(db: Session, account: Account, end: datetime
     if account.type not in INVESTMENT_ACCOUNT_TYPES:
         return 0.0
     if account.id in positions_values:
-        return convert(positions_values[account.id], "EUR", account.currency, rates)
+        return convert(positions_values[account.id][0], "EUR", account.currency, rates)
     snapshot = balances.latest_snapshot(db, account.id, before=end)
     if snapshot:
         return float(snapshot.current_value)

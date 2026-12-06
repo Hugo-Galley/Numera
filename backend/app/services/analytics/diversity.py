@@ -18,7 +18,7 @@ from app.domain.exposure.alerts import market_alerts
 from app.domain.exposure.correlation import composition_vector
 from app.domain.exposure.identity import Holding, Kind, group_exposures
 from app.domain.exposure.report import concentration_payload, exposures_payload, market_payload, with_market_pct
-from app.domain.holdings import holding_price_eur, holding_profile, is_crypto, is_etf_holding
+from app.domain.holdings import holding_price_eur, holding_profile, is_crypto, is_etf_holding, owned_quantity
 from app.domain.isin import IsinCandidate, pick_isin
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
@@ -51,7 +51,8 @@ def value_holdings(db: Session, holdings: list[PortfolioHolding], quotes: dict[s
         price_eur = holding_price_eur(q.get("price_eur", 0.0), h.buy_price_avg, h.currency, fx_rates)
 
         profile = holding_profile(profiles, h.etf_profile_id, h.ticker, h.isin)
-        val_eur = round(h.quantity * price_eur, 2)
+        quantity = owned_quantity(h.quantity, h.held_for, h.held_for_quantity)  # parts détenues pour un tiers exclues
+        val_eur = round(quantity * price_eur, 2)
         total_stocks_eur += val_eur
         valued_holdings.append({
             "id": h.id,
@@ -59,7 +60,7 @@ def value_holdings(db: Session, holdings: list[PortfolioHolding], quotes: dict[s
             "ticker": h.ticker,
             "isin": h.isin,
             "name": h.asset_name,
-            "quantity": h.quantity,
+            "quantity": quantity,
             "price_eur": price_eur,
             "value_eur": val_eur,
             "etf_profile_id": profile.id if profile else None,

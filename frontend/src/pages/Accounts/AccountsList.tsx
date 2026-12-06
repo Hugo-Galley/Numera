@@ -51,6 +51,9 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
                         <span>· {account.currency}</span>
                       </div>
                       <p className="mt-1 font-semibold tabular-nums amount-blur">{formatCurrency(account.balance ?? 0, account.currency)}</p>
+                      {(account.third_party_balance ?? 0) > 0 && (
+                        <p className="text-xs text-amber-700">{t("list.thirdPartyShare", { amount: formatCurrency(account.third_party_balance ?? 0, account.currency) })}</p>
+                      )}
                     </Link>
                     <Badge variant={account.active ? "outline" : "secondary"} className="mt-2 shrink-0">
                       {account.active ? t("list.active") : t("list.inactive")}
@@ -190,6 +193,9 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
                       <TableCell>{account.currency}</TableCell>
                       <TableCell className="text-right font-semibold tabular-nums whitespace-nowrap amount-blur">
                         {formatCurrency(account.balance ?? 0, account.currency)}
+                        {(account.third_party_balance ?? 0) > 0 && (
+                          <span className="block text-xs font-normal text-amber-700">{t("list.thirdPartyShare", { amount: formatCurrency(account.third_party_balance ?? 0, account.currency) })}</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Badge variant={account.active ? "outline" : "secondary"}>

@@ -10,7 +10,7 @@ from app.domain.performance import combine_points, max_drawdown, xirr
 from app.domain.portfolio import uses_positions
 from app.repositories.analytics import investments as repo
 from app.repositories.comptes import accounts as accounts_repo
-from app.schemas.portfolio import PortfolioOverview, PortfolioRead
+from app.schemas.portfolio import PortfolioOverview, PortfolioRead, ThirdPartyHolding
 from app.services.investissement.holdings.replay import replay_account
 from app.services.investissement.portfolio import compute_portfolio
 
@@ -32,9 +32,10 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
     """
     accounts = await valued_accounts(db, history=with_drawdown)
     drawdown = max_drawdown(combine_points([a["_twr_points_eur"] for a in accounts if a["_twr_points_eur"]]))
-    net_invested = sum(a["net_invested_eur"] for a in accounts)
-    value = sum(a["value_eur"] for a in accounts)
-    unrealized = [a["unrealized_eur"] for a in accounts if a["unrealized_eur"] is not None]
+    # Part à soi : les positions détenues pour un tiers sortent de la valeur, de leur coût et de leur plus-value
+    net_invested = sum(a["net_invested_eur"] - a["_third_party_cost_eur"] for a in accounts)
+    value = sum(a["own_value_eur"] for a in accounts)
+    unrealized = [a["unrealized_eur"] - a["_third_party_unrealized_eur"] for a in accounts if a["unrealized_eur"] is not None]
 
     years: dict[int, dict[str, Any]] = {}
     for a in accounts:
@@ -54,6 +55,10 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
     return PortfolioOverview(
         accounts=[PortfolioRead(**{**a, "history": None, "reconciliation": None}) for a in accounts],
         third_party_accounts=[PortfolioRead(**a) for a in await valued_accounts(db, third_party=True)],
+        third_party_holdings=[
+            ThirdPartyHolding(**share, account_id=a["account_id"], account_name=a["account_name"])
+            for a in accounts for share in a["third_party_shares"]
+        ],
         value_eur=round(value, 2),
         net_invested_eur=round(net_invested, 2),
         gain_eur=round(value - net_invested, 2),

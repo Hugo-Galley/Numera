@@ -13,6 +13,7 @@ class Account(Base):
 
     # Solde calculé à la lecture (jamais persisté) : posé par les services avant la sérialisation.
     balance: float = 0.0
+    third_party_balance: float = 0.0  # part du solde détenue pour des tiers (positions attribuées)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
