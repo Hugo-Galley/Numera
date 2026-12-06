@@ -5,6 +5,8 @@ import type { OverviewTabCtx } from "./useOverviewTab"
 
 /** Au-delà de ce nombre de lignes (comptes + en-têtes de groupe), la liste défile dans sa carte. */
 export const SCROLL_THRESHOLD = 10
+/** Vue mixte : lignes plus hautes (~68 px), 6 tiennent dans les 460 px de la zone défilante. */
+export const MIXED_SCROLL_THRESHOLD = 6
 
 function wealthRowCount({ groupBy, groupedItems, institutionData, mixedItems, flatItems }: OverviewTabCtx): number {
   if (groupBy === "category") {
@@ -23,12 +25,13 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
   return (
     <>
       {/* Hauteur naturelle : la liste ne défile à l'intérieur de la page qu'au-delà de SCROLL_THRESHOLD lignes
-          (sinon la molette s'y bloquait pour 4 comptes) */}
+          (sinon la molette s'y bloquait pour 4 comptes) ; la vue mixte, aux lignes plus hautes (badge de type),
+          défile plus tôt pour ne pas dépasser la hauteur des autres vues */}
       <div
         data-testid="wealth-details"
         className={cn(
           "lg:col-span-7 min-w-0 space-y-4",
-          rowCount > SCROLL_THRESHOLD && "md:max-h-[460px] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200"
+          rowCount > (groupBy === "mixed" ? MIXED_SCROLL_THRESHOLD : SCROLL_THRESHOLD) && "md:max-h-[460px] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200"
         )}
       >
         {groupBy === "category" ? (
