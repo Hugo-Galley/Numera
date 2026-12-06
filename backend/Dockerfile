@@ -2,7 +2,7 @@
 FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
 
 # Étape de build : compilateur et uv n'atteignent jamais l'image finale
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS builder
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
 
 COPY --from=uv /uv /usr/local/bin/uv
 # uv : environnement figé par uv.lock, hors de /app pour ne pas être masqué par les volumes
@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 # Image finale : interpréteur, git (sauvegarde vers GitHub), venv et code, rien d'autre
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 LABEL org.opencontainers.image.title="Numera backend" \
       org.opencontainers.image.licenses="MIT"
@@ -32,11 +32,11 @@ ENV PATH="/opt/venv/bin:$PATH" \
     HOME=/tmp
 
 # Utilisateur non-root (UID 1000 : celui du premier utilisateur Linux, pour les volumes ./data et ./backups)
-# zlib1g, libzstd1, OpenSSL : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844,
-# CVE-2026-85091, CVE-2026-124851 ; OpenSSL : CVE-2026-107494, CVE-2026-124709) ;
+# zlib1g, libzstd1, krb5, OpenSSL : l'image de base peut retarder sur les correctifs de sécurité Debian (CVE-2026-76844,
+# CVE-2026-85091, CVE-2026-124851 ; krb5 : CVE-2026-71199 à CVE-2026-119079 ; OpenSSL : CVE-2026-107494, CVE-2026-124709) ;
 # la mise à niveau ciblée est sans effet une fois le digest de base à jour.
 RUN apt-get update && apt-get install -y --no-install-recommends git \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
+    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libkrb5-3 libk5crypto3 libgssapi-krb5-2 libkrb5support0 libssl3t64 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 numera \
     && useradd --uid 1000 --gid numera --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin numera \
