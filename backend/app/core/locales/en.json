@@ -254,6 +254,7 @@
   "errors.passkey_not_found": "Passkey not found",
   "errors.holding_zero_nothing_to_add": "Zero position: nothing to add",
   "errors.provision_not_found": "Provision not found",
+  "errors.annual_switch_needs_monthly": "Only a monthly subscription can switch to yearly billing",
   "errors.recurring_not_found": "Recurring transaction not found",
   "errors.early_repayment_not_found": "Early repayment not found",
   "errors.dividend_only_options": "Withholding tax and reinvestment only apply to dividends",

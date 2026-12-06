@@ -337,5 +337,31 @@
   "calendarGrid": {
     "eventsCount_one": "{{count}} evento",
     "eventsCount_other": "{{count}} eventos"
+  },
+  "annualSwitch": {
+    "button": "Pasar a anual",
+    "title": "Pasar {{name}} a pago anual",
+    "description": "Compara doce mensualidades con el precio anual. Si confirmas, la recurrencia pasa a pago anual: el precio anual se cobra en la fecha elegida y luego cada año.",
+    "annualPrice": "Precio anual",
+    "remaining": "Pendiente de pagar en el plan mensual",
+    "remainingHint": "Mensualidades aún debidas al cambiar (permanencia, mes empezado). Déjalo vacío si no.",
+    "switchDate": "Fecha del primer pago anual",
+    "twelveMonths": "12 mensualidades",
+    "annual": "Anual",
+    "perMonth": "es decir {{amount}} / mes",
+    "savingPerYear": "Ahorro por año",
+    "savingFirstYear": "Ahorro el 1.er año",
+    "firstYearCost": "{{amount}} pagados el 1.er año",
+    "freeMonthsLabel": "Equivale a",
+    "freeMonths": "{{months}} meses gratis",
+    "confirm": "Pasar a anual",
+    "done": "{{name}} pasa a pago anual",
+    "error": "No se pudo pasar a pago anual",
+    "verdict": {
+      "worth_it": "Rentable desde el primer año",
+      "worth_it_later": "Rentable a partir del segundo año",
+      "neutral": "Mismo precio: sin ahorro",
+      "not_worth_it": "No rentable: el anual cuesta más"
+    }
   }
 }

@@ -28,6 +28,9 @@ class RecurringTransaction(Base):
     start_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_generated_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Date du dernier changement de formule (passage mensuel → annuel) : les prélèvements antérieurs
+    # ne servent plus de prix de référence pour détecter une hausse (`subscription_prices`).
+    frequency_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     auto_generate: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     note: Mapped[str | None] = mapped_column(String(255), nullable=True)
