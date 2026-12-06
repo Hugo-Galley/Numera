@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import type { PatrimoineAllocation } from "@/components/dashboard/types"
 import { WealthAllocationCard } from "@/components/dashboard/tabs/OverviewTab/WealthAllocationCard"
-import { SCROLL_THRESHOLD } from "@/components/dashboard/tabs/OverviewTab/WealthDetails"
+import { MIXED_SCROLL_THRESHOLD, SCROLL_THRESHOLD } from "@/components/dashboard/tabs/OverviewTab/WealthDetails"
 import { useOverviewTab } from "@/components/dashboard/tabs/OverviewTab/useOverviewTab"
 import { partial } from "@/test/support/factories"
 import { apiUrl } from "@/test/support/handlers"
@@ -41,6 +41,12 @@ describe("WealthAllocationCard : liste du patrimoine", () => {
 
   it("au-delà du seuil : la liste défile dans sa carte", () => {
     renderWithProviders(<Card data={allocation(SCROLL_THRESHOLD + 1)} />, { auth: true })
+
+    expect(list().className).toMatch(/md:overflow-y-auto/)
+  })
+
+  it("vue mixte : défile dès MIXED_SCROLL_THRESHOLD lignes, pour garder la hauteur des autres vues", () => {
+    renderWithProviders(<Card data={allocation(MIXED_SCROLL_THRESHOLD + 1)} />, { auth: true })
 
     expect(list().className).toMatch(/md:overflow-y-auto/)
   })
