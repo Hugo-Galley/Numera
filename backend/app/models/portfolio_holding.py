@@ -25,6 +25,10 @@ class PortfolioHolding(Base):
     # Titre distribuant (saisi à la main, None = non renseigné) : alimente le rappel « dividende attendu »
     pays_dividends: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
+    # Position (ou une partie, `held_for_quantity` ; None = toute la position) détenue pour un tiers : hors totaux personnels
+    held_for: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    held_for_quantity: Mapped[float | None] = mapped_column(Float, nullable=True)
+
     etf_profile_id: Mapped[int | None] = mapped_column(ForeignKey("etf_profiles.id", ondelete="SET NULL"), nullable=True, index=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)

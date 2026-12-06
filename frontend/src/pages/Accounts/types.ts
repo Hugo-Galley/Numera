@@ -21,6 +21,7 @@ export type Account = {
   tax_wrapper?: "pea" | "per" | "cto" | "assurance_vie" | "livret_a" | "livret_jeune" | "pee" | "ldds" | "lep" | null
   opened_at?: string | null
   held_for?: string | null
+  third_party_balance?: number  // part du solde détenue pour des tiers (positions attribuées)
   balance?: number
 }
 

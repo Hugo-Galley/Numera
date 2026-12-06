@@ -31,7 +31,8 @@ async def compute_allocation(db: Session, account_id: int | None = None) -> dict
     for acc in accounts:
         if uses_positions(acc, await replay_account(db, acc.id)):
             p = await compute_portfolio(db, acc, history=False)
-            net_invested_eur, value_eur, source = p["net_invested_eur"], p["value_eur"], "positions"
+            # Part à soi : hors positions détenues pour un tiers (valeur et coût)
+            net_invested_eur, value_eur, source = p["net_invested_eur"] - p["_third_party_cost_eur"], p["own_value_eur"], "positions"
         else:
             # Capital net investi aux taux historiques ; valeur identique au patrimoine (relevé, sinon solde),
             # 0 sans valorisation, jamais le capital investi
@@ -96,10 +97,10 @@ async def _position_weights(db: Session, acc: Account, txs: list[InvestmentTrans
     portfolio = await compute_portfolio(db, acc, history=False)
     by_ticker = ticker_tags(txs)
     weights = [
-        (by_ticker.get(line["ticker"], (acc.asset_class, acc.sector, acc.geographic_zone)), line["value_eur"])
-        for line in portfolio["lines"] if line["value_eur"] > 0
+        (by_ticker.get(line["ticker"], (acc.asset_class, acc.sector, acc.geographic_zone)), line["value_eur"] - line["held_for_value_eur"])
+        for line in portfolio["lines"] if line["value_eur"] - line["held_for_value_eur"] > 0
     ]
-    cash = portfolio["value_eur"] - sum(w for _, w in weights)
+    cash = portfolio["own_value_eur"] - sum(w for _, w in weights)
     if cash > 0.005:
         weights.append((("Liquidités", None, None), cash))
     return weights

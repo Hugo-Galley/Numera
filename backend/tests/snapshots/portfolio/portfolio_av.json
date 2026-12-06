@@ -19,6 +19,7 @@
  "market_gain_eur": null,
  "net_invested": 9900.0,
  "net_invested_eur": 9900.0,
+ "own_value_eur": 9900.0,
  "performance_pct": 0.0,
  "period_days": 561,
  "positions_value_eur": 0.0,
@@ -31,6 +32,7 @@
   "value": 10470.29
  },
  "stale_tickers": [],
+ "third_party_shares": [],
  "twr_pct": null,
  "unrealized_eur": null,
  "unrealized_pct": null,

@@ -33,6 +33,7 @@ class AccountValue:
     value_eur: float
     source: str  # positions | snapshot | balance | loan | none
     as_of: datetime | None = None  # date du relevé / de la dernière opération retenue
+    third_party: float = 0.0  # positions détenues pour un tiers (devise du compte) : hors `value`, dans le solde affiché
 
 
 async def account_values(
@@ -59,8 +60,9 @@ async def account_values(
                 values[acc.id] = AccountValue(-remaining, to_eur(-remaining, acc.currency, rates), "loan")
                 continue
         if acc.id in positions:
-            eur = positions[acc.id]
-            values[acc.id] = AccountValue(convert(eur, "EUR", acc.currency, rates), eur, "positions")
+            eur, third_party = positions[acc.id]
+            values[acc.id] = AccountValue(convert(eur, "EUR", acc.currency, rates), eur, "positions",
+                                          third_party=convert(third_party, "EUR", acc.currency, rates))
             continue
 
         snap, tx = snapshots.get(acc.id), balances.get(acc.id)

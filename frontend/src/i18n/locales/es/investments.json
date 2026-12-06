@@ -325,7 +325,9 @@
     "subtitle": "Estas cuentas no son tuyas: no cuentan en ninguno de los totales anteriores.",
     "heldFor": "Para {{name}}",
     "value": "Valor",
-    "unrealized": "Plusvalía latente"
+    "unrealized": "Plusvalía latente",
+    "inAccount": "En {{account}}",
+    "positionsSubtitle": "Posiciones mantenidas para otros en tus cuentas: fuera de tus totales."
   },
   "benchmark": {
     "title": "Stock picking vs {{name}}",
@@ -489,5 +491,22 @@
       "saved": "Referencia de mercado guardada",
       "error": "No se pudo guardar la referencia de mercado"
     }
+  },
+  "owner": {
+    "assign": "Asignar a alguien",
+    "title": "Pertenece a",
+    "help": "Las participaciones de un tercero siguen en esta cuenta pero quedan fuera de tu patrimonio y tus totales.",
+    "name": "Nombre",
+    "namePlaceholder": "Mamá",
+    "quantity": "Participaciones (de {{total}}, vacío = todas)",
+    "quantityPlaceholder": "Todas",
+    "save": "Guardar",
+    "clear": "Es mío",
+    "saved": "Posición asignada a {{name}}",
+    "cleared": "La posición vuelve a ser tuya",
+    "error": "No se pudo guardar",
+    "invalidQuantity": "El número de participaciones debe ser positivo",
+    "badge": "{{name}}",
+    "badgePartial": "{{name}} · {{quantity}}"
   }
 }

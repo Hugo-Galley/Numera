@@ -21,7 +21,8 @@ from app.services.comptes.wealth import account_values
 async def account_balance(db: Session, account_id: int) -> float:
     """Solde affiché d'un compte : sa valeur par `account_values` (source unique du patrimoine)."""
     account = _require(db, account_id)
-    return (await account_values(db, [account]))[account_id].value
+    value = (await account_values(db, [account]))[account_id]
+    return value.value + value.third_party
 
 
 def _require(db: Session, account_id: int) -> Account:
@@ -34,7 +35,10 @@ def _require(db: Session, account_id: int) -> Account:
 async def _with_balances(db: Session, accounts: list[Account]) -> list[Account]:
     values = await account_values(db, accounts)
     for account in accounts:
-        account.balance = values[account.id].value
+        value = values[account.id]
+        # Solde affiché : tout le compte, parts détenues pour un tiers comprises (elles restent hors patrimoine)
+        account.balance = value.value + value.third_party
+        account.third_party_balance = value.third_party
     return accounts
 
 

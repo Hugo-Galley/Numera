@@ -9,12 +9,13 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, ConflictError, NotFoundError
-from app.core.i18n import tr
+from app.core.i18n import format_number, tr
 from app.core.time import utcnow_naive
-from app.domain.holdings import baseline_line_value_eur, normalize_ticker
+from app.domain.holdings import EPSILON, baseline_line_value_eur, normalize_ticker
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.models.holding_baseline_item import HoldingBaselineItem
+from app.models.portfolio_holding import PortfolioHolding
 from app.repositories.comptes import accounts as accounts_repo
 from app.repositories.investissement import holdings as repo
 from app.schemas.holding import (
@@ -161,6 +162,8 @@ async def update_holding(db: Session, holding_id: int, payload: PortfolioHolding
         raise NotFoundError(tr("errors.holding_not_found"))
     if payload.ticker is not None and normalize_ticker(payload.ticker) != holding.ticker:
         raise BusinessRuleError(tr("errors.holding_ticker_locked"))
+    if "held_for" in payload.model_fields_set:
+        _set_held_for(holding, payload.held_for, payload.held_for_quantity)
 
     item = repo.baseline_item(db, holding.account_id, holding.ticker)
     if payload.isin is not None:
@@ -198,6 +201,14 @@ async def update_holding(db: Session, holding_id: int, payload: PortfolioHolding
     if holding is None:
         raise BusinessRuleError(tr("errors.holding_now_zero"))
     return (await enrich_all(db, [holding]))[0]
+
+
+def _set_held_for(holding: PortfolioHolding, held_for: str | None, quantity: float | None) -> None:
+    """Attribue la position (ou `quantity` parts) à un tiers ; sans nom, elle redevient entièrement à soi."""
+    if held_for and quantity is not None and quantity > holding.quantity + EPSILON:
+        raise BusinessRuleError(tr("errors.holding_held_for_quantity_too_high", quantity=format_number(holding.quantity)))
+    holding.held_for = held_for
+    holding.held_for_quantity = quantity if held_for else None
 
 
 async def delete_holding(db: Session, holding_id: int) -> None:

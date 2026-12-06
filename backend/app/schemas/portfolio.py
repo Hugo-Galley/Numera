@@ -22,6 +22,10 @@ class PortfolioLine(BaseModel):
     fx_effect_eur: float | None = None  # part de la plus-value latente due au change
     discount_eur: float | None = None  # part due à la décote d'achat (cours de référence saisi)
     market_gain_eur: float | None = None  # part due au cours depuis l'achat (plus-value latente − décote)
+    held_for: str | None = None  # tiers à qui appartient la position (ou une partie)
+    held_for_quantity: float | None = None  # None = toute la position
+    held_for_value_eur: float = 0.0
+    held_for_cost_eur: float = 0.0
 
 
 class RealizedYear(BaseModel):
@@ -63,6 +67,19 @@ class SnapshotRef(BaseModel):
     value: float
 
 
+class ThirdPartyShare(BaseModel):
+    """Part d'un compte détenue pour un tiers (positions qui lui sont attribuées)."""
+
+    held_for: str
+    value_eur: float
+    cost_eur: float
+
+
+class ThirdPartyHolding(ThirdPartyShare):
+    account_id: int
+    account_name: str
+
+
 class PortfolioRead(BaseModel):
     account_id: int
     account_name: str
@@ -75,6 +92,8 @@ class PortfolioRead(BaseModel):
     value: float
     value_eur: float
     positions_value_eur: float
+    own_value_eur: float = 0.0  # valeur hors parts détenues pour des tiers
+    third_party_shares: list[ThirdPartyShare] = []
     cash: float
     net_invested: float
     net_invested_eur: float
@@ -113,6 +132,8 @@ class PortfolioOverview(BaseModel):
     accounts: list[PortfolioRead]
     # Comptes détenus pour un tiers : affichés à part, jamais comptés dans les sommes ci-dessous
     third_party_accounts: list[PortfolioRead] = []
+    # Positions détenues pour un tiers dans des comptes à soi : hors des sommes ci-dessous
+    third_party_holdings: list[ThirdPartyHolding] = []
     value_eur: float
     net_invested_eur: float
     gain_eur: float

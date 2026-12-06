@@ -8,6 +8,7 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Input } from "@/components/ui/input"
 import { cn, formatCurrency, formatRate } from "@/lib/utils"
 import { HoldingName } from "./HoldingName"
+import { HoldingOwner } from "./HoldingOwner"
 import { MissingIsin } from "./MissingIsin"
 import type { HoldingsTableCtx } from "./useHoldingsTable"
 
@@ -30,6 +31,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                   <HoldingName holding={h} className="block wrap-break-word text-sm font-bold leading-snug text-slate-900" linkClassName="min-h-10 content-center" />
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-xs text-slate-500">
                     <span>{h.ticker}</span>
+                    <HoldingOwner holding={h} onSaved={onRefresh} />
                     {h.isin && <span className="text-[11px] text-slate-400">{h.isin}</span>}
                     {h.isin_missing && <MissingIsin holding={h} onSaved={onRefresh} />}
                   </div>

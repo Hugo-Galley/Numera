@@ -23,7 +23,8 @@
       "status": "Estado",
       "actions": "Acciones"
     },
-    "heldFor": "Para {{name}}"
+    "heldFor": "Para {{name}}",
+    "thirdPartyShare": "incl. {{amount}} para otros"
   },
   "tabs": {
     "all": "Todas",

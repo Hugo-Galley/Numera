@@ -371,5 +371,6 @@
   "projections.event_default": "Événement",
   "security.global_lockout.title": "Numera : connexions bloquées",
   "security.global_lockout.body": "Trop de tentatives de connexion échouées en une heure, toutes adresses confondues. La connexion par mot de passe est suspendue {minutes} min ; la passkey reste possible. Consulte le journal des connexions dans Paramètres → Sécurité.",
-  "validation.url_not_public": "Adresse refusée : le serveur doit être public (pas d'adresse locale, privée ni de service interne)"
+  "validation.url_not_public": "Adresse refusée : le serveur doit être public (pas d'adresse locale, privée ni de service interne)",
+  "errors.holding_held_for_quantity_too_high": "La part du tiers dépasse la position ({quantity} parts)."
 }
