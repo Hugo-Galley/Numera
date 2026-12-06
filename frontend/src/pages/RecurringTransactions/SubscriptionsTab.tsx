@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { PriceChangesNotice } from "@/components/recurring/PriceChangesNotice"
+import { AnnualSwitchButton } from "@/components/recurring/AnnualSwitch"
 import { EssentialToggle } from "@/components/recurring/EssentialToggle"
 import { EssentialsSummary } from "@/components/recurring/EssentialsSummary"
 import { Progress } from "@/components/ui/progress"
@@ -146,7 +147,12 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                 <span className="text-slate-300">•</span>
                                 <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
                               </div>
-                              {subTab === "subscriptions" && <div className="mt-1.5"><EssentialToggle sub={sub} onChanged={loadData} /></div>}
+                              {subTab === "subscriptions" && (
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                  <EssentialToggle sub={sub} onChanged={loadData} />
+                                  <AnnualSwitchButton sub={sub} onSwitched={loadData} />
+                                </div>
+                              )}
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-6 shrink-0">

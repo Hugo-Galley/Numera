@@ -2666,6 +2666,30 @@ export interface paths {
         patch: operations["update_recurring_transaction_recurring_transactions__recurring_tx_id__patch"];
         trace?: never;
     };
+    "/recurring-transactions/{recurring_tx_id}/annual-switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simulate Annual Switch
+         * @description Simule le passage d'un abonnement mensuel au paiement annuel (économie, verdict).
+         */
+        get: operations["simulate_annual_switch_recurring_transactions__recurring_tx_id__annual_switch_get"];
+        put?: never;
+        /**
+         * Switch To Annual
+         * @description Passe la récurrence mensuelle au paiement annuel.
+         */
+        post: operations["switch_to_annual_recurring_transactions__recurring_tx_id__annual_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reimbursements/allocations/{allocation_id}": {
         parameters: {
             query?: never;
@@ -3753,6 +3777,50 @@ export interface components {
             warnings?: string[];
             /** Year */
             year: number;
+        };
+        /** AnnualSwitchRequest */
+        AnnualSwitchRequest: {
+            /** Annual Amount */
+            annual_amount: number;
+            /**
+             * Switch Date
+             * Format: date-time
+             */
+            switch_date: string;
+        };
+        /** AnnualSwitchSimulation */
+        AnnualSwitchSimulation: {
+            /** Annual Amount */
+            annual_amount: number;
+            /** Annual Monthly Equivalent */
+            annual_monthly_equivalent: number;
+            /** Annual Saving */
+            annual_saving: number;
+            /** Currency */
+            currency: string;
+            /** Current Annual Cost */
+            current_annual_cost: number;
+            /** First Year Cost */
+            first_year_cost: number;
+            /** First Year Saving */
+            first_year_saving: number;
+            /** Free Months */
+            free_months: number;
+            /** Monthly Amount */
+            monthly_amount: number;
+            /** Name */
+            name: string;
+            /** Recurring Id */
+            recurring_id: number;
+            /** Remaining Amount */
+            remaining_amount: number;
+            /** Saving Pct */
+            saving_pct: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "worth_it" | "worth_it_later" | "neutral" | "not_worth_it";
         };
         /** ApplyCostLine */
         ApplyCostLine: {
@@ -14877,6 +14945,75 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecurringTransactionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTransactionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_annual_switch_recurring_transactions__recurring_tx_id__annual_switch_get: {
+        parameters: {
+            query: {
+                annual_amount: number;
+                remaining_amount?: number;
+            };
+            header?: never;
+            path: {
+                recurring_tx_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualSwitchSimulation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_to_annual_recurring_transactions__recurring_tx_id__annual_switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_tx_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnualSwitchRequest"];
             };
         };
         responses: {

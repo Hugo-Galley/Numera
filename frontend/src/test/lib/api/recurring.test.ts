@@ -7,6 +7,8 @@ describeApiCases("recurring", recurring, [
   { fn: "postRecurringTransactionsTrigger", method: "POST", path: "/recurring-transactions/trigger" },
   { fn: "deleteRecurringTransactionsById", args: [7], method: "DELETE", path: "/recurring-transactions/7" },
   { fn: "patchRecurringTransactionsById", args: [7, BODY], method: "PATCH", path: "/recurring-transactions/7", body: BODY },
+  { fn: "getRecurringTransactionsAnnualSwitch", args: [7, "?annual_amount=120"], method: "GET", path: "/recurring-transactions/7/annual-switch", query: "?annual_amount=120" },
+  { fn: "postRecurringTransactionsAnnualSwitch", args: [7, BODY], method: "POST", path: "/recurring-transactions/7/annual-switch", body: BODY },
   { fn: "getSalaryConfig", method: "GET", path: "/salary/config" },
   { fn: "postSalaryConfig", args: [BODY], method: "POST", path: "/salary/config", body: BODY },
   { fn: "putSalaryConfig", args: [BODY], method: "PUT", path: "/salary/config", body: BODY },

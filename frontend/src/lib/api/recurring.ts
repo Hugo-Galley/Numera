@@ -67,3 +67,9 @@ export const patchSalaryWorkTime = <T = ApiResponse<"/salary/work-time", "patch"
 
 /** GET /salary/work-time */
 export const getSalaryWorkTime = <T = ApiResponse<"/salary/work-time", "get">>() => api.get<T>(`/salary/work-time`)
+
+/** GET /recurring-transactions/:id/annual-switch */
+export const getRecurringTransactionsAnnualSwitch = <T = ApiResponse<"/recurring-transactions/{recurring_tx_id}/annual-switch", "get">>(id: Id, query = "") => api.get<T>(`/recurring-transactions/${id}/annual-switch${query}`)
+
+/** POST /recurring-transactions/:id/annual-switch */
+export const postRecurringTransactionsAnnualSwitch = <T = ApiResponse<"/recurring-transactions/{recurring_tx_id}/annual-switch", "post">>(id: Id, body: ApiBody<"/recurring-transactions/{recurring_tx_id}/annual-switch", "post">) => api.post<T>(`/recurring-transactions/${id}/annual-switch`, body)

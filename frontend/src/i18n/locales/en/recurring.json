@@ -337,5 +337,31 @@
   "calendarGrid": {
     "eventsCount_one": "{{count}} event",
     "eventsCount_other": "{{count}} events"
+  },
+  "annualSwitch": {
+    "button": "Switch to yearly",
+    "title": "Switch {{name}} to yearly billing",
+    "description": "Compares twelve monthly payments with the yearly price. If you confirm, the recurrence becomes a yearly payment: the yearly price is charged on the chosen date, then every year.",
+    "annualPrice": "Yearly price",
+    "remaining": "Still owed on the monthly plan",
+    "remainingHint": "Monthly payments still due when you switch (commitment, current month). Leave empty otherwise.",
+    "switchDate": "Date of the first yearly payment",
+    "twelveMonths": "12 monthly payments",
+    "annual": "Yearly",
+    "perMonth": "i.e. {{amount}} / month",
+    "savingPerYear": "Saving per year",
+    "savingFirstYear": "Saving in year 1",
+    "firstYearCost": "{{amount}} paid in year 1",
+    "freeMonthsLabel": "Equivalent to",
+    "freeMonths": "{{months}} free months",
+    "confirm": "Switch to yearly",
+    "done": "{{name}} now billed yearly",
+    "error": "Could not switch to yearly billing",
+    "verdict": {
+      "worth_it": "Worth it from the first year",
+      "worth_it_later": "Worth it from the second year",
+      "neutral": "Same price: no saving",
+      "not_worth_it": "Not worth it: yearly costs more"
+    }
   }
 }

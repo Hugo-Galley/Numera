@@ -337,5 +337,31 @@
   "calendarGrid": {
     "eventsCount_one": "{{count}} événement",
     "eventsCount_other": "{{count}} événements"
+  },
+  "annualSwitch": {
+    "button": "Passer en annuel",
+    "title": "Passer {{name}} à l'annuel",
+    "description": "Compare douze mensualités au prix annuel. Si tu valides, la récurrence passe en paiement annuel : le prix annuel est prélevé à la date choisie, puis chaque année.",
+    "annualPrice": "Prix annuel",
+    "remaining": "Reste à payer sur la formule mensuelle",
+    "remainingHint": "Mensualités encore dues au moment du passage (engagement, mois entamé). Laisse vide sinon.",
+    "switchDate": "Date du premier paiement annuel",
+    "twelveMonths": "12 mensualités",
+    "annual": "En annuel",
+    "perMonth": "soit {{amount}} / mois",
+    "savingPerYear": "Économie par an",
+    "savingFirstYear": "Économie la 1re année",
+    "firstYearCost": "{{amount}} payés la 1re année",
+    "freeMonthsLabel": "Équivaut à",
+    "freeMonths": "{{months}} mois offerts",
+    "confirm": "Passer à l'annuel",
+    "done": "{{name}} passe en paiement annuel",
+    "error": "Impossible de passer à l'annuel",
+    "verdict": {
+      "worth_it": "Rentable dès la première année",
+      "worth_it_later": "Rentable à partir de la deuxième année",
+      "neutral": "Même prix : aucune économie",
+      "not_worth_it": "Pas rentable : l'annuel coûte plus cher"
+    }
   }
 }
