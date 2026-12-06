@@ -123,6 +123,19 @@ describe("PortfolioBreakdown", () => {
     expect(screen.getByText("Crypto-actifs")).toBeInTheDocument()
   })
 
+  it("aucune entreprise connue (cryptos) : ouvre sur les positions, sans vue Entreprises", () => {
+    renderWithProviders(<PortfolioBreakdown scope="account" data={data({
+      sectors: [], countries: [],
+      totals: { stocks_eur: 500, direct_eur: 500, etf_eur: 0, holdings_count: 2, etfs_count: 0 },
+      top_underlying_companies: [],
+      holdings: [holding("ETH-USD", "Ethereum USD", 300), holding("BTC-USD", "Bitcoin USD", 200)],
+    })} />)
+
+    expect(screen.getByText("Ethereum USD")).toBeInTheDocument()
+    expect(screen.queryByText("Autres entreprises")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Entreprises" })).not.toBeInTheDocument()
+  })
+
   it("sans position valorisée : rien n'est affiché", () => {
     renderWithProviders(<PortfolioBreakdown scope="portfolio" data={data({ totals: { stocks_eur: 0, direct_eur: 0, etf_eur: 0, holdings_count: 0, etfs_count: 0 } })} />)
     expect(screen.queryByText("Répartition du portefeuille")).not.toBeInTheDocument()
