@@ -73,6 +73,7 @@ class AccountRead(AccountBase):
     created_at: datetime
     last_verified_at: datetime
     balance: float = 0.0
+    third_party_balance: float = 0.0  # part du solde détenue pour des tiers, hors patrimoine
 
     model_config = {"from_attributes": True}
 

@@ -65,20 +65,24 @@ async def _latest_values(db: Session, accounts: list[Account], end_date: datetim
 
 async def _positions_item(db: Session, account: Account, totals: dict[str, Any]) -> dict[str, Any]:
     p = await compute_portfolio(db, account, history=False)
-    totals["net_invested"] += p["net_invested_eur"]
-    totals["current_value"] += p["value_eur"]
+    # Part à soi : les positions détenues pour un tiers sortent de la valeur et du capital investi
+    net_invested = round(p["net_invested_eur"] - p["_third_party_cost_eur"], 2)
+    value, gain = p["own_value_eur"], round(p["own_value_eur"] - net_invested, 2)
+    totals["net_invested"] += net_invested
+    totals["current_value"] += value
     if p["performance_pct"] is not None:
-        totals["gain"] += p["gain_eur"]
-        totals["gain_base"] += p["net_invested_eur"]
+        totals["gain"] += gain
+        totals["gain_base"] += net_invested
     return {
         "account_id": account.id,
         "account_name": account.name,
         "total_verse": round(p["net_invested"], 2),
         "total_retire": 0.0,
-        "net_invested": p["net_invested_eur"],
-        "current_value": p["value_eur"],
-        "gain_eur": p["gain_eur"],
-        "performance_pct": p["performance_pct"] or 0.0,
+        "net_invested": net_invested,
+        "current_value": value,
+        "gain_eur": gain,
+        "performance_pct": (round(gain / net_invested * 100.0, 2) if net_invested > 0 else 0.0)
+        if p["_third_party_cost_eur"] else p["performance_pct"] or 0.0,
         "currency": account.currency,
         "value_source": "positions",
         "value_stale": False,

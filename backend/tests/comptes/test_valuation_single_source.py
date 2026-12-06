@@ -85,7 +85,7 @@ def test_accounts_page_and_cashflow_use_positions_value(client, db_session, monk
     pea_id = pea.id
 
     async def fake_positions(db, accounts):
-        return {a.id: 5000.0 for a in accounts if a.type == "investissement"}
+        return {a.id: (5000.0, 0.0) for a in accounts if a.type == "investissement"}
 
     monkeypatch.setattr("app.services.comptes.wealth.positions_values_eur", fake_positions)
 

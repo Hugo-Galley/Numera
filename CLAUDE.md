@@ -96,7 +96,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 - `accounts.type` : `courant`, `epargne`, `investissement`, `assurance_vie` (validé à la création/modification ; un ancien type inconnu reste lisible).
 - `transactions.type` : `Entree`, `Sortie`, `Interets`, `Solde Initial` (base du solde, exclue des KPI revenus/dépenses).
 - `investment_transactions.type` : `versement`, `retrait`, `achat`, `vente`, `frais`, `dividende` (dividende non compté dans le montant investi). Valeur d'un compte titres = positions × cours + espèces (`services/investissement/portfolio/`).
-- Positions titres : `portfolio_holding` / `controllers/investissement/holdings.py` ; profils ETF : `etf_profile`, lignes de composition `etf_constituent`, référentiel des titres `security`.
+- Positions titres : `portfolio_holding` / `controllers/investissement/holdings.py` (`held_for` + `held_for_quantity` : position, ou ces parts, détenue pour un tiers dans un compte à soi, hors patrimoine et totaux via `own_value_eur`) ; profils ETF : `etf_profile`, lignes de composition `etf_constituent`, référentiel des titres `security`.
 
 ## Règles métier critiques
 

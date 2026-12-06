@@ -51,6 +51,8 @@ export interface PortfolioHolding {
   price_date?: string
   price_stale?: boolean
   pays_dividends?: boolean | null
+  held_for?: string | null
+  held_for_quantity?: number | null
   dividends_received_eur?: number
   dividends_12m_eur?: number
   last_dividend_date?: string | null

@@ -7,7 +7,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import Accounts from "@/pages/Accounts/index"
 
-type Row = ReturnType<typeof makeAccount> & { active: boolean; held_for?: string | null }
+type Row = ReturnType<typeof makeAccount> & { active: boolean; held_for?: string | null; third_party_balance?: number }
 const row = (overrides: Partial<Row>): Row => ({ ...makeAccount(), active: true, ...overrides })
 
 function serveAccounts(initial: Row[]) {
@@ -33,6 +33,13 @@ const hers = row({ id: 2, name: "AXA Shareplan Maman", type: "investissement", b
 const view = () => renderWithProviders(<Accounts />, { route: "/accounts", auth: true })
 
 describe("page Comptes : compte détenu pour un tiers", () => {
+  it("un compte partagé affiche la part détenue pour d'autres sous son solde", async () => {
+    serveAccounts([row({ id: 3, name: "PEA", type: "investissement", balance: 1500, third_party_balance: 1200 })])
+    view()
+
+    expect((await screen.findAllByText(/dont 1\s?200,00\s?€ pour d'autres/)).length).toBeGreaterThan(0)
+  })
+
   it("la liste signale le compte tenu pour quelqu'un d'autre", async () => {
     serveAccounts([mine, hers])
     view()

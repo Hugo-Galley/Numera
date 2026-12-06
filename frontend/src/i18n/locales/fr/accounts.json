@@ -23,7 +23,8 @@
       "status": "Statut",
       "actions": "Actions"
     },
-    "heldFor": "Pour {{name}}"
+    "heldFor": "Pour {{name}}",
+    "thirdPartyShare": "dont {{amount}} pour d'autres"
   },
   "tabs": {
     "all": "Tous",

@@ -192,3 +192,17 @@ def weights_pct(values: list[float | None]) -> list[float]:
     """Part de chaque valeur dans leur total, en % arrondi à 0,01 ; une valeur absente pèse 0."""
     total = sum(v or 0.0 for v in values)
     return [round((v or 0.0) / total * 100.0, 2) if total > 0 else 0.0 for v in values]
+
+
+def third_party_quantity(quantity: float, held_for: str | None, held_for_quantity: float | None) -> float:
+    """Parts d'une position détenues pour un tiers : toute la position sans quantité précisée, bornée à la position."""
+    if not held_for:
+        return 0.0
+    if held_for_quantity is None:
+        return quantity
+    return max(0.0, min(held_for_quantity, quantity))
+
+
+def owned_quantity(quantity: float, held_for: str | None, held_for_quantity: float | None) -> float:
+    """Parts d'une position qui sont à soi (jamais négatives)."""
+    return quantity - third_party_quantity(quantity, held_for, held_for_quantity)

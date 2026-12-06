@@ -325,7 +325,9 @@
     "subtitle": "Ces comptes ne sont pas à toi : ils ne comptent dans aucun des totaux ci-dessus.",
     "heldFor": "Pour {{name}}",
     "value": "Valeur",
-    "unrealized": "Plus-value latente"
+    "unrealized": "Plus-value latente",
+    "inAccount": "Dans {{account}}",
+    "positionsSubtitle": "Positions détenues pour d'autres dans tes comptes : hors de tes totaux."
   },
   "benchmark": {
     "title": "Stock picking vs {{name}}",
@@ -489,5 +491,22 @@
       "saved": "Référence de marché enregistrée",
       "error": "Impossible d'enregistrer la référence de marché"
     }
+  },
+  "owner": {
+    "assign": "Attribuer à quelqu'un",
+    "title": "Appartient à",
+    "help": "Les parts d'un tiers restent dans ce compte mais sortent de ton patrimoine et de tes totaux.",
+    "name": "Nom",
+    "namePlaceholder": "Maman",
+    "quantity": "Parts (sur {{total}}, vide = toutes)",
+    "quantityPlaceholder": "Toutes",
+    "save": "Enregistrer",
+    "clear": "C'est à moi",
+    "saved": "Position attribuée à {{name}}",
+    "cleared": "La position est de nouveau à toi",
+    "error": "Impossible d'enregistrer",
+    "invalidQuantity": "Le nombre de parts doit être positif",
+    "badge": "{{name}}",
+    "badgePartial": "{{name}} · {{quantity}}"
   }
 }

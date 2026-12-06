@@ -37,6 +37,8 @@ def enrich_holding(holding: PortfolioHolding, quotes: dict[str, Any], rates: dic
         currency=holding.currency,
         cost_basis_eur=holding.cost_basis_eur,
         etf_profile_id=holding.etf_profile_id,
+        held_for=holding.held_for,
+        held_for_quantity=holding.held_for_quantity,
         created_at=holding.created_at,
         updated_at=holding.updated_at,
         current_price=round(price, 4) if price > 0 else None,

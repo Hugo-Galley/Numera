@@ -325,7 +325,9 @@
     "subtitle": "These accounts are not yours: they count in none of the totals above.",
     "heldFor": "For {{name}}",
     "value": "Value",
-    "unrealized": "Unrealised gain"
+    "unrealized": "Unrealised gain",
+    "inAccount": "In {{account}}",
+    "positionsSubtitle": "Positions held for others in your accounts: left out of your totals."
   },
   "benchmark": {
     "title": "Stock picking vs {{name}}",
@@ -489,5 +491,22 @@
       "saved": "Market reference saved",
       "error": "Could not save the market reference"
     }
+  },
+  "owner": {
+    "assign": "Assign to someone",
+    "title": "Belongs to",
+    "help": "A third party's units stay in this account but are left out of your net worth and totals.",
+    "name": "Name",
+    "namePlaceholder": "Mum",
+    "quantity": "Units (of {{total}}, empty = all)",
+    "quantityPlaceholder": "All",
+    "save": "Save",
+    "clear": "It's mine",
+    "saved": "Position assigned to {{name}}",
+    "cleared": "The position is yours again",
+    "error": "Could not save",
+    "invalidQuantity": "The number of units must be positive",
+    "badge": "{{name}}",
+    "badgePartial": "{{name}} · {{quantity}}"
   }
 }

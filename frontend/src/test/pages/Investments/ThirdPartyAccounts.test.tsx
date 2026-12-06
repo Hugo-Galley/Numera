@@ -6,8 +6,8 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { ThirdPartyAccounts } from "@/pages/Investments/ThirdPartyAccounts"
 
-const overview = (third_party_accounts: unknown[]) =>
-  server.use(http.get(apiUrl("/analytics/portfolio"), () => HttpResponse.json({ accounts: [], third_party_accounts })))
+const overview = (third_party_accounts: unknown[], third_party_holdings: unknown[] = []) =>
+  server.use(http.get(apiUrl("/analytics/portfolio"), () => HttpResponse.json({ accounts: [], third_party_accounts, third_party_holdings })))
 
 describe("Investissements : comptes détenus pour un tiers", () => {
   it("affiche chaque compte avec son bénéficiaire, sa valeur et sa plus-value", async () => {
@@ -18,6 +18,15 @@ describe("Investissements : comptes détenus pour un tiers", () => {
     expect(screen.getByRole("link", { name: /AXA Shareplan Maman/ })).toHaveAttribute("href", "/accounts/7")
     expect(screen.getByText("Pour Maman")).toBeInTheDocument()
     expect(screen.getByText(/1\s?200,00/)).toBeInTheDocument()
+    expect(screen.getByText(/\+\s?400,00/)).toBeInTheDocument()
+  })
+
+  it("affiche les positions détenues pour un tiers dans un compte à soi", async () => {
+    overview([], [{ held_for: "Maman", account_id: 3, account_name: "PEA", value_eur: 1200, cost_eur: 800 }])
+    renderWithProviders(<ThirdPartyAccounts />, { route: "/investments", auth: true })
+
+    expect(await screen.findByText("Pour Maman")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Dans PEA/ })).toHaveAttribute("href", "/accounts/3")
     expect(screen.getByText(/\+\s?400,00/)).toBeInTheDocument()
   })
 

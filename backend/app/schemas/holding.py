@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from app.core.i18n import tr
 from app.domain.isin import is_valid_isin
@@ -32,6 +32,13 @@ class PortfolioHoldingUpdate(BaseModel):
     etf_profile_id: int | None = None
     pays_dividends: bool | None = None
     cost_basis_eur: Quantity | None = None
+    held_for: str | None = Field(default=None, max_length=60)  # vide = à soi
+    held_for_quantity: Quantity | None = None  # None = toute la position
+
+    @field_validator("held_for")
+    @classmethod
+    def _clean_held_for(cls, value: str | None) -> str | None:
+        return (value or "").strip() or None
 
     @field_validator("isin")
     @classmethod
@@ -64,6 +71,8 @@ class PortfolioHoldingRead(PortfolioHoldingBase):
     is_etf: bool = False
     isin_missing: bool = False  # ISIN à compléter à la main (une crypto n'en a pas)
     cost_basis_eur: float | None = None  # coût de revient EUR total de la position
+    held_for: str | None = None  # nom du tiers à qui appartient la position (ou une partie)
+    held_for_quantity: float | None = None
 
     # Dividendes (EUR) rattachés à ce titre
     pays_dividends: bool | None = None
