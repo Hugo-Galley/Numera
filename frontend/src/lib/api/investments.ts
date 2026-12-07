@@ -53,6 +53,9 @@ export const getTaxAnnualReport = <T = ApiResponse<"/tax/annual-report", "get">>
 /** GET /tax/overview */
 export const getTaxOverview = <T = ApiResponse<"/tax/overview", "get">>() => api.get<T>(`/tax/overview`)
 
+/** GET /tax/export (fichier CSV) */
+export const downloadTaxExport = (year: number) => api.download(`/tax/export?year=${year}`)
+
 /** PATCH /tax/settings */
 export const patchTaxSettings = <T = ApiResponse<"/tax/settings", "patch">>(body: ApiBody<"/tax/settings", "patch">) => api.patch<T>(`/tax/settings`, body)
 

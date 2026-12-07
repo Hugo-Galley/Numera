@@ -153,3 +153,8 @@ def pending_months(db: Session, config_id: int, recent_since: date, until: date)
         or_(SalaryMonth.is_generated == False, SalaryMonth.salary_date >= recent_since),
         SalaryMonth.salary_date <= until,
     ).all()
+
+
+def count_telecommuting_days_between(db: Session, start: date, end: date) -> int:
+    """Jours de télétravail déclarés sur [start, end[ (toutes configurations)."""
+    return db.query(TelecommutingDay).filter(TelecommutingDay.date >= start, TelecommutingDay.date < end).count()

@@ -124,6 +124,7 @@
  "GET /salary/work-time",
  "GET /tags",
  "GET /tax/annual-report",
+ "GET /tax/export",
  "GET /tax/overview",
  "GET /tax/settings",
  "GET /transactions",
