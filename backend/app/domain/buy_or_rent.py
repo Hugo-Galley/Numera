@@ -82,8 +82,8 @@ def compare_buy_or_rent(i: BuyOrRentInputs) -> BuyOrRent:
     invest_rate = (1 + i.return_pct / 100.0) ** (1 / 12) - 1
 
     def buyer_wealth(month: int, debt: float) -> float:
-        value = i.price * (1 + i.price_growth_pct / 100.0) ** (month / 12)
-        return value * (1 - i.selling_cost_pct / 100.0) - debt
+        value: float = i.price * (1 + i.price_growth_pct / 100.0) ** (month / 12)
+        return float(value * (1 - i.selling_cost_pct / 100.0) - debt)
 
     debt, pot, contributed = loan, initial, initial
     owner_first = 0.0
