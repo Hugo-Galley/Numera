@@ -1,0 +1,103 @@
+{
+  "title": "Bienvenido a Numera",
+  "subtitle": "Unos minutos para configurar lo esencial. Todo se puede cambiar más tarde en Ajustes.",
+  "skip": "Omitir la introducción",
+  "back": "Atrás",
+  "next": "Continuar",
+  "stepOf": "Paso {{current}} de {{total}}",
+  "steps": {
+    "focus": "Tu seguimiento",
+    "categories": "Categorías",
+    "account": "Primera cuenta",
+    "done": "Listo"
+  },
+  "focus": {
+    "title": "¿Qué quieres seguir?",
+    "help": "Las secciones sin marcar se ocultan del menú (las páginas siguen accesibles por su dirección). Puedes cambiar de opinión cuando quieras.",
+    "budget": {
+      "label": "Presupuesto",
+      "desc": "Gastos, ingresos, categorías, pagos programados, revisión del mes"
+    },
+    "investments": {
+      "label": "Inversiones",
+      "desc": "Cuentas de valores, planes de ahorro, seguros de vida, posiciones y fiscalidad"
+    },
+    "loans": {
+      "label": "Préstamos",
+      "desc": "Hipoteca o crédito al consumo, calendario y amortización anticipada"
+    },
+    "savings": {
+      "label": "Ahorro",
+      "desc": "Cuentas de ahorro y objetivos"
+    },
+    "atLeastOne": "Elige al menos una sección."
+  },
+  "categories": {
+    "title": "Categorías iniciales",
+    "help": "El conjunto elegido añade las categorías que faltan sin tocar las que ya existen.",
+    "count_one": "{{count}} categoría",
+    "count_other": "{{count}} categorías",
+    "essentiel": {
+      "label": "Esencial",
+      "desc": "El conjunto por defecto: suscripciones, comida, ocio, nómina, dividendos…"
+    },
+    "detaille": {
+      "label": "Detallado",
+      "desc": "Lo esencial más vivienda, seguros, transporte, salud, restaurantes, viajes, impuestos"
+    },
+    "minimal": {
+      "label": "Mínimo",
+      "desc": "Solo gastos corrientes e ingresos, para afinar tú mismo"
+    },
+    "apply": "Aplicar y continuar",
+    "applied_one": "{{count}} categoría añadida",
+    "applied_other": "{{count}} categorías añadidas",
+    "appliedNone": "Categorías ya existentes",
+    "error": "No se pudieron añadir las categorías"
+  },
+  "account": {
+    "title": "Crea tu primera cuenta",
+    "help": "Una cuenta basta para empezar; añade otras desde la página Cuentas.",
+    "name": "Nombre de la cuenta",
+    "namePlaceholder": "Cuenta corriente",
+    "type": "Tipo",
+    "currency": "Moneda",
+    "create": "Crear la cuenta",
+    "created": "Cuenta «{{name}}» creada",
+    "createdList": "Cuentas creadas: {{names}}",
+    "another": "Añadir otra cuenta",
+    "nameRequired": "Ponle un nombre a la cuenta",
+    "error": "No se pudo crear la cuenta",
+    "loansHint": "Los préstamos se crean desde la página Cuentas («Añadir un préstamo»)."
+  },
+  "done": {
+    "title": "Todo listo",
+    "help": "Último paso: importa tus movimientos existentes o empieza por el panel.",
+    "import": {
+      "title": "Importar un extracto",
+      "desc": "Carga una exportación CSV de tu banco.",
+      "action": "Abrir la importación"
+    },
+    "loans": {
+      "title": "Añadir un préstamo",
+      "desc": "Desde la página Cuentas.",
+      "action": "Ir a cuentas"
+    },
+    "finish": "Terminar y abrir el panel",
+    "needAccount": "Crea primero una cuenta para importar."
+  },
+  "error": {
+    "save": "No se pudo guardar"
+  },
+  "settings": {
+    "title": "Introducción",
+    "desc": "Repite el asistente de inicio: secciones seguidas, categorías iniciales, primera cuenta.",
+    "focus": "Secciones seguidas: {{list}}",
+    "status": {
+      "pending": "Aún sin terminar",
+      "done": "Completada",
+      "skipped": "Omitida"
+    },
+    "replay": "Repetir la introducción"
+  }
+}

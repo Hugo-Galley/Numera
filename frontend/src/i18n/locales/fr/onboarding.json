@@ -1,0 +1,103 @@
+{
+  "title": "Bienvenue dans Numera",
+  "subtitle": "Quelques minutes pour configurer l'essentiel. Tout reste modifiable plus tard dans les Paramètres.",
+  "skip": "Passer l'onboarding",
+  "back": "Retour",
+  "next": "Continuer",
+  "stepOf": "Étape {{current}} sur {{total}}",
+  "steps": {
+    "focus": "Votre suivi",
+    "categories": "Catégories",
+    "account": "Premier compte",
+    "done": "C'est prêt"
+  },
+  "focus": {
+    "title": "Que voulez-vous suivre ?",
+    "help": "Les sections non cochées sont masquées du menu (les pages restent accessibles par leur adresse). Vous pourrez changer d'avis à tout moment.",
+    "budget": {
+      "label": "Budget",
+      "desc": "Dépenses, revenus, catégories, échéances, revue du mois"
+    },
+    "investments": {
+      "label": "Investissements",
+      "desc": "Comptes titres, PEA, assurance-vie, positions et fiscalité"
+    },
+    "loans": {
+      "label": "Prêts",
+      "desc": "Crédit immobilier ou conso, échéancier et remboursement anticipé"
+    },
+    "savings": {
+      "label": "Épargne",
+      "desc": "Livrets et objectifs d'épargne"
+    },
+    "atLeastOne": "Choisissez au moins une section."
+  },
+  "categories": {
+    "title": "Catégories de départ",
+    "help": "Le jeu choisi ajoute les catégories manquantes, sans toucher à celles qui existent déjà.",
+    "count_one": "{{count}} catégorie",
+    "count_other": "{{count}} catégories",
+    "essentiel": {
+      "label": "Essentiel",
+      "desc": "Le jeu par défaut : abonnements, nourriture, sorties, salaire, dividendes…"
+    },
+    "detaille": {
+      "label": "Détaillé",
+      "desc": "L'essentiel plus logement, assurances, transports, santé, restaurants, voyages, impôts"
+    },
+    "minimal": {
+      "label": "Minimal",
+      "desc": "Dépenses courantes et revenus seulement, à affiner vous-même"
+    },
+    "apply": "Appliquer et continuer",
+    "applied_one": "{{count}} catégorie ajoutée",
+    "applied_other": "{{count}} catégories ajoutées",
+    "appliedNone": "Catégories déjà en place",
+    "error": "Impossible d'ajouter les catégories"
+  },
+  "account": {
+    "title": "Créez votre premier compte",
+    "help": "Un compte suffit pour démarrer ; les autres s'ajoutent depuis la page Comptes.",
+    "name": "Nom du compte",
+    "namePlaceholder": "Compte courant",
+    "type": "Type",
+    "currency": "Devise",
+    "create": "Créer le compte",
+    "created": "Compte « {{name}} » créé",
+    "createdList": "Comptes créés : {{names}}",
+    "another": "Ajouter un autre compte",
+    "nameRequired": "Donnez un nom au compte",
+    "error": "Impossible de créer le compte",
+    "loansHint": "Les prêts se créent depuis la page Comptes (« Ajouter un prêt »)."
+  },
+  "done": {
+    "title": "Vous êtes prêt",
+    "help": "Dernière étape : importez vos opérations existantes ou commencez par le tableau de bord.",
+    "import": {
+      "title": "Importer un relevé",
+      "desc": "Chargez un export CSV de votre banque.",
+      "action": "Ouvrir l'import"
+    },
+    "loans": {
+      "title": "Ajouter un prêt",
+      "desc": "Depuis la page Comptes.",
+      "action": "Aller aux comptes"
+    },
+    "finish": "Terminer et ouvrir le tableau de bord",
+    "needAccount": "Créez d'abord un compte pour importer."
+  },
+  "error": {
+    "save": "Impossible d'enregistrer"
+  },
+  "settings": {
+    "title": "Onboarding",
+    "desc": "Rejouez l'assistant de démarrage : sections suivies, catégories de départ, premier compte.",
+    "focus": "Sections suivies : {{list}}",
+    "status": {
+      "pending": "Pas encore terminé",
+      "done": "Terminé",
+      "skipped": "Passé"
+    },
+    "replay": "Rejouer l'onboarding"
+  }
+}

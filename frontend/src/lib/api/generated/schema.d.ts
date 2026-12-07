@@ -2557,6 +2557,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Onboarding */
+        get: operations["get_onboarding_onboarding_get"];
+        /** Update Onboarding */
+        put: operations["update_onboarding_onboarding_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Category Preset
+         * @description Ajoute les catégories du jeu choisi qui manquent (idempotent, ne touche à aucune existante).
+         */
+        post: operations["apply_category_preset_onboarding_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/provisions": {
         parameters: {
             query?: never;
@@ -4618,6 +4656,29 @@ export interface components {
             percentage: number;
             /** Total */
             total: number;
+        };
+        /** CategoryPresetApply */
+        CategoryPresetApply: {
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "essentiel" | "detaille" | "minimal";
+        };
+        /** CategoryPresetRead */
+        CategoryPresetRead: {
+            /** Count */
+            count: number;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "essentiel" | "detaille" | "minimal";
+        };
+        /** CategoryPresetResult */
+        CategoryPresetResult: {
+            /** Created */
+            created: number;
         };
         /** CategoryRead */
         CategoryRead: {
@@ -6903,6 +6964,29 @@ export interface components {
         OkResponse: {
             /** Ok */
             ok: boolean;
+        };
+        /** OnboardingRead */
+        OnboardingRead: {
+            /** Category Presets */
+            category_presets: components["schemas"]["CategoryPresetRead"][];
+            /** Focus */
+            focus: ("budget" | "investments" | "loans" | "savings")[];
+            /** Has Accounts */
+            has_accounts: boolean;
+            /** Show On Start */
+            show_on_start: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done" | "skipped";
+        };
+        /** OnboardingUpdate */
+        OnboardingUpdate: {
+            /** Focus */
+            focus?: ("budget" | "investments" | "loans" | "savings")[] | null;
+            /** Status */
+            status?: ("pending" | "done" | "skipped") | null;
         };
         /** PatrimoineAllocation */
         PatrimoineAllocation: {
@@ -14666,6 +14750,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationTestResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_onboarding_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingRead"];
+                };
+            };
+        };
+    };
+    update_onboarding_onboarding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_category_preset_onboarding_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryPresetApply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryPresetResult"];
                 };
             };
             /** @description Validation Error */
