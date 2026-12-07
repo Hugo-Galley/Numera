@@ -57,7 +57,7 @@ export function ImportPreviewCard({ ctx }: { ctx: ImportFlowCtx }) {
             {preview.preview.map((row, i) => (
               <li key={i} className={`flex items-center justify-between gap-3 px-4 py-3 ${row.error ? "bg-rose-50" : row.duplicate ? "opacity-50" : ""}`}>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900">{row.Commercant}{row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[11px] text-amber-600">{t("duplicateBadge")}</Badge>}</p>
+                  <div className="truncate text-sm font-bold text-slate-900">{row.Commercant}{row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[11px] text-amber-600">{t("duplicateBadge")}</Badge>}</div>
                   {row.error && <p className="text-xs font-medium text-rose-600">{t("line", { line: row.line, error: row.error })}</p>}
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
                     <span>{row.Date}</span>

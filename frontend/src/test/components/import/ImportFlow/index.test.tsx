@@ -234,8 +234,11 @@ describe("ImportFlow : profils de banque", () => {
         preview: [{ ...PREVIEW.preview[0], duplicate: true }],
       },
     })
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     await choosePreview(1)
 
+    // HTML valide : un badge « Doublon » (div) ne doit jamais se retrouver dans un <p> (la garde E2E l'a signalé)
+    expect(consoleError.mock.calls.filter((call) => String(call[0]).includes("cannot be a descendant"))).toEqual([])
     expect(screen.getByText("Profil détecté : N26")).toBeInTheDocument()
     expect(screen.getByText(/pas encore confronté à un export réel/)).toBeInTheDocument()
     expect(screen.getByText("Voilà ce qui sera importé")).toBeInTheDocument()
