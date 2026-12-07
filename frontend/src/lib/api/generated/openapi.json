@@ -4567,6 +4567,79 @@
     "title": "ComparisonPeriod",
     "type": "object"
    },
+   "ConnectionRead": {
+    "description": "Jamais le secret : seulement son indice d'affichage.",
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "hint": {
+      "title": "Hint",
+      "type": "string"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     }
+    },
+    "required": [
+     "account_id",
+     "provider",
+     "hint",
+     "last_sync_at",
+     "last_error"
+    ],
+    "title": "ConnectionRead",
+    "type": "object"
+   },
+   "ConnectionUpsert": {
+    "properties": {
+     "credentials": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Credentials",
+      "type": "object"
+     },
+     "provider": {
+      "enum": [
+       "bitcoin_xpub",
+       "coinbase"
+      ],
+      "title": "Provider",
+      "type": "string"
+     }
+    },
+    "required": [
+     "provider"
+    ],
+    "title": "ConnectionUpsert",
+    "type": "object"
+   },
    "CostEstimateRead": {
     "properties": {
      "amount_only_buys": {
@@ -24611,6 +24684,178 @@
     "summary": "Update Rule",
     "tags": [
      "categorization-rules"
+    ]
+   }
+  },
+  "/connections": {
+   "get": {
+    "operationId": "list_connections_connections_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ConnectionRead"
+         },
+         "title": "Response List Connections Connections Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Connections",
+    "tags": [
+     "connections"
+    ]
+   }
+  },
+  "/connections/{account_id}": {
+   "delete": {
+    "operationId": "disconnect_connections__account_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Disconnect",
+    "tags": [
+     "connections"
+    ]
+   },
+   "put": {
+    "operationId": "connect_connections__account_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConnectionUpsert"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Connect",
+    "tags": [
+     "connections"
+    ]
+   }
+  },
+  "/connections/{account_id}/sync": {
+   "post": {
+    "operationId": "sync_now_connections__account_id__sync_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Sync Now",
+    "tags": [
+     "connections"
     ]
    }
   },
