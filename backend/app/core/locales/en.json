@@ -355,6 +355,8 @@
   "portfolio.warn_no_quote": "No price available for {tickers}: valued at cost.",
   "portfolio.warn_zero_point_quotes": "Zero Point prices unavailable: opening value estimated at cost.",
   "portfolio.warn_history_missing": "Price history unavailable for {tickers}: curve and reconciliation not computed.",
+  "import.profile_unknown": "Unknown import profile: {profile}.",
+  "import.warn_currency": "The file is in {file_currency} but the account is in {account_currency}: amounts are not converted.",
   "import.warn_no_type": "Type column missing: the direction is deduced from the amount's sign (negative = Sortie).",
   "import.warn_repeated": "{count} line(s) identical to another in the file: they will all be imported (two identical purchases on the same day are legitimate).",
   "import.row_bad_date": "Invalid date “{value}” (accepted formats: DD/MM/YYYY, YYYY-MM-DD)",

@@ -15,10 +15,18 @@ const PREVIEW: PreviewData = {
   delimiter: ";",
   raw_headers: ["Date", "Type", "Commercant", "Categorie", "Montant"],
   preview: [
-    { Date: "15/06/2026", Type: "Sortie", Commercant: "Carrefour", Categorie: "Courses", Montant: "42,50", error: null, line: 2 },
-    { Date: "16/06/2026", Type: "Sortie", Commercant: "Inconnu", Categorie: "Loisirs", Montant: "abc", error: "montant invalide", line: 3 },
+    { Date: "15/06/2026", Type: "Sortie", Commercant: "Carrefour", Categorie: "Courses", Montant: "42,50", error: null, line: 2, duplicate: false },
+    { Date: "16/06/2026", Type: "Sortie", Commercant: "Inconnu", Categorie: "Loisirs", Montant: "abc", error: "montant invalide", line: 3, duplicate: false },
   ],
   unknown_categories: ["Loisirs"],
+  profile: null,
+  ignored_rows: 0,
+  duplicate_rows: 1,
+  new_rows: 1,
+  first_date: "2026-06-15",
+  last_date: "2026-06-16",
+  total_in: 0,
+  total_out: 42.5,
 }
 
 interface Upload {
@@ -52,6 +60,12 @@ function serveImport({ preview = PREVIEW, result = { imported: 2, skipped: 1, er
         { id: 2, name: "Ancien livret", type: "epargne", active: false },
       ]),
     ),
+    http.get(apiUrl("/import/profiles"), () =>
+      HttpResponse.json([
+        { id: "revolut", name: "Revolut", verified: true },
+        { id: "n26", name: "N26", verified: false },
+      ]),
+    ),
     http.get(apiUrl("/categories"), () => HttpResponse.json([{ id: 7, name: "Sorties" }])),
     http.post(apiUrl("/import/preview"), ({ request }) => {
       record(request)
@@ -65,6 +79,8 @@ function serveImport({ preview = PREVIEW, result = { imported: 2, skipped: 1, er
   return uploads
 }
 
+/** Dernier menu de la page : la correspondance de la première catégorie inconnue (après compte et format). */
+const mappingSelect = () => screen.getAllByRole("combobox").slice(-1)[0]
 const csv = () => new File(["Date;Type;Commercant;Montant\n"], "releve.csv", { type: "text/csv" })
 const fileInput = (container: HTMLElement) => container.querySelector<HTMLInputElement>('input[type="file"]')!
 
@@ -93,7 +109,8 @@ describe("ImportFlow : aperçu", () => {
     expect(uploads[0].path).toBe("/import/preview")
     expect(uploads[0].authorization).toMatch(/^Bearer /)
     expect(uploads[0].contentType).not.toBe("application/json")
-    expect(uploads[0].fields.map(([name]) => name)).toEqual(["file"])
+    expect(uploads[0].fields.map(([name]) => name)).toEqual(["file", "account_id", "profile"])
+    expect(Object.fromEntries(uploads[0].fields)).toMatchObject({ account_id: "1", profile: "auto" })
     expect((uploads[0].fields[0][1] as File).name).toBe("releve.csv")
 
     const table = screen.getByRole("table")
@@ -129,14 +146,14 @@ describe("ImportFlow : commit", () => {
     const uploads = serveImport()
     const { user, onImported } = await choosePreview(1)
 
-    await user.click(screen.getByRole("combobox"))
+    await user.click(mappingSelect())
     await user.click(screen.getByRole("option", { name: "Sorties" }))
     await user.click(screen.getByRole("button", { name: "Lancer l'importation" }))
 
     expect(await screen.findByText("Importation réussie")).toBeInTheDocument()
     expect(uploads[1].path).toBe("/import/commit")
     const fields = Object.fromEntries(uploads[1].fields.filter(([name]) => name !== "file"))
-    expect(fields).toEqual({ account_id: "1", create_missing_categories: "true", category_mapping: JSON.stringify({ Loisirs: 7 }) })
+    expect(fields).toEqual({ account_id: "1", create_missing_categories: "true", category_mapping: JSON.stringify({ Loisirs: 7 }), profile: "auto" })
     expect(uploads[1].fields.find(([name]) => name === "file")).toBeDefined()
     expect(screen.getByText("Doublons").nextSibling).toHaveTextContent("1")
     expect(screen.getByText("Transactions").nextSibling).toHaveTextContent("2")
@@ -148,7 +165,7 @@ describe("ImportFlow : commit", () => {
     const uploads = serveImport()
     const { user } = await choosePreview(1)
 
-    expect(screen.getByRole("combobox")).toHaveTextContent("Créer nouvelle")
+    expect(mappingSelect()).toHaveTextContent("Créer nouvelle")
     await user.click(screen.getByLabelText("Créer les catégories manquantes"))
     await user.click(screen.getByRole("button", { name: "Lancer l'importation" }))
 
@@ -203,7 +220,41 @@ describe("ImportFlow : commit", () => {
     await user.click(screen.getByRole("option", { name: /Compte joint/ }))
     await user.click(screen.getByRole("button", { name: "Lancer l'importation" }))
 
+    await waitFor(() => expect(uploads.some((u) => u.path === "/import/commit")).toBe(true))
+    expect(Object.fromEntries(uploads.find((u) => u.path === "/import/commit")!.fields).account_id).toBe("1")
+  })
+})
+
+describe("ImportFlow : profils de banque", () => {
+  it("profil détecté : bandeau, résumé (à importer, doublons, période), doublon grisé, non vérifié signalé", async () => {
+    serveImport({
+      preview: {
+        ...PREVIEW,
+        profile: { id: "n26", name: "N26", verified: false, detected: true },
+        preview: [{ ...PREVIEW.preview[0], duplicate: true }],
+      },
+    })
+    await choosePreview(1)
+
+    expect(screen.getByText("Profil détecté : N26")).toBeInTheDocument()
+    expect(screen.getByText(/pas encore confronté à un export réel/)).toBeInTheDocument()
+    expect(screen.getByText("Voilà ce qui sera importé")).toBeInTheDocument()
+    expect(screen.getByText("À importer").nextSibling).toHaveTextContent("1")
+    expect(screen.getByText("Du 2026-06-15 au 2026-06-16", { exact: false })).toBeInTheDocument()
+    expect(within(screen.getByRole("table")).getByText("Doublon")).toBeInTheDocument()
+  })
+
+  it("choisir un autre format relance l'aperçu avec ce profil, et l'import l'utilise", async () => {
+    const uploads = serveImport()
+    const { user } = await choosePreview(1)
+
+    await user.click(screen.getAllByRole("combobox")[0])
+    await user.click(screen.getByRole("option", { name: "Revolut" }))
     await waitFor(() => expect(uploads).toHaveLength(2))
-    expect(Object.fromEntries(uploads[1].fields).account_id).toBe("1")
+    expect(Object.fromEntries(uploads[1].fields).profile).toBe("revolut")
+
+    await user.click(screen.getByRole("button", { name: "Lancer l'importation" }))
+    await screen.findByText("Importation réussie")
+    expect(Object.fromEntries(uploads[2].fields).profile).toBe("revolut")
   })
 })

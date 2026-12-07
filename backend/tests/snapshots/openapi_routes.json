@@ -90,6 +90,7 @@
  "GET /holdings/estimate-costs",
  "GET /holdings/suggestions",
  "GET /import/logs",
+ "GET /import/profiles",
  "GET /investment-transactions",
  "GET /investment-transactions/{transaction_id}/security-proposal",
  "GET /loans",

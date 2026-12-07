@@ -11,7 +11,7 @@ import type { ImportFlowCtx } from "./useImportFlow"
 /** Choix du compte et du fichier. */
 export function ImportSettingsCard({ ctx }: { ctx: ImportFlowCtx }) {
   const { t } = useTranslation("import")
-  const { accountId, accounts, createMissingCategories, file, handleFileChange, handleImport, importing, selectedAccountId, setCreateMissingCategories, setSelectedAccountId } = ctx
+  const { accountId, accounts, createMissingCategories, file, handleFileChange, handleImport, importing, profile, profiles, selectedAccountId, setProfile, setCreateMissingCategories, setSelectedAccountId } = ctx
   return (
     <>
       <Card className="shadow-xs border-slate-100 overflow-hidden">
@@ -62,6 +62,22 @@ export function ImportSettingsCard({ ctx }: { ctx: ImportFlowCtx }) {
                 <p className="text-xs text-slate-600 font-medium truncate italic">{file.name}</p>
               </div>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="import-profile" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("profile")}</Label>
+            <Select value={profile} onValueChange={setProfile}>
+              <SelectTrigger id="import-profile" className="h-11 bg-slate-50 border-slate-200 sm:h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">{t("profileAuto")}</SelectItem>
+                <SelectItem value="none">{t("profileNone")}</SelectItem>
+                {profiles.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex min-h-10 items-center space-x-3 pt-2">

@@ -1,6 +1,6 @@
 {
   "title": "Importar un extracto",
-  "subtitle": "Archivo CSV (formato Numbers). Los duplicados ya existentes se ignoran; el historial de importaciones está en Ajustes → Datos.",
+  "subtitle": "Archivo CSV: exportación de tu banco (Revolut, Boursorama, N26… detectados automáticamente) o formato Numbers. Los duplicados ya existentes se ignoran; el historial de importaciones está en Ajustes → Datos.",
   "source": "Origen de los datos",
   "sourceHint": "Selecciona la cuenta y el archivo CSV.",
   "destination": "Cuenta de destino",
@@ -44,5 +44,20 @@
   "loadError": "Error al cargar los datos iniciales",
   "analyzeError": "Error al analizar el archivo",
   "done": "Importación finalizada correctamente",
-  "importError": "Error en la importación"
+  "importError": "Error en la importación",
+  "profile": "Formato del archivo",
+  "profileAuto": "Detección automática",
+  "profileNone": "Formato Numera / Numbers",
+  "profileDetected": "Perfil detectado: {{name}}",
+  "profileChosen": "Perfil: {{name}}",
+  "profileUnverified": "Formato descrito a partir de fuentes de terceros, aún no contrastado con una exportación real: revisa la vista previa antes de importar.",
+  "summaryTitle": "Esto es lo que se importará",
+  "summaryHint": "No se escribe nada hasta que inicies la importación. Los duplicados se comparan con la cuenta elegida.",
+  "summaryNoAccount": "Elige una cuenta para detectar las filas ya presentes.",
+  "willImport": "Por importar",
+  "ignoredRows": "Descartadas por el perfil",
+  "period": "Del {{from}} al {{to}}",
+  "totalIn": "Entradas",
+  "totalOut": "Salidas",
+  "duplicateBadge": "Duplicado"
 }
