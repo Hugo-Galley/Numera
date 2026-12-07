@@ -10783,6 +10783,30 @@
     "title": "MonthlyReport",
     "type": "object"
    },
+   "NetWorthPointRead": {
+    "properties": {
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "invest": {
+      "title": "Invest",
+      "type": "number"
+     },
+     "prepay": {
+      "title": "Prepay",
+      "type": "number"
+     }
+    },
+    "required": [
+     "date",
+     "prepay",
+     "invest"
+    ],
+    "title": "NetWorthPointRead",
+    "type": "object"
+   },
    "NormalizedCount": {
     "properties": {
      "normalized_count": {
@@ -12498,6 +12522,137 @@
      "day_gap"
     ],
     "title": "PotentialTransfer",
+    "type": "object"
+   },
+   "PrepayOrInvestAssumptions": {
+    "description": "Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.",
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "annual_return_pct": {
+      "title": "Annual Return Pct",
+      "type": "number"
+     },
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "reduce_duration",
+       "reduce_payment"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "penalty_pct": {
+      "title": "Penalty Pct",
+      "type": "number"
+     },
+     "tax_pct": {
+      "title": "Tax Pct",
+      "type": "number"
+     }
+    },
+    "required": [
+     "amount",
+     "date",
+     "mode",
+     "penalty_pct",
+     "annual_return_pct",
+     "tax_pct"
+    ],
+    "title": "PrepayOrInvestAssumptions",
+    "type": "object"
+   },
+   "PrepayOrInvestResult": {
+    "properties": {
+     "advantage": {
+      "title": "Advantage",
+      "type": "number"
+     },
+     "amount_applied": {
+      "title": "Amount Applied",
+      "type": "number"
+     },
+     "assumptions": {
+      "$ref": "#/components/schemas/PrepayOrInvestAssumptions"
+     },
+     "break_even_return_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Break Even Return Pct"
+     },
+     "difference": {
+      "title": "Difference",
+      "type": "number"
+     },
+     "final_invest": {
+      "title": "Final Invest",
+      "type": "number"
+     },
+     "final_prepay": {
+      "title": "Final Prepay",
+      "type": "number"
+     },
+     "interest_saved": {
+      "title": "Interest Saved",
+      "type": "number"
+     },
+     "max_penalty": {
+      "title": "Max Penalty",
+      "type": "number"
+     },
+     "months_saved": {
+      "title": "Months Saved",
+      "type": "integer"
+     },
+     "penalty": {
+      "title": "Penalty",
+      "type": "number"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/NetWorthPointRead"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "winner": {
+      "enum": [
+       "prepay",
+       "invest",
+       "tie"
+      ],
+      "title": "Winner",
+      "type": "string"
+     }
+    },
+    "required": [
+     "assumptions",
+     "amount_applied",
+     "penalty",
+     "max_penalty",
+     "interest_saved",
+     "months_saved",
+     "final_prepay",
+     "final_invest",
+     "difference",
+     "advantage",
+     "winner",
+     "break_even_return_pct",
+     "points"
+    ],
+    "title": "PrepayOrInvestResult",
     "type": "object"
    },
    "PrepaymentCreate": {
@@ -26695,6 +26850,132 @@
      }
     ],
     "summary": "Update Loan",
+    "tags": [
+     "loans"
+    ]
+   }
+  },
+  "/loans/{loan_id}/prepay-or-invest": {
+   "get": {
+    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).",
+    "operationId": "prepay_or_invest_loans__loan_id__prepay_or_invest_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "amount",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000.0,
+       "exclusiveMinimum": 0,
+       "title": "Amount",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "mode",
+      "required": false,
+      "schema": {
+       "default": "reduce_duration",
+       "enum": [
+        "reduce_duration",
+        "reduce_payment"
+       ],
+       "title": "Mode",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "penalty_pct",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "maximum": 10,
+       "minimum": 0,
+       "title": "Penalty Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "annual_return_pct",
+      "required": false,
+      "schema": {
+       "default": 5.0,
+       "maximum": 50,
+       "minimum": -50,
+       "title": "Annual Return Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tax_pct",
+      "required": false,
+      "schema": {
+       "default": 30.0,
+       "maximum": 100,
+       "minimum": 0,
+       "title": "Tax Pct",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrepayOrInvestResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Prepay Or Invest",
     "tags": [
      "loans"
     ]

@@ -205,6 +205,7 @@
   "errors.passkey_login_refused": "Passkey sign-in refused",
   "errors.etf_decompose_failed": "Could not decompose ETF profile online",
   "errors.loan_not_found": "Loan not found",
+  "errors.loan_nothing_to_prepay": "No principal left to prepay on that date",
   "errors.holding_has_later_operations": "Operations exist on this security after the Zero Point: delete them or record a sale",
   "errors.destination_account_not_found": "Destination account not found",
   "errors.destination_other_account": "Destination must be another account",

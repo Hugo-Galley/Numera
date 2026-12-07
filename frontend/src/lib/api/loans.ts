@@ -2,6 +2,12 @@
 import { api } from "@/lib/api"
 import type { ApiBody, ApiResponse, Id } from "./types"
 
+/** GET /loans */
+export const getLoans = <T = ApiResponse<"/loans", "get">>() => api.get<T>(`/loans`)
+
+/** GET /loans/:id/prepay-or-invest */
+export const getLoansPrepayOrInvest = <T = ApiResponse<"/loans/{loan_id}/prepay-or-invest", "get">>(id: Id, query = "") => api.get<T>(`/loans/${id}/prepay-or-invest${query}`)
+
 /** PATCH /loans/:id */
 export const patchLoansById = <T = ApiResponse<"/loans/{loan_id}", "patch">>(id: Id, body?: ApiBody<"/loans/{loan_id}", "patch">) => api.patch<T>(`/loans/${id}`, body)
 

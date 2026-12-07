@@ -117,11 +117,53 @@ def get_loan_schedule(loan_id: int, year: int | None = None) -> str:
         return f"❌ Erreur : {e}"
 
 
+def compare_prepay_or_invest(
+    loan_id: int,
+    amount: float,
+    annual_return_pct: float = 5.0,
+    tax_pct: float = 30.0,
+    penalty_pct: float = 0.0,
+    date: str | None = None,
+    mode: str = "reduce_duration",
+) -> str:
+    """Simulation : rembourser un crédit par anticipation ou investir la même somme. Compare le patrimoine net
+    à la fin du crédit dans les deux cas (intérêts économisés, mensualités libérées puis placées, impôt sur la
+    plus-value) et donne le rendement d'équilibre. Simulation, pas un conseil financier : rien n'est enregistré,
+    toujours restituer les hypothèses avec le résultat.
+
+    Args:
+        loan_id: Identifiant du crédit (voir list_loans)
+        amount: Capital remboursé par anticipation (€)
+        annual_return_pct: Rendement brut annuel du placement (%, défaut 5)
+        tax_pct: Impôt sur la plus-value du placement (%, défaut 30)
+        penalty_pct: Indemnités de remboursement anticipé (% du capital, défaut 0)
+        date: Date du remboursement AAAA-MM-JJ (défaut : aujourd'hui)
+        mode: reduce_duration (mensualité conservée) ou reduce_payment (mensualité réduite)
+    """
+    try:
+        params = {
+            "amount": amount, "annual_return_pct": annual_return_pct, "tax_pct": tax_pct,
+            "penalty_pct": penalty_pct, "mode": mode,
+        }
+        if date:
+            params["date"] = date
+        resp = api.get(f"/loans/{loan_id}/prepay-or-invest", params=params)
+        error = handle_response(resp)
+        if error:
+            return error
+        result = resp.json()
+        result.pop("points", None)
+        return "⚖️ Rembourser ou investir (simulation, pas un conseil financier) :\n\n" + format_table([result.pop("assumptions")]) + "\n\n" + format_table([result])
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 TOOLS = [
     list_accounts,
     list_financial_events,
     list_loans,
     get_loan_schedule,
+    compare_prepay_or_invest,
 ]
 
 
