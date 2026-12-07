@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import { useState, useEffect } from "react"
 import { WealthSimulator } from "@/components/analytics/WealthSimulator"
 import { WealthForecast } from "@/components/tools/WealthForecast"
+import { BuyOrRent } from "@/components/tools/BuyOrRent"
 import { FireProjection } from "@/components/tools/FireProjection"
 import { Button } from "@/components/ui/button"
 import { getAnalyticsInvestmentsAllocation } from "@/lib/api/analytics"
@@ -48,6 +49,7 @@ export default function Tools() {
         <>
           <WealthForecast />
           <FireProjection />
+          <BuyOrRent />
         </>
       )}
 

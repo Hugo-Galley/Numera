@@ -3376,6 +3376,202 @@
     "title": "BudgetStep",
     "type": "object"
    },
+   "BuyOrRentAssumptions": {
+    "description": "Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.",
+    "properties": {
+     "charges_monthly": {
+      "default": 100.0,
+      "exclusiveMaximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Charges Monthly",
+      "type": "number"
+     },
+     "down_payment": {
+      "exclusiveMaximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Down Payment",
+      "type": "number"
+     },
+     "horizon_years": {
+      "default": 20,
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Horizon Years",
+      "type": "integer"
+     },
+     "loan_rate_pct": {
+      "default": 3.5,
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Loan Rate Pct",
+      "type": "number"
+     },
+     "loan_years": {
+      "default": 20,
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Loan Years",
+      "type": "integer"
+     },
+     "maintenance_pct": {
+      "default": 1.0,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Maintenance Pct",
+      "type": "number"
+     },
+     "monthly_rent": {
+      "exclusiveMaximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Monthly Rent",
+      "type": "number"
+     },
+     "notary_pct": {
+      "default": 7.5,
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Notary Pct",
+      "type": "number"
+     },
+     "price": {
+      "exclusiveMaximum": 1000000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Price",
+      "type": "number"
+     },
+     "price_growth_pct": {
+      "default": 2.0,
+      "maximum": 20.0,
+      "minimum": -20.0,
+      "title": "Price Growth Pct",
+      "type": "number"
+     },
+     "property_tax_yearly": {
+      "default": 1000.0,
+      "exclusiveMaximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Property Tax Yearly",
+      "type": "number"
+     },
+     "rent_growth_pct": {
+      "default": 2.0,
+      "maximum": 20.0,
+      "minimum": -20.0,
+      "title": "Rent Growth Pct",
+      "type": "number"
+     },
+     "return_pct": {
+      "default": 4.0,
+      "maximum": 50.0,
+      "minimum": -50.0,
+      "title": "Return Pct",
+      "type": "number"
+     },
+     "selling_cost_pct": {
+      "default": 5.0,
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Selling Cost Pct",
+      "type": "number"
+     },
+     "tax_pct": {
+      "default": 30.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Tax Pct",
+      "type": "number"
+     }
+    },
+    "required": [
+     "price",
+     "down_payment",
+     "monthly_rent"
+    ],
+    "title": "BuyOrRentAssumptions",
+    "type": "object"
+   },
+   "BuyOrRentResult": {
+    "properties": {
+     "advantage": {
+      "title": "Advantage",
+      "type": "number"
+     },
+     "assumptions": {
+      "$ref": "#/components/schemas/BuyOrRentAssumptions"
+     },
+     "break_even_years": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Break Even Years"
+     },
+     "difference": {
+      "title": "Difference",
+      "type": "number"
+     },
+     "final_buy": {
+      "title": "Final Buy",
+      "type": "number"
+     },
+     "final_rent": {
+      "title": "Final Rent",
+      "type": "number"
+     },
+     "initial_capital": {
+      "title": "Initial Capital",
+      "type": "number"
+     },
+     "loan_amount": {
+      "title": "Loan Amount",
+      "type": "number"
+     },
+     "monthly_payment": {
+      "title": "Monthly Payment",
+      "type": "number"
+     },
+     "owner_monthly_cost": {
+      "title": "Owner Monthly Cost",
+      "type": "number"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/YearPointRead"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "winner": {
+      "enum": [
+       "buy",
+       "rent",
+       "tie"
+      ],
+      "title": "Winner",
+      "type": "string"
+     }
+    },
+    "required": [
+     "assumptions",
+     "initial_capital",
+     "loan_amount",
+     "monthly_payment",
+     "owner_monthly_cost",
+     "final_buy",
+     "final_rent",
+     "difference",
+     "advantage",
+     "winner",
+     "break_even_years",
+     "points"
+    ],
+    "title": "BuyOrRentResult",
+    "type": "object"
+   },
    "Calendar": {
     "properties": {
      "daily_balances": {
@@ -19468,6 +19664,29 @@
     ],
     "title": "WrapperSuggestion",
     "type": "object"
+   },
+   "YearPointRead": {
+    "properties": {
+     "buy": {
+      "title": "Buy",
+      "type": "number"
+     },
+     "rent": {
+      "title": "Rent",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "year",
+     "buy",
+     "rent"
+    ],
+    "title": "YearPointRead",
+    "type": "object"
    }
   },
   "securitySchemes": {
@@ -20729,6 +20948,222 @@
      }
     ],
     "summary": "Set Budget Period Mode",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/buy-or-rent": {
+   "get": {
+    "description": "Acheter ou louer : patrimoine net comparé année par année (simulation, rien n'est enregistré).",
+    "operationId": "buy_or_rent_analytics_buy_or_rent_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "price",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000.0,
+       "exclusiveMinimum": 0,
+       "title": "Price",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "down_payment",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000.0,
+       "minimum": 0,
+       "title": "Down Payment",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "notary_pct",
+      "required": false,
+      "schema": {
+       "default": 7.5,
+       "maximum": 20,
+       "minimum": 0,
+       "title": "Notary Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "loan_rate_pct",
+      "required": false,
+      "schema": {
+       "default": 3.5,
+       "maximum": 30,
+       "minimum": 0,
+       "title": "Loan Rate Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "loan_years",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Loan Years",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "property_tax_yearly",
+      "required": false,
+      "schema": {
+       "default": 1000.0,
+       "exclusiveMaximum": 10000000.0,
+       "minimum": 0,
+       "title": "Property Tax Yearly",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "charges_monthly",
+      "required": false,
+      "schema": {
+       "default": 100.0,
+       "exclusiveMaximum": 1000000.0,
+       "minimum": 0,
+       "title": "Charges Monthly",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "maintenance_pct",
+      "required": false,
+      "schema": {
+       "default": 1.0,
+       "maximum": 10,
+       "minimum": 0,
+       "title": "Maintenance Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "price_growth_pct",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 20,
+       "minimum": -20,
+       "title": "Price Growth Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "monthly_rent",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000.0,
+       "minimum": 0,
+       "title": "Monthly Rent",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "rent_growth_pct",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 20,
+       "minimum": -20,
+       "title": "Rent Growth Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "return_pct",
+      "required": false,
+      "schema": {
+       "default": 4.0,
+       "maximum": 50,
+       "minimum": -50,
+       "title": "Return Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tax_pct",
+      "required": false,
+      "schema": {
+       "default": 30.0,
+       "maximum": 100,
+       "minimum": 0,
+       "title": "Tax Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "selling_cost_pct",
+      "required": false,
+      "schema": {
+       "default": 5.0,
+       "maximum": 30,
+       "minimum": 0,
+       "title": "Selling Cost Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "horizon_years",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Horizon Years",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BuyOrRentResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Buy Or Rent",
     "tags": [
      "analytics"
     ]

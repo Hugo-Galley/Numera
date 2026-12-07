@@ -157,11 +157,68 @@ def get_patrimoine_allocation() -> str:
         return f"❌ Erreur : {e}"
 
 
+def compare_buy_or_rent(
+    price: float,
+    down_payment: float,
+    monthly_rent: float,
+    loan_rate_pct: float = 3.5,
+    loan_years: int = 20,
+    horizon_years: int = 20,
+    notary_pct: float = 7.5,
+    property_tax_yearly: float = 1000.0,
+    charges_monthly: float = 100.0,
+    maintenance_pct: float = 1.0,
+    price_growth_pct: float = 2.0,
+    rent_growth_pct: float = 2.0,
+    return_pct: float = 4.0,
+    tax_pct: float = 30.0,
+    selling_cost_pct: float = 5.0,
+) -> str:
+    """Simulation : acheter ou louer. Compare le patrimoine net après N années (bien moins dette, frais de vente
+    déduits, contre capital placé par le locataire, net d'impôt) et donne l'année de bascule. Simulation, pas un
+    conseil financier : rien n'est enregistré, toujours restituer les hypothèses avec le résultat.
+
+    Args:
+        price: Prix du bien (€)
+        down_payment: Apport (€)
+        monthly_rent: Loyer actuel du logement comparable (€/mois)
+        loan_rate_pct: Taux du prêt (%, défaut 3.5)
+        loan_years: Durée du prêt (années, défaut 20)
+        horizon_years: Horizon de comparaison (années, défaut 20)
+        notary_pct: Frais de notaire (% du prix, défaut 7.5)
+        property_tax_yearly: Taxe foncière (€/an, défaut 1000)
+        charges_monthly: Charges de copropriété (€/mois, défaut 100)
+        maintenance_pct: Entretien (% du prix par an, défaut 1)
+        price_growth_pct: Hausse annuelle du prix du bien (%, défaut 2)
+        rent_growth_pct: Hausse annuelle du loyer (%, défaut 2)
+        return_pct: Rendement brut annuel du capital placé par le locataire (%, défaut 4)
+        tax_pct: Impôt sur la plus-value du placement (%, défaut 30)
+        selling_cost_pct: Frais de vente du bien (%, défaut 5)
+    """
+    try:
+        params = {
+            "price": price, "down_payment": down_payment, "monthly_rent": monthly_rent,
+            "loan_rate_pct": loan_rate_pct, "loan_years": loan_years, "horizon_years": horizon_years,
+            "notary_pct": notary_pct, "property_tax_yearly": property_tax_yearly, "charges_monthly": charges_monthly,
+            "maintenance_pct": maintenance_pct, "price_growth_pct": price_growth_pct,
+            "rent_growth_pct": rent_growth_pct, "return_pct": return_pct, "tax_pct": tax_pct,
+            "selling_cost_pct": selling_cost_pct,
+        }
+        resp = api.get("/analytics/buy-or-rent", params=params)
+        error = handle_response(resp)
+        if error:
+            return error
+        return f"🏠 Acheter ou louer (simulation, pas un conseil financier) :\n\n{serialize(resp.json())}"
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 TOOLS = [
     get_kpi_history,
     get_cashflow_projection,
     get_wealth_forecast,
     get_fire_projection,
+    compare_buy_or_rent,
     get_money_flow,
     get_patrimoine_allocation,
 ]
