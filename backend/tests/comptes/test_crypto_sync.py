@@ -333,3 +333,67 @@ def test_route_accepts_a_view_only_coinbase_key(client, db_session, monkeypatch)
         "provider": "coinbase", "credentials": {"key_name": "organizations/o/apiKeys/k", "private_key": _ed25519_secret()}})
     assert response.status_code == 200
     assert db_session.query(AccountConnection).one().provider == "coinbase"
+
+
+# --- mempool.space : limite de débit ---
+
+def _mempool_transport(statuses: list[int]):
+    import httpx
+    seen: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        status = statuses[len(seen)] if len(seen) < len(statuses) else 200
+        seen.append(status)
+        if status == 429:
+            return httpx.Response(429, headers={"Retry-After": "3"})
+        return httpx.Response(200, json={"chain_stats": {"funded_txo_sum": 700, "spent_txo_sum": 200, "tx_count": 2},
+                                          "mempool_stats": {"funded_txo_sum": 0, "spent_txo_sum": 0, "tx_count": 0}})
+
+    return httpx.MockTransport(handler), seen
+
+
+@sync
+async def test_mempool_fetcher_waits_and_retries_after_429():
+    import httpx
+    transport, seen = _mempool_transport([429, 429])
+    waits: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        assert await fetch(FIRST_RECEIVE) == (500, True)
+    assert seen == [429, 429, 200]
+    assert waits.count(3.0) == 2  # Retry-After respecté
+
+
+@sync
+async def test_mempool_fetcher_spaces_its_requests():
+    import httpx
+    transport, _ = _mempool_transport([])
+    waits: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        for _ in range(3):
+            await fetch(FIRST_RECEIVE)
+    assert waits == [bitcoin_chain.REQUEST_SPACING_S] * 3
+
+
+@sync
+async def test_mempool_fetcher_gives_up_after_repeated_429():
+    import httpx
+    transport, seen = _mempool_transport([429] * 10)
+
+    async def fake_sleep(seconds: float) -> None:
+        return None
+
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        with pytest.raises(httpx.HTTPStatusError, match="429"):
+            await fetch(FIRST_RECEIVE)
+    assert len(seen) == bitcoin_chain.MAX_ATTEMPTS
