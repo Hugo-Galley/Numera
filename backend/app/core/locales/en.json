@@ -373,5 +373,12 @@
   "security.global_lockout.title": "Numera: sign-in blocked",
   "security.global_lockout.body": "Too many failed sign-in attempts within an hour, from all addresses. Password sign-in is suspended for {minutes} min; passkeys still work. Check the sign-in log in Settings → Security.",
   "validation.url_not_public": "Address refused: the server must be public (no local, private or internal service address)",
-  "errors.holding_held_for_quantity_too_high": "The third party's share exceeds the position ({quantity} units)."
+  "errors.holding_held_for_quantity_too_high": "The third party's share exceeds the position ({quantity} units).",
+  "errors.connection_account_type": "Only an investment or life-insurance account can be synced",
+  "errors.connection_not_found": "No sync on this account",
+  "errors.connection_invalid_xpub": "Invalid extended public key: paste the xpub, ypub or zpub of your Bitcoin account (never a private key)",
+  "errors.connection_invalid_coinbase_key": "Unreadable Coinbase key: paste the key name and private key as Coinbase shows them",
+  "errors.connection_key_rejected": "Coinbase rejected this key",
+  "errors.connection_key_not_read_only": "This Coinbase key must only have the “View” permission (no trade, no transfer)",
+  "errors.connection_unpriced": "No price for {currency}: value not updated"
 }
