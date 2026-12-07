@@ -3,8 +3,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-class BuyOrRentAssumptions(BaseModel):
-    """Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles."""
+class BuyOrRentQuery(BaseModel):
+    """Hypothèses saisies (défauts raisonnables pour tout sauf prix, apport et loyer)."""
 
     price: float = Field(gt=0, lt=1e9, allow_inf_nan=False)
     down_payment: float = Field(ge=0, lt=1e9, allow_inf_nan=False)
@@ -21,6 +21,26 @@ class BuyOrRentAssumptions(BaseModel):
     tax_pct: float = Field(default=30.0, ge=0, le=100, allow_inf_nan=False)
     selling_cost_pct: float = Field(default=5.0, ge=0, le=30, allow_inf_nan=False)
     horizon_years: int = Field(default=20, ge=1, le=50)
+
+
+class BuyOrRentAssumptions(BaseModel):
+    """Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles."""
+
+    price: float
+    down_payment: float
+    notary_pct: float
+    loan_rate_pct: float
+    loan_years: int
+    property_tax_yearly: float
+    charges_monthly: float
+    maintenance_pct: float
+    price_growth_pct: float
+    monthly_rent: float
+    rent_growth_pct: float
+    return_pct: float
+    tax_pct: float
+    selling_cost_pct: float
+    horizon_years: int
 
 
 class YearPointRead(BaseModel):

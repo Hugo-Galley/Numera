@@ -4451,72 +4451,36 @@ export interface components {
          * @description Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.
          */
         BuyOrRentAssumptions: {
-            /**
-             * Charges Monthly
-             * @default 100
-             */
-            charges_monthly?: number;
+            /** Charges Monthly */
+            charges_monthly: number;
             /** Down Payment */
             down_payment: number;
-            /**
-             * Horizon Years
-             * @default 20
-             */
-            horizon_years?: number;
-            /**
-             * Loan Rate Pct
-             * @default 3.5
-             */
-            loan_rate_pct?: number;
-            /**
-             * Loan Years
-             * @default 20
-             */
-            loan_years?: number;
-            /**
-             * Maintenance Pct
-             * @default 1
-             */
-            maintenance_pct?: number;
+            /** Horizon Years */
+            horizon_years: number;
+            /** Loan Rate Pct */
+            loan_rate_pct: number;
+            /** Loan Years */
+            loan_years: number;
+            /** Maintenance Pct */
+            maintenance_pct: number;
             /** Monthly Rent */
             monthly_rent: number;
-            /**
-             * Notary Pct
-             * @default 7.5
-             */
-            notary_pct?: number;
+            /** Notary Pct */
+            notary_pct: number;
             /** Price */
             price: number;
-            /**
-             * Price Growth Pct
-             * @default 2
-             */
-            price_growth_pct?: number;
-            /**
-             * Property Tax Yearly
-             * @default 1000
-             */
-            property_tax_yearly?: number;
-            /**
-             * Rent Growth Pct
-             * @default 2
-             */
-            rent_growth_pct?: number;
-            /**
-             * Return Pct
-             * @default 4
-             */
-            return_pct?: number;
-            /**
-             * Selling Cost Pct
-             * @default 5
-             */
-            selling_cost_pct?: number;
-            /**
-             * Tax Pct
-             * @default 30
-             */
-            tax_pct?: number;
+            /** Price Growth Pct */
+            price_growth_pct: number;
+            /** Property Tax Yearly */
+            property_tax_yearly: number;
+            /** Rent Growth Pct */
+            rent_growth_pct: number;
+            /** Return Pct */
+            return_pct: number;
+            /** Selling Cost Pct */
+            selling_cost_pct: number;
+            /** Tax Pct */
+            tax_pct: number;
         };
         /** BuyOrRentResult */
         BuyOrRentResult: {

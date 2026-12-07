@@ -16,18 +16,21 @@ import { errorMessage, formatCompactCurrency, formatCurrency, formatRate } from 
 
 type Comparison = ApiResponse<"/analytics/buy-or-rent", "get">
 
-/** Champs de saisie : clé de requête, libellé, valeur par défaut (les mêmes que celles du backend, sauf prix, apport et loyer). */
+/** Champs de saisie : clé de requête, libellé (valeurs par défaut dans `DEFAULTS`, les mêmes que celles du backend sauf prix, apport et loyer). */
 const FIELDS = [
-  ["price", "price", "250000"], ["down_payment", "down", "50000"], ["monthly_rent", "rent", "900"],
-  ["notary_pct", "notary", "7.5"], ["loan_rate_pct", "rate", "3.5"], ["loan_years", "years", "20"],
-  ["property_tax_yearly", "tax", "1000"], ["charges_monthly", "charges", "100"], ["maintenance_pct", "maintenance", "1"],
-  ["price_growth_pct", "priceGrowth", "2"], ["rent_growth_pct", "rentGrowth", "2"], ["return_pct", "return", "4"],
-  ["tax_pct", "gainsTax", "30"], ["selling_cost_pct", "selling", "5"], ["horizon_years", "horizon", "20"],
+  ["price", "price"], ["down_payment", "down"], ["monthly_rent", "rent"], ["notary_pct", "notary"], ["loan_rate_pct", "rate"],
+  ["loan_years", "years"], ["property_tax_yearly", "tax"], ["charges_monthly", "charges"], ["maintenance_pct", "maintenance"],
+  ["price_growth_pct", "priceGrowth"], ["rent_growth_pct", "rentGrowth"], ["return_pct", "return"], ["tax_pct", "gainsTax"],
+  ["selling_cost_pct", "selling"], ["horizon_years", "horizon"],
 ] as const
 
 type Values = Record<(typeof FIELDS)[number][0], string>
 
-const DEFAULTS = Object.fromEntries(FIELDS.map(([key, , value]) => [key, value])) as Values
+const DEFAULTS: Values = {
+  price: "250000", down_payment: "50000", monthly_rent: "900", notary_pct: "7.5", loan_rate_pct: "3.5", loan_years: "20",
+  property_tax_yearly: "1000", charges_monthly: "100", maintenance_pct: "1", price_growth_pct: "2", rent_growth_pct: "2",
+  return_pct: "4", tax_pct: "30", selling_cost_pct: "5", horizon_years: "20",
+}
 
 /** Acheter ou louer : toutes les valeurs affichées sont calculées par le backend. */
 export function BuyOrRent() {

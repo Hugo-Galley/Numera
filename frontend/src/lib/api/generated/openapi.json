@@ -3380,104 +3380,62 @@
     "description": "Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.",
     "properties": {
      "charges_monthly": {
-      "default": 100.0,
-      "exclusiveMaximum": 1000000.0,
-      "minimum": 0.0,
       "title": "Charges Monthly",
       "type": "number"
      },
      "down_payment": {
-      "exclusiveMaximum": 1000000000.0,
-      "minimum": 0.0,
       "title": "Down Payment",
       "type": "number"
      },
      "horizon_years": {
-      "default": 20,
-      "maximum": 50.0,
-      "minimum": 1.0,
       "title": "Horizon Years",
       "type": "integer"
      },
      "loan_rate_pct": {
-      "default": 3.5,
-      "maximum": 30.0,
-      "minimum": 0.0,
       "title": "Loan Rate Pct",
       "type": "number"
      },
      "loan_years": {
-      "default": 20,
-      "maximum": 50.0,
-      "minimum": 1.0,
       "title": "Loan Years",
       "type": "integer"
      },
      "maintenance_pct": {
-      "default": 1.0,
-      "maximum": 10.0,
-      "minimum": 0.0,
       "title": "Maintenance Pct",
       "type": "number"
      },
      "monthly_rent": {
-      "exclusiveMaximum": 1000000.0,
-      "minimum": 0.0,
       "title": "Monthly Rent",
       "type": "number"
      },
      "notary_pct": {
-      "default": 7.5,
-      "maximum": 20.0,
-      "minimum": 0.0,
       "title": "Notary Pct",
       "type": "number"
      },
      "price": {
-      "exclusiveMaximum": 1000000000.0,
-      "exclusiveMinimum": 0.0,
       "title": "Price",
       "type": "number"
      },
      "price_growth_pct": {
-      "default": 2.0,
-      "maximum": 20.0,
-      "minimum": -20.0,
       "title": "Price Growth Pct",
       "type": "number"
      },
      "property_tax_yearly": {
-      "default": 1000.0,
-      "exclusiveMaximum": 10000000.0,
-      "minimum": 0.0,
       "title": "Property Tax Yearly",
       "type": "number"
      },
      "rent_growth_pct": {
-      "default": 2.0,
-      "maximum": 20.0,
-      "minimum": -20.0,
       "title": "Rent Growth Pct",
       "type": "number"
      },
      "return_pct": {
-      "default": 4.0,
-      "maximum": 50.0,
-      "minimum": -50.0,
       "title": "Return Pct",
       "type": "number"
      },
      "selling_cost_pct": {
-      "default": 5.0,
-      "maximum": 30.0,
-      "minimum": 0.0,
       "title": "Selling Cost Pct",
       "type": "number"
      },
      "tax_pct": {
-      "default": 30.0,
-      "maximum": 100.0,
-      "minimum": 0.0,
       "title": "Tax Pct",
       "type": "number"
      }
@@ -3485,7 +3443,19 @@
     "required": [
      "price",
      "down_payment",
-     "monthly_rent"
+     "notary_pct",
+     "loan_rate_pct",
+     "loan_years",
+     "property_tax_yearly",
+     "charges_monthly",
+     "maintenance_pct",
+     "price_growth_pct",
+     "monthly_rent",
+     "rent_growth_pct",
+     "return_pct",
+     "tax_pct",
+     "selling_cost_pct",
+     "horizon_years"
     ],
     "title": "BuyOrRentAssumptions",
     "type": "object"
