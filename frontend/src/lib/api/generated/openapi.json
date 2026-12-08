@@ -30248,6 +30248,66 @@
     ]
    }
   },
+  "/tax/export": {
+   "get": {
+    "description": "Export CSV de l'année (revenus, déductions, dividendes, plus-values), à reporter dans la déclaration.",
+    "operationId": "export_tax_csv_tax_export_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "year",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 2100,
+         "minimum": 1900,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Year"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       },
+       "text/csv": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Export fiscal CSV de l'année"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Export Tax Csv",
+    "tags": [
+     "tax"
+    ]
+   }
+  },
   "/tax/overview": {
    "get": {
     "operationId": "get_overview_tax_overview_get",
