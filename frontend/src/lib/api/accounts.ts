@@ -37,3 +37,15 @@ export const postAccountsReconcile = <T = ApiResponse<"/accounts/{account_id}/re
 
 /** POST /accounts/:id/verify */
 export const postAccountsVerify = <T = ApiResponse<"/accounts/{account_id}/verify", "post">>(id: Id, body?: unknown) => api.post<T>(`/accounts/${id}/verify`, body)
+
+/** GET /connections */
+export const getConnections = <T = ApiResponse<"/connections", "get">>() => api.get<T>(`/connections`)
+
+/** PUT /connections/:id */
+export const putConnectionsById = <T = ApiResponse<"/connections/{account_id}", "put">>(id: Id, body: ApiBody<"/connections/{account_id}", "put">) => api.put<T>(`/connections/${id}`, body)
+
+/** DELETE /connections/:id */
+export const deleteConnectionsById = <T = void>(id: Id) => api.delete<T>(`/connections/${id}`)
+
+/** POST /connections/:id/sync */
+export const postConnectionsSync = <T = ApiResponse<"/connections/{account_id}/sync", "post">>(id: Id) => api.post<T>(`/connections/${id}/sync`)

@@ -304,5 +304,25 @@
     "laisseEnEspeces": "Aportación dejada en efectivo",
     "titreEtQuantiteRequis": "Elige un valor e indica la cantidad.",
     "echec": "No se pudo guardar esta aportación."
+  },
+  "sync": {
+    "title": "Sincronización automática",
+    "description": "El valor de la cuenta se actualiza solo, cada 6 h aproximadamente. Acceso de solo lectura: Numera no puede mover nada.",
+    "bitcoin": "Bitcoin (xpub)",
+    "coinbase": "Coinbase",
+    "xpub": "Clave pública extendida",
+    "xpubHelp": "Ledger Live → tu cuenta Bitcoin → Ajustes → Avanzado. No permite gastar; queda cifrada en tu servidor.",
+    "keyName": "Nombre de la clave API",
+    "privateKey": "Clave privada",
+    "coinbaseHelp": "Crea la clave en el portal de desarrolladores de Coinbase solo con el permiso «View». Se rechaza una clave que pueda operar o transferir.",
+    "connect": "Conectar",
+    "connected": "Cuenta conectada y sincronizada",
+    "syncNow": "Sincronizar",
+    "synced": "Sincronización hecha",
+    "disconnect": "Desconectar",
+    "disconnected": "Sincronización eliminada",
+    "lastSync": "Última sincronización: {{date}}",
+    "never": "Aún sin sincronizar",
+    "error": "Operación imposible"
   }
 }
