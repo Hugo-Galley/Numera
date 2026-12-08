@@ -183,3 +183,41 @@ def test_schedule_years_endpoint_sums_the_schedule_by_year(client):
 
 def test_schedule_years_unknown_loan_is_404(client):
     assert client.get("/loans/999/schedule/years").status_code == 404
+
+
+def test_prepay_or_invest_comparison(client, db_session):
+    loan = _create(client)
+    before = client.get("/loans").json()
+    res = client.get(
+        f"/loans/{loan['id']}/prepay-or-invest",
+        params={"amount": 20_000, "annual_return_pct": 5, "tax_pct": 30, "penalty_pct": 1},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["assumptions"] == {
+        "amount": 20_000, "date": FROZEN_NOW.date().isoformat(), "mode": "reduce_duration",
+        "penalty_pct": 1, "annual_return_pct": 5, "tax_pct": 30,
+    }
+    assert body["amount_applied"] == 20_000
+    assert body["penalty"] == 200
+    assert body["interest_saved"] > 0
+    assert body["winner"] in ("prepay", "invest")
+    assert body["difference"] == pytest.approx(body["final_invest"] - body["final_prepay"], abs=0.01)
+    assert body["points"][-1]["invest"] == body["final_invest"]
+    assert client.get("/loans").json() == before  # lecture seule : rien n'est enregistré
+
+
+def test_prepay_or_invest_unknown_loan_is_404(client):
+    assert client.get("/loans/999/prepay-or-invest", params={"amount": 1000}).status_code == 404
+
+
+def test_prepay_or_invest_without_remaining_debt_is_422(client):
+    loan = _create(client)
+    res = client.get(f"/loans/{loan['id']}/prepay-or-invest", params={"amount": 1000, "date": "2100-01-01"})
+    assert res.status_code == 422
+
+
+@pytest.mark.parametrize("params", [{"amount": 0}, {"amount": 1000, "tax_pct": 120}, {"amount": 1000, "penalty_pct": -1}])
+def test_prepay_or_invest_rejects_invalid_parameters(client, params):
+    loan = _create(client)
+    assert client.get(f"/loans/{loan['id']}/prepay-or-invest", params=params).status_code == 422

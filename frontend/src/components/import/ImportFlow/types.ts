@@ -18,6 +18,9 @@ export type Category = {
 export type PreviewData = ApiResponse<"/import/preview", "post">
 
 
+/** Profil de banque livré avec l'application (GET /import/profiles). */
+export type ImportProfile = ApiResponse<"/import/profiles", "get">[number]
+
 export type ImportFlowProps = {
   /** Compte présélectionné (import depuis la page d'un compte) */
   accountId?: number

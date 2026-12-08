@@ -1,0 +1,121 @@
+import { useCallback, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+import { Link2, RefreshCw, Unlink } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { deleteConnectionsById, getConnections, postConnectionsSync, putConnectionsById } from "@/lib/api/accounts"
+import { errorMessage } from "@/lib/utils"
+
+type Provider = "bitcoin_xpub" | "coinbase"
+type Connection = { account_id: number; provider: string; hint: string; last_sync_at: string | null; last_error: string | null }
+
+/** Synchronisation automatique d'un compte crypto : xpub Bitcoin (Ledger) ou clé Coinbase en lecture seule. */
+export function SyncCard({ accountId, onSynced }: { accountId: number; onSynced: () => void }) {
+  const { t } = useTranslation("accountDetail")
+  const [connection, setConnection] = useState<Connection | null>(null)
+  const [provider, setProvider] = useState<Provider>("bitcoin_xpub")
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const all = await getConnections<Connection[]>()
+    setConnection(all.find((c) => c.account_id === accountId) ?? null)
+  }, [accountId])
+
+  useEffect(() => {
+    load().catch(() => setConnection(null))
+  }, [load])
+
+  const run = async (action: () => Promise<unknown>, success: string) => {
+    setBusy(true)
+    try {
+      await action()
+      toast.success(success)
+      await load()
+      onSynced()
+    } catch (err) {
+      toast.error(errorMessage(err, t("sync.error")))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const connect = () => run(async () => {
+    await putConnectionsById(accountId, { provider, credentials: fields })
+    setFields({})
+    await postConnectionsSync(accountId)
+  }, t("sync.connected"))
+
+  const set = (key: string, value: string) => setFields((f) => ({ ...f, [key]: value }))
+
+  return (
+    <Card className="shadow-xs">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg"><Link2 className="h-5 w-5" />{t("sync.title")}</CardTitle>
+        <CardDescription>{t("sync.description")}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {connection ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold text-slate-900">
+                {t(connection.provider === "coinbase" ? "sync.coinbase" : "sync.bitcoin")}{" "}
+                <span className="font-mono text-xs text-slate-500" data-privacy-ignore>{connection.hint}</span>
+              </p>
+              <p className="text-xs text-slate-500">
+                {connection.last_sync_at
+                  ? t("sync.lastSync", { date: new Date(connection.last_sync_at + "Z").toLocaleString() })
+                  : t("sync.never")}
+              </p>
+              {connection.last_error && <Badge variant="destructive">{connection.last_error}</Badge>}
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <Button variant="outline" size="sm" disabled={busy} onClick={() => run(() => postConnectionsSync(accountId), t("sync.synced"))}>
+                <RefreshCw className="h-4 w-4" />{t("sync.syncNow")}
+              </Button>
+              <Button variant="ghost" size="sm" disabled={busy} className="text-rose-600" onClick={() => run(() => deleteConnectionsById(accountId), t("sync.disconnected"))}>
+                <Unlink className="h-4 w-4" />{t("sync.disconnect")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); connect() }}>
+            <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+              {(["bitcoin_xpub", "coinbase"] as const).map((p) => (
+                <button key={p} type="button" aria-pressed={provider === p} onClick={() => { setProvider(p); setFields({}) }}
+                  className={`flex-1 rounded-md px-3 py-1 text-xs font-semibold ${provider === p ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}`}>
+                  {t(p === "coinbase" ? "sync.coinbase" : "sync.bitcoin")}
+                </button>
+              ))}
+            </div>
+            {provider === "bitcoin_xpub" ? (
+              <div className="space-y-1">
+                <Label htmlFor="sync-xpub">{t("sync.xpub")}</Label>
+                <Input id="sync-xpub" autoComplete="off" value={fields.xpub ?? ""} onChange={(e) => set("xpub", e.target.value)} placeholder="xpub… / zpub…" />
+                <p className="text-xs text-slate-500">{t("sync.xpubHelp")}</p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-1">
+                  <Label htmlFor="sync-key-name">{t("sync.keyName")}</Label>
+                  <Input id="sync-key-name" autoComplete="off" value={fields.key_name ?? ""} onChange={(e) => set("key_name", e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="sync-private-key">{t("sync.privateKey")}</Label>
+                  <textarea id="sync-private-key" autoComplete="off" rows={3} value={fields.private_key ?? ""} onChange={(e) => set("private_key", e.target.value)}
+                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-xs" />
+                  <p className="text-xs text-slate-500">{t("sync.coinbaseHelp")}</p>
+                </div>
+              </>
+            )}
+            <Button type="submit" disabled={busy}><Link2 className="h-4 w-4" />{t("sync.connect")}</Button>
+          </form>
+        )}
+      </CardContent>
+    </Card>
+  )
+}

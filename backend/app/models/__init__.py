@@ -1,4 +1,5 @@
 from app.models.account import Account
+from app.models.account_connection import AccountConnection
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.benefit import Benefit
 from app.models.categorization_rule import CategorizationRule
@@ -35,6 +36,7 @@ from app.models.transfer_rule import TransferRule
 
 __all__ = [
     "Account",
+    "AccountConnection",
     "BalanceSnapshot",
     "Benefit",
     "CategorizationRule",

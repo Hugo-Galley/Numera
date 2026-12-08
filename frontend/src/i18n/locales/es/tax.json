@@ -7,6 +7,8 @@
     "dePlace": "de margen"
   },
   "annualReportSection": {
+    "exporterCsv": "Exportar en CSV",
+    "exportImpossible": "No se pudo exportar el año",
     "declaration": "Declaración",
     "anneeDeDeclaration": "Año de declaración",
     "aucunCompteCtoConfigure": "No hay ninguna cuenta CTO configurada.",

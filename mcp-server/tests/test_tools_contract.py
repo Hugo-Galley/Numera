@@ -1,4 +1,4 @@
-"""Contrat commun aux 53 outils : lecture seule, erreur d'API rendue en texte, API injoignable sans exception.
+"""Contrat commun aux 55 outils : lecture seule, erreur d'API rendue en texte, API injoignable sans exception.
 
 Chaque outil est appelé avec des arguments minimaux tirés de sa signature, contre un backend simulé.
 """
@@ -55,7 +55,7 @@ def backend(monkeypatch):
 
 
 def test_all_tools_are_covered():
-    assert len(TOOLS) == 53
+    assert len(TOOLS) == 55
     assert len(set(IDS)) == len(IDS)
 
 

@@ -1578,6 +1578,58 @@ export interface paths {
         patch: operations["update_rule_categorization_rules__rule_id__patch"];
         trace?: never;
     };
+    "/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections_connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Connect */
+        put: operations["connect_connections__account_id__put"];
+        post?: never;
+        /** Disconnect */
+        delete: operations["disconnect_connections__account_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{account_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Now */
+        post: operations["sync_now_connections__account_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/etf-profiles": {
         parameters: {
             query?: never;
@@ -2006,6 +2058,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/import/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Profiles */
+        get: operations["get_import_profiles_import_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/investment-transactions": {
         parameters: {
             query?: never;
@@ -2142,6 +2211,26 @@ export interface paths {
         head?: never;
         /** Update Loan */
         patch: operations["update_loan_loans__loan_id__patch"];
+        trace?: never;
+    };
+    "/loans/{loan_id}/prepay-or-invest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prepay Or Invest
+         * @description Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+         */
+        get: operations["prepay_or_invest_loans__loan_id__prepay_or_invest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/loans/{loan_id}/prepayments": {
@@ -3029,6 +3118,26 @@ export interface paths {
         };
         /** Get Annual Report */
         get: operations["get_annual_report_tax_annual_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tax/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Tax Csv
+         * @description Export CSV de l'année (revenus, déductions, dividendes, plus-values), à reporter dans la déclaration.
+         */
+        get: operations["export_tax_csv_tax_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4282,6 +4391,11 @@ export interface components {
             create_missing_categories?: boolean;
             /** File */
             file: string;
+            /**
+             * Profile
+             * @default auto
+             */
+            profile?: string;
         };
         /** Body_login_access_token_auth_token_post */
         Body_login_access_token_auth_token_post: {
@@ -4309,8 +4423,15 @@ export interface components {
         };
         /** Body_preview_import_import_preview_post */
         Body_preview_import_import_preview_post: {
+            /** Account Id */
+            account_id?: number | null;
             /** File */
             file: string;
+            /**
+             * Profile
+             * @default auto
+             */
+            profile?: string;
             /**
              * Sample Size
              * @default 20
@@ -4865,6 +4986,34 @@ export interface components {
             savings: number;
             /** Year */
             year: number;
+        };
+        /**
+         * ConnectionRead
+         * @description Jamais le secret : seulement son indice d'affichage.
+         */
+        ConnectionRead: {
+            /** Account Id */
+            account_id: number;
+            /** Hint */
+            hint: string;
+            /** Last Error */
+            last_error: string | null;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            /** Provider */
+            provider: string;
+        };
+        /** ConnectionUpsert */
+        ConnectionUpsert: {
+            /** Credentials */
+            credentials?: {
+                [key: string]: string;
+            };
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "bitcoin_xpub" | "coinbase";
         };
         /** CostEstimateRead */
         CostEstimateRead: {
@@ -5922,20 +6071,46 @@ export interface components {
         ImportPreview: {
             /** Delimiter */
             delimiter: string;
+            /** Duplicate Rows */
+            duplicate_rows: number;
             /** Filename */
             filename: string | null;
+            /** First Date */
+            first_date: string | null;
+            /** Ignored Rows */
+            ignored_rows: number;
             /** Invalid Rows */
             invalid_rows: number;
+            /** Last Date */
+            last_date: string | null;
+            /** New Rows */
+            new_rows: number;
             /** Preview */
             preview: components["schemas"]["ImportPreviewRow"][];
+            profile: components["schemas"]["ImportPreviewProfile"] | null;
             /** Raw Headers */
             raw_headers: string[];
+            /** Total In */
+            total_in: number;
+            /** Total Out */
+            total_out: number;
             /** Total Rows */
             total_rows: number;
             /** Unknown Categories */
             unknown_categories: string[];
             /** Warnings */
             warnings: string[];
+        };
+        /** ImportPreviewProfile */
+        ImportPreviewProfile: {
+            /** Detected */
+            detected: boolean;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Verified */
+            verified: boolean;
         };
         /**
          * ImportPreviewRow
@@ -5952,10 +6127,21 @@ export interface components {
             Montant: string | null;
             /** Type */
             Type: string | null;
+            /** Duplicate */
+            duplicate: boolean;
             /** Error */
             error: string | null;
             /** Line */
             line: number;
+        };
+        /** ImportProfileRead */
+        ImportProfileRead: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Verified */
+            verified: boolean;
         };
         /** ImportResult */
         ImportResult: {
@@ -6899,6 +7085,18 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** NetWorthPointRead */
+        NetWorthPointRead: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Invest */
+            invest: number;
+            /** Prepay */
+            prepay: number;
+        };
         /** NormalizedCount */
         NormalizedCount: {
             /** Normalized Count */
@@ -7449,6 +7647,61 @@ export interface components {
             sortie: components["schemas"]["TransactionRead"];
             /** Type */
             type: string;
+        };
+        /**
+         * PrepayOrInvestAssumptions
+         * @description Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.
+         */
+        PrepayOrInvestAssumptions: {
+            /** Amount */
+            amount: number;
+            /** Annual Return Pct */
+            annual_return_pct: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reduce_duration" | "reduce_payment";
+            /** Penalty Pct */
+            penalty_pct: number;
+            /** Tax Pct */
+            tax_pct: number;
+        };
+        /** PrepayOrInvestResult */
+        PrepayOrInvestResult: {
+            /** Advantage */
+            advantage: number;
+            /** Amount Applied */
+            amount_applied: number;
+            assumptions: components["schemas"]["PrepayOrInvestAssumptions"];
+            /** Break Even Return Pct */
+            break_even_return_pct: number | null;
+            /** Difference */
+            difference: number;
+            /** Final Invest */
+            final_invest: number;
+            /** Final Prepay */
+            final_prepay: number;
+            /** Interest Saved */
+            interest_saved: number;
+            /** Max Penalty */
+            max_penalty: number;
+            /** Months Saved */
+            months_saved: number;
+            /** Penalty */
+            penalty: number;
+            /** Points */
+            points: components["schemas"]["NetWorthPointRead"][];
+            /**
+             * Winner
+             * @enum {string}
+             */
+            winner: "prepay" | "invest" | "tie";
         };
         /** PrepaymentCreate */
         PrepaymentCreate: {
@@ -12621,6 +12874,121 @@ export interface operations {
             };
         };
     };
+    list_connections_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionRead"][];
+                };
+            };
+        };
+    };
+    connect_connections__account_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionUpsert"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_connections__account_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_now_connections__account_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_etf_profiles_etf_profiles_get: {
         parameters: {
             query?: never;
@@ -13572,6 +13940,26 @@ export interface operations {
             };
         };
     };
+    get_import_profiles_import_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportProfileRead"][];
+                };
+            };
+        };
+    };
     list_investment_transactions_investment_transactions_get: {
         parameters: {
             query?: {
@@ -13935,6 +14323,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoanSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepay_or_invest_loans__loan_id__prepay_or_invest_get: {
+        parameters: {
+            query: {
+                amount: number;
+                date?: string | null;
+                mode?: "reduce_duration" | "reduce_payment";
+                penalty_pct?: number;
+                annual_return_pct?: number;
+                tax_pct?: number;
+            };
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepayOrInvestResult"];
                 };
             };
             /** @description Validation Error */
@@ -16004,6 +16430,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnualReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_tax_csv_tax_export_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Export fiscal CSV de l'année */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": string;
                 };
             };
             /** @description Validation Error */

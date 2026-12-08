@@ -14,6 +14,7 @@ function serve(allocation: () => Response = () => HttpResponse.json({ total_curr
     http.get(apiUrl("/analytics/wealth-forecast"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
     http.get(apiUrl("/analytics/fire"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
     http.get(apiUrl("/analytics/buy-or-rent"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })),
+    http.get(apiUrl("/loans"), () => HttpResponse.json([])),
     http.get(apiUrl("/analytics/asset-allocation/suggestions"), () => HttpResponse.json(null)),
     http.get(apiUrl("/analytics/investments-allocation-advanced"), () => HttpResponse.json({})),
     http.get(apiUrl("/analytics/patrimoine-allocation"), () => HttpResponse.json({})),
