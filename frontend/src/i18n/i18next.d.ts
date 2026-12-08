@@ -1,9 +1,10 @@
+import type frTools from "./locales/fr/tools.json"
 import type { resources } from "./index"
 
 // Clés de traduction typées : une faute de frappe dans `t("…")` fait échouer `tsc`
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: "common"
-    resources: (typeof resources)["fr"]
+    resources: (typeof resources)["fr"] & { tools: typeof frTools } // `tools` est chargé à la demande (hors de `resources`)
   }
 }

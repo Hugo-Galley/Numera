@@ -17,7 +17,6 @@ import frMonth from "./locales/fr/month.json"
 import frClassement from "./locales/fr/classement.json"
 import frAudit from "./locales/fr/audit.json"
 import frTax from "./locales/fr/tax.json"
-import frTools from "./locales/fr/tools.json"
 import frWrapped from "./locales/fr/wrapped.json"
 import frEtfSheet from "./locales/fr/etfSheet.json"
 import frCommon from "./locales/fr/common.json"
@@ -39,7 +38,6 @@ import enMonth from "./locales/en/month.json"
 import enClassement from "./locales/en/classement.json"
 import enAudit from "./locales/en/audit.json"
 import enTax from "./locales/en/tax.json"
-import enTools from "./locales/en/tools.json"
 import enWrapped from "./locales/en/wrapped.json"
 import enEtfSheet from "./locales/en/etfSheet.json"
 import enCommon from "./locales/en/common.json"
@@ -61,7 +59,6 @@ import esMonth from "./locales/es/month.json"
 import esClassement from "./locales/es/classement.json"
 import esAudit from "./locales/es/audit.json"
 import esTax from "./locales/es/tax.json"
-import esTools from "./locales/es/tools.json"
 import esWrapped from "./locales/es/wrapped.json"
 import esEtfSheet from "./locales/es/etfSheet.json"
 import esCommon from "./locales/es/common.json"
@@ -77,10 +74,35 @@ const STORAGE_KEY = "language"
 
 /** Un catalogue (JSON) par domaine ; le français est la référence, les autres langues doivent avoir les mêmes clés. */
 export const resources = {
-  fr: { common: frCommon, accounts: frAccounts, accountDetail: frAccountDetail, import: frImport, loans: frLoans, transactions: frTransactions, investments: frInvestments, omnibox: frOmnibox, savings: frSavings, recurring: frRecurring, reimbursements: frReimbursements, month: frMonth, classement: frClassement, audit: frAudit, tax: frTax, tools: frTools, wrapped: frWrapped, etfSheet: frEtfSheet, nav: frNav, auth: frAuth, settings: frSettings, dashboard: frDashboard },
-  en: { common: enCommon, accounts: enAccounts, accountDetail: enAccountDetail, import: enImport, loans: enLoans, transactions: enTransactions, investments: enInvestments, omnibox: enOmnibox, savings: enSavings, recurring: enRecurring, reimbursements: enReimbursements, month: enMonth, classement: enClassement, audit: enAudit, tax: enTax, tools: enTools, wrapped: enWrapped, etfSheet: enEtfSheet, nav: enNav, auth: enAuth, settings: enSettings, dashboard: enDashboard },
-  es: { common: esCommon, accounts: esAccounts, accountDetail: esAccountDetail, import: esImport, loans: esLoans, transactions: esTransactions, investments: esInvestments, omnibox: esOmnibox, savings: esSavings, recurring: esRecurring, reimbursements: esReimbursements, month: esMonth, classement: esClassement, audit: esAudit, tax: esTax, tools: esTools, wrapped: esWrapped, etfSheet: esEtfSheet, nav: esNav, auth: esAuth, settings: esSettings, dashboard: esDashboard },
+  fr: { common: frCommon, accounts: frAccounts, accountDetail: frAccountDetail, import: frImport, loans: frLoans, transactions: frTransactions, investments: frInvestments, omnibox: frOmnibox, savings: frSavings, recurring: frRecurring, reimbursements: frReimbursements, month: frMonth, classement: frClassement, audit: frAudit, tax: frTax, wrapped: frWrapped, etfSheet: frEtfSheet, nav: frNav, auth: frAuth, settings: frSettings, dashboard: frDashboard },
+  en: { common: enCommon, accounts: enAccounts, accountDetail: enAccountDetail, import: enImport, loans: enLoans, transactions: enTransactions, investments: enInvestments, omnibox: enOmnibox, savings: enSavings, recurring: enRecurring, reimbursements: enReimbursements, month: enMonth, classement: enClassement, audit: enAudit, tax: enTax, wrapped: enWrapped, etfSheet: enEtfSheet, nav: enNav, auth: enAuth, settings: enSettings, dashboard: enDashboard },
+  es: { common: esCommon, accounts: esAccounts, accountDetail: esAccountDetail, import: esImport, loans: esLoans, transactions: esTransactions, investments: esInvestments, omnibox: esOmnibox, savings: esSavings, recurring: esRecurring, reimbursements: esReimbursements, month: esMonth, classement: esClassement, audit: esAudit, tax: esTax, wrapped: esWrapped, etfSheet: esEtfSheet, nav: esNav, auth: esAuth, settings: esSettings, dashboard: esDashboard },
 } as const
+
+/** Catalogue des Outils (prévision, FIRE, simulateurs, salaire) : le plus volumineux et le seul chargé à la demande,
+ *  un import dynamique par langue, pour ne pas alourdir le chunk d'entrée (budget de bundle). */
+const TOOLS_NS = "tools"
+const toolsLoaders: Record<Language, () => Promise<{ default: object }>> = {
+  fr: () => import("./locales/fr/tools.json"),
+  en: () => import("./locales/en/tools.json"),
+  es: () => import("./locales/es/tools.json"),
+}
+const toolsLoading = new Map<Language, Promise<void>>()
+
+/** Vrai quand le catalogue des Outils de cette langue est enregistré (aucune attente à prévoir). */
+export const isToolsCatalogLoaded = (language: Language) => i18n.hasResourceBundle(language, TOOLS_NS)
+
+/** Charge une seule fois le catalogue des Outils de la langue donnée. */
+export function loadToolsCatalog(language: Language): Promise<void> {
+  const known = toolsLoading.get(language)
+  if (known) return known
+  const loading = toolsLoaders[language]().then((module) => {
+    i18n.addResourceBundle(language, TOOLS_NS, module.default, true, true)
+  })
+  loading.catch(() => toolsLoading.delete(language)) // un échec réseau se retente au prochain essai
+  toolsLoading.set(language, loading)
+  return loading
+}
 
 const isLanguage = (value: unknown): value is Language => typeof value === "string" && isOneOf(LANGUAGES, value)
 
@@ -98,7 +120,7 @@ void i18n.use(initReactI18next).init({
   lng: detectLanguage(),
   fallbackLng: "fr",
   defaultNS: "common",
-  ns: Object.keys(resources.fr),
+  ns: [...Object.keys(resources.fr), TOOLS_NS],
   interpolation: { escapeValue: false }, // React échappe déjà
   initAsync: false, // catalogues embarqués : disponibles dès le premier rendu
 })
@@ -109,7 +131,9 @@ i18n.on("languageChanged", (language) => {
 document.documentElement.lang = i18n.language
 
 /** Change la langue de l'interface et la retient pour cet appareil. */
-export function setLanguage(language: Language) {
+export async function setLanguage(language: Language) {
+  // Une fois les Outils utilisés, leur catalogue est prêt dans la nouvelle langue avant le changement : jamais de clé brute
+  if (toolsLoading.size > 0) await loadToolsCatalog(language)
   safeStorage.setItem(STORAGE_KEY, language)
   // Les réponses mises en cache portent des textes du serveur dans l'ancienne langue
   resetApiCache()
