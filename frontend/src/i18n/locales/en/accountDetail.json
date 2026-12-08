@@ -304,5 +304,25 @@
     "laisseEnEspeces": "Deposit kept as cash",
     "titreEtQuantiteRequis": "Pick a security and enter the quantity.",
     "echec": "Could not save this deposit."
+  },
+  "sync": {
+    "title": "Automatic sync",
+    "description": "The account value updates on its own, about every 6 hours. Read-only access: Numera cannot move anything.",
+    "bitcoin": "Bitcoin (xpub)",
+    "coinbase": "Coinbase",
+    "xpub": "Extended public key",
+    "xpubHelp": "Ledger Live → your Bitcoin account → Settings → Advanced. It cannot spend; it stays encrypted on your server.",
+    "keyName": "API key name",
+    "privateKey": "Private key",
+    "coinbaseHelp": "Create the key on the Coinbase developer portal with only the “View” permission. A key that can trade or transfer is refused.",
+    "connect": "Connect",
+    "connected": "Account connected and synced",
+    "syncNow": "Sync",
+    "synced": "Sync done",
+    "disconnect": "Disconnect",
+    "disconnected": "Sync removed",
+    "lastSync": "Last sync: {{date}}",
+    "never": "Not synced yet",
+    "error": "Action failed"
   }
 }
