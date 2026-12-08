@@ -1,0 +1,21 @@
+id = "revolut"
+name = "Revolut"
+verified = true
+sources = [
+  "Export CSV de l'app Revolut (relevé de compte) : en-têtes identiques dans les posts de la communauté Revolut et les outils tiers ledger-autosync, ofxstatement-revolut, revolut-toolkit",
+]
+# Limite connue : la colonne Fee (frais) n'est pas reprise ; le montant importé est celui de la colonne Amount.
+
+[detect]
+headers = ["Type", "Product", "Started Date", "Completed Date", "Description", "Amount", "State"]
+
+[columns]
+date = "Started Date"
+merchant = "Description"
+amount = "Amount"
+currency = "Currency"
+
+# Seules les opérations terminées sont importées (ni PENDING ni REVERTED).
+[filter]
+column = "State"
+values = ["COMPLETED"]

@@ -63,13 +63,13 @@ def normalize_header(value: str) -> str:
     return cleaned
 
 
-def read_csv(content: str) -> tuple[list[dict[str, str]], str, list[str]]:
-    sample = content[:4000]
-    try:
-        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
-        delimiter = dialect.delimiter
-    except csv.Error:  # délimiteur indétectable : virgule par défaut
-        delimiter = ","
+def read_csv(content: str, delimiter: str | None = None) -> tuple[list[dict[str, str]], str, list[str]]:
+    """Lignes brutes du CSV ; `delimiter` imposé (profil), sinon détecté (`,` `;` tabulation)."""
+    if delimiter is None:
+        try:
+            delimiter = csv.Sniffer().sniff(content[:4000], delimiters=",;\t").delimiter
+        except csv.Error:  # délimiteur indétectable : virgule par défaut
+            delimiter = ","
 
     reader = csv.DictReader(io.StringIO(content), delimiter=delimiter)
     rows: list[dict[str, str]] = []
@@ -92,12 +92,16 @@ def canonicalize_row(raw_row: dict[str, str]) -> dict[str, str]:
     return canonical
 
 
-def parse_csv(file_bytes: bytes) -> tuple[list[dict[str, str]], str, list[str]]:
+def decode_csv(file_bytes: bytes) -> str:
     try:
-        content = file_bytes.decode("utf-8-sig")
+        return file_bytes.decode("utf-8-sig")
     except UnicodeDecodeError:
         # Exports bancaires fréquemment en Windows-1252 / Latin-1 (accents, « € »)
-        content = file_bytes.decode("cp1252", errors="replace")
+        return file_bytes.decode("cp1252", errors="replace")
+
+
+def parse_csv(file_bytes: bytes) -> tuple[list[dict[str, str]], str, list[str]]:
+    content = decode_csv(file_bytes)
     rows, delimiter, raw_headers = read_csv(content)
     if not raw_headers:
         raise BusinessRuleError(tr("errors.csv_empty"))

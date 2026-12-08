@@ -355,6 +355,8 @@
   "portfolio.warn_no_quote": "Aucun cours disponible pour {tickers} : valorisé au coût de revient.",
   "portfolio.warn_zero_point_quotes": "Cours du Point Zéro indisponibles : valeur d'ouverture estimée au coût de revient.",
   "portfolio.warn_history_missing": "Historique de cours indisponible pour {tickers} : courbe et rapprochement non calculés.",
+  "import.profile_unknown": "Profil d'import inconnu : {profile}.",
+  "import.warn_currency": "Le fichier est en {file_currency} mais le compte en {account_currency} : les montants ne sont pas convertis.",
   "import.warn_no_type": "Colonne Type absente : le sens est déduit du signe du montant (négatif = Sortie).",
   "import.warn_repeated": "{count} ligne(s) identique(s) à une autre du fichier : elles seront toutes importées (deux achats identiques le même jour sont légitimes).",
   "import.row_bad_date": "Date invalide « {value} » (formats acceptés : JJ/MM/AAAA, AAAA-MM-JJ)",

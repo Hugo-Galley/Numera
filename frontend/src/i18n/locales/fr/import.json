@@ -1,6 +1,6 @@
 {
   "title": "Importer un relevé",
-  "subtitle": "Fichier CSV (format Numbers). Les doublons déjà présents sont ignorés ; l'historique des imports est dans Paramètres → Données.",
+  "subtitle": "Fichier CSV : export de ta banque (Revolut, Boursorama, N26… reconnus automatiquement) ou format Numbers. Les doublons déjà présents sont ignorés ; l'historique des imports est dans Paramètres → Données.",
   "source": "Source des données",
   "sourceHint": "Sélectionne le compte et le fichier CSV.",
   "destination": "Compte de destination",
@@ -44,5 +44,20 @@
   "loadError": "Erreur chargement données initiales",
   "analyzeError": "Erreur lors de l'analyse du fichier",
   "done": "Import terminé avec succès",
-  "importError": "Erreur lors de l'importation"
+  "importError": "Erreur lors de l'importation",
+  "profile": "Format du fichier",
+  "profileAuto": "Détection automatique",
+  "profileNone": "Format Numera / Numbers",
+  "profileDetected": "Profil détecté : {{name}}",
+  "profileChosen": "Profil : {{name}}",
+  "profileUnverified": "Format décrit d'après des sources tierces, pas encore confronté à un export réel : vérifie l'aperçu avant d'importer.",
+  "summaryTitle": "Voilà ce qui sera importé",
+  "summaryHint": "Rien n'est écrit tant que tu n'as pas lancé l'importation. Les doublons sont comparés au compte choisi.",
+  "summaryNoAccount": "Choisis un compte pour détecter les doublons déjà présents.",
+  "willImport": "À importer",
+  "ignoredRows": "Écartées par le profil",
+  "period": "Du {{from}} au {{to}}",
+  "totalIn": "Entrées",
+  "totalOut": "Sorties",
+  "duplicateBadge": "Doublon"
 }

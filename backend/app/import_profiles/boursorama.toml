@@ -1,0 +1,17 @@
+id = "boursorama"
+name = "Boursorama / BoursoBank"
+verified = false
+sources = [
+  "Documentation du konnector Cozy pour Boursorama (colonnes dateOp ; dateVal ; label ; category ; categoryParent ; supplierFound ; amount ; comment ; accountNum ; accountLabel ; accountbalance, séparateur « ; », montants à virgule) : à confronter à un export réel",
+]
+delimiter = ";"
+
+[detect]
+headers = ["dateOp", "dateVal", "label", "amount", "accountNum"]
+
+[columns]
+date = "dateOp"
+merchant = "label"
+amount = "amount"
+category = "category"
+note = "comment"
