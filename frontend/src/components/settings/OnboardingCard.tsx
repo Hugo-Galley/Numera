@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useOnboardingCatalog } from "@/i18n/onboardingCatalog"
 import { useOnboarding } from "@/providers/OnboardingProvider"
 
 /** Paramètres → Général : état de l'onboarding et rejeu de l'assistant. */
@@ -9,7 +10,8 @@ export function OnboardingCard() {
   const { t } = useTranslation("onboarding")
   const navigate = useNavigate()
   const { state, focus } = useOnboarding()
-  if (!state) return null
+  const catalogReady = useOnboardingCatalog()
+  if (!state || !catalogReady) return null
   const list = focus.map((f) => t(`focus.${f}.label`)).join(", ")
 
   return (

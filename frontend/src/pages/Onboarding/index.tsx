@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { useOnboardingCatalog } from "@/i18n/onboardingCatalog"
 import { useSubmit } from "@/hooks/useSubmit"
 import { postOnboardingCategories } from "@/lib/api/settings"
 import { errorMessage } from "@/lib/utils"
@@ -19,8 +20,9 @@ type StepId = "focus" | "categories" | "account" | "done"
 /** Assistant de premier lancement ; rejouable depuis Paramètres → Général. L'état (terminé / passé) est enregistré côté serveur. */
 export default function Onboarding() {
   const { state } = useOnboarding()
-  // Les choix partent de l'état enregistré : on attend qu'il soit lu
-  return state ? <OnboardingWizard state={state} /> : <PageLoader />
+  const catalogReady = useOnboardingCatalog()
+  // Les choix partent de l'état enregistré : on attend qu'il soit lu, et que les textes soient chargés
+  return state && catalogReady ? <OnboardingWizard state={state} /> : <PageLoader />
 }
 
 function OnboardingWizard({ state }: { state: OnboardingState }) {

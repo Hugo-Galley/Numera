@@ -24,7 +24,6 @@ import frCommon from "./locales/fr/common.json"
 import frDashboard from "./locales/fr/dashboard.json"
 import frNav from "./locales/fr/nav.json"
 import frSettings from "./locales/fr/settings.json"
-import frOnboarding from "./locales/fr/onboarding.json"
 import enAccounts from "./locales/en/accounts.json"
 import enAuth from "./locales/en/auth.json"
 import enImport from "./locales/en/import.json"
@@ -47,7 +46,6 @@ import enCommon from "./locales/en/common.json"
 import enDashboard from "./locales/en/dashboard.json"
 import enNav from "./locales/en/nav.json"
 import enSettings from "./locales/en/settings.json"
-import enOnboarding from "./locales/en/onboarding.json"
 import esAccounts from "./locales/es/accounts.json"
 import esAuth from "./locales/es/auth.json"
 import esImport from "./locales/es/import.json"
@@ -70,7 +68,6 @@ import esCommon from "./locales/es/common.json"
 import esDashboard from "./locales/es/dashboard.json"
 import esNav from "./locales/es/nav.json"
 import esSettings from "./locales/es/settings.json"
-import esOnboarding from "./locales/es/onboarding.json"
 import { resetApiCache } from "@/lib/apiCache"
 
 export const LANGUAGES = ["fr", "en", "es"] as const
@@ -80,9 +77,9 @@ const STORAGE_KEY = "language"
 
 /** Un catalogue (JSON) par domaine ; le français est la référence, les autres langues doivent avoir les mêmes clés. */
 export const resources = {
-  fr: { common: frCommon, accounts: frAccounts, accountDetail: frAccountDetail, import: frImport, loans: frLoans, transactions: frTransactions, investments: frInvestments, omnibox: frOmnibox, savings: frSavings, recurring: frRecurring, reimbursements: frReimbursements, month: frMonth, classement: frClassement, audit: frAudit, tax: frTax, tools: frTools, wrapped: frWrapped, etfSheet: frEtfSheet, nav: frNav, auth: frAuth, settings: frSettings, dashboard: frDashboard, onboarding: frOnboarding },
-  en: { common: enCommon, accounts: enAccounts, accountDetail: enAccountDetail, import: enImport, loans: enLoans, transactions: enTransactions, investments: enInvestments, omnibox: enOmnibox, savings: enSavings, recurring: enRecurring, reimbursements: enReimbursements, month: enMonth, classement: enClassement, audit: enAudit, tax: enTax, tools: enTools, wrapped: enWrapped, etfSheet: enEtfSheet, nav: enNav, auth: enAuth, settings: enSettings, dashboard: enDashboard, onboarding: enOnboarding },
-  es: { common: esCommon, accounts: esAccounts, accountDetail: esAccountDetail, import: esImport, loans: esLoans, transactions: esTransactions, investments: esInvestments, omnibox: esOmnibox, savings: esSavings, recurring: esRecurring, reimbursements: esReimbursements, month: esMonth, classement: esClassement, audit: esAudit, tax: esTax, tools: esTools, wrapped: esWrapped, etfSheet: esEtfSheet, nav: esNav, auth: esAuth, settings: esSettings, dashboard: esDashboard, onboarding: esOnboarding },
+  fr: { common: frCommon, accounts: frAccounts, accountDetail: frAccountDetail, import: frImport, loans: frLoans, transactions: frTransactions, investments: frInvestments, omnibox: frOmnibox, savings: frSavings, recurring: frRecurring, reimbursements: frReimbursements, month: frMonth, classement: frClassement, audit: frAudit, tax: frTax, tools: frTools, wrapped: frWrapped, etfSheet: frEtfSheet, nav: frNav, auth: frAuth, settings: frSettings, dashboard: frDashboard },
+  en: { common: enCommon, accounts: enAccounts, accountDetail: enAccountDetail, import: enImport, loans: enLoans, transactions: enTransactions, investments: enInvestments, omnibox: enOmnibox, savings: enSavings, recurring: enRecurring, reimbursements: enReimbursements, month: enMonth, classement: enClassement, audit: enAudit, tax: enTax, tools: enTools, wrapped: enWrapped, etfSheet: enEtfSheet, nav: enNav, auth: enAuth, settings: enSettings, dashboard: enDashboard },
+  es: { common: esCommon, accounts: esAccounts, accountDetail: esAccountDetail, import: esImport, loans: esLoans, transactions: esTransactions, investments: esInvestments, omnibox: esOmnibox, savings: esSavings, recurring: esRecurring, reimbursements: esReimbursements, month: esMonth, classement: esClassement, audit: esAudit, tax: esTax, tools: esTools, wrapped: esWrapped, etfSheet: esEtfSheet, nav: esNav, auth: esAuth, settings: esSettings, dashboard: esDashboard },
 } as const
 
 const isLanguage = (value: unknown): value is Language => typeof value === "string" && isOneOf(LANGUAGES, value)
