@@ -22,3 +22,5 @@ class AccountConnection(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)
     last_sync_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Bitcoin : état du dernier parcours (types d'adresse, derniers index utilisés, date du parcours complet), JSON
+    scan_state: Mapped[str | None] = mapped_column(Text, nullable=True)
