@@ -3,6 +3,7 @@
 Les adresses sont dérivées ici, en local (`embit`) : la xpub ne quitte jamais le serveur. Seules les adresses,
 une par une, sont envoyées à l'explorateur public mempool.space (seul appel sortant de ce module).
 """
+import asyncio
 from collections.abc import Awaitable, Callable
 
 import httpx
@@ -13,6 +14,9 @@ MEMPOOL_API = "https://mempool.space/api"
 HTTP_TIMEOUT_S = 15.0
 DEFAULT_GAP_LIMIT = 20  # règle des portefeuilles : 20 adresses vides d'affilée = fin de la branche
 RECEIVE, CHANGE = 0, 1
+# mempool.space limite le débit (429) : requêtes espacées, puis attente et reprise si la limite est atteinte
+REQUEST_SPACING_S = 0.5
+MAX_ATTEMPTS = 5
 
 # Le préfixe fixe le type d'adresse ; « xpub » est ambigu (Ledger Live l'affiche aussi pour du SegWit natif)
 _KINDS_BY_PREFIX = {"zpub": ["p2wpkh"], "ypub": ["p2sh-p2wpkh"], "xpub": ["p2wpkh", "p2sh-p2wpkh", "p2pkh"]}
@@ -77,11 +81,24 @@ async def xpub_balance(xpub: str, fetch: AddressFetcher, gap_limit: int = DEFAUL
     return total
 
 
-def mempool_fetcher(http_client: httpx.AsyncClient) -> AddressFetcher:
+def _retry_delay(response: httpx.Response, attempt: int) -> float:
+    try:
+        return max(float(response.headers.get("Retry-After", "")), 1.0)
+    except ValueError:
+        return float(2 ** attempt)
+
+
+def mempool_fetcher(http_client: httpx.AsyncClient,
+                    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> AddressFetcher:
     """Solde (confirmé + en attente) et usage d'une adresse, lus sur mempool.space."""
 
     async def fetch(address: str) -> tuple[int, bool]:
-        response = await http_client.get(f"{MEMPOOL_API}/address/{address}")
+        await sleep(REQUEST_SPACING_S)
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            response = await http_client.get(f"{MEMPOOL_API}/address/{address}")
+            if response.status_code != 429 or attempt == MAX_ATTEMPTS:
+                break
+            await sleep(_retry_delay(response, attempt))
         response.raise_for_status()
         data = response.json()
         chain, pool = data.get("chain_stats", {}), data.get("mempool_stats", {})
