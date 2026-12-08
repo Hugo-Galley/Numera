@@ -3,7 +3,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.time import today_local
 from app.domain.loans import (
@@ -15,6 +15,7 @@ from app.domain.loans import (
     terms_of,
     yearly_totals,
 )
+from app.domain.prepay_or_invest import compare_prepay_or_invest
 from app.models.account import Account
 from app.models.loan import Loan, LoanPrepayment
 from app.repositories.comptes import loans as repo
@@ -29,6 +30,7 @@ from app.schemas.loan import (
     SimulationRequest,
     SimulationResult,
 )
+from app.schemas.prepay_or_invest import NetWorthPointRead, PrepayOrInvestAssumptions, PrepayOrInvestResult
 
 ACCOUNT_FIELDS = ("name", "institution", "logo", "color")
 
@@ -137,6 +139,30 @@ def simulate(db: Session, loan_id: int, payload: SimulationRequest) -> Simulatio
     """Remboursement anticipé hypothétique : rien n'est enregistré."""
     terms, prepayments = terms_of(_get(db, loan_id))
     return SimulationResult(**simulate_prepayment(terms, prepayments, payload.amount, payload.date, payload.mode))
+
+
+def prepay_or_invest(
+    db: Session, loan_id: int, *, amount: float, at: date | None = None, mode: str = "reduce_duration", penalty_pct: float = 0.0,
+    annual_return_pct: float = 5.0, tax_pct: float = 30.0,
+) -> PrepayOrInvestResult:
+    """Rembourser par anticipation ou investir la même somme : patrimoine net comparé, rien n'est enregistré."""
+    terms, prepayments = terms_of(_get(db, loan_id))
+    at = at or today_local()
+    try:
+        result = compare_prepay_or_invest(
+            terms, prepayments, amount=amount, at=at, mode=mode,  # type: ignore[arg-type]
+            penalty_pct=penalty_pct, annual_return_pct=annual_return_pct, tax_pct=tax_pct,
+        )
+    except ValueError as exc:
+        raise BusinessRuleError(tr("errors.loan_nothing_to_prepay")) from exc
+    return PrepayOrInvestResult(
+        assumptions=PrepayOrInvestAssumptions(
+            amount=amount, date=at, mode=mode, penalty_pct=penalty_pct,
+            annual_return_pct=annual_return_pct, tax_pct=tax_pct,
+        ),
+        points=[NetWorthPointRead(**p.__dict__) for p in result.points],
+        **{k: v for k, v in result.__dict__.items() if k != "points"},
+    )
 
 
 def add_prepayment(db: Session, loan_id: int, payload: PrepaymentCreate) -> LoanPrepayment:

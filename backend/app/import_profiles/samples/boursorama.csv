@@ -1,0 +1,4 @@
+dateOp;dateVal;label;category;categoryParent;supplierFound;amount;comment;accountNum;accountLabel;accountbalance
+2026-01-05;2026-01-05;"CARTE 05/01/26 SUPERMARCHE FICTIF";Alimentation;Vie quotidienne;supermarche fictif;-42,50;;00000000000;COMPTE TEST;1 957,50
+2026-01-06;2026-01-06;"VIR SALAIRE ENTREPRISE TEST";Salaires;Revenus;;2 000,00;paie de janvier;00000000000;COMPTE TEST;3 957,50
+2026-01-07;2026-01-08;"PRLV LOYER FICTIF";Logement;Logement;;-700,00;;00000000000;COMPTE TEST;3 257,50

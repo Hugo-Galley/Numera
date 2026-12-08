@@ -5,6 +5,9 @@ import type { ApiBody, ApiResponse, Id } from "./types"
 /** POST (multipart) /import/commit */
 export const uploadImportCommit = <T = ApiResponse<"/import/commit", "post">>(formData: FormData) => api.upload<T>(`/import/commit`, formData)
 
+/** GET /import/profiles */
+export const getImportProfiles = <T = ApiResponse<"/import/profiles", "get">>() => api.get<T>(`/import/profiles`)
+
 /** POST (multipart) /import/preview */
 export const uploadImportPreview = <T = ApiResponse<"/import/preview", "post">>(formData: FormData) => api.upload<T>(`/import/preview`, formData)
 
