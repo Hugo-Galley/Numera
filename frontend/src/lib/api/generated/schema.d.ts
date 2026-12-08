@@ -2193,6 +2193,26 @@ export interface paths {
         patch: operations["update_loan_loans__loan_id__patch"];
         trace?: never;
     };
+    "/loans/{loan_id}/prepay-or-invest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prepay Or Invest
+         * @description Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+         */
+        get: operations["prepay_or_invest_loans__loan_id__prepay_or_invest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loans/{loan_id}/prepayments": {
         parameters: {
             query?: never;
@@ -6980,6 +7000,18 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** NetWorthPointRead */
+        NetWorthPointRead: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Invest */
+            invest: number;
+            /** Prepay */
+            prepay: number;
+        };
         /** NormalizedCount */
         NormalizedCount: {
             /** Normalized Count */
@@ -7530,6 +7562,61 @@ export interface components {
             sortie: components["schemas"]["TransactionRead"];
             /** Type */
             type: string;
+        };
+        /**
+         * PrepayOrInvestAssumptions
+         * @description Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.
+         */
+        PrepayOrInvestAssumptions: {
+            /** Amount */
+            amount: number;
+            /** Annual Return Pct */
+            annual_return_pct: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reduce_duration" | "reduce_payment";
+            /** Penalty Pct */
+            penalty_pct: number;
+            /** Tax Pct */
+            tax_pct: number;
+        };
+        /** PrepayOrInvestResult */
+        PrepayOrInvestResult: {
+            /** Advantage */
+            advantage: number;
+            /** Amount Applied */
+            amount_applied: number;
+            assumptions: components["schemas"]["PrepayOrInvestAssumptions"];
+            /** Break Even Return Pct */
+            break_even_return_pct: number | null;
+            /** Difference */
+            difference: number;
+            /** Final Invest */
+            final_invest: number;
+            /** Final Prepay */
+            final_prepay: number;
+            /** Interest Saved */
+            interest_saved: number;
+            /** Max Penalty */
+            max_penalty: number;
+            /** Months Saved */
+            months_saved: number;
+            /** Penalty */
+            penalty: number;
+            /** Points */
+            points: components["schemas"]["NetWorthPointRead"][];
+            /**
+             * Winner
+             * @enum {string}
+             */
+            winner: "prepay" | "invest" | "tie";
         };
         /** PrepaymentCreate */
         PrepaymentCreate: {
@@ -14097,6 +14184,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoanSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepay_or_invest_loans__loan_id__prepay_or_invest_get: {
+        parameters: {
+            query: {
+                amount: number;
+                date?: string | null;
+                mode?: "reduce_duration" | "reduce_payment";
+                penalty_pct?: number;
+                annual_return_pct?: number;
+                tax_pct?: number;
+            };
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepayOrInvestResult"];
                 };
             };
             /** @description Validation Error */

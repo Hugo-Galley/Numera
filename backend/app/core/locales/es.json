@@ -223,6 +223,7 @@
   "errors.passkey_login_refused": "Inicio de sesión con passkey rechazado",
   "errors.etf_decompose_failed": "No se puede descomponer el perfil ETF en línea",
   "errors.loan_not_found": "Préstamo no encontrado",
+  "errors.loan_nothing_to_prepay": "No queda capital por amortizar en esa fecha",
   "errors.holding_has_later_operations": "Hay operaciones sobre este valor posteriores al Punto Cero: elimínalas o registra una venta",
   "errors.destination_account_not_found": "Cuenta de destino no encontrada",
   "errors.destination_other_account": "El destino debe ser otra cuenta",

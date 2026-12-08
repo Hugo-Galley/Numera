@@ -96,6 +96,7 @@
  "GET /loans",
  "GET /loans/by-account/{account_id}",
  "GET /loans/{loan_id}",
+ "GET /loans/{loan_id}/prepay-or-invest",
  "GET /loans/{loan_id}/schedule",
  "GET /loans/{loan_id}/schedule/years",
  "GET /logos/img/{ref}",

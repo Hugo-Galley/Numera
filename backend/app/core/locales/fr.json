@@ -223,6 +223,7 @@
   "errors.passkey_login_refused": "Connexion par passkey refusée",
   "errors.etf_decompose_failed": "Impossible de décomposer le profil ETF en ligne",
   "errors.loan_not_found": "Crédit introuvable",
+  "errors.loan_nothing_to_prepay": "Aucun capital à rembourser à cette date",
   "errors.holding_has_later_operations": "Des opérations portent sur ce titre après le Point Zéro : supprime-les ou enregistre une vente",
   "errors.destination_account_not_found": "Compte de destination introuvable",
   "errors.destination_other_account": "La destination doit être un autre compte",

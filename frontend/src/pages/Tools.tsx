@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { WealthSimulator } from "@/components/analytics/WealthSimulator"
 import { WealthForecast } from "@/components/tools/WealthForecast"
 import { FireProjection } from "@/components/tools/FireProjection"
+import { PrepayOrInvest } from "@/components/tools/PrepayOrInvest"
 import { Button } from "@/components/ui/button"
 import { getAnalyticsInvestmentsAllocation } from "@/lib/api/analytics"
 import { logger } from "@/lib/logger"
@@ -48,6 +49,7 @@ export default function Tools() {
         <>
           <WealthForecast />
           <FireProjection />
+          <PrepayOrInvest />
         </>
       )}
 
