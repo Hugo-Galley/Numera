@@ -374,5 +374,12 @@
   "security.global_lockout.title": "Numera : connexions bloquées",
   "security.global_lockout.body": "Trop de tentatives de connexion échouées en une heure, toutes adresses confondues. La connexion par mot de passe est suspendue {minutes} min ; la passkey reste possible. Consulte le journal des connexions dans Paramètres → Sécurité.",
   "validation.url_not_public": "Adresse refusée : le serveur doit être public (pas d'adresse locale, privée ni de service interne)",
-  "errors.holding_held_for_quantity_too_high": "La part du tiers dépasse la position ({quantity} parts)."
+  "errors.holding_held_for_quantity_too_high": "La part du tiers dépasse la position ({quantity} parts).",
+  "errors.connection_account_type": "Seul un compte investissement ou assurance-vie peut être synchronisé",
+  "errors.connection_not_found": "Aucune synchronisation sur ce compte",
+  "errors.connection_invalid_xpub": "Clé publique étendue invalide : colle la xpub, ypub ou zpub de ton compte Bitcoin (jamais une clé privée)",
+  "errors.connection_invalid_coinbase_key": "Clé Coinbase illisible : colle le nom de la clé et sa clé privée telles que Coinbase les affiche",
+  "errors.connection_key_rejected": "Coinbase a refusé cette clé",
+  "errors.connection_key_not_read_only": "Cette clé Coinbase doit avoir seulement la permission « View » (ni trade, ni transfer)",
+  "errors.connection_unpriced": "Pas de cours pour {currency} : valeur non mise à jour"
 }
