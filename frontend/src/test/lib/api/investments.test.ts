@@ -20,6 +20,7 @@ describeApiCases("investments", investments, [
   { fn: "getMarketSearch", args: ["?q=msci"], method: "GET", path: "/market/search", query: "?q=msci" },
   { fn: "getTaxAnnualReport", args: ["?year=2026"], method: "GET", path: "/tax/annual-report", query: "?year=2026" },
   { fn: "getTaxOverview", method: "GET", path: "/tax/overview" },
+  { fn: "downloadTaxExport", args: [2025], method: "GET", path: "/tax/export", query: "?year=2025" },
   { fn: "patchTaxSettings", args: [BODY], method: "PATCH", path: "/tax/settings", body: BODY },
   { fn: "getHoldingsEstimateCosts", args: ["?a=1"], method: "GET", path: "/holdings/estimate-costs", query: "?a=1" },
   { fn: "postHoldingsApplyCosts", args: [BODY], method: "POST", path: "/holdings/apply-costs", body: BODY },

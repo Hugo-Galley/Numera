@@ -182,3 +182,17 @@ def test_loan_schedule_filters_by_year(api_routes, comptes):
 
     assert comptes.get_loan_schedule(3, year=2027).startswith("📅 1 échéance(s)")
     assert comptes.get_loan_schedule(3, year=2030) == "Aucune échéance pour cette période."
+
+
+def test_compare_prepay_or_invest_renders_assumptions_and_result(api_routes, comptes):
+    api_routes.routes["/loans/3/prepay-or-invest"] = {
+        "assumptions": {"amount": 10000, "annual_return_pct": 5, "tax_pct": 30}, "winner": "invest", "difference": 500.0,
+        "points": [{"date": "2030-01-01", "prepay": 1, "invest": 2}],
+    }
+
+    text = comptes.compare_prepay_or_invest(3, 10000, annual_return_pct=5)
+
+    assert api_routes.seen[-1][0] == "/loans/3/prepay-or-invest"
+    assert api_routes.seen[-1][1]["amount"] == "10000"
+    assert "pas un conseil financier" in text and "annual_return_pct" in text and "invest" in text
+    assert "2030-01-01" not in text

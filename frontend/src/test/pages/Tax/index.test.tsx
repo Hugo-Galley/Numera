@@ -49,3 +49,28 @@ describe("Fiscalité : échecs de chargement", () => {
     expect(calls).toBe(2)
   })
 })
+
+describe("Fiscalité : export CSV", () => {
+  it("le bouton télécharge le CSV de l'année choisie", async () => {
+    let requestedYear: string | null = null
+    server.use(
+      http.get(apiUrl("/tax/overview"), () => HttpResponse.json(overview)),
+      http.get(apiUrl("/tax/annual-report"), () => HttpResponse.json(report)),
+      http.get(apiUrl("/tax/export"), ({ request }) => {
+        requestedYear = new URL(request.url).searchParams.get("year")
+        return new HttpResponse("Section;Libellé\r\n", { headers: { "content-type": "text/csv" } })
+      }),
+    )
+    const createObjectURL = vi.fn(() => "blob:csv")
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+    const { user } = renderWithProviders(<Tax />, { route: "/tax", auth: true })
+
+    await user.click(await screen.findByRole("button", { name: "Exporter en CSV" }))
+
+    await vi.waitFor(() => expect(click).toHaveBeenCalled())
+    expect(requestedYear).toBe(String(new Date().getFullYear()))
+    expect(createObjectURL).toHaveBeenCalled()
+    click.mockRestore()
+  })
+})

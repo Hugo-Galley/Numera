@@ -1,6 +1,6 @@
 {
   "title": "Import a statement",
-  "subtitle": "CSV file (Numbers format). Duplicates already present are skipped; import history is in Settings → Data.",
+  "subtitle": "CSV file: your bank's export (Revolut, Boursorama, N26… detected automatically) or Numbers format. Duplicates already present are skipped; import history is in Settings → Data.",
   "source": "Data source",
   "sourceHint": "Select the account and the CSV file.",
   "destination": "Destination account",
@@ -44,5 +44,20 @@
   "loadError": "Error loading initial data",
   "analyzeError": "Error analyzing the file",
   "done": "Import completed successfully",
-  "importError": "Error during import"
+  "importError": "Error during import",
+  "profile": "File format",
+  "profileAuto": "Automatic detection",
+  "profileNone": "Numera / Numbers format",
+  "profileDetected": "Detected profile: {{name}}",
+  "profileChosen": "Profile: {{name}}",
+  "profileUnverified": "Format described from third-party sources, not yet checked against a real export: review the preview before importing.",
+  "summaryTitle": "Here is what will be imported",
+  "summaryHint": "Nothing is written until you start the import. Duplicates are compared with the chosen account.",
+  "summaryNoAccount": "Choose an account to detect rows already present.",
+  "willImport": "To import",
+  "ignoredRows": "Skipped by the profile",
+  "period": "From {{from}} to {{to}}",
+  "totalIn": "In",
+  "totalOut": "Out",
+  "duplicateBadge": "Duplicate"
 }

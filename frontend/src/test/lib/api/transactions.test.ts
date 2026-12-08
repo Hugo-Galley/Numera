@@ -9,6 +9,7 @@ const form = () => {
 
 describeApiCases("transactions", transactions, [
   { fn: "uploadImportCommit", args: [form()], method: "POST", path: "/import/commit", upload: true },
+  { fn: "getImportProfiles", method: "GET", path: "/import/profiles" },
   { fn: "uploadImportPreview", args: [form()], method: "POST", path: "/import/preview", upload: true },
   { fn: "getTransactions", args: ["?account_id=7&limit=50"], method: "GET", path: "/transactions", query: "?account_id=7&limit=50" },
   { fn: "postTransactions", args: [BODY], method: "POST", path: "/transactions", body: BODY },
