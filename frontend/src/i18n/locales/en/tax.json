@@ -7,6 +7,8 @@
     "dePlace": "of room"
   },
   "annualReportSection": {
+    "exporterCsv": "Export as CSV",
+    "exportImpossible": "Could not export the year",
     "declaration": "Declaration",
     "anneeDeDeclaration": "Declaration year",
     "aucunCompteCtoConfigure": "No CTO account set up.",
