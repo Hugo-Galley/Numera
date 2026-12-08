@@ -2921,6 +2921,11 @@
       "contentMediaType": "application/octet-stream",
       "title": "File",
       "type": "string"
+     },
+     "profile": {
+      "default": "auto",
+      "title": "Profile",
+      "type": "string"
      }
     },
     "required": [
@@ -2991,9 +2996,25 @@
    },
    "Body_preview_import_import_preview_post": {
     "properties": {
+     "account_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Id"
+     },
      "file": {
       "contentMediaType": "application/octet-stream",
       "title": "File",
+      "type": "string"
+     },
+     "profile": {
+      "default": "auto",
+      "title": "Profile",
       "type": "string"
      },
      "sample_size": {
@@ -7622,6 +7643,10 @@
       "title": "Delimiter",
       "type": "string"
      },
+     "duplicate_rows": {
+      "title": "Duplicate Rows",
+      "type": "integer"
+     },
      "filename": {
       "anyOf": [
        {
@@ -7633,8 +7658,38 @@
       ],
       "title": "Filename"
      },
+     "first_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Date"
+     },
+     "ignored_rows": {
+      "title": "Ignored Rows",
+      "type": "integer"
+     },
      "invalid_rows": {
       "title": "Invalid Rows",
+      "type": "integer"
+     },
+     "last_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Date"
+     },
+     "new_rows": {
+      "title": "New Rows",
       "type": "integer"
      },
      "preview": {
@@ -7644,12 +7699,30 @@
       "title": "Preview",
       "type": "array"
      },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ImportPreviewProfile"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "raw_headers": {
       "items": {
        "type": "string"
       },
       "title": "Raw Headers",
       "type": "array"
+     },
+     "total_in": {
+      "title": "Total In",
+      "type": "number"
+     },
+     "total_out": {
+      "title": "Total Out",
+      "type": "number"
      },
      "total_rows": {
       "title": "Total Rows",
@@ -7674,6 +7747,14 @@
      "filename",
      "total_rows",
      "invalid_rows",
+     "profile",
+     "ignored_rows",
+     "duplicate_rows",
+     "new_rows",
+     "first_date",
+     "last_date",
+     "total_in",
+     "total_out",
      "warnings",
      "delimiter",
      "raw_headers",
@@ -7681,6 +7762,34 @@
      "unknown_categories"
     ],
     "title": "ImportPreview",
+    "type": "object"
+   },
+   "ImportPreviewProfile": {
+    "properties": {
+     "detected": {
+      "title": "Detected",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "verified": {
+      "title": "Verified",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "verified",
+     "detected"
+    ],
+    "title": "ImportPreviewProfile",
     "type": "object"
    },
    "ImportPreviewRow": {
@@ -7741,6 +7850,10 @@
       ],
       "title": "Type"
      },
+     "duplicate": {
+      "title": "Duplicate",
+      "type": "boolean"
+     },
      "error": {
       "anyOf": [
        {
@@ -7764,9 +7877,33 @@
      "Commercant",
      "Categorie",
      "Montant",
-     "error"
+     "error",
+     "duplicate"
     ],
     "title": "ImportPreviewRow",
+    "type": "object"
+   },
+   "ImportProfileRead": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "verified": {
+      "title": "Verified",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "verified"
+    ],
+    "title": "ImportProfileRead",
     "type": "object"
    },
    "ImportResult": {
@@ -26483,6 +26620,36 @@
     ]
    }
   },
+  "/import/profiles": {
+   "get": {
+    "operationId": "get_import_profiles_import_profiles_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ImportProfileRead"
+         },
+         "title": "Response Get Import Profiles Import Profiles Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Import Profiles",
+    "tags": [
+     "import"
+    ]
+   }
+  },
   "/investment-transactions": {
    "get": {
     "operationId": "list_investment_transactions_investment_transactions_get",
@@ -30524,6 +30691,66 @@
      }
     ],
     "summary": "Get Annual Report",
+    "tags": [
+     "tax"
+    ]
+   }
+  },
+  "/tax/export": {
+   "get": {
+    "description": "Export CSV de l'année (revenus, déductions, dividendes, plus-values), à reporter dans la déclaration.",
+    "operationId": "export_tax_csv_tax_export_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "year",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 2100,
+         "minimum": 1900,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Year"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       },
+       "text/csv": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Export fiscal CSV de l'année"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Export Tax Csv",
     "tags": [
      "tax"
     ]

@@ -2038,6 +2038,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/import/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Profiles */
+        get: operations["get_import_profiles_import_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/investment-transactions": {
         parameters: {
             query?: never;
@@ -3081,6 +3098,26 @@ export interface paths {
         };
         /** Get Annual Report */
         get: operations["get_annual_report_tax_annual_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tax/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Tax Csv
+         * @description Export CSV de l'année (revenus, déductions, dividendes, plus-values), à reporter dans la déclaration.
+         */
+        get: operations["export_tax_csv_tax_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4334,6 +4371,11 @@ export interface components {
             create_missing_categories?: boolean;
             /** File */
             file: string;
+            /**
+             * Profile
+             * @default auto
+             */
+            profile?: string;
         };
         /** Body_login_access_token_auth_token_post */
         Body_login_access_token_auth_token_post: {
@@ -4361,8 +4403,15 @@ export interface components {
         };
         /** Body_preview_import_import_preview_post */
         Body_preview_import_import_preview_post: {
+            /** Account Id */
+            account_id?: number | null;
             /** File */
             file: string;
+            /**
+             * Profile
+             * @default auto
+             */
+            profile?: string;
             /**
              * Sample Size
              * @default 20
@@ -5937,20 +5986,46 @@ export interface components {
         ImportPreview: {
             /** Delimiter */
             delimiter: string;
+            /** Duplicate Rows */
+            duplicate_rows: number;
             /** Filename */
             filename: string | null;
+            /** First Date */
+            first_date: string | null;
+            /** Ignored Rows */
+            ignored_rows: number;
             /** Invalid Rows */
             invalid_rows: number;
+            /** Last Date */
+            last_date: string | null;
+            /** New Rows */
+            new_rows: number;
             /** Preview */
             preview: components["schemas"]["ImportPreviewRow"][];
+            profile: components["schemas"]["ImportPreviewProfile"] | null;
             /** Raw Headers */
             raw_headers: string[];
+            /** Total In */
+            total_in: number;
+            /** Total Out */
+            total_out: number;
             /** Total Rows */
             total_rows: number;
             /** Unknown Categories */
             unknown_categories: string[];
             /** Warnings */
             warnings: string[];
+        };
+        /** ImportPreviewProfile */
+        ImportPreviewProfile: {
+            /** Detected */
+            detected: boolean;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Verified */
+            verified: boolean;
         };
         /**
          * ImportPreviewRow
@@ -5967,10 +6042,21 @@ export interface components {
             Montant: string | null;
             /** Type */
             Type: string | null;
+            /** Duplicate */
+            duplicate: boolean;
             /** Error */
             error: string | null;
             /** Line */
             line: number;
+        };
+        /** ImportProfileRead */
+        ImportProfileRead: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Verified */
+            verified: boolean;
         };
         /** ImportResult */
         ImportResult: {
@@ -13715,6 +13801,26 @@ export interface operations {
             };
         };
     };
+    get_import_profiles_import_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportProfileRead"][];
+                };
+            };
+        };
+    };
     list_investment_transactions_investment_transactions_get: {
         parameters: {
             query?: {
@@ -16185,6 +16291,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnualReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_tax_csv_tax_export_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Export fiscal CSV de l'année */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": string;
                 };
             };
             /** @description Validation Error */

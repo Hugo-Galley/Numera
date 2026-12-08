@@ -22,10 +22,10 @@ from app.domain.csv_import import (
     apply_import_rules,
     duplicate_key,
     is_blank,
-    parse_csv,
     parse_row,
 )
 from app.domain.finance import apply_transaction_to_balance, month_label_from_date
+from app.domain.import_profiles import parse_file
 from app.models.account import Account
 from app.models.category import Category
 from app.models.import_log import ImportLog
@@ -37,6 +37,7 @@ from app.repositories.comptes import balances as balances_repo
 from app.services.budget import merchants as merchant_service
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.benefit_generation import reconcile_provisional
+from app.services.budget.import_profiles import list_profiles
 from app.services.budget.transfers import auto_link_transfers
 
 logger = get_logger(__name__)
@@ -49,45 +50,89 @@ def get_import_logs(db: Session, limit: int) -> list[ImportLog]:
     return repo.recent_logs(db, limit)
 
 
-def preview_import(db: Session, content: bytes, filename: str | None, sample_size: int) -> dict[str, Any]:
-    rows, delimiter, raw_headers = parse_csv(content)
+def _require_account(db: Session, account_id: int) -> Account:
+    account = account_repo.get(db, account_id)
+    if not account:
+        raise NotFoundError(tr("errors.account_not_found"))
+    return account
+
+
+@dataclass
+class _PreviewTotals:
+    """Ce que l'import ajouterait : lignes lues, doublons déjà en base, montants des seules lignes nouvelles."""
+    invalid: int = 0
+    duplicates: int = 0
+    total_in: float = 0.0
+    total_out: float = 0.0
+    dates: list[datetime] = field(default_factory=list)
+    repeated: Counter[Any] = field(default_factory=Counter)
+
+
+def _preview_row(row: dict[str, str], totals: _PreviewTotals, existing: Counter[Any]) -> dict[str, Any]:
+    """Ligne d'aperçu ; met à jour les totaux. Même clé de doublon que l'import (valeurs brutes, en nombre
+    d'exemplaires), sans rien écrire."""
+    line = {"line": int(row.get("_line") or 0), "Date": row.get("Date"), "Type": row.get("Type"),
+            "Commercant": row.get("Commercant"), "Categorie": row.get("Categorie"), "Montant": row.get("Montant"),
+            "error": None, "duplicate": False}
+    try:
+        parsed = parse_row(row)
+    except ImportRowError as exc:
+        totals.invalid += 1
+        line["error"] = str(exc)
+        return line
+    line["Type"] = parsed.type
+    key = duplicate_key(parsed.date, parsed.amount, parsed.merchant, parsed.type)
+    totals.repeated[key] += 1
+    totals.dates.append(parsed.date)
+    if totals.repeated[key] <= existing[key]:
+        totals.duplicates += 1
+        line["duplicate"] = True
+    elif parsed.type in ("Entree", "Interets"):
+        totals.total_in += parsed.amount
+    elif parsed.type == "Sortie":
+        totals.total_out += parsed.amount
+    return line
+
+
+def _currency_warning(rows: list[dict[str, str]], account: Account | None) -> list[str]:
+    currencies = sorted({(r.get("Devise") or "").strip().upper() for r in rows} - {""})
+    if len(currencies) > 1 or (account and currencies and currencies != [account.currency.upper()]):
+        return [tr("import.warn_currency", file_currency="/".join(currencies),
+                   account_currency=account.currency if account else "?")]
+    return []
+
+
+def preview_import(db: Session, content: bytes, filename: str | None, sample_size: int,
+                   account_id: int | None = None, profile: str = "auto") -> dict[str, Any]:
+    """Aperçu sans aucune écriture. Avec `account_id`, les doublons sont comptés face aux transactions du compte."""
+    account = _require_account(db, account_id) if account_id else None
+    parsed = parse_file(content, list_profiles(), profile)
     category_names = set(repo.categories_by_name(db))
     unknown = sorted({
-        (row.get("Categorie") or "").strip() for row in rows
-        if (row.get("Categorie") or "").strip() and (row.get("Categorie") or "").strip() not in category_names
+        name for row in parsed.rows if (name := (row.get("Categorie") or "").strip()) and name not in category_names
     })
-
-    rows = [r for r in rows if not is_blank(r)]
-    preview_rows = []
-    invalid_rows = 0
-    repeated: Counter[Any] = Counter()
-    for index, row in enumerate(rows):
-        try:
-            parsed = parse_row(row)
-            error = None
-            repeated[(parsed.date, round(parsed.amount, 4), parsed.merchant, parsed.type)] += 1
-        except ImportRowError as exc:
-            parsed, error = None, str(exc)
-            invalid_rows += 1
-        if index < sample_size:
-            preview_rows.append({
-                "line": int(row.get("_line") or 0),
-                "Date": row.get("Date"),
-                "Type": parsed.type if parsed else row.get("Type"),
-                "Commercant": row.get("Commercant"),
-                "Categorie": row.get("Categorie"),
-                "Montant": row.get("Montant"),
-                "error": error,
-            })
-
+    rows = [r for r in parsed.rows if not is_blank(r)]
+    existing = repo.existing_keys(db, account.id) if account else Counter()
+    totals = _PreviewTotals()
+    lines = [_preview_row(row, totals, existing) for row in rows]
+    valid = len(rows) - totals.invalid
     return {
         "filename": filename,
+        "profile": ({"id": parsed.profile.id, "name": parsed.profile.name, "verified": parsed.profile.verified,
+                     "detected": parsed.detected} if parsed.profile else None),
         "total_rows": len(rows),
-        "invalid_rows": invalid_rows,
-        "warnings": _preview_warnings(rows, repeated),
-        "delimiter": delimiter,
-        "raw_headers": raw_headers,
-        "preview": preview_rows,
+        "invalid_rows": totals.invalid,
+        "ignored_rows": parsed.ignored,
+        "duplicate_rows": totals.duplicates,
+        "new_rows": valid - totals.duplicates,
+        "first_date": min(totals.dates).date().isoformat() if totals.dates else None,
+        "last_date": max(totals.dates).date().isoformat() if totals.dates else None,
+        "total_in": round(totals.total_in, 2),
+        "total_out": round(totals.total_out, 2),
+        "warnings": _preview_warnings(rows, totals.repeated) + _currency_warning(rows, account),
+        "delimiter": parsed.delimiter,
+        "raw_headers": parsed.raw_headers,
+        "preview": lines[:sample_size],
         "unknown_categories": unknown,
     }
 
@@ -259,14 +304,14 @@ def _start_run(db: Session, account: Account, mapping: dict[str, Any], create_mi
 
 
 async def commit_import(db: Session, account_id: int, read_content: Callable[[], Awaitable[bytes]],
-                        filename: str | None, create_missing_categories: bool, category_mapping: str | None) -> dict[str, Any]:
+                        filename: str | None, create_missing_categories: bool, category_mapping: str | None,
+                        profile: str = "auto") -> dict[str, Any]:
     """Importe le fichier dans le compte ; `read_content` n'est lu qu'après validation du compte et du mapping."""
     logger.info(f"Starting CSV import: file={filename}, account_id={account_id}")
-    account = account_repo.get(db, account_id)
-    if not account:
-        raise NotFoundError(tr("errors.account_not_found"))
+    account = _require_account(db, account_id)
     mapping = _parse_mapping(category_mapping)
-    rows, delimiter, raw_headers = parse_csv(await read_content())
+    parsed = parse_file(await read_content(), list_profiles(), profile)
+    rows, delimiter, raw_headers = parsed.rows, parsed.delimiter, parsed.raw_headers
 
     run = _start_run(db, account, mapping, create_missing_categories)
     for row in rows:

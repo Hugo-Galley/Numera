@@ -1,6 +1,9 @@
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
-import { AlertTriangle, FileText } from "lucide-react"
+import { toast } from "sonner"
+import { AlertTriangle, Download, FileText } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { downloadTaxExport } from "@/lib/api/investments"
 import { Card, CardContent } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ErrorState } from "@/components/layout/ErrorState"
@@ -9,6 +12,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatRate } from "@/lib/utils"
 import { Money } from "./TaxWidgets"
 import type { TaxCtx } from "./useTax"
+
+/** Téléchargement authentifié (le JWT ne passe pas par un lien) du CSV de l'année. */
+async function exportYear(year: number, failureMessage: string) {
+  try {
+    const url = URL.createObjectURL(await downloadTaxExport(year))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `numera-fiscal-${year}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    toast.error(failureMessage)
+  }
+}
 
 /** Récapitulatif fiscal annuel par compte. */
 export function AnnualReportSection({ ctx }: { ctx: TaxCtx }) {
@@ -19,12 +36,17 @@ export function AnnualReportSection({ ctx }: { ctx: TaxCtx }) {
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-xl font-semibold"><FileText className="h-5 w-5" /> {t("annualReportSection.declaration")}</h2>
-          <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-            <SelectTrigger className="w-32" aria-label={t("annualReportSection.anneeDeDeclaration")}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
+              <SelectTrigger className="w-32" aria-label={t("annualReportSection.anneeDeDeclaration")}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Button variant="outline" onClick={() => exportYear(year, t("annualReportSection.exportImpossible"))}>
+              <Download className="mr-2 h-4 w-4" /> {t("annualReportSection.exporterCsv")}
+            </Button>
+          </div>
         </div>
 
         {reportFailed ? (

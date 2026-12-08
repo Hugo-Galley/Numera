@@ -1,0 +1,16 @@
+id = "n26"
+name = "N26"
+verified = false
+sources = [
+  "Structure des exports CSV N26 (version anglaise) décrite par les importeurs tiers Beancount et snelstart-import : à confronter à un export réel ; la version française des en-têtes n'est pas couverte",
+]
+
+[detect]
+headers = ["Booking Date", "Value Date", "Partner Name", "Payment Reference", "Amount (EUR)"]
+
+[columns]
+date = "Booking Date"
+# Sans bénéficiaire (retrait au distributeur…), le motif du paiement sert de libellé.
+merchant = ["Partner Name", "Payment Reference"]
+amount = "Amount (EUR)"
+note = "Payment Reference"

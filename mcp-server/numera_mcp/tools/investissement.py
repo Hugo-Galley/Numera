@@ -300,6 +300,22 @@ def list_investment_transactions(account_id: int | None = None, limit: int = 50)
         return f"❌ Erreur : {e}"
 
 
+def get_tax_export(year: int | None = None) -> str:
+    """Export fiscal d'une année (CSV `;`) : revenus, déductions (PER, télétravail), dividendes et plus-values.
+
+    Chaque ligne donne la section, le libellé, le montant (positif), l'unité et la case de la déclaration (2DC, 3VG, 3VH, 6NS).
+    Année en cours par défaut.
+    """
+    try:
+        resp = api.get("/tax/export", params={"year": year} if year else None)
+        error = handle_response(resp)
+        if error:
+            return error
+        return resp.content.decode("utf-8-sig")
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 TOOLS = [
     get_portfolio,
     get_stock_picking_benchmark,
@@ -311,6 +327,7 @@ TOOLS = [
     get_investments_allocation_advanced,
     list_holdings,
     get_tax_overview,
+    get_tax_export,
     list_investment_transactions,
 ]
 

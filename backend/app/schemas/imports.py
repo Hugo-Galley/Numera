@@ -26,12 +26,31 @@ class ImportPreviewRow(BaseModel):
     Categorie: str | None
     Montant: str | None
     error: str | None
+    duplicate: bool  # déjà présente dans le compte choisi : ne sera pas réimportée
+
+
+class ImportProfileRead(BaseModel):
+    id: str
+    name: str
+    verified: bool  # format confronté à un export réel (sinon décrit d'après des sources tierces)
+
+
+class ImportPreviewProfile(ImportProfileRead):
+    detected: bool  # reconnu automatiquement (False : choisi à la main)
 
 
 class ImportPreview(BaseModel):
     filename: str | None
     total_rows: int
     invalid_rows: int
+    profile: ImportPreviewProfile | None
+    ignored_rows: int  # écartées par le profil (opérations annulées ou en attente)
+    duplicate_rows: int
+    new_rows: int
+    first_date: str | None
+    last_date: str | None
+    total_in: float  # entrées et sorties des seules lignes nouvelles (doublons exclus)
+    total_out: float
     warnings: list[str]
     delimiter: str
     raw_headers: list[str]
