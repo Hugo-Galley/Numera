@@ -14,4 +14,8 @@ describeApiCases("accounts", accounts, [
   { fn: "getLoansByAccountById", args: [7], method: "GET", path: "/loans/by-account/7" },
   { fn: "postAccountsReconcile", args: [7, BODY], method: "POST", path: "/accounts/7/reconcile", body: BODY },
   { fn: "postAccountsVerify", args: [7, BODY], method: "POST", path: "/accounts/7/verify", body: BODY },
+  { fn: "getConnections", args: [], method: "GET", path: "/connections" },
+  { fn: "putConnectionsById", args: [7, BODY], method: "PUT", path: "/connections/7", body: BODY },
+  { fn: "deleteConnectionsById", args: [7], method: "DELETE", path: "/connections/7" },
+  { fn: "postConnectionsSync", args: [7], method: "POST", path: "/connections/7/sync" },
 ])
