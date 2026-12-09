@@ -259,3 +259,13 @@ def unused_categories(db: Session) -> list[Category]:
         .limit(20)
         .all()
     )
+
+
+def possible_bank_duplicates(db: Session) -> list[Transaction]:
+    """Opérations bancaires importées dans le doute (`possible_duplicate_of_id`), avec la saisie qu'elles doublent."""
+    return (
+        db.query(Transaction)
+        .filter(Transaction.possible_duplicate_of_id.is_not(None))
+        .order_by(Transaction.date.desc(), Transaction.id.desc())
+        .all()
+    )

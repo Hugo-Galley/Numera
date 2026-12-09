@@ -32,6 +32,16 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
   depuis la dernière synchro réussie − 5 jours.
 - Idempotence : `transactions.external_ref` (référence de la banque, unique par compte) et la clé de doublon de
   l'import CSV `(compte, date, montant, marchand, type)`.
+- **Rapprochement des saisies** (`domain/bank_matching.py`, `services/budget/bank_merge.py`) : une opération déjà saisie
+  à la main (ou générée par une récurrence, ou importée en CSV) n'est jamais doublée. Candidates : même compte, type et
+  montant au centime, à 5 jours près, sans référence bancaire, ni écartées (`bank_match_ignored`), ni provisoires.
+  **Sûr** (une seule candidate, à 2 jours au plus ou au libellé correspondant : marchand canonique identique ou
+  libellé saisi contenu dans celui de la banque) → la saisie absorbe l'opération (ses champs l'emportent, elle reçoit
+  `external_ref`, le libellé bancaire dans `original_merchant` et le côté banque dans `bank_merge`), compté dans
+  `bank_links.last_merged`. **Doute** → l'opération est créée avec `possible_duplicate_of_id` et remonte au Centre
+  d'Actions (« C'est la même » / « Garder les deux »). Une saisie ne peut absorber qu'une opération par synchro.
+  Sens inverse (saisie après la synchro) : `GET /transactions/bank-match`, voir `ARCHITECTURE.md`. Toute fusion se
+  défait (`POST /transactions/{id}/unmerge`) ; la saisie séparée n'est plus jamais proposée.
 - Même pipeline que l'import CSV (règles de catégorisation, marchand canonique), un seul commit après
   `recalculate_running_balances`.
 - Après chaque synchro, le solde bancaire est comparé au solde courant Numera : égal à 0,01 près → compte marqué

@@ -59,6 +59,8 @@
     "never": "Not synced yet",
     "imported_one": "{{count}} transaction imported at the last sync",
     "imported_other": "{{count}} transactions imported at the last sync",
+    "merged_one": "{{count}} operation matched with your entries",
+    "merged_other": "{{count}} operations matched with your entries",
     "validUntil": "Consent valid until {{date}}",
     "gap": "Difference with the bank balance: {{amount}}",
     "syncNow": "Sync",

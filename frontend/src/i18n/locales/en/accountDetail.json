@@ -155,7 +155,19 @@
       "deleteError": "Error deleting the transaction"
     },
     "dateFrom": "Start date",
-    "dateTo": "End date"
+    "dateTo": "End date",
+    "bank": {
+      "mergedToast": "Matched with the bank operation of {{date}}",
+      "undo": "Undo",
+      "unmerged": "Operations separated",
+      "unmergeError": "Could not separate the operations",
+      "questionTitle": "Already received from the bank?",
+      "question": "The bank already sent \"{{merchant}}\" ({{amount}}, on {{date}}). Is it the same operation as your entry?",
+      "same": "It's the same",
+      "notSame": "It's not the same",
+      "mergedInfo": "Matched with the bank operation \"{{merchant}}\" of {{date}}",
+      "separate": "Separate"
+    }
   },
   "load": {
     "searchError": "Error searching",
