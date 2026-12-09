@@ -529,3 +529,39 @@ async def test_empty_xpub_is_fully_rescanned_at_each_sync(db_session, prices, mo
     await crypto_sync.sync_account(db_session, account.id)
     await crypto_sync.sync_account(db_session, account.id)
     assert received == [None, None]
+
+
+@pytest.fixture
+def rates(monkeypatch):
+    async def fake_rates(base="EUR"):
+        return {"EUR": 1.0, "USD": 1.25}
+
+    monkeypatch.setattr(crypto_sync, "get_exchange_rates", fake_rates)
+
+
+async def _coinbase_value(db_session, monkeypatch, holdings, currency="EUR"):
+    account = _account(db_session, name="Coinbase", currency=currency)
+    crypto_sync.connect(db_session, account.id, "coinbase", {"key_name": "k", "private_key": _ed25519_secret()})
+
+    async def balances(key_name, private_key):
+        return holdings
+
+    monkeypatch.setattr(crypto_sync.coinbase, "fetch_balances", balances)
+    connection = await crypto_sync.sync_account(db_session, account.id)
+    snapshots = db_session.query(BalanceSnapshot).filter_by(account_id=account.id).all()
+    return connection, [s.current_value for s in snapshots]
+
+
+@sync
+async def test_stablecoins_are_valued_at_par_with_their_currency(db_session, prices, rates, monkeypatch):
+    connection, values = await _coinbase_value(db_session, monkeypatch, {"EURC": 100.0, "USDC": 125.0, "USDT": 12.5})
+    assert connection.last_error is None
+    assert values == [210.0]  # 100 € + 100 € + 10 €
+
+
+@sync
+async def test_crypto_without_a_direct_pair_goes_through_its_usd_price(db_session, prices, rates, monkeypatch):
+    prices["SOL-USD"] = 200.0  # pas de SOL-EUR
+    connection, values = await _coinbase_value(db_session, monkeypatch, {"SOL": 1.0})
+    assert connection.last_error is None
+    assert values == [160.0]

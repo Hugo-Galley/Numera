@@ -35,6 +35,11 @@ INCREMENTAL_GAP = 5
 FULL_SCAN_EVERY = timedelta(days=7)
 
 
+# Stablecoins : valorisés au pair avec leur monnaie (Yahoo n'a pas de paire EURC-EUR, USDC-EUR…)
+STABLECOINS = {"EURC": "EUR", "EUROC": "EUR", "USDC": "USD", "USDT": "USD", "DAI": "USD", "PYUSD": "USD",
+               "USDP": "USD", "GUSD": "USD", "FDUSD": "USD", "TUSD": "USD"}
+
+
 class UnpricedCurrencyError(Exception):
     """Une devise détenue n'a pas de cours : mieux vaut ne rien écrire qu'une valeur sous-estimée."""
 
@@ -131,19 +136,29 @@ async def _holdings(connection: AccountConnection) -> dict[str, float]:
 async def _value(db: Session, holdings: dict[str, float], target: str) -> float:
     rates = await get_exchange_rates("EUR")
     total = 0.0
-    for currency, amount in holdings.items():
+    for held, amount in holdings.items():
         if amount == 0:
             continue
+        currency = STABLECOINS.get(held, held)
         if currency == target:
             total += amount
-        elif currency in rates:  # monnaie fiat
+        elif currency in rates:  # monnaie fiat (ou stablecoin au pair)
             total += convert(amount, currency, target, rates)
         else:
-            price = await crypto_price(db, f"{currency}-{target}")
-            if price is None:
-                raise UnpricedCurrencyError(tr("errors.connection_unpriced", currency=currency))
-            total += amount * price
+            total += await _crypto_value(db, currency, amount, target, rates)
     return round(total, 2)
+
+
+async def _crypto_value(db: Session, currency: str, amount: float, target: str, rates: dict[str, float]) -> float:
+    """Cours direct (`SOL-EUR`), sinon cours en dollars (`SOL-USD`) converti : Yahoo n'a pas toutes les paires."""
+    price = await crypto_price(db, f"{currency}-{target}")
+    if price is not None:
+        return amount * price
+    if target != "USD" and "USD" in rates:
+        usd_price = await crypto_price(db, f"{currency}-USD")
+        if usd_price is not None:
+            return convert(amount * usd_price, "USD", target, rates)
+    raise UnpricedCurrencyError(tr("errors.connection_unpriced", currency=currency))
 
 
 def _write_snapshot(db: Session, account: Account, value: float) -> None:
