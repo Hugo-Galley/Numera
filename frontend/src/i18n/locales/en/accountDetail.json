@@ -306,7 +306,6 @@
     "echec": "Could not save this deposit."
   },
   "sync": {
-    "title": "Automatic sync",
     "description": "The account value updates on its own, about every 6 hours. Read-only access: Numera cannot move anything.",
     "bitcoin": "Bitcoin (xpub)",
     "coinbase": "Coinbase",
@@ -323,6 +322,13 @@
     "disconnected": "Sync removed",
     "lastSync": "Last sync: {{date}}",
     "never": "Not synced yet",
-    "error": "Action failed"
+    "error": "Action failed",
+    "button": "Sync",
+    "connecting": "Connecting and first sync…",
+    "status": {
+      "off": "Sync not set up",
+      "ok": "Synced automatically",
+      "error": "Last sync failed"
+    }
   }
 }

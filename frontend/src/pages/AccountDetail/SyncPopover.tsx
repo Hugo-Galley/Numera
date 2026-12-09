@@ -2,9 +2,8 @@ import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Link2, RefreshCw, Unlink } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { deleteConnectionsById, getConnections, postConnectionsSync, putConnectionsById } from "@/lib/api/accounts"
@@ -13,8 +12,18 @@ import { errorMessage } from "@/lib/utils"
 type Provider = "bitcoin_xpub" | "coinbase"
 type Connection = { account_id: number; provider: string; hint: string; last_sync_at: string | null; last_error: string | null }
 
-/** Synchronisation automatique d'un compte crypto : xpub Bitcoin (Ledger) ou clé Coinbase en lecture seule. */
-export function SyncCard({ accountId, onSynced }: { accountId: number; onSynced: () => void }) {
+type Status = "off" | "ok" | "error"
+
+function statusOf(connection: Connection | null): Status {
+  if (!connection) return "off"
+  return connection.last_error ? "error" : "ok"
+}
+
+const DOT: Record<Status, string> = { off: "bg-slate-300", ok: "bg-emerald-500", error: "bg-amber-500" }
+
+/** Synchronisation automatique d'un compte crypto (xpub Bitcoin ou clé Coinbase en lecture seule), en pop-in :
+ * le bouton de l'en-tête montre l'état (pastille) ; le détail, la synchro et la connexion s'ouvrent au clic. */
+export function SyncPopover({ accountId, onSynced }: { accountId: number; onSynced: () => void }) {
   const { t } = useTranslation("accountDetail")
   const [connection, setConnection] = useState<Connection | null>(null)
   const [provider, setProvider] = useState<Provider>("bitcoin_xpub")
@@ -52,30 +61,37 @@ export function SyncCard({ accountId, onSynced }: { accountId: number; onSynced:
 
   const set = (key: string, value: string) => setFields((f) => ({ ...f, [key]: value }))
 
+  const status = statusOf(connection)
+  const lastSync = connection?.last_sync_at ? new Date(connection.last_sync_at + "Z").toLocaleString() : null
+
   return (
-    <Card className="shadow-xs">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg"><Link2 className="h-5 w-5" />{t("sync.title")}</CardTitle>
-        <CardDescription>{t("sync.description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" className="h-11 w-full sm:h-10 sm:w-auto" aria-label={t(`sync.status.${status}`)}>
+          <span aria-hidden className={`h-2 w-2 rounded-full ${DOT[status]}`} />
+          <Link2 className="h-4 w-4" />{t("sync.button")}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] space-y-3">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <span aria-hidden className={`h-2 w-2 rounded-full ${DOT[status]}`} />{t(`sync.status.${status}`)}
+          </p>
+          <p className="text-xs text-slate-500">{t("sync.description")}</p>
+        </div>
         {connection ? (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1 text-sm">
+          <div className="space-y-3">
+            <div className="space-y-1 rounded-md bg-slate-50 p-2 text-sm">
               <p className="font-semibold text-slate-900">
                 {t(connection.provider === "coinbase" ? "sync.coinbase" : "sync.bitcoin")}{" "}
                 <span className="font-mono text-xs text-slate-500" data-privacy-ignore>{connection.hint}</span>
               </p>
-              <p className="text-xs text-slate-500">
-                {connection.last_sync_at
-                  ? t("sync.lastSync", { date: new Date(connection.last_sync_at + "Z").toLocaleString() })
-                  : t("sync.never")}
-              </p>
-              {connection.last_error && <Badge variant="destructive">{connection.last_error}</Badge>}
+              <p className="text-xs text-slate-500">{lastSync ? t("sync.lastSync", { date: lastSync }) : t("sync.never")}</p>
+              {connection.last_error && <p className="text-xs font-medium text-amber-700">{connection.last_error}</p>}
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => run(() => postConnectionsSync(accountId), t("sync.synced"))}>
-                <RefreshCw className="h-4 w-4" />{t("sync.syncNow")}
+            <div className="flex gap-2">
+              <Button size="sm" className="flex-1" disabled={busy} onClick={() => run(() => postConnectionsSync(accountId), t("sync.synced"))}>
+                <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />{t("sync.syncNow")}
               </Button>
               <Button variant="ghost" size="sm" disabled={busy} className="text-rose-600" onClick={() => run(() => deleteConnectionsById(accountId), t("sync.disconnected"))}>
                 <Unlink className="h-4 w-4" />{t("sync.disconnect")}
@@ -112,10 +128,12 @@ export function SyncCard({ accountId, onSynced }: { accountId: number; onSynced:
                 </div>
               </>
             )}
-            <Button type="submit" disabled={busy}><Link2 className="h-4 w-4" />{t("sync.connect")}</Button>
+            <Button type="submit" className="w-full" disabled={busy}>
+              {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}{busy ? t("sync.connecting") : t("sync.connect")}
+            </Button>
           </form>
         )}
-      </CardContent>
-    </Card>
+      </PopoverContent>
+    </Popover>
   )
 }

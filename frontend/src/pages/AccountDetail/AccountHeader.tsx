@@ -9,12 +9,13 @@ import { TransactionDialog } from "./TransactionDialog"
 import { InvestmentTxDialog } from "./InvestmentTxDialog"
 import { SnapshotDialog } from "./SnapshotDialog"
 import { ZeroPointDialog } from "./ZeroPointDialog"
+import { SyncPopover } from "./SyncPopover"
 
 /** En-tête : fil d'Ariane, nom du compte et boutons d'action (avec leurs dialogues). */
 export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
   const { t } = useTranslation("accountDetail")
   const { t: tc } = useTranslation("common")
-  const { account, isInvestment, setImportOpen, setReconcileOpen } = ctx
+  const { account, isInvestment, loadData, setImportOpen, setReconcileOpen } = ctx
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -57,6 +58,7 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
               </>
             ) : (
               <>
+                {account.valuation_mode === "snapshot" && <SyncPopover accountId={account.id} onSynced={() => loadData({ quiet: true })} />}
                 <InvestmentTxDialog ctx={ctx} />
                 <SnapshotDialog ctx={ctx} />
                 <ZeroPointDialog ctx={ctx} />
