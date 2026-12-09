@@ -184,6 +184,17 @@ def test_loan_schedule_filters_by_year(api_routes, comptes):
     assert comptes.get_loan_schedule(3, year=2030) == "Aucune échéance pour cette période."
 
 
+def test_compare_buy_or_rent_renders_assumptions_and_disclaimer(api_routes):
+    from numera_mcp.tools import projections
+
+    api_routes.routes["/analytics/buy-or-rent"] = {"assumptions": {"price": 250000}, "winner": "buy", "points": []}
+
+    text = projections.compare_buy_or_rent(250000, 50000, 900)
+
+    assert api_routes.seen[-1][0] == "/analytics/buy-or-rent" and api_routes.seen[-1][1]["monthly_rent"] == "900"
+    assert "pas un conseil financier" in text and "250000" in text
+
+
 def test_compare_prepay_or_invest_renders_assumptions_and_result(api_routes, comptes):
     api_routes.routes["/loans/3/prepay-or-invest"] = {
         "assumptions": {"amount": 10000, "annual_return_pct": 5, "tax_pct": 30}, "winner": "invest", "difference": 500.0,

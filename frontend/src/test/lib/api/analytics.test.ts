@@ -10,6 +10,7 @@ describeApiCases("analytics", analytics, [
   { fn: "postAnalyticsActionsDismiss", args: [BODY], method: "POST", path: "/analytics/actions/dismiss", body: BODY },
   { fn: "getAnalyticsAssetAllocationSuggestions", method: "GET", path: "/analytics/asset-allocation/suggestions" },
   { fn: "getAnalyticsAuditById", args: [7], method: "GET", path: "/analytics/audit/7" },
+  { fn: "getAnalyticsBuyOrRent", args: [Q], method: "GET", path: "/analytics/buy-or-rent", query: Q },
   { fn: "getAnalyticsBudget", args: [Q], method: "GET", path: "/analytics/budget", query: Q },
   { fn: "getAnalyticsCalendar", args: [Q], method: "GET", path: "/analytics/calendar", query: Q },
   { fn: "getAnalyticsCashflowProjection", args: [Q], method: "GET", path: "/analytics/cashflow-projection", query: Q },

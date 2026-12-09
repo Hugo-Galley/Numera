@@ -391,6 +391,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/buy-or-rent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buy Or Rent
+         * @description Acheter ou louer : patrimoine net comparé année par année (simulation, rien n'est enregistré).
+         */
+        get: operations["buy_or_rent_analytics_buy_or_rent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/calendar": {
         parameters: {
             query?: never;
@@ -4584,6 +4604,71 @@ export interface components {
             savings_rate_excl_exceptional: number;
             /** Top Expenses */
             top_expenses: components["schemas"]["ReviewTransaction"][];
+        };
+        /**
+         * BuyOrRentAssumptions
+         * @description Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.
+         */
+        BuyOrRentAssumptions: {
+            /** Charges Monthly */
+            charges_monthly: number;
+            /** Down Payment */
+            down_payment: number;
+            /** Horizon Years */
+            horizon_years: number;
+            /** Loan Rate Pct */
+            loan_rate_pct: number;
+            /** Loan Years */
+            loan_years: number;
+            /** Maintenance Pct */
+            maintenance_pct: number;
+            /** Monthly Rent */
+            monthly_rent: number;
+            /** Notary Pct */
+            notary_pct: number;
+            /** Price */
+            price: number;
+            /** Price Growth Pct */
+            price_growth_pct: number;
+            /** Property Tax Yearly */
+            property_tax_yearly: number;
+            /** Rent Growth Pct */
+            rent_growth_pct: number;
+            /** Return Pct */
+            return_pct: number;
+            /** Selling Cost Pct */
+            selling_cost_pct: number;
+            /** Tax Pct */
+            tax_pct: number;
+        };
+        /** BuyOrRentResult */
+        BuyOrRentResult: {
+            /** Advantage */
+            advantage: number;
+            assumptions: components["schemas"]["BuyOrRentAssumptions"];
+            /** Break Even Years */
+            break_even_years: number | null;
+            /** Difference */
+            difference: number;
+            /** Final Buy */
+            final_buy: number;
+            /** Final Rent */
+            final_rent: number;
+            /** Initial Capital */
+            initial_capital: number;
+            /** Loan Amount */
+            loan_amount: number;
+            /** Monthly Payment */
+            monthly_payment: number;
+            /** Owner Monthly Cost */
+            owner_monthly_cost: number;
+            /** Points */
+            points: components["schemas"]["YearPointRead"][];
+            /**
+             * Winner
+             * @enum {string}
+             */
+            winner: "buy" | "rent" | "tie";
         };
         /** Calendar */
         Calendar: {
@@ -9884,6 +9969,15 @@ export interface components {
              */
             kind: "pea" | "per" | "cto" | "assurance_vie" | "livret_a" | "livret_jeune" | "pee" | "ldds" | "lep";
         };
+        /** YearPointRead */
+        YearPointRead: {
+            /** Buy */
+            buy: number;
+            /** Rent */
+            rent: number;
+            /** Year */
+            year: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -10643,6 +10737,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BudgetPeriod"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buy_or_rent_analytics_buy_or_rent_get: {
+        parameters: {
+            query: {
+                price: number;
+                down_payment: number;
+                notary_pct?: number;
+                loan_rate_pct?: number;
+                loan_years?: number;
+                property_tax_yearly?: number;
+                charges_monthly?: number;
+                maintenance_pct?: number;
+                price_growth_pct?: number;
+                monthly_rent: number;
+                rent_growth_pct?: number;
+                return_pct?: number;
+                tax_pct?: number;
+                selling_cost_pct?: number;
+                horizon_years?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyOrRentResult"];
                 };
             };
             /** @description Validation Error */

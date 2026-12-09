@@ -101,6 +101,9 @@ export const getAnalyticsBudgetPeriod = <T = ApiResponse<"/analytics/budget-peri
 /** PUT /analytics/budget-period */
 export const putAnalyticsBudgetPeriod = <T = ApiResponse<"/analytics/budget-period", "put">>(body?: ApiBody<"/analytics/budget-period", "put">) => api.put<T>(`/analytics/budget-period`, body)
 
+/** GET /analytics/buy-or-rent */
+export const getAnalyticsBuyOrRent = <T = ApiResponse<"/analytics/buy-or-rent", "get">>(query = "") => api.get<T>(`/analytics/buy-or-rent${query}`)
+
 /** GET /analytics/fire */
 export const getAnalyticsFire = <T = ApiResponse<"/analytics/fire", "get">>(query = "") => api.get<T>(`/analytics/fire${query}`)
 

@@ -39,6 +39,7 @@
  "GET /analytics/budget",
  "GET /analytics/budget-alerts",
  "GET /analytics/budget-period",
+ "GET /analytics/buy-or-rent",
  "GET /analytics/calendar",
  "GET /analytics/cashflow-projection",
  "GET /analytics/diversity-scanner",
