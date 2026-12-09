@@ -17,7 +17,7 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
 2. Dans l'application Enable Banking, déclarer l'adresse de retour `https://<adresse publique de Numera>/banking/callback`.
    Numera la calcule à partir de l'adresse publique saisie dans Paramètres → Notifications (`notify.public_url`) :
    `GET /banking/settings` la renvoie dans `redirect_url`.
-3. Dans Numera (Paramètres → Banques) : coller l'identifiant et la clé privée (mot de passe demandé). La clé est
+3. Dans Numera (Paramètres → Données → « Connexion bancaire ») : coller l'identifiant et la clé privée (mot de passe demandé). La clé est
    chiffrée au repos (`core/secret_box.py`) et n'est jamais renvoyée par l'API.
 4. Choisir la banque, se connecter chez elle, puis relier chaque compte bancaire partagé à un compte Numera
    `courant` ou `epargne`.
