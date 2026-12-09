@@ -10,6 +10,7 @@ import { Eye, EyeOff, FlaskConical, Search } from "lucide-react"
 import { MobileNav } from "./MobileNav"
 import { useUI } from "@/providers/UIProvider"
 import { useAuth } from "@/providers/AuthProvider"
+import { OnboardingProvider } from "@/providers/OnboardingProvider"
 import { WorkTimeProvider } from "@/providers/WorkTimeProvider"
 import { PageLoader } from "./PageLoader"
 import { ErrorBoundary } from "./ErrorBoundary"
@@ -35,6 +36,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
 
   return (
+    <OnboardingProvider>
     <WorkTimeProvider>
       <div className="flex h-dvh w-full overflow-x-hidden bg-slate-50/50 flex-col md:flex-row">
         {/* En-tête mobile : marque + confidentialité + recherche ; la navigation est dans MobileNav */}
@@ -81,5 +83,6 @@ export function AppLayout() {
         <Toaster />
       </div>
     </WorkTimeProvider>
+    </OnboardingProvider>
   )
 }

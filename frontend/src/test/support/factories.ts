@@ -1,6 +1,7 @@
 /** Petites fabriques typées : valeurs par défaut plausibles, surchargées champ par champ. */
 import type { ActionCenterData } from "@/pages/Audit/types"
 import type { Account, Category, Transaction } from "@/pages/AccountDetail/types"
+import type { ApiResponse } from "@/lib/api/types"
 
 let nextId = 1
 const id = () => nextId++
@@ -54,4 +55,20 @@ export function makeActionCenter(overrides: Partial<ActionCenterData> = {}): Act
  */
 export function partial<T>(value: object): T {
   return value as T
+}
+
+/** Réponse de GET /onboarding (premier lancement par défaut). */
+export function makeOnboarding(overrides: Partial<ApiResponse<"/onboarding", "get">> = {}): ApiResponse<"/onboarding", "get"> {
+  return {
+    status: "pending",
+    focus: ["budget", "investments", "loans", "savings"],
+    show_on_start: true,
+    has_accounts: false,
+    category_presets: [
+      { id: "essentiel", count: 12 },
+      { id: "detaille", count: 20 },
+      { id: "minimal", count: 3 },
+    ],
+    ...overrides,
+  }
 }

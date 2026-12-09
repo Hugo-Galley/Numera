@@ -1,0 +1,103 @@
+{
+  "title": "Welcome to Numera",
+  "subtitle": "A few minutes to set up the essentials. Everything can be changed later in Settings.",
+  "skip": "Skip onboarding",
+  "back": "Back",
+  "next": "Continue",
+  "stepOf": "Step {{current}} of {{total}}",
+  "steps": {
+    "focus": "Your tracking",
+    "categories": "Categories",
+    "account": "First account",
+    "done": "All set"
+  },
+  "focus": {
+    "title": "What do you want to track?",
+    "help": "Unchecked sections are hidden from the menu (the pages stay reachable by their address). You can change your mind at any time.",
+    "budget": {
+      "label": "Budget",
+      "desc": "Spending, income, categories, scheduled items, monthly review"
+    },
+    "investments": {
+      "label": "Investments",
+      "desc": "Brokerage accounts, retirement wrappers, life insurance, positions and tax"
+    },
+    "loans": {
+      "label": "Loans",
+      "desc": "Mortgage or consumer credit, schedule and early repayment"
+    },
+    "savings": {
+      "label": "Savings",
+      "desc": "Savings accounts and savings goals"
+    },
+    "atLeastOne": "Pick at least one section."
+  },
+  "categories": {
+    "title": "Starter categories",
+    "help": "The chosen set adds the missing categories without touching the ones that already exist.",
+    "count_one": "{{count}} category",
+    "count_other": "{{count}} categories",
+    "essentiel": {
+      "label": "Essential",
+      "desc": "The default set: subscriptions, food, going out, salary, dividends…"
+    },
+    "detaille": {
+      "label": "Detailed",
+      "desc": "The essentials plus housing, insurance, transport, health, restaurants, travel, taxes"
+    },
+    "minimal": {
+      "label": "Minimal",
+      "desc": "Everyday spending and income only, to refine yourself"
+    },
+    "apply": "Apply and continue",
+    "applied_one": "{{count}} category added",
+    "applied_other": "{{count}} categories added",
+    "appliedNone": "Categories already in place",
+    "error": "Could not add the categories"
+  },
+  "account": {
+    "title": "Create your first account",
+    "help": "One account is enough to start; add others from the Accounts page.",
+    "name": "Account name",
+    "namePlaceholder": "Checking account",
+    "type": "Type",
+    "currency": "Currency",
+    "create": "Create account",
+    "created": "Account “{{name}}” created",
+    "createdList": "Accounts created: {{names}}",
+    "another": "Add another account",
+    "nameRequired": "Give the account a name",
+    "error": "Could not create the account",
+    "loansHint": "Loans are created from the Accounts page (“Add a loan”)."
+  },
+  "done": {
+    "title": "You're ready",
+    "help": "Last step: import your existing transactions or start with the dashboard.",
+    "import": {
+      "title": "Import a statement",
+      "desc": "Load a CSV export from your bank.",
+      "action": "Open the import"
+    },
+    "loans": {
+      "title": "Add a loan",
+      "desc": "From the Accounts page.",
+      "action": "Go to accounts"
+    },
+    "finish": "Finish and open the dashboard",
+    "needAccount": "Create an account first to import."
+  },
+  "error": {
+    "save": "Could not save"
+  },
+  "settings": {
+    "title": "Onboarding",
+    "desc": "Replay the setup assistant: tracked sections, starter categories, first account.",
+    "focus": "Tracked sections: {{list}}",
+    "status": {
+      "pending": "Not finished yet",
+      "done": "Completed",
+      "skipped": "Skipped"
+    },
+    "replay": "Replay onboarding"
+  }
+}

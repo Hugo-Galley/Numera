@@ -49,6 +49,7 @@ from app.controllers.systeme.health import router as health_router
 from app.controllers.systeme.logos import public_router as logos_public_router
 from app.controllers.systeme.logos import router as logos_router
 from app.controllers.systeme.notifications import router as notifications_router
+from app.controllers.systeme.onboarding import router as onboarding_router
 from app.controllers.systeme.passkeys import router as passkeys_router
 from app.controllers.systeme.totp import router as totp_router
 from app.core.config import settings
@@ -314,6 +315,7 @@ protected_routers = [
     financial_events_router,
     loans_router,
     notifications_router,
+    onboarding_router,
 ]
 
 for router in protected_routers:

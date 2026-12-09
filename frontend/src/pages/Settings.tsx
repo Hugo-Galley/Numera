@@ -13,6 +13,7 @@ import { ExportCard } from "@/components/settings/ExportCard"
 import { ImportHistoryCard } from "@/components/settings/ImportHistoryCard"
 import { LoginActivityCard } from "@/components/settings/LoginActivityCard"
 import { McpAccessCard } from "@/components/settings/McpAccessCard"
+import { OnboardingCard } from "@/components/settings/OnboardingCard"
 import { NotificationsTab } from "@/components/settings/NotificationsTab"
 import { PasskeyCard } from "@/components/settings/PasskeyCard"
 import { PasswordCard, ProfileInfoCard } from "@/components/settings/ProfileForm"
@@ -102,6 +103,7 @@ export default function Settings() {
                 <ProfileInfoCard />
                 <DisplayCard />
                 <BudgetPeriodCard />
+                <OnboardingCard />
               </>
             )}
             {value === "notifications" && <NotificationsTab />}

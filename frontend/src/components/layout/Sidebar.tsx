@@ -25,6 +25,8 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { useUI } from "@/providers/UIProvider"
 import { useAuth } from "@/providers/AuthProvider"
+import { useOnboarding } from "@/providers/OnboardingProvider"
+import { isNavItemVisible } from "./navFocus"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -108,6 +110,7 @@ export function Sidebar({ className, onItemClick, hideBrand }: { className?: str
   const { t } = useTranslation("nav")
   const { isPrivacyMode, togglePrivacyMode, setSearchOpen } = useUI()
   const { logout, username, profile } = useAuth()
+  const { focus } = useOnboarding()
   
   const urgentActions = useUrgentActionCount()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -127,7 +130,7 @@ export function Sidebar({ className, onItemClick, hideBrand }: { className?: str
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto py-3">
         <nav className="space-y-3 px-3">
-          {navigationGroups.map((group, i) => (
+          {navigationGroups.map((group) => ({ ...group, items: group.items.filter((item) => isNavItemVisible(item.name, focus)) })).filter((group) => group.items.length > 0).map((group, i) => (
             <div key={i} className="space-y-1">
               <p className="px-3 pt-1 pb-1 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 {t(`groups.${group.title}`)}
