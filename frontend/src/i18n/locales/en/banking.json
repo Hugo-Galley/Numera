@@ -1,0 +1,82 @@
+{
+  "error": "Operation failed",
+  "loadError": "Couldn't load the bank connection",
+  "settings": {
+    "title": "Bank connection (Enable Banking)",
+    "intro": "Imports the transactions of your current and savings accounts automatically. Free for your own accounts, read-only access, to be renewed every 180 days (EU PSD2 rule).",
+    "appId": "Application ID",
+    "privateKey": "Private key (PEM)",
+    "keySaved": "Key saved. Leave this field empty to keep it.",
+    "redirectUrl": "Redirect URL to register with Enable Banking",
+    "copy": "Copy the redirect URL",
+    "copied": "URL copied",
+    "noRedirect": "Set your Numera instance address in the Notifications tab to get the redirect URL.",
+    "save": "Save",
+    "saved": "Bank connection saved",
+    "reauthTitle": "Confirm your password",
+    "reauthDescription": "The private key grants read access to your bank accounts."
+  },
+  "sessions": {
+    "title": "Connected banks",
+    "empty": "No bank connected yet.",
+    "connect": "Connect a bank",
+    "expiresIn_one": "Expires in {{count}} day",
+    "expiresIn_other": "Expires in {{count}} days",
+    "expired": "Consent expired",
+    "revoked": "Consent revoked",
+    "pending": "Authorisation pending",
+    "notLinked": "Not linked",
+    "renew": "Renew",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the connection to {{bank}}? Its accounts will stop syncing.",
+    "deleted": "Bank deleted"
+  },
+  "picker": {
+    "title": "Choose your bank",
+    "description": "You'll be redirected to your bank to grant read-only access.",
+    "country": "Country",
+    "search": "Search for a bank",
+    "empty": "No bank found",
+    "continue": "Continue to my bank",
+    "redirecting": "Redirecting…"
+  },
+  "callback": {
+    "title": "Connecting to your bank",
+    "loading": "Finishing the connection…",
+    "refused": "Your bank didn't grant access",
+    "missing": "Incomplete redirect address: start the connection again from Settings.",
+    "back": "Back to settings",
+    "choose": "Pick the Numera account for each {{bank}} account.",
+    "target": "Numera account for {{name}}",
+    "dontLink": "Don't link",
+    "noAccounts": "Your bank returned no account.",
+    "save": "Save",
+    "saved": "Accounts linked and synced"
+  },
+  "sync": {
+    "description": "Transactions come from your bank, read-only.",
+    "lastSync": "Last sync: {{date}}",
+    "never": "Not synced yet",
+    "imported_one": "{{count}} transaction imported at the last sync",
+    "imported_other": "{{count}} transactions imported at the last sync",
+    "validUntil": "Consent valid until {{date}}",
+    "gap": "Difference with the bank balance: {{amount}}",
+    "syncNow": "Sync",
+    "synced": "Sync complete",
+    "unlink": "Unlink",
+    "unlinkConfirm": "Unlink this account from your bank? Transactions already imported stay.",
+    "unlinked": "Account unlinked",
+    "linkTo": "Bank account",
+    "link": "Link",
+    "linked": "Account linked and synced",
+    "noFree": "No free bank account: connect a bank.",
+    "notConfigured": "Set up Enable Banking in Settings first.",
+    "openSettings": "Open settings",
+    "status": {
+      "off": "Bank not connected",
+      "ok": "Synced with your bank",
+      "warn": "Bank sync needs a check",
+      "bad": "Bank consent expired"
+    }
+  }
+}

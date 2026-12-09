@@ -1496,6 +1496,46 @@
     "title": "ApplyCostsRequest",
     "type": "object"
    },
+   "AspspRead": {
+    "properties": {
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "logo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo"
+     },
+     "maximum_consent_validity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Maximum Consent Validity"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "country"
+    ],
+    "title": "AspspRead",
+    "type": "object"
+   },
    "AuditIssueDetails": {
     "description": "Détail d'un point d'audit. Une seule des trois listes est présente selon `issue_id`\n(servi avec `response_model_exclude_unset=True`).",
     "properties": {
@@ -1897,6 +1937,362 @@
      }
     },
     "title": "BalanceSnapshotUpdate",
+    "type": "object"
+   },
+   "BankAccountRead": {
+    "properties": {
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "iban_hint": {
+      "title": "Iban Hint",
+      "type": "string"
+     },
+     "linked_account_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linked Account Id"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "uid": {
+      "title": "Uid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uid",
+     "name",
+     "iban_hint",
+     "currency",
+     "linked_account_id"
+    ],
+    "title": "BankAccountRead",
+    "type": "object"
+   },
+   "BankAuthorizeRequest": {
+    "properties": {
+     "aspsp_name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "country": {
+      "pattern": "^[A-Z]{2}$",
+      "title": "Country",
+      "type": "string"
+     },
+     "renew_session_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Renew Session Id"
+     }
+    },
+    "required": [
+     "aspsp_name",
+     "country"
+    ],
+    "title": "BankAuthorizeRequest",
+    "type": "object"
+   },
+   "BankAuthorizeResponse": {
+    "properties": {
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "BankAuthorizeResponse",
+    "type": "object"
+   },
+   "BankLinkRead": {
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "account_uid": {
+      "title": "Account Uid",
+      "type": "string"
+     },
+     "aspsp_name": {
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "balance_gap": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Balance Gap"
+     },
+     "bank_balance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank Balance"
+     },
+     "iban_hint": {
+      "title": "Iban Hint",
+      "type": "string"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "last_imported": {
+      "title": "Last Imported",
+      "type": "integer"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "integer"
+     },
+     "valid_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid Until"
+     }
+    },
+    "required": [
+     "account_id",
+     "session_id",
+     "account_uid",
+     "aspsp_name",
+     "iban_hint",
+     "valid_until",
+     "last_sync_at",
+     "last_error",
+     "last_imported",
+     "bank_balance",
+     "balance_gap"
+    ],
+    "title": "BankLinkRead",
+    "type": "object"
+   },
+   "BankLinkUpdate": {
+    "properties": {
+     "account_uid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Account Uid",
+      "type": "string"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "account_uid"
+    ],
+    "title": "BankLinkUpdate",
+    "type": "object"
+   },
+   "BankSessionCreate": {
+    "properties": {
+     "code": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+     },
+     "state": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "state"
+    ],
+    "title": "BankSessionCreate",
+    "type": "object"
+   },
+   "BankSessionRead": {
+    "properties": {
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/BankAccountRead"
+      },
+      "title": "Accounts",
+      "type": "array"
+     },
+     "aspsp_name": {
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "active",
+       "expired",
+       "revoked",
+       "pending"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "valid_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid Until"
+     }
+    },
+    "required": [
+     "id",
+     "aspsp_name",
+     "country",
+     "valid_until",
+     "status",
+     "accounts"
+    ],
+    "title": "BankSessionRead",
+    "type": "object"
+   },
+   "BankingSettingsRead": {
+    "properties": {
+     "app_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Id"
+     },
+     "configured": {
+      "title": "Configured",
+      "type": "boolean"
+     },
+     "has_private_key": {
+      "title": "Has Private Key",
+      "type": "boolean"
+     },
+     "redirect_url": {
+      "title": "Redirect Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app_id",
+     "has_private_key",
+     "redirect_url",
+     "configured"
+    ],
+    "title": "BankingSettingsRead",
+    "type": "object"
+   },
+   "BankingSettingsUpdate": {
+    "properties": {
+     "app_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "App Id",
+      "type": "string"
+     },
+     "current_password": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Password"
+     },
+     "private_key": {
+      "anyOf": [
+       {
+        "maxLength": 10000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Private Key"
+     }
+    },
+    "required": [
+     "app_id"
+    ],
+    "title": "BankingSettingsUpdate",
     "type": "object"
    },
    "BaselineHoldingItem": {
@@ -24889,6 +25285,462 @@
     "summary": "Update Balance Snapshot",
     "tags": [
      "balance-snapshots"
+    ]
+   }
+  },
+  "/banking/aspsps": {
+   "get": {
+    "operationId": "list_aspsps_banking_aspsps_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "country",
+      "required": false,
+      "schema": {
+       "default": "FR",
+       "pattern": "^[A-Z]{2}$",
+       "title": "Country",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AspspRead"
+         },
+         "title": "Response List Aspsps Banking Aspsps Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Aspsps",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/authorize": {
+   "post": {
+    "operationId": "authorize_banking_authorize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankAuthorizeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankAuthorizeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Authorize",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links": {
+   "get": {
+    "operationId": "list_links_banking_links_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BankLinkRead"
+         },
+         "title": "Response List Links Banking Links Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Links",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links/{account_id}": {
+   "delete": {
+    "operationId": "unlink_account_banking_links__account_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Unlink Account",
+    "tags": [
+     "banking"
+    ]
+   },
+   "put": {
+    "operationId": "link_account_banking_links__account_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankLinkUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankLinkRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Link Account",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links/{account_id}/sync": {
+   "post": {
+    "description": "Synchro lancée par l'utilisateur : son adresse et son navigateur sont transmis à la banque (hors quota).",
+    "operationId": "sync_now_banking_links__account_id__sync_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankLinkRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Sync Now",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/sessions": {
+   "get": {
+    "operationId": "list_sessions_banking_sessions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BankSessionRead"
+         },
+         "title": "Response List Sessions Banking Sessions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Sessions",
+    "tags": [
+     "banking"
+    ]
+   },
+   "post": {
+    "operationId": "complete_session_banking_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankSessionCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankSessionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Complete Session",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/sessions/{session_id}": {
+   "delete": {
+    "operationId": "delete_session_banking_sessions__session_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Delete Session",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/settings": {
+   "get": {
+    "operationId": "get_settings_banking_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankingSettingsRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Settings",
+    "tags": [
+     "banking"
+    ]
+   },
+   "put": {
+    "operationId": "update_settings_banking_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankingSettingsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankingSettingsRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Update Settings",
+    "tags": [
+     "banking"
     ]
    }
   },

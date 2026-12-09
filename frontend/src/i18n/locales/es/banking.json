@@ -1,0 +1,82 @@
+{
+  "error": "Operación imposible",
+  "loadError": "No se pudo cargar la conexión bancaria",
+  "settings": {
+    "title": "Conexión bancaria (Enable Banking)",
+    "intro": "Importa automáticamente los movimientos de tus cuentas corrientes y de ahorro. Gratis para tus propias cuentas, acceso de solo lectura, a renovar cada 180 días (norma europea PSD2).",
+    "appId": "Application ID",
+    "privateKey": "Clave privada (PEM)",
+    "keySaved": "Clave guardada. Deja este campo vacío para conservarla.",
+    "redirectUrl": "URL de retorno que declarar en Enable Banking",
+    "copy": "Copiar la URL de retorno",
+    "copied": "URL copiada",
+    "noRedirect": "Indica la dirección de tu instancia de Numera en la pestaña Notificaciones para obtener la URL de retorno.",
+    "save": "Guardar",
+    "saved": "Conexión bancaria guardada",
+    "reauthTitle": "Confirma tu contraseña",
+    "reauthDescription": "La clave privada da acceso de lectura a tus cuentas bancarias."
+  },
+  "sessions": {
+    "title": "Bancos conectados",
+    "empty": "Todavía no hay ningún banco conectado.",
+    "connect": "Conectar un banco",
+    "expiresIn_one": "Caduca en {{count}} día",
+    "expiresIn_other": "Caduca en {{count}} días",
+    "expired": "Consentimiento caducado",
+    "revoked": "Consentimiento revocado",
+    "pending": "Autorización pendiente",
+    "notLinked": "Sin vincular",
+    "renew": "Renovar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar la conexión con {{bank}}? Sus cuentas dejarán de sincronizarse.",
+    "deleted": "Banco eliminado"
+  },
+  "picker": {
+    "title": "Elige tu banco",
+    "description": "Se te redirigirá a tu banco para autorizar un acceso de solo lectura.",
+    "country": "País",
+    "search": "Buscar un banco",
+    "empty": "No se encontró ningún banco",
+    "continue": "Continuar hacia mi banco",
+    "redirecting": "Redirigiendo…"
+  },
+  "callback": {
+    "title": "Conexión con tu banco",
+    "loading": "Finalizando la conexión…",
+    "refused": "Tu banco no autorizó el acceso",
+    "missing": "Dirección de retorno incompleta: vuelve a iniciar la conexión desde los Ajustes.",
+    "back": "Volver a los ajustes",
+    "choose": "Elige la cuenta de Numera de cada cuenta de {{bank}}.",
+    "target": "Cuenta de Numera para {{name}}",
+    "dontLink": "No vincular",
+    "noAccounts": "Tu banco no devolvió ninguna cuenta.",
+    "save": "Guardar",
+    "saved": "Cuentas vinculadas y sincronizadas"
+  },
+  "sync": {
+    "description": "Los movimientos llegan de tu banco en solo lectura.",
+    "lastSync": "Última sincronización: {{date}}",
+    "never": "Aún no sincronizado",
+    "imported_one": "{{count}} movimiento importado en la última sincronización",
+    "imported_other": "{{count}} movimientos importados en la última sincronización",
+    "validUntil": "Consentimiento válido hasta el {{date}}",
+    "gap": "Diferencia con el saldo del banco: {{amount}}",
+    "syncNow": "Sincronizar",
+    "synced": "Sincronización terminada",
+    "unlink": "Desvincular",
+    "unlinkConfirm": "¿Desvincular esta cuenta de tu banco? Los movimientos ya importados se mantienen.",
+    "unlinked": "Cuenta desvinculada",
+    "linkTo": "Cuenta bancaria",
+    "link": "Vincular",
+    "linked": "Cuenta vinculada y sincronizada",
+    "noFree": "Ninguna cuenta bancaria libre: conecta un banco.",
+    "notConfigured": "Configura primero Enable Banking en los Ajustes.",
+    "openSettings": "Abrir los ajustes",
+    "status": {
+      "off": "Banco no conectado",
+      "ok": "Sincronizado con tu banco",
+      "warn": "Revisar la sincronización bancaria",
+      "bad": "Consentimiento bancario caducado"
+    }
+  }
+}

@@ -306,7 +306,6 @@
     "echec": "Impossible d'enregistrer ce versement."
   },
   "sync": {
-    "title": "Synchronisation automatique",
     "description": "La valeur du compte se met à jour seule, environ toutes les 6 h. Accès en lecture seule : Numera ne peut rien déplacer.",
     "bitcoin": "Bitcoin (xpub)",
     "coinbase": "Coinbase",
@@ -323,6 +322,13 @@
     "disconnected": "Synchronisation retirée",
     "lastSync": "Dernière synchro : {{date}}",
     "never": "Pas encore synchronisé",
-    "error": "Opération impossible"
+    "error": "Opération impossible",
+    "button": "Synchro",
+    "connecting": "Connexion et première synchro…",
+    "status": {
+      "off": "Synchronisation non configurée",
+      "ok": "Synchronisé automatiquement",
+      "error": "Dernière synchro en échec"
+    }
   }
 }

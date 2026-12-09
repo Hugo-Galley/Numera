@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -20,6 +20,11 @@ if TYPE_CHECKING:
 
 class Transaction(Base):
     __tablename__ = "transactions"
+    # Synchro bancaire idempotente : une référence de la banque n'entre qu'une fois par compte
+    __table_args__ = (
+        Index("uq_transactions_account_external_ref", "account_id", "external_ref", unique=True,
+              sqlite_where=text("external_ref IS NOT NULL"), postgresql_where=text("external_ref IS NOT NULL")),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
@@ -60,6 +65,8 @@ class Transaction(Base):
     is_provisional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     # Dépense hors norme (achat ponctuel) : reste dans les totaux, isolée dans la lecture « hors exceptionnel »
     is_exceptional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
+    # Référence de la banque (`entry_reference` Enable Banking) d'une transaction importée par la synchro bancaire
+    external_ref: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     category: Mapped["Category"] = relationship("Category", lazy="selectin")
     benefit: Mapped["Benefit"] = relationship("Benefit", lazy="selectin")
