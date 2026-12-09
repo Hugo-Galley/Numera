@@ -74,5 +74,6 @@ class BankLinkRead(BaseModel):
     last_sync_at: datetime | None
     last_error: str | None
     last_imported: int
+    last_merged: int = 0  # opérations bancaires rapprochées d'une saisie à la dernière synchro
     bank_balance: float | None
     balance_gap: float | None  # solde banque − solde Numera ; None s'ils concordent (à 0,01 près) ou sans solde

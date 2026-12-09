@@ -20,7 +20,8 @@ def to_read(link: BankLink, session: BankSession | None) -> BankLinkRead:
         account_id=link.account_id, session_id=link.session_id, account_uid=link.account_uid,
         aspsp_name=session.aspsp_name if session else "", iban_hint=iban_hint((account or {}).get("iban")),
         valid_until=session.valid_until if session else None, last_sync_at=link.last_sync_at,
-        last_error=link.last_error, last_imported=link.last_imported, bank_balance=link.bank_balance,
+        last_error=link.last_error, last_imported=link.last_imported,
+        last_merged=link.last_merged, bank_balance=link.bank_balance,
         balance_gap=link.balance_gap,
     )
 

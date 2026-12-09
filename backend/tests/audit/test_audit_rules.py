@@ -7,7 +7,7 @@ from app.models.transaction import Transaction
 from app.services import audit
 
 EXPECTED_ORDER = [
-    "uncategorized", "duplicates", "missing_snapshots", "missing_salary", "benefits",
+    "uncategorized", "duplicates", "bank_duplicates", "missing_snapshots", "missing_salary", "benefits",
     "unmatched_transfers",
     "unallocated_reimbursements", "budget", "rule_suggestions", "merchant_suggestions", "dividends",
     "broker_reconciliation", "subscription_prices", "backups",
