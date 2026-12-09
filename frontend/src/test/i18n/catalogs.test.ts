@@ -1,13 +1,16 @@
 import { LANGUAGES, resources as eagerResources } from "@/i18n/index"
 import frTools from "@/i18n/locales/fr/tools.json"
+import frBanking from "@/i18n/locales/fr/banking.json"
 import enTools from "@/i18n/locales/en/tools.json"
+import enBanking from "@/i18n/locales/en/banking.json"
 import esTools from "@/i18n/locales/es/tools.json"
+import esBanking from "@/i18n/locales/es/banking.json"
 
-/** Les catalogues embarqués, plus celui des Outils (chargé à la demande en production). */
+/** Les catalogues embarqués, plus ceux des Outils et de la connexion bancaire (chargés à la demande en production). */
 const resources = {
-  fr: { ...eagerResources.fr, tools: frTools },
-  en: { ...eagerResources.en, tools: enTools },
-  es: { ...eagerResources.es, tools: esTools },
+  fr: { ...eagerResources.fr, tools: frTools, banking: frBanking },
+  en: { ...eagerResources.en, tools: enTools, banking: enBanking },
+  es: { ...eagerResources.es, tools: esTools, banking: esBanking },
 }
 
 type Tree = { [key: string]: string | Tree }

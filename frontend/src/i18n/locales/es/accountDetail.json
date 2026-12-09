@@ -306,7 +306,6 @@
     "echec": "No se pudo guardar esta aportación."
   },
   "sync": {
-    "title": "Sincronización automática",
     "description": "El valor de la cuenta se actualiza solo, cada 6 h aproximadamente. Acceso de solo lectura: Numera no puede mover nada.",
     "bitcoin": "Bitcoin (xpub)",
     "coinbase": "Coinbase",
@@ -323,6 +322,13 @@
     "disconnected": "Sincronización eliminada",
     "lastSync": "Última sincronización: {{date}}",
     "never": "Aún sin sincronizar",
-    "error": "Operación imposible"
+    "error": "Operación imposible",
+    "button": "Sincro",
+    "connecting": "Conectando y primera sincronización…",
+    "status": {
+      "off": "Sincronización no configurada",
+      "ok": "Sincronizado automáticamente",
+      "error": "Última sincronización fallida"
+    }
   }
 }

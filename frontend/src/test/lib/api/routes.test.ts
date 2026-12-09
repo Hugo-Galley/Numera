@@ -22,12 +22,19 @@ const modules = import.meta.glob<Record<string, unknown>>(["/src/lib/api/*.ts", 
 const backendRoutes = new Set((JSON.parse(readFileSync(SNAPSHOT, "utf8")) as string[]).map(normalizeBackend))
 
 // Écarts connus (bugs signalés, non corrigés) : à retirer d'ici quand la route est corrigée.
-const KNOWN_MISSING: Record<string, string[]> = {}
+// Connexion bancaire : le backend est écrit en parallèle (branche à part) ; retirer cette entrée quand le snapshot les contient.
+const KNOWN_MISSING: Record<string, string[]> = {
+  "/src/lib/api/banking.ts": [
+    "GET /banking/settings", "PUT /banking/settings", "GET /banking/aspsps", "POST /banking/authorize", "POST /banking/sessions",
+    "GET /banking/sessions", "DELETE /banking/sessions/{}", "GET /banking/links", "PUT /banking/links/{}", "DELETE /banking/links/{}",
+    "POST /banking/links/{}/sync",
+  ],
+}
 
 describe("lib/api : routes existantes côté backend", () => {
-  it("couvre les onze domaines", () => {
+  it("couvre les douze domaines", () => {
     expect(Object.keys(modules).sort()).toEqual(
-      ["accounts", "analytics", "classement", "investments", "loans", "monthReview", "recurring", "reimbursements", "savings", "settings", "transactions"].map((d) => `/src/lib/api/${d}.ts`),
+      ["accounts", "analytics", "banking", "classement", "investments", "loans", "monthReview", "recurring", "reimbursements", "savings", "settings", "transactions"].map((d) => `/src/lib/api/${d}.ts`),
     )
   })
 

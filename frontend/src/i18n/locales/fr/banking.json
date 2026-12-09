@@ -1,0 +1,82 @@
+{
+  "error": "Opération impossible",
+  "loadError": "Impossible de charger la connexion bancaire",
+  "settings": {
+    "title": "Connexion bancaire (Enable Banking)",
+    "intro": "Importe automatiquement les transactions de tes comptes courants et d'épargne. Gratuit pour tes propres comptes, accès en lecture seule, à renouveler tous les 180 jours (règle européenne DSP2).",
+    "appId": "Application ID",
+    "privateKey": "Clé privée (PEM)",
+    "keySaved": "Clé enregistrée. Laisse ce champ vide pour la garder.",
+    "redirectUrl": "URL de retour à déclarer chez Enable Banking",
+    "copy": "Copier l'URL de retour",
+    "copied": "URL copiée",
+    "noRedirect": "Renseigne l'adresse de ton instance Numera dans l'onglet Notifications pour obtenir l'URL de retour.",
+    "save": "Enregistrer",
+    "saved": "Connexion bancaire enregistrée",
+    "reauthTitle": "Confirme ton mot de passe",
+    "reauthDescription": "La clé privée donne accès en lecture à tes comptes bancaires."
+  },
+  "sessions": {
+    "title": "Banques connectées",
+    "empty": "Aucune banque connectée pour l'instant.",
+    "connect": "Connecter une banque",
+    "expiresIn_one": "Expire dans {{count}} jour",
+    "expiresIn_other": "Expire dans {{count}} jours",
+    "expired": "Consentement expiré",
+    "revoked": "Consentement révoqué",
+    "pending": "Autorisation en attente",
+    "notLinked": "Non lié",
+    "renew": "Renouveler",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer la connexion à {{bank}} ? Ses comptes ne se synchroniseront plus.",
+    "deleted": "Banque supprimée"
+  },
+  "picker": {
+    "title": "Choisis ta banque",
+    "description": "Tu vas être redirigé vers ta banque pour autoriser un accès en lecture seule.",
+    "country": "Pays",
+    "search": "Rechercher une banque",
+    "empty": "Aucune banque trouvée",
+    "continue": "Continuer vers ma banque",
+    "redirecting": "Redirection…"
+  },
+  "callback": {
+    "title": "Connexion à ta banque",
+    "loading": "Finalisation de la connexion…",
+    "refused": "Ta banque n'a pas autorisé l'accès",
+    "missing": "Adresse de retour incomplète : relance la connexion depuis les Paramètres.",
+    "back": "Retour aux paramètres",
+    "choose": "Choisis le compte Numera de chaque compte de {{bank}}.",
+    "target": "Compte Numera pour {{name}}",
+    "dontLink": "Ne pas lier",
+    "noAccounts": "Ta banque n'a renvoyé aucun compte.",
+    "save": "Enregistrer",
+    "saved": "Comptes liés et synchronisés"
+  },
+  "sync": {
+    "description": "Les transactions arrivent de ta banque en lecture seule.",
+    "lastSync": "Dernière synchro : {{date}}",
+    "never": "Pas encore synchronisé",
+    "imported_one": "{{count}} transaction importée à la dernière synchro",
+    "imported_other": "{{count}} transactions importées à la dernière synchro",
+    "validUntil": "Consentement valable jusqu'au {{date}}",
+    "gap": "Écart avec le solde de la banque : {{amount}}",
+    "syncNow": "Synchroniser",
+    "synced": "Synchronisation terminée",
+    "unlink": "Délier",
+    "unlinkConfirm": "Délier ce compte de ta banque ? Les transactions déjà importées restent.",
+    "unlinked": "Compte délié",
+    "linkTo": "Compte bancaire",
+    "link": "Lier",
+    "linked": "Compte lié et synchronisé",
+    "noFree": "Aucun compte bancaire libre : connecte une banque.",
+    "notConfigured": "Configure d'abord Enable Banking dans les Paramètres.",
+    "openSettings": "Ouvrir les paramètres",
+    "status": {
+      "off": "Banque non connectée",
+      "ok": "Synchronisé avec ta banque",
+      "warn": "Synchro bancaire à vérifier",
+      "bad": "Consentement bancaire expiré"
+    }
+  }
+}
