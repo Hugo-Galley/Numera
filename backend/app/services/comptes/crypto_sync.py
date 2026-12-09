@@ -4,7 +4,7 @@ Fournisseurs : `bitcoin_xpub` (clé publique étendue, ex. Ledger) et `coinbase`
 Les identifiants sont chiffrés au repos ; ils ne sont jamais renvoyés par l'API.
 """
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -30,6 +30,9 @@ logger = get_logger(__name__)
 SYNC_NOTE = "Synchro auto"
 SYNC_INTERVAL = timedelta(hours=6)
 SATOSHIS_PER_BTC = 100_000_000
+# Après le premier parcours : adresses déjà utilisées + 5 vides ; parcours complet (20 vides, tous types) chaque semaine
+INCREMENTAL_GAP = 5
+FULL_SCAN_EVERY = timedelta(days=7)
 
 
 class UnpricedCurrencyError(Exception):
@@ -74,7 +77,7 @@ def connect(db: Session, account_id: int, provider: str, credentials: dict[str, 
     clean, hint = _validated(provider, credentials)
     connection = repo.get(db, account_id) or AccountConnection(account_id=account_id)
     connection.provider, connection.secret, connection.hint = provider, encrypt_secret(json.dumps(clean)), hint
-    connection.last_sync_at, connection.last_error = None, None
+    connection.last_sync_at, connection.last_error, connection.scan_state = None, None, None
     db.add(connection)
     db.commit()
     db.refresh(connection)
@@ -95,12 +98,33 @@ async def crypto_price(db: Session, symbol: str) -> float | None:
     return price if price > 0 else None
 
 
+def _stored_scan(connection: AccountConnection) -> tuple[bitcoin_chain.ScanState | None, str | None]:
+    """État du dernier parcours, ou None s'il faut un parcours complet (aucun, illisible, vide ou d'il y a une semaine)."""
+    try:
+        data = json.loads(connection.scan_state or "")
+        full_scan_at = datetime.fromisoformat(data["full_scan_at"])
+        state = bitcoin_chain.ScanState(list(data["kinds"]), {k: list(v) for k, v in data["last_used"].items()})
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None, None
+    if not state.kinds or utcnow_naive() - full_scan_at >= FULL_SCAN_EVERY:  # xpub encore vide : tout revoir
+        return None, None
+    return state, data["full_scan_at"]
+
+
+async def _bitcoin_holdings(connection: AccountConnection, xpub: str) -> dict[str, float]:
+    state, full_scan_at = _stored_scan(connection)
+    gap = bitcoin_chain.DEFAULT_GAP_LIMIT if state is None else INCREMENTAL_GAP
+    async with bitcoin_chain.client() as http_client:
+        result = await bitcoin_chain.scan_xpub(xpub, bitcoin_chain.explorer_fetcher(http_client), state=state, gap_limit=gap)
+    connection.scan_state = json.dumps({"kinds": result.state.kinds, "last_used": result.state.last_used,
+                                        "full_scan_at": full_scan_at or utcnow_naive().isoformat()})
+    return {"BTC": result.satoshis / SATOSHIS_PER_BTC}
+
+
 async def _holdings(connection: AccountConnection) -> dict[str, float]:
     credentials: dict[str, Any] = json.loads(decrypt_secret(connection.secret) or "{}")
     if connection.provider == "bitcoin_xpub":
-        async with bitcoin_chain.client() as http_client:
-            satoshis = await bitcoin_chain.xpub_balance(credentials["xpub"], bitcoin_chain.mempool_fetcher(http_client))
-        return {"BTC": satoshis / SATOSHIS_PER_BTC}
+        return await _bitcoin_holdings(connection, credentials["xpub"])
     return await coinbase.fetch_balances(credentials["key_name"], credentials["private_key"])
 
 
