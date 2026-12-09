@@ -125,5 +125,13 @@
     "ruleHint": "Automatise la catégorisation des futures transactions de \"{{merchant}}\".",
     "merchantHint": "Crée un marchand canonique pour \"{{merchant}}\".",
     "lastAnalysis": "Dernière analyse : {{date}}"
+  },
+  "bankDuplicate": {
+    "bank": "Reçue de la banque",
+    "manual": "Ta saisie",
+    "same": "C'est la même",
+    "keepBoth": "Garder les deux",
+    "merged": "Opérations rapprochées",
+    "kept": "Les deux opérations sont gardées"
   }
 }

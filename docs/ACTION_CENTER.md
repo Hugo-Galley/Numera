@@ -76,6 +76,9 @@ Pour ajouter un nouveau type d'action :
 - `reconciliation-gap-{account_id}-{date}` : le dernier snapshot (relevé du courtier) s'écarte de plus de 2 % de la valeur calculée par Numera (opération, frais ou dividende manquant) ; calcul sans appel réseau d'historique.
 - `dividend-missing-{account_id}-{ticker}` : position marquée distribuante (`pays_dividends`) sans dividende saisi depuis plus de 13 mois (saisie manuelle, aucun appel externe).
 
+### Action « doublon possible d'une saisie » (`type: audit`)
+- `bank-duplicate-{id}` (`services/audit/rules/bank_duplicates.py`) : une opération de la synchro bancaire importée dans le doute (`possible_duplicate_of_id`), une action par opération, sévérité moyenne. `action_type: modal_bank_duplicate` ; `metadata` : `bank_id`, `manual_id` ; `samples` : l'opération bancaire puis la saisie. La fenêtre (`pages/Audit/BankDuplicateDialog.tsx`) propose « C'est la même » (`POST /transactions/{bank_id}/merge-duplicate`) ou « Garder les deux » (`POST /transactions/{bank_id}/keep-both`) ; la fermer ne décide rien.
+
 ### Action « remboursements » (`type: audit`)
 - `unallocated-reimbursements` : entrées de catégorie « Remboursement… » des 180 derniers jours non affectées à une créance (`reimbursement_offset = 0`), remontée seulement s'il existe au moins une créance ouverte. `action_type: link` vers `/reimbursements`. Aussi présente dans `/analytics/audit` (détail : `GET /analytics/audit/unallocated-reimbursements`). Requête partagée : `unallocated_reimbursements_query` (`services/audit/context.py`).
 

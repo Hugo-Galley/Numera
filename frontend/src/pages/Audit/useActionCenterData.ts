@@ -6,7 +6,7 @@ import { Account, ActionCenterData, ActionItem, Category, IssueDetails, Transact
 import { getAccounts } from "@/lib/api/accounts"
 import { getAnalyticsActions, getAnalyticsAuditById, postAnalyticsActionsDismiss } from "@/lib/api/analytics"
 import { getCategories } from "@/lib/api/classement"
-import { postTransactionsIgnore, postTransactionsIgnoreDuplicate, postTransactionsLinkById } from "@/lib/api/transactions"
+import { postTransactionsIgnore, postTransactionsIgnoreDuplicate, postTransactionsKeepBoth, postTransactionsLinkById, postTransactionsMergeDuplicate } from "@/lib/api/transactions"
 
 /** Chargement du Centre d'actions, détail d'un problème et actions (masquer, rapprocher, ignorer). */
 export function useActionCenterData() {
@@ -21,6 +21,7 @@ export function useActionCenterData() {
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
   const [ruleMerchant, setRuleMerchant] = useState<{merchant: string, catId?: number} | null>(null)
   const [normMerchant, setNormMerchant] = useState<{ merchant: string; variants?: string[] } | null>(null)
+  const [bankDuplicate, setBankDuplicate] = useState<ActionItem | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadingIssueId, setLoadingIssueId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -66,6 +67,11 @@ export function useActionCenterData() {
 
     if (action.action_type === "modal_rule") {
       setRuleMerchant({ merchant: action.metadata?.merchant ?? "", catId: action.metadata?.suggested_category_id })
+      return
+    }
+
+    if (action.action_type === "modal_bank_duplicate") {
+      setBankDuplicate(action)
       return
     }
 
@@ -175,8 +181,23 @@ export function useActionCenterData() {
     }
   }
 
+  /** Doublon possible d'une saisie : `same` → la saisie absorbe l'opération bancaire, sinon les deux restent. */
+  async function resolveBankDuplicate(same: boolean) {
+    const bankId = bankDuplicate?.metadata?.bank_id
+    if (!bankId) return
+    try {
+      if (same) await postTransactionsMergeDuplicate(bankId)
+      else await postTransactionsKeepBoth(bankId)
+      toast.success(i18n.t(same ? "bankDuplicate.merged" : "bankDuplicate.kept", { ns: "audit" }))
+      setBankDuplicate(null)
+      await loadActions()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : i18n.t("useActionCenterData.actionImpossible", { ns: "audit" }))
+    }
+  }
+
   useEffect(() => {
     if (!view) loadActions()
   }, [view])
-  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleMerchant, setRuleMerchant, normMerchant, setNormMerchant, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
+  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleMerchant, setRuleMerchant, normMerchant, setNormMerchant, bankDuplicate, setBankDuplicate, resolveBankDuplicate, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
 }

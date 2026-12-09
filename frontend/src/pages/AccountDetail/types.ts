@@ -62,6 +62,10 @@ export type Transaction = {
   is_upcoming?: boolean
   has_claims?: boolean
   splits?: (SplitPart & { category?: Category | null })[]
+  /** Référence de la banque d'une opération reçue par la synchro bancaire. */
+  external_ref?: string | null
+  /** Ligne rapprochée d'une saisie : côté banque (libellé, date…) gardé pour pouvoir séparer (`unmerge`). */
+  bank_merge?: { merchant?: string; date?: string } | null
 }
 
 // Taille d'une page de transactions (l'API renvoie 100 lignes par défaut, 1000 au plus)

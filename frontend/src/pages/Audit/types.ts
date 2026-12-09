@@ -36,6 +36,9 @@ export interface ActionMetadata {
   merchant?: string
   suggested_category_id?: number
   variants?: string[]
+  /** `modal_bank_duplicate` : opération bancaire importée dans le doute et saisie qu'elle double peut-être. */
+  bank_id?: number
+  manual_id?: number
 }
 
 export interface ActionSample {
@@ -56,7 +59,7 @@ export interface ActionItem {
   description: string
   action_label?: string | null
   action_url?: string | null
-  action_type: "link" | "modal_categorize" | "modal_rule" | "modal_snapshot" | "modal_merchant"
+  action_type: "link" | "modal_categorize" | "modal_rule" | "modal_snapshot" | "modal_merchant" | "modal_bank_duplicate"
   metadata?: ActionMetadata
   samples: ActionSample[]
 }

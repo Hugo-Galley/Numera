@@ -59,6 +59,8 @@
     "never": "Pas encore synchronisé",
     "imported_one": "{{count}} transaction importée à la dernière synchro",
     "imported_other": "{{count}} transactions importées à la dernière synchro",
+    "merged_one": "{{count}} opération rapprochée de tes saisies",
+    "merged_other": "{{count}} opérations rapprochées de tes saisies",
     "validUntil": "Consentement valable jusqu'au {{date}}",
     "gap": "Écart avec le solde de la banque : {{amount}}",
     "syncNow": "Synchroniser",

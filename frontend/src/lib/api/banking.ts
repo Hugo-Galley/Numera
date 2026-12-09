@@ -20,6 +20,8 @@ export type BankLink = {
   last_sync_at: string | null
   last_error: string | null
   last_imported: number
+  /** Opérations bancaires rapprochées d'une saisie à la dernière synchro. */
+  last_merged: number
   bank_balance: number | null
   balance_gap: number | null
 }

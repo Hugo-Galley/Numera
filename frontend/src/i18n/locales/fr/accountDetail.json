@@ -155,7 +155,19 @@
       "deleteError": "Erreur lors de la suppression"
     },
     "dateFrom": "Date de début",
-    "dateTo": "Date de fin"
+    "dateTo": "Date de fin",
+    "bank": {
+      "mergedToast": "Rattachée à l'opération bancaire du {{date}}",
+      "undo": "Annuler",
+      "unmerged": "Opérations séparées",
+      "unmergeError": "Impossible de séparer les opérations",
+      "questionTitle": "Déjà reçue de la banque ?",
+      "question": "La banque a déjà envoyé « {{merchant}} » ({{amount}}, le {{date}}). C'est la même opération que ta saisie ?",
+      "same": "C'est la même",
+      "notSame": "Ce n'est pas la même",
+      "mergedInfo": "Rapprochée de l'opération bancaire « {{merchant}} » du {{date}}",
+      "separate": "Séparer"
+    }
   },
   "load": {
     "searchError": "Erreur lors de la recherche",

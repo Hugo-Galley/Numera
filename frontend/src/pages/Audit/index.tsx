@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, ArrowRightLeft, CheckCircle2, Database, Layo
 import { Button } from "@/components/ui/button"
 import { resetApiCache } from "@/lib/apiCache"
 import { TransferReview } from "@/components/audit/TransferReview"
+import { BankDuplicateDialog } from "./BankDuplicateDialog"
 import { MerchantCreatorModal, RuleCreatorModal } from "./CreatorModals"
 import { useAudit } from "./useAudit"
 import { ActionDetail } from "./ActionDetail"
@@ -12,7 +13,7 @@ import { ActionList } from "./ActionList"
 export default function ActionCenter() {
   const { t } = useTranslation("audit")
   const ctx = useAudit()
-  const { activeAction, activeActionId, categories, data, error, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
+  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
   // Analyse relancée à la demande : on contourne le cache de lecture
   const reanalyze = () => {
     resetApiCache()
@@ -133,6 +134,10 @@ export default function ActionCenter() {
           onCreated={loadActions}
           onClose={() => setRuleMerchant(null)}
         />
+      )}
+
+      {bankDuplicate && (
+        <BankDuplicateDialog action={bankDuplicate} onResolve={(same) => void resolveBankDuplicate(same)} onClose={() => setBankDuplicate(null)} />
       )}
 
       {normMerchant && (

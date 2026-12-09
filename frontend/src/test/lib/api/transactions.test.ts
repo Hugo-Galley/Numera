@@ -27,4 +27,8 @@ describeApiCases("transactions", transactions, [
   { fn: "getTransactionsTransferCandidates", args: [7, "?a=1"], method: "GET", path: "/transactions/7/transfer-candidates", query: "?a=1" },
   { fn: "postTransactionsTransferCounterpart", args: [7, BODY], method: "POST", path: "/transactions/7/transfer-counterpart", body: BODY },
   { fn: "getTransactionsPotentialTransfers", args: ["?a=1"], method: "GET", path: "/transactions/potential-transfers", query: "?a=1" },
+  { fn: "getTransactionsBankMatch", args: ["?account_id=1"], method: "GET", path: "/transactions/bank-match", query: "?account_id=1" },
+  { fn: "postTransactionsUnmerge", args: [7], method: "POST", path: "/transactions/7/unmerge" },
+  { fn: "postTransactionsKeepBoth", args: [7], method: "POST", path: "/transactions/7/keep-both" },
+  { fn: "postTransactionsMergeDuplicate", args: [7], method: "POST", path: "/transactions/7/merge-duplicate" },
 ])

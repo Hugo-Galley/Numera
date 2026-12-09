@@ -13,6 +13,7 @@ interface ConfirmOptions {
   title?: string
   description?: string
   confirmLabel?: string
+  cancelLabel?: string
   destructive?: boolean
 }
 
@@ -52,7 +53,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <DialogDescription>{request?.message}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => close(false)}>Annuler</Button>
+            <Button variant="ghost" onClick={() => close(false)}>{request?.cancelLabel ?? "Annuler"}</Button>
             <Button
               variant={destructive ? "destructive" : "default"}
               onClick={() => close(true)}

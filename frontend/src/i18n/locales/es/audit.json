@@ -125,5 +125,13 @@
     "ruleHint": "Automatiza la categorización de las futuras transacciones de \"{{merchant}}\".",
     "merchantHint": "Crea un comercio canónico para \"{{merchant}}\".",
     "lastAnalysis": "Último análisis: {{date}}"
+  },
+  "bankDuplicate": {
+    "bank": "Recibida del banco",
+    "manual": "Tu registro",
+    "same": "Es la misma",
+    "keepBoth": "Conservar ambas",
+    "merged": "Operaciones vinculadas",
+    "kept": "Se conservan ambas operaciones"
   }
 }
