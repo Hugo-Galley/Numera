@@ -131,13 +131,17 @@ i18n.on("languageChanged", (language) => {
 document.documentElement.lang = i18n.language
 
 /** Change la langue de l'interface et la retient pour cet appareil. */
-export async function setLanguage(language: Language) {
-  // Une fois les Outils utilisés, leur catalogue est prêt dans la nouvelle langue avant le changement : jamais de clé brute
-  if (toolsLoading.size > 0) await loadToolsCatalog(language)
-  safeStorage.setItem(STORAGE_KEY, language)
-  // Les réponses mises en cache portent des textes du serveur dans l'ancienne langue
-  resetApiCache()
-  return i18n.changeLanguage(language)
+export function setLanguage(language: Language) {
+  const apply = () => {
+    safeStorage.setItem(STORAGE_KEY, language)
+    // Les réponses mises en cache portent des textes du serveur dans l'ancienne langue
+    resetApiCache()
+    return i18n.changeLanguage(language)
+  }
+  // Une fois les Outils utilisés, leur catalogue est prêt dans la nouvelle langue avant le changement (jamais de clé
+  // brute) ; sinon, et dès qu'il est chargé, le changement reste immédiat.
+  if (toolsLoading.size > 0 && !isToolsCatalogLoaded(language)) return loadToolsCatalog(language).then(apply)
+  return apply()
 }
 
 export { i18n }
