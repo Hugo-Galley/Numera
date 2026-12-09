@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Link2, RefreshCw, Unlink } from "lucide-react"
+import type { SyncTone } from "@/components/banking/status"
+import { SyncHeading, SyncTriggerButton } from "./SyncButton"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
@@ -19,7 +21,7 @@ function statusOf(connection: Connection | null): Status {
   return connection.last_error ? "error" : "ok"
 }
 
-const DOT: Record<Status, string> = { off: "bg-slate-300", ok: "bg-emerald-500", error: "bg-amber-500" }
+const TONE: Record<Status, SyncTone> = { off: "off", ok: "ok", error: "warn" }
 
 /** Synchronisation automatique d'un compte crypto (xpub Bitcoin ou clé Coinbase en lecture seule), en pop-in :
  * le bouton de l'en-tête montre l'état (pastille) ; le détail, la synchro et la connexion s'ouvrent au clic. */
@@ -67,18 +69,10 @@ export function SyncPopover({ accountId, onSynced }: { accountId: number; onSync
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="h-11 w-full sm:h-10 sm:w-auto" aria-label={t(`sync.status.${status}`)}>
-          <span aria-hidden className={`h-2 w-2 rounded-full ${DOT[status]}`} />
-          <Link2 className="h-4 w-4" />{t("sync.button")}
-        </Button>
+        <SyncTriggerButton tone={TONE[status]} status={t(`sync.status.${status}`)} text={t("sync.button")} />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] space-y-3">
-        <div>
-          <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <span aria-hidden className={`h-2 w-2 rounded-full ${DOT[status]}`} />{t(`sync.status.${status}`)}
-          </p>
-          <p className="text-xs text-slate-500">{t("sync.description")}</p>
-        </div>
+        <SyncHeading tone={TONE[status]} status={t(`sync.status.${status}`)} description={t("sync.description")} />
         {connection ? (
           <div className="space-y-3">
             <div className="space-y-1 rounded-md bg-slate-50 p-2 text-sm">
