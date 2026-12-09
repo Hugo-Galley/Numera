@@ -42,6 +42,10 @@ def _ed25519_secret() -> str:
     return base64.b64encode(seed + public).decode()
 
 
+def _result(satoshis: int):
+    return bitcoin_chain.ScanResult(satoshis, bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [0, -1]}))
+
+
 def _account(db, name="Ledger", type_="investissement", currency="USD"):
     account = Account(name=name, type=type_, currency=currency, active=True)
     db.add(account)
@@ -90,8 +94,9 @@ def _stats(balances: dict[str, int]):
 @sync
 async def test_xpub_balance_sums_receive_and_change_and_stops_at_gap():
     fetch, calls = _stats({FIRST_RECEIVE: 60_000_000, FIRST_CHANGE: 40_000_000})
-    satoshis = await bitcoin_chain.xpub_balance(ZPUB, fetch, gap_limit=3)
-    assert satoshis == 100_000_000
+    result = await bitcoin_chain.scan_xpub(ZPUB, fetch, gap_limit=3)
+    assert result.satoshis == 100_000_000
+    assert result.state == bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [0, 0]})
     # 1 adresse utilisée + 3 vides par branche, puis arrêt
     assert len(calls) == 8
 
@@ -101,7 +106,9 @@ async def test_xpub_with_xpub_prefix_scans_only_types_with_history():
     xpub = XPUB
     segwit_first = bitcoin_chain.derive_address(xpub, "p2wpkh", chain=0, index=0)
     fetch, calls = _stats({segwit_first: 5_000})
-    assert await bitcoin_chain.xpub_balance(xpub, fetch, gap_limit=2) == 5_000
+    result = await bitcoin_chain.scan_xpub(xpub, fetch, gap_limit=2)
+    assert result.satoshis == 5_000
+    assert result.state.kinds == ["p2wpkh"]
     legacy_first = bitcoin_chain.derive_address(xpub, "p2pkh", chain=0, index=0)
     assert calls.count(legacy_first) == 1  # sondée une fois, jamais parcourue
     assert bitcoin_chain.derive_address(xpub, "p2wpkh", chain=0, index=0) == FIRST_RECEIVE
@@ -154,10 +161,10 @@ async def test_bitcoin_sync_writes_a_snapshot_in_account_currency(db_session, pr
     account = _account(db_session)
     crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
 
-    async def balance(xpub, fetch, gap_limit=20):
-        return 1_000_000  # 0,01 BTC
+    async def balance(xpub, fetch, state=None, gap_limit=20):
+        return _result(1_000_000)  # 0,01 BTC
 
-    monkeypatch.setattr(crypto_sync.bitcoin_chain, "xpub_balance", balance)
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", balance)
     await crypto_sync.sync_account(db_session, account.id)
     snapshots = db_session.query(BalanceSnapshot).filter_by(account_id=account.id).all()
     assert [s.current_value for s in snapshots] == [1000.0]
@@ -172,10 +179,10 @@ async def test_second_sync_the_same_day_updates_the_snapshot(db_session, prices,
     crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
     amounts = iter([1_000_000, 2_000_000])
 
-    async def balance(xpub, fetch, gap_limit=20):
-        return next(amounts)
+    async def balance(xpub, fetch, state=None, gap_limit=20):
+        return _result(next(amounts))
 
-    monkeypatch.setattr(crypto_sync.bitcoin_chain, "xpub_balance", balance)
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", balance)
     await crypto_sync.sync_account(db_session, account.id)
     await crypto_sync.sync_account(db_session, account.id)
     values = [s.current_value for s in db_session.query(BalanceSnapshot).filter_by(account_id=account.id)]
@@ -189,10 +196,10 @@ async def test_manual_snapshot_of_the_day_is_never_overwritten(db_session, price
     db_session.commit()
     crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
 
-    async def balance(xpub, fetch, gap_limit=20):
-        return 1_000_000
+    async def balance(xpub, fetch, state=None, gap_limit=20):
+        return _result(1_000_000)
 
-    monkeypatch.setattr(crypto_sync.bitcoin_chain, "xpub_balance", balance)
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", balance)
     await crypto_sync.sync_account(db_session, account.id)
     values = sorted(s.current_value for s in db_session.query(BalanceSnapshot).filter_by(account_id=account.id))
     assert values == [42.0, 1000.0]
@@ -219,10 +226,10 @@ async def test_failed_sync_keeps_previous_value_and_records_error(db_session, pr
     account = _account(db_session)
     crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
 
-    async def broken(xpub, fetch, gap_limit=20):
+    async def broken(xpub, fetch, state=None, gap_limit=20):
         raise RuntimeError("explorateur indisponible")
 
-    monkeypatch.setattr(crypto_sync.bitcoin_chain, "xpub_balance", broken)
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", broken)
     await crypto_sync.sync_account(db_session, account.id)
     assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).count() == 0
     connection = db_session.query(AccountConnection).filter_by(account_id=account.id).one()
@@ -362,7 +369,7 @@ async def test_mempool_fetcher_waits_and_retries_after_429():
         waits.append(seconds)
 
     async with httpx.AsyncClient(transport=transport) as http_client:
-        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=fake_sleep)
         assert await fetch(FIRST_RECEIVE) == (500, True)
     assert seen == [429, 429, 200]
     assert waits.count(3.0) == 2  # Retry-After respecté
@@ -378,7 +385,7 @@ async def test_mempool_fetcher_spaces_its_requests():
         waits.append(seconds)
 
     async with httpx.AsyncClient(transport=transport) as http_client:
-        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=fake_sleep)
         for _ in range(3):
             await fetch(FIRST_RECEIVE)
     assert waits == [bitcoin_chain.REQUEST_SPACING_S] * 3
@@ -393,7 +400,132 @@ async def test_mempool_fetcher_gives_up_after_repeated_429():
         return None
 
     async with httpx.AsyncClient(transport=transport) as http_client:
-        fetch = bitcoin_chain.mempool_fetcher(http_client, sleep=fake_sleep)
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=fake_sleep)
         with pytest.raises(httpx.HTTPStatusError, match="429"):
             await fetch(FIRST_RECEIVE)
-    assert len(seen) == bitcoin_chain.MAX_ATTEMPTS
+    assert len(seen) == bitcoin_chain.MAX_ATTEMPTS * len(bitcoin_chain.EXPLORERS)  # chaque explorateur essayé
+
+
+@sync
+async def test_incremental_scan_reads_known_addresses_plus_a_small_gap():
+    second_receive = bitcoin_chain.derive_address(XPUB, "p2wpkh", chain=0, index=1)
+    fetch, calls = _stats({FIRST_RECEIVE: 1_000, second_receive: 2_000, FIRST_CHANGE: 3_000})
+    state = bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [1, 0]})
+    result = await bitcoin_chain.scan_xpub(XPUB, fetch, state=state, gap_limit=2)
+    assert result.satoshis == 6_000
+    assert len(calls) == 7  # réception 0-1 + 2 vides, monnaie 0 + 2 vides ; aucun autre type sondé
+    assert result.state == state
+
+
+@sync
+async def test_incremental_scan_finds_new_addresses_beyond_the_known_ones():
+    second_receive = bitcoin_chain.derive_address(ZPUB, "p2wpkh", chain=0, index=1)
+    fetch, _ = _stats({FIRST_RECEIVE: 1_000, second_receive: 500})
+    state = bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [0, -1]})
+    result = await bitcoin_chain.scan_xpub(ZPUB, fetch, state=state, gap_limit=2)
+    assert result.satoshis == 1_500
+    assert result.state.last_used == {"p2wpkh": [1, -1]}
+
+
+def _flaky_transport(failures: dict[str, list[object]]):
+    """Réponses par hôte : une exception httpx ou un code HTTP, puis 200."""
+    import httpx
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        seen.append(host)
+        queue = failures.get(host, [])
+        if queue:
+            failure = queue.pop(0)
+            if isinstance(failure, Exception):
+                raise failure
+            return httpx.Response(int(failure))
+        return httpx.Response(200, json={"chain_stats": {"funded_txo_sum": 9, "spent_txo_sum": 0, "tx_count": 1},
+                                          "mempool_stats": {}})
+
+    return httpx.MockTransport(handler), seen
+
+
+async def _no_sleep(seconds: float) -> None:
+    return None
+
+
+@sync
+async def test_explorer_fetcher_retries_after_timeout_and_server_error():
+    import httpx
+    transport, seen = _flaky_transport({"mempool.space": [httpx.ReadTimeout("lent"), 503]})
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=_no_sleep)
+        assert await fetch(FIRST_RECEIVE) == (9, True)
+    assert seen == ["mempool.space"] * 3
+
+
+@sync
+async def test_explorer_fetcher_falls_back_to_blockstream():
+    import httpx
+    down = [httpx.ConnectError("hors ligne")] * bitcoin_chain.MAX_ATTEMPTS
+    transport, seen = _flaky_transport({"mempool.space": list(down)})
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=_no_sleep)
+        assert await fetch(FIRST_RECEIVE) == (9, True)
+        assert await fetch(FIRST_RECEIVE) == (9, True)
+    assert seen[-2:] == ["blockstream.info", "blockstream.info"]  # reste sur l'explorateur qui répond
+
+
+@sync
+async def test_explorer_fetcher_does_not_retry_a_client_error():
+    import httpx
+    transport, seen = _flaky_transport({"mempool.space": [400]})
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        fetch = bitcoin_chain.explorer_fetcher(http_client, sleep=_no_sleep)
+        with pytest.raises(httpx.HTTPStatusError, match="400"):
+            await fetch(FIRST_RECEIVE)
+    assert seen == ["mempool.space"]
+
+
+@sync
+async def test_bitcoin_sync_reuses_the_scan_state_then_rescans_weekly(db_session, prices, monkeypatch, frozen_clock):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+    received: list[tuple[object, int]] = []
+
+    async def scan(xpub, fetch, state=None, gap_limit=20):
+        received.append((state, gap_limit))
+        return _result(1_000_000)
+
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", scan)
+    await crypto_sync.sync_account(db_session, account.id)
+    await crypto_sync.sync_account(db_session, account.id)
+    assert received[0] == (None, bitcoin_chain.DEFAULT_GAP_LIMIT)  # premier passage : parcours complet
+    assert received[1] == (bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [0, -1]}), crypto_sync.INCREMENTAL_GAP)
+
+    frozen_clock.tick(timedelta(days=8))
+    await crypto_sync.sync_account(db_session, account.id)
+    assert received[2] == (None, bitcoin_chain.DEFAULT_GAP_LIMIT)  # parcours complet chaque semaine
+
+
+def test_reconnecting_forgets_the_scan_state(db_session):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+    connection = db_session.query(AccountConnection).one()
+    connection.scan_state = '{"kinds": ["p2wpkh"]}'
+    db_session.commit()
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": XPUB})
+    assert db_session.query(AccountConnection).one().scan_state is None
+
+
+@sync
+async def test_empty_xpub_is_fully_rescanned_at_each_sync(db_session, prices, monkeypatch):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+    received: list[object] = []
+
+    async def scan(xpub, fetch, state=None, gap_limit=20):
+        received.append(state)
+        return bitcoin_chain.ScanResult(0, bitcoin_chain.ScanState([], {}))
+
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", scan)
+    await crypto_sync.sync_account(db_session, account.id)
+    await crypto_sync.sync_account(db_session, account.id)
+    assert received == [None, None]

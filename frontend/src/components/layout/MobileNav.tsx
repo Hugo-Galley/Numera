@@ -4,7 +4,9 @@ import { LayoutDashboard, ClipboardCheck, Wallet, TrendingUp, Menu } from "lucid
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { useOnboarding } from "@/providers/OnboardingProvider"
 import { Sidebar } from "./Sidebar"
+import { isNavItemVisible } from "./navFocus"
 
 // Les 4 destinations les plus consultées ; tout le reste est dans « Plus » (même menu que le bureau).
 const tabs = [
@@ -19,7 +21,9 @@ export function MobileNav() {
   const { t } = useTranslation("nav")
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const inTabs = tabs.some((t) => (t.end ? pathname === t.href : pathname.startsWith(t.href)))
+  const { focus } = useOnboarding()
+  const visibleTabs = tabs.filter((tab) => isNavItemVisible(tab.name, focus))
+  const inTabs = visibleTabs.some((t) => (t.end ? pathname === t.href : pathname.startsWith(t.href)))
 
   return (
     <>
@@ -27,7 +31,7 @@ export function MobileNav() {
         className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-white/95 backdrop-blur-sm md:hidden pb-[calc(env(safe-area-inset-bottom)*0.45)]"
         aria-label={t("mobile.label")}
       >
-        {tabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <NavLink
             key={tab.href}
             to={tab.href}

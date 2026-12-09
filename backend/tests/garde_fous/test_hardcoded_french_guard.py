@@ -21,6 +21,7 @@ SCANNED = [APP / "controllers", APP / "services", APP / "domain", APP / "main.py
 DATA_MODULES = {
     "services/systeme/demo": "jeu de données de démonstration (enregistré en base)",
     "services/systeme/seeds.py": "catégories par défaut (enregistrées en base)",
+    "services/systeme/onboarding_presets.py": "jeux de catégories de départ (enregistrées en base)",
     "domain/etf_normalize.py": "vocabulaire des secteurs et pays des compositions (données)",
     "domain/csv_import.py": "alias d'en-têtes et de types des fichiers importés",
     "domain/finance.py": "normalisation des types de transaction saisis",

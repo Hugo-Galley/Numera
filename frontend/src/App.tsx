@@ -30,6 +30,7 @@ const Audit = lazy(() => import("@/pages/Audit"))
 const Tools = lazy(() => import("@/pages/Tools"))
 const Tax = lazy(() => import("@/pages/Tax"))
 const MonthHub = lazy(() => import("@/pages/MonthHub"))
+const Onboarding = lazy(() => import("@/pages/Onboarding"))
 const NotFound = lazy(() => import("@/pages/NotFound"))
 
 export function App() {
@@ -75,6 +76,7 @@ export function App() {
               <Route path="/tax" element={<Tax />} />
               <Route path="/classement" element={<Classement />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/onboarding" element={<Onboarding />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

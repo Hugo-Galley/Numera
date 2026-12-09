@@ -1,4 +1,4 @@
-/** Réglages, authentification (double facteur, passkeys), sauvegardes, accès MCP, notifications, logos. Une fonction par route ; `query` (« ?a=1&b=2 ») est ajouté tel quel à l'URL. */
+/** Réglages, onboarding du premier lancement, authentification (double facteur, passkeys), sauvegardes, accès MCP, notifications, logos. Une fonction par route ; `query` (« ?a=1&b=2 ») est ajouté tel quel à l'URL. */
 import { api } from "@/lib/api"
 import type { ApiBody, ApiResponse, Id } from "./types"
 
@@ -82,3 +82,12 @@ export const postLogosFromDomain = <T = ApiResponse<"/logos/from-domain", "post"
 
 /** GET /export/transactions.csv (fichier) */
 export const downloadExportTransactionsCsv = (query = "") => api.download(`/export/transactions.csv${query}`)
+
+/** GET /onboarding */
+export const getOnboarding = <T = ApiResponse<"/onboarding", "get">>() => api.get<T>(`/onboarding`)
+
+/** PUT /onboarding */
+export const putOnboarding = <T = ApiResponse<"/onboarding", "put">>(body?: ApiBody<"/onboarding", "put">) => api.put<T>(`/onboarding`, body)
+
+/** POST /onboarding/categories */
+export const postOnboardingCategories = <T = ApiResponse<"/onboarding/categories", "post">>(body?: ApiBody<"/onboarding/categories", "post">) => api.post<T>(`/onboarding/categories`, body)

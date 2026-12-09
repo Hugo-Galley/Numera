@@ -4189,6 +4189,60 @@
     "title": "CategoryExpense",
     "type": "object"
    },
+   "CategoryPresetApply": {
+    "properties": {
+     "preset": {
+      "enum": [
+       "essentiel",
+       "detaille",
+       "minimal"
+      ],
+      "title": "Preset",
+      "type": "string"
+     }
+    },
+    "required": [
+     "preset"
+    ],
+    "title": "CategoryPresetApply",
+    "type": "object"
+   },
+   "CategoryPresetRead": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "id": {
+      "enum": [
+       "essentiel",
+       "detaille",
+       "minimal"
+      ],
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "count"
+    ],
+    "title": "CategoryPresetRead",
+    "type": "object"
+   },
+   "CategoryPresetResult": {
+    "properties": {
+     "created": {
+      "title": "Created",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "created"
+    ],
+    "title": "CategoryPresetResult",
+    "type": "object"
+   },
    "CategoryRead": {
     "properties": {
      "annual_limit": {
@@ -11486,6 +11540,99 @@
      "ok"
     ],
     "title": "OkResponse",
+    "type": "object"
+   },
+   "OnboardingRead": {
+    "properties": {
+     "category_presets": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryPresetRead"
+      },
+      "title": "Category Presets",
+      "type": "array"
+     },
+     "focus": {
+      "items": {
+       "enum": [
+        "budget",
+        "investments",
+        "loans",
+        "savings"
+       ],
+       "type": "string"
+      },
+      "title": "Focus",
+      "type": "array"
+     },
+     "has_accounts": {
+      "title": "Has Accounts",
+      "type": "boolean"
+     },
+     "show_on_start": {
+      "title": "Show On Start",
+      "type": "boolean"
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "done",
+       "skipped"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "focus",
+     "show_on_start",
+     "has_accounts",
+     "category_presets"
+    ],
+    "title": "OnboardingRead",
+    "type": "object"
+   },
+   "OnboardingUpdate": {
+    "properties": {
+     "focus": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "budget",
+          "investments",
+          "loans",
+          "savings"
+         ],
+         "type": "string"
+        },
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "pending",
+         "done",
+         "skipped"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "title": "OnboardingUpdate",
     "type": "object"
    },
    "PatrimoineAllocation": {
@@ -29205,6 +29352,123 @@
     "summary": "Send Test Notification",
     "tags": [
      "notifications"
+    ]
+   }
+  },
+  "/onboarding": {
+   "get": {
+    "operationId": "get_onboarding_onboarding_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OnboardingRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Onboarding",
+    "tags": [
+     "onboarding"
+    ]
+   },
+   "put": {
+    "operationId": "update_onboarding_onboarding_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OnboardingUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OnboardingRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Update Onboarding",
+    "tags": [
+     "onboarding"
+    ]
+   }
+  },
+  "/onboarding/categories": {
+   "post": {
+    "description": "Ajoute les catégories du jeu choisi qui manquent (idempotent, ne touche à aucune existante).",
+    "operationId": "apply_category_preset_onboarding_categories_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryPresetApply"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CategoryPresetResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Apply Category Preset",
+    "tags": [
+     "onboarding"
     ]
    }
   },
