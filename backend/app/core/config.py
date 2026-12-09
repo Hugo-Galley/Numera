@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     # Instance de démonstration publique : données fictives régénérées chaque jour, réglages sensibles
     # bloqués, aucun appel aux données de marché (cf. services/demo/)
     DEMO_MODE: bool = False
+    # Connexion bancaire (DSP2) : surchargeable pour viser le faux serveur local (`make fake-banking`)
+    ENABLE_BANKING_API_URL: str = "https://api.enablebanking.com"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

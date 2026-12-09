@@ -162,3 +162,29 @@ def fresh_external_state():
     clear()
     yield
     clear()
+
+
+@pytest.fixture
+def fake_bank(monkeypatch, db_session):
+    """Faux Enable Banking (tests/comptes/banking_fakes.py) à la place du réseau, application configurée."""
+    from app.db.system_settings import set_secret_setting, set_setting
+    from app.services.comptes.banking import config as banking_config
+    from app.services.comptes.banking import sessions as session_service
+    from tests.comptes import banking_fakes
+
+    fake = banking_fakes.FakeEnableBanking()
+
+    async def no_sleep(_seconds):
+        return None
+
+    monkeypatch.setattr(banking_config, "TRANSPORT", httpx.MockTransport(fake))
+    monkeypatch.setattr(banking_config, "SLEEP", no_sleep)
+    session_service.clear_aspsp_cache()
+    set_setting(db_session, banking_config.APP_ID_KEY, banking_fakes.APP_ID)
+    set_secret_setting(db_session, banking_config.PRIVATE_KEY_KEY, banking_fakes.PEM)
+    set_setting(db_session, "notify.public_url", banking_fakes.PUBLIC_URL)
+    db_session.commit()
+    yield fake
+    session_service.clear_aspsp_cache()
+
+

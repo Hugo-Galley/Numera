@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Présentation
 
-Application web **self-hosted** de suivi budget et investissement (« Numera » / « Suivi Budget »), usage personnel mono-utilisateur. Remplace un tableur Numbers. Données locales (SQLite) ; seuls appels externes : Frankfurter (taux de change), les données de marché (Yahoo Finance : `integrations/yahoo_finance.py`, via `services/investissement/market/`), les émetteurs d'ETF pour la composition des fonds et l'ISIN des positions (`integrations/etf_providers/` : iShares, Amundi, SPDR sur `ssga.com`, repli justETF) et, seulement si l'utilisateur s'en sert, ntfy / Telegram pour les notifications (`services/systeme/notifications.py`, canaux : `integrations/notifications.py`), le service favicon de Google pour le logo d'un domaine (`integrations/logos.py`), un dépôt GitHub privé pour l'envoi des sauvegardes chiffrées (`backend/scripts/git_sync.py`), mempool.space (blockstream.info en secours) et `api.coinbase.com` pour les comptes crypto synchronisés (`integrations/bitcoin_chain.py`, `integrations/coinbase.py`) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com` (`components/ui/WorldMap.tsx`, seule origine tierce de la CSP). Liste de référence : `ARCHITECTURE.md` (vue d'ensemble).
+Application web **self-hosted** de suivi budget et investissement (« Numera » / « Suivi Budget »), usage personnel mono-utilisateur. Remplace un tableur Numbers. Données locales (SQLite) ; seuls appels externes : Frankfurter (taux de change), les données de marché (Yahoo Finance : `integrations/yahoo_finance.py`, via `services/investissement/market/`), les émetteurs d'ETF pour la composition des fonds et l'ISIN des positions (`integrations/etf_providers/` : iShares, Amundi, SPDR sur `ssga.com`, repli justETF) et, seulement si l'utilisateur s'en sert, ntfy / Telegram pour les notifications (`services/systeme/notifications.py`, canaux : `integrations/notifications.py`), le service favicon de Google pour le logo d'un domaine (`integrations/logos.py`), un dépôt GitHub privé pour l'envoi des sauvegardes chiffrées (`backend/scripts/git_sync.py`), mempool.space (blockstream.info en secours) et `api.coinbase.com` pour les comptes crypto synchronisés (`integrations/bitcoin_chain.py`, `integrations/coinbase.py`), `api.enablebanking.com` pour les comptes bancaires liés (`integrations/enable_banking.py`, DSP2 ; `docs/BANKING.md`) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com` (`components/ui/WorldMap.tsx`, seule origine tierce de la CSP). Liste de référence : `ARCHITECTURE.md` (vue d'ensemble).
 
 Stack : React 19 + Vite 8 (Rolldown) + TypeScript + Tailwind 4 (config CSS-first dans `frontend/src/styles.css`, plus de `tailwind.config.js`) + Recharts (frontend) · FastAPI + SQLAlchemy 2 + Alembic + Pydantic v2 (backend) · SQLite (`backend/data/suivi_budget.db`) · Docker Compose.
 
@@ -20,6 +20,7 @@ Stack : React 19 + Vite 8 (Rolldown) + TypeScript + Tailwind 4 (config CSS-first
 | Scripts du dépôt (hors `backend/scripts/`, qui sert à l'exploitation du backend) | `scripts/quality/` (garde-fous à cliquet + `baselines/`), `scripts/release/`, `scripts/ci/`, `scripts/ops/` |
 | Exploitation backend (logs, déploiement, sécurité) | `docs/BACKEND.md`, `backend/LOGGING.md`, `docs/BACKUP_RESTORE.md` |
 | Centre d'Actions (audit, alertes budget, suggestions de règles) | `docs/ACTION_CENTER.md` |
+| Connexion bancaire Enable Banking (DSP2), faux serveur local | `docs/BANKING.md` |
 | Serveur MCP | `mcp-server/README.md` |
 | Guide agent historique (fichier local, ignoré par git) | `AGENT.MD` |
 
@@ -51,6 +52,7 @@ make check-size            # plafonds de taille (fichier/fonction), baseline à 
 make ratchets              # cliquets vs origin/main (BASE=...) : baselines, seuils de couverture, réglages Ruff/mypy/ESLint/tailles, fichiers supprimés
 make check-bundle          # après le build : taille gzip de chaque chunk sous son budget (scripts/quality/baselines/bundle_size_budget.json, à cliquet)
 make validate              # lint + lint-front + knip + typecheck + check-size + ratchets + dead-code + test-mcp + coverage (tests backend et frontend avec seuils) + build frontend + check-bundle
+make fake-banking          # faux Enable Banking sur le port 8099 (docs/BANKING.md)
 make backend-seed-demo     # données de démo (backend/data/demo.db, jamais la vraie base)
 make demo / demo-down      # instance de démo publique (infra/docker-compose.demo.yml, port 8090, demo/demo)
 make test-e2e              # E2E Playwright (parcours utilisateur sur base de démo jetable + profil `security` sur base non démo : 2FA, passkeys, jetons MCP, sauvegarde, notifications ; ~5 min) ; frontend/e2e/README.md
