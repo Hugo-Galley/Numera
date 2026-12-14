@@ -4,6 +4,7 @@
   {
    "account_id": 1,
    "amount": 30.0,
+   "bank_merge": null,
    "benefit_id": null,
    "category": {
     "annual_limit": null,
@@ -21,6 +22,7 @@
    "custom_color": null,
    "custom_icon": null,
    "date": "2026-06-03T00:00:00",
+   "external_ref": null,
    "has_claims": false,
    "id": 609,
    "is_exceptional": false,
@@ -41,6 +43,7 @@
    "net_share": null,
    "note": null,
    "original_amount": 30.0,
+   "possible_duplicate_of_id": null,
    "recurring_logo": null,
    "recurring_transaction_id": null,
    "reimbursement_expected": 0.0,
@@ -55,6 +58,7 @@
   {
    "account_id": 1,
    "amount": 16.5,
+   "bank_merge": null,
    "benefit_id": null,
    "category": {
     "annual_limit": null,
@@ -72,6 +76,7 @@
    "custom_color": null,
    "custom_icon": null,
    "date": "2026-04-10T12:00:00",
+   "external_ref": null,
    "has_claims": false,
    "id": 529,
    "is_exceptional": false,
@@ -92,6 +97,7 @@
    "net_share": null,
    "note": null,
    "original_amount": 16.5,
+   "possible_duplicate_of_id": null,
    "recurring_logo": null,
    "recurring_transaction_id": null,
    "reimbursement_expected": 0.0,
@@ -106,6 +112,7 @@
   {
    "account_id": 1,
    "amount": 16.5,
+   "bank_merge": null,
    "benefit_id": null,
    "category": {
     "annual_limit": null,
@@ -123,6 +130,7 @@
    "custom_color": null,
    "custom_icon": null,
    "date": "2026-03-05T12:00:00",
+   "external_ref": null,
    "has_claims": false,
    "id": 501,
    "is_exceptional": false,
@@ -143,6 +151,7 @@
    "net_share": null,
    "note": null,
    "original_amount": 16.5,
+   "possible_duplicate_of_id": null,
    "recurring_logo": null,
    "recurring_transaction_id": null,
    "reimbursement_expected": 0.0,
@@ -157,6 +166,7 @@
   {
    "account_id": 1,
    "amount": 16.5,
+   "bank_merge": null,
    "benefit_id": null,
    "category": {
     "annual_limit": null,
@@ -174,6 +184,7 @@
    "custom_color": null,
    "custom_icon": null,
    "date": "2026-01-19T12:00:00",
+   "external_ref": null,
    "has_claims": false,
    "id": 440,
    "is_exceptional": false,
@@ -194,6 +205,7 @@
    "net_share": null,
    "note": null,
    "original_amount": 16.5,
+   "possible_duplicate_of_id": null,
    "recurring_logo": null,
    "recurring_transaction_id": null,
    "reimbursement_expected": 0.0,

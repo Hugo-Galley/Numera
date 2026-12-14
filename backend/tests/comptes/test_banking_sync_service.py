@@ -7,6 +7,7 @@ from app.models.bank_connection import BankLink, BankSession
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
 from app.models.transaction import Transaction
+from app.services.budget import bank_merge
 from app.services.comptes.banking import links as link_service
 from app.services.comptes.banking import sync as sync_service
 from tests.clock import FROZEN_NOW
@@ -268,3 +269,83 @@ async def test_sync_of_unlinked_account_is_not_found(db_session, fake_bank):
 
 def test_date_from_helper_never_reads_before_90_days():
     assert sync_service.first_pass_start(date(2026, 11, 16)) == date(2026, 8, 18)
+
+
+# --- Rapprochement des saisies (services/budget/bank_merge.py) ---
+
+async def _second_pass_ready(db, fake, frozen_clock):
+    """Compte relié et déjà synchronisé une fois (vide) : les passages suivants lisent depuis la dernière synchro."""
+    account = await _linked(db, fake)
+    fake.set_balance("uid-1", 0.0)
+    await sync_service.sync_link(db, account.id)
+    frozen_clock.tick(timedelta(hours=9))
+    return account
+
+
+@sync
+async def test_bank_operation_merges_into_the_manual_entry_when_sure(db_session, fresh_db, frozen_clock, fake_bank):
+    account = await _second_pass_ready(db_session, fake_bank, frozen_clock)
+    food = Category(name="Alimentation", type="depense")
+    db_session.add(food)
+    db_session.commit()
+    manual = _add(db_session, account.id, TODAY - timedelta(days=1), "Sortie", 42.5, "Courses")
+    manual.category_id = food.id
+    db_session.commit()
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY, 42.5, name="CB CARREFOUR 1234")]
+    fake_bank.set_balance("uid-1", -42.5)
+
+    link = await sync_service.sync_link(db_session, account.id)
+
+    assert (link.last_imported, link.last_merged, link.balance_gap) == (0, 1, None)
+    with fresh_db() as s:
+        [row] = [t for t in _txs(s, account.id) if t.type == "Sortie"]
+        assert (row.id, row.merchant, row.category_id, row.external_ref) == (manual.id, "Courses", food.id, "r1")
+        assert row.original_merchant == "CB CARREFOUR 1234"
+        assert row.bank_merge["date"] == datetime.combine(TODAY, datetime.min.time()).isoformat()
+
+
+@sync
+async def test_doubtful_bank_operation_is_created_and_flagged(db_session, frozen_clock, fake_bank):
+    account = await _second_pass_ready(db_session, fake_bank, frozen_clock)
+    first = _add(db_session, account.id, TODAY - timedelta(days=1), "Sortie", 2.5, "Café")
+    _add(db_session, account.id, TODAY - timedelta(days=1), "Sortie", 2.5, "Café")
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY, 2.5, name="CB BAR DU COIN")]
+    fake_bank.set_balance("uid-1", -7.5)
+
+    link = await sync_service.sync_link(db_session, account.id)
+
+    assert (link.last_imported, link.last_merged) == (1, 0)
+    bank = next(t for t in _txs(db_session, account.id) if t.external_ref == "r1")
+    assert bank.possible_duplicate_of_id == first.id
+
+
+@sync
+async def test_one_manual_entry_absorbs_only_one_bank_operation(db_session, frozen_clock, fake_bank):
+    account = await _second_pass_ready(db_session, fake_bank, frozen_clock)
+    manual = _add(db_session, account.id, TODAY - timedelta(days=1), "Sortie", 60.0, "Essence")
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY, 60.0, name="TOTAL"), tx_row("r2", TODAY, 60.0, name="TOTAL")]
+    fake_bank.set_balance("uid-1", -120.0)
+
+    link = await sync_service.sync_link(db_session, account.id)
+
+    assert (link.last_imported, link.last_merged) == (1, 1)
+    sorties = [t for t in _txs(db_session, account.id) if t.type == "Sortie"]
+    assert sorted(t.external_ref for t in sorties) == ["r1", "r2"]
+    assert next(t for t in sorties if t.id != manual.id).possible_duplicate_of_id is None
+
+
+@sync
+async def test_separated_manual_entry_is_not_merged_again(db_session, frozen_clock, fake_bank):
+    account = await _second_pass_ready(db_session, fake_bank, frozen_clock)
+    _add(db_session, account.id, TODAY - timedelta(days=1), "Sortie", 42.5, "Courses")
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY, 42.5, name="CB CARREFOUR")]
+    fake_bank.set_balance("uid-1", -85.0)
+    await sync_service.sync_link(db_session, account.id)
+    merged = next(t for t in _txs(db_session, account.id) if t.external_ref == "r1")
+    bank_merge.unmerge(db_session, merged.id)
+    frozen_clock.tick(timedelta(hours=9))
+
+    link = await sync_service.sync_link(db_session, account.id)
+
+    assert (link.last_imported, link.last_merged) == (0, 0)
+    assert len([t for t in _txs(db_session, account.id) if t.type == "Sortie"]) == 2

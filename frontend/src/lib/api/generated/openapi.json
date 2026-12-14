@@ -2079,6 +2079,11 @@
       "title": "Last Imported",
       "type": "integer"
      },
+     "last_merged": {
+      "default": 0,
+      "title": "Last Merged",
+      "type": "integer"
+     },
      "last_sync_at": {
       "anyOf": [
        {
@@ -2142,6 +2147,35 @@
      "account_uid"
     ],
     "title": "BankLinkUpdate",
+    "type": "object"
+   },
+   "BankMatchRead": {
+    "description": "Opération bancaire que la saisie décrite recouvre : `sure` → fusion directe, `doubt` → demander.",
+    "properties": {
+     "candidate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransactionRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "confidence": {
+      "enum": [
+       "sure",
+       "doubt",
+       "none"
+      ],
+      "title": "Confidence",
+      "type": "string"
+     }
+    },
+    "required": [
+     "confidence"
+    ],
+    "title": "BankMatchRead",
     "type": "object"
    },
    "BankSessionCreate": {
@@ -18064,6 +18098,11 @@
       "title": "Date",
       "type": "string"
      },
+     "ignore_bank_match": {
+      "default": false,
+      "title": "Ignore Bank Match",
+      "type": "boolean"
+     },
      "is_exceptional": {
       "default": false,
       "title": "Is Exceptional",
@@ -18122,6 +18161,17 @@
        }
       ],
       "title": "Merchant Id"
+     },
+     "merge_into_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merge Into Id"
      },
      "note": {
       "anyOf": [
@@ -18199,6 +18249,18 @@
       "title": "Amount",
       "type": "number"
      },
+     "bank_merge": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank Merge"
+     },
      "benefit_id": {
       "anyOf": [
        {
@@ -18262,6 +18324,17 @@
       "format": "date-time",
       "title": "Date",
       "type": "string"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
      },
      "has_claims": {
       "default": false,
@@ -18417,6 +18490,17 @@
        }
       ],
       "title": "Original Amount"
+     },
+     "possible_duplicate_of_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Possible Duplicate Of Id"
      },
      "recurring_logo": {
       "anyOf": [
@@ -32751,6 +32835,92 @@
     ]
    }
   },
+  "/transactions/bank-match": {
+   "get": {
+    "description": "Saisie en cours : opération bancaire déjà reçue qu'elle recouvre, avec la confiance du rapprochement.",
+    "operationId": "bank_match_transactions_bank_match_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date",
+      "required": true,
+      "schema": {
+       "format": "date-time",
+       "title": "Date",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": true,
+      "schema": {
+       "title": "Type",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "amount",
+      "required": true,
+      "schema": {
+       "title": "Amount",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "merchant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Merchant",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankMatchRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Bank Match",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
   "/transactions/bulk": {
    "patch": {
     "operationId": "bulk_update_transactions_transactions_bulk_patch",
@@ -33458,6 +33628,47 @@
     ]
    }
   },
+  "/transactions/{transaction_id}/keep-both": {
+   "post": {
+    "description": "Doublon possible écarté : l'opération bancaire et la saisie restent séparées.",
+    "operationId": "keep_both_transactions__transaction_id__keep_both_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Keep Both",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
   "/transactions/{transaction_id}/link/{other_id}": {
    "post": {
     "operationId": "link_transactions_transactions__transaction_id__link__other_id__post",
@@ -33519,6 +33730,54 @@
      }
     ],
     "summary": "Link Transactions",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
+  "/transactions/{transaction_id}/merge-duplicate": {
+   "post": {
+    "description": "Doublon possible confirmé : la saisie absorbe l'opération bancaire ; renvoie la saisie.",
+    "operationId": "merge_duplicate_transactions__transaction_id__merge_duplicate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Merge Duplicate",
     "tags": [
      "transactions"
     ]
@@ -33774,6 +34033,54 @@
      }
     ],
     "summary": "Unlink Transaction",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
+  "/transactions/{transaction_id}/unmerge": {
+   "post": {
+    "description": "Sépare une saisie et l'opération bancaire rapprochée ; renvoie l'opération bancaire recréée.",
+    "operationId": "unmerge_transaction_transactions__transaction_id__unmerge_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Unmerge Transaction",
     "tags": [
      "transactions"
     ]

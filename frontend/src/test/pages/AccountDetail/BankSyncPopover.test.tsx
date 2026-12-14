@@ -21,6 +21,16 @@ function configured(links: unknown[], sessions: unknown[] = [makeSession()]) {
 const render = (onSynced = () => {}) => renderWithProviders(<BankSyncPopover accountId={9} currency="EUR" onSynced={onSynced} />, { auth: true })
 
 describe("BankSyncPopover", () => {
+  it("opérations rapprochées de tes saisies : compte affiché, rien quand il n'y en a pas", async () => {
+    configured([makeLink({ last_merged: 2 })])
+    const { user } = render()
+
+    await user.click(await screen.findByRole("button", { name: "Synchronisé avec ta banque" }))
+    const panel = await screen.findByRole("dialog")
+    expect(within(panel).getByText("2 opérations rapprochées de tes saisies")).toBeInTheDocument()
+  })
+
+
   it("compte lié : détail de la synchro et synchronisation manuelle", async () => {
     configured([makeLink()])
     const synced: string[] = []
@@ -32,6 +42,7 @@ describe("BankSyncPopover", () => {
     const panel = await screen.findByRole("dialog")
     expect(within(panel).getByText("FR76 •••• 1234")).toHaveClass("amount-blur")
     expect(within(panel).getByText("4 transactions importées à la dernière synchro")).toBeInTheDocument()
+    expect(within(panel).queryByText(/rapprochée/)).not.toBeInTheDocument()
     expect(within(panel).getByText(/Consentement valable jusqu'au/)).toBeInTheDocument()
 
     await user.click(within(panel).getByRole("button", { name: "Synchroniser" }))

@@ -59,6 +59,8 @@
     "never": "Aún no sincronizado",
     "imported_one": "{{count}} movimiento importado en la última sincronización",
     "imported_other": "{{count}} movimientos importados en la última sincronización",
+    "merged_one": "{{count}} operación vinculada a tus registros",
+    "merged_other": "{{count}} operaciones vinculadas a tus registros",
     "validUntil": "Consentimiento válido hasta el {{date}}",
     "gap": "Diferencia con el saldo del banco: {{amount}}",
     "syncNow": "Sincronizar",

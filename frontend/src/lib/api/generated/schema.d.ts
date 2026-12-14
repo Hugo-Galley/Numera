@@ -3379,6 +3379,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transactions/bank-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bank Match
+         * @description Saisie en cours : opération bancaire déjà reçue qu'elle recouvre, avec la confiance du rapprochement.
+         */
+        get: operations["bank_match_transactions_bank_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transactions/bulk": {
         parameters: {
             query?: never;
@@ -3528,6 +3548,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transactions/{transaction_id}/keep-both": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Both
+         * @description Doublon possible écarté : l'opération bancaire et la saisie restent séparées.
+         */
+        post: operations["keep_both_transactions__transaction_id__keep_both_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transactions/{transaction_id}/link/{other_id}": {
         parameters: {
             query?: never;
@@ -3539,6 +3579,26 @@ export interface paths {
         put?: never;
         /** Link Transactions */
         post: operations["link_transactions_transactions__transaction_id__link__other_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transaction_id}/merge-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge Duplicate
+         * @description Doublon possible confirmé : la saisie absorbe l'opération bancaire ; renvoie la saisie.
+         */
+        post: operations["merge_duplicate_transactions__transaction_id__merge_duplicate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3616,6 +3676,26 @@ export interface paths {
         put?: never;
         /** Unlink Transaction */
         post: operations["unlink_transaction_transactions__transaction_id__unlink_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transaction_id}/unmerge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unmerge Transaction
+         * @description Sépare une saisie et l'opération bancaire rapprochée ; renvoie l'opération bancaire recréée.
+         */
+        post: operations["unmerge_transaction_transactions__transaction_id__unmerge_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4330,6 +4410,11 @@ export interface components {
             last_error: string | null;
             /** Last Imported */
             last_imported: number;
+            /**
+             * Last Merged
+             * @default 0
+             */
+            last_merged?: number;
             /** Last Sync At */
             last_sync_at: string | null;
             /** Session Id */
@@ -4343,6 +4428,18 @@ export interface components {
             account_uid: string;
             /** Session Id */
             session_id: number;
+        };
+        /**
+         * BankMatchRead
+         * @description Opération bancaire que la saisie décrite recouvre : `sure` → fusion directe, `doubt` → demander.
+         */
+        BankMatchRead: {
+            candidate?: components["schemas"]["TransactionRead"] | null;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "sure" | "doubt" | "none";
         };
         /** BankSessionCreate */
         BankSessionCreate: {
@@ -9457,6 +9554,11 @@ export interface components {
              */
             date: string;
             /**
+             * Ignore Bank Match
+             * @default false
+             */
+            ignore_bank_match?: boolean;
+            /**
              * Is Exceptional
              * @default false
              */
@@ -9484,6 +9586,8 @@ export interface components {
             merchant: string;
             /** Merchant Id */
             merchant_id?: number | null;
+            /** Merge Into Id */
+            merge_into_id?: number | null;
             /** Note */
             note?: string | null;
             /** Original Amount */
@@ -9501,6 +9605,10 @@ export interface components {
             account_id: number;
             /** Amount */
             amount: number;
+            /** Bank Merge */
+            bank_merge?: {
+                [key: string]: unknown;
+            } | null;
             /** Benefit Id */
             benefit_id?: number | null;
             category?: components["schemas"]["CategoryRead"] | null;
@@ -9520,6 +9628,8 @@ export interface components {
              * Format: date-time
              */
             date: string;
+            /** External Ref */
+            external_ref?: string | null;
             /**
              * Has Claims
              * @default false
@@ -9583,6 +9693,8 @@ export interface components {
             note?: string | null;
             /** Original Amount */
             original_amount?: number | null;
+            /** Possible Duplicate Of Id */
+            possible_duplicate_of_id?: number | null;
             /** Recurring Logo */
             recurring_logo?: string | null;
             /** Recurring Transaction Id */
@@ -17374,6 +17486,41 @@ export interface operations {
             };
         };
     };
+    bank_match_transactions_bank_match_get: {
+        parameters: {
+            query: {
+                account_id: number;
+                date: string;
+                type: string;
+                amount: number;
+                merchant?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankMatchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bulk_update_transactions_transactions_bulk_patch: {
         parameters: {
             query?: never;
@@ -17667,6 +17814,35 @@ export interface operations {
             };
         };
     };
+    keep_both_transactions__transaction_id__keep_both_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     link_transactions_transactions__transaction_id__link__other_id__post: {
         parameters: {
             query?: {
@@ -17688,6 +17864,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_duplicate_transactions__transaction_id__merge_duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionRead"];
                 };
             };
             /** @description Validation Error */
@@ -17807,6 +18014,37 @@ export interface operations {
         };
     };
     unlink_transaction_transactions__transaction_id__unlink_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmerge_transaction_transactions__transaction_id__unmerge_post: {
         parameters: {
             query?: never;
             header?: never;

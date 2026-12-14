@@ -9,8 +9,12 @@ import { Transaction } from "./types"
 import type { useAccountDetailState } from "./useAccountDetailState"
 import type { useAccountForms } from "./useAccountForms"
 import type { useAccountDetailData } from "./useAccountDetailData"
-import { deleteTransactionsById, patchTransactionsById, postTransactions } from "@/lib/api/transactions"
+import { deleteTransactionsById, getTransactionsBankMatch, patchTransactionsById, postTransactions, postTransactionsUnmerge } from "@/lib/api/transactions"
+import { appLocale } from "@/i18n/locale"
 import type { ApiBody } from "@/lib/api/types"
+
+/** Date courte d'une opération (« 12/06/2026 » en français). */
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(appLocale())
 
 /** Création, modification et suppression des transactions du compte. */
 export function useTransactionActions(p: ReturnType<typeof useAccountDetailState> & ReturnType<typeof useAccountForms> & ReturnType<typeof useAccountDetailData>) {
@@ -27,6 +31,39 @@ export function useTransactionActions(p: ReturnType<typeof useAccountDetailState
     setTxNote("")
     setTxIsRecurring(false)
     setTxIsExceptional(false)
+  }
+
+  /** Opération bancaire déjà reçue que la saisie recouvre : la ligne à compléter, `false` si l'utilisateur dit que ce
+   * n'est pas la même (doute), `null` s'il n'y en a pas. Sûr → sans question ; doute → on demande. */
+  const bankMatchFor = async (payload: { date: string; type: string; amount: number; merchant: string }): Promise<{ id: number; date: string } | false | null> => {
+    if (txType === "Solde Initial") return null
+    const query = new URLSearchParams({ account_id: String(id), date: payload.date, type: payload.type, amount: String(payload.amount), merchant: payload.merchant })
+    const { confidence, candidate: bank } = await getTransactionsBankMatch(`?${query}`)
+    if (!bank || confidence === "none") return null
+    if (confidence === "sure") return bank
+    const same = await confirm(
+      i18n.t("tx.bank.question", { ns: "accountDetail", merchant: bank.merchant, amount: formatCurrency(bank.amount), date: shortDate(bank.date) }),
+      { title: i18n.t("tx.bank.questionTitle", { ns: "accountDetail" }), confirmLabel: i18n.t("tx.bank.same", { ns: "accountDetail" }), cancelLabel: i18n.t("tx.bank.notSame", { ns: "accountDetail" }), destructive: false },
+    )
+    return same ? bank : false
+  }
+
+  /** Sépare une saisie et l'opération bancaire rapprochée (les deux lignes reviennent). */
+  const unmerge = async (transactionId: number) => {
+    try {
+      await postTransactionsUnmerge(transactionId)
+      toast.success(i18n.t("tx.bank.unmerged", { ns: "accountDetail" }))
+      await loadData({ quiet: true })
+    } catch (error) {
+      toast.error(errorMessage(error, i18n.t("tx.bank.unmergeError", { ns: "accountDetail" })))
+    }
+  }
+
+  const handleUnmergeTransaction = async () => {
+    if (!editTxId) return
+    setTxOpen(false)
+    resetTxForm()
+    await unmerge(editTxId)
   }
 
   const [handleCreateTransaction, handleCreateTransactionBusy] = useSubmit(async () => {
@@ -59,8 +96,17 @@ export function useTransactionActions(p: ReturnType<typeof useAccountDetailState
         is_recurring: txIsRecurring,
         is_exceptional: txType === "Sortie" && txIsExceptional,
       }
-      await postTransactions(payload)
-      toast.success(i18n.t("tx.toast.added", { ns: "accountDetail" }))
+      const match = await bankMatchFor(payload)
+      if (match) {
+        await postTransactions({ ...payload, merge_into_id: match.id })
+        const bankId = match.id
+        toast.success(i18n.t("tx.bank.mergedToast", { ns: "accountDetail", date: shortDate(match.date) }), {
+          action: { label: i18n.t("tx.bank.undo", { ns: "accountDetail" }), onClick: () => void unmerge(bankId) },
+        })
+      } else {
+        await postTransactions(match === false ? { ...payload, ignore_bank_match: true } : payload)
+        toast.success(i18n.t("tx.toast.added", { ns: "accountDetail" }))
+      }
       setTxOpen(false)
       resetTxForm()
       await loadData({ quiet: true })
@@ -166,5 +212,5 @@ export function useTransactionActions(p: ReturnType<typeof useAccountDetailState
   }
 
   // -- Handlers (Investment Flux) --
-  return { resetTxForm, handleCreateTransaction, handleCreateTransactionBusy, handleUpdateTransaction, handleUpdateTransactionBusy, handleEditTransaction, location, navigate, searchParams, handleDeleteTransaction }
+  return { resetTxForm, handleUnmergeTransaction, handleCreateTransaction, handleCreateTransactionBusy, handleUpdateTransaction, handleUpdateTransactionBusy, handleEditTransaction, location, navigate, searchParams, handleDeleteTransaction }
 }

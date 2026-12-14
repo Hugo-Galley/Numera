@@ -5,6 +5,7 @@
    "entree": {
     "account_id": 2,
     "amount": 777.0,
+    "bank_merge": null,
     "benefit_id": null,
     "category": null,
     "category_id": null,
@@ -12,6 +13,7 @@
     "custom_color": null,
     "custom_icon": null,
     "date": "2026-06-02T00:00:00",
+    "external_ref": null,
     "has_claims": false,
     "id": 600,
     "is_exceptional": false,
@@ -32,6 +34,7 @@
     "net_share": null,
     "note": null,
     "original_amount": 777.0,
+    "possible_duplicate_of_id": null,
     "recurring_logo": null,
     "recurring_transaction_id": null,
     "reimbursement_expected": 0.0,
@@ -46,6 +49,7 @@
    "sortie": {
     "account_id": 1,
     "amount": 777.0,
+    "bank_merge": null,
     "benefit_id": null,
     "category": {
      "annual_limit": null,
@@ -63,6 +67,7 @@
     "custom_color": null,
     "custom_icon": null,
     "date": "2026-06-01T00:00:00",
+    "external_ref": null,
     "has_claims": false,
     "id": 599,
     "is_exceptional": false,
@@ -83,6 +88,7 @@
     "net_share": null,
     "note": null,
     "original_amount": 777.0,
+    "possible_duplicate_of_id": null,
     "recurring_logo": null,
     "recurring_transaction_id": null,
     "reimbursement_expected": 0.0,

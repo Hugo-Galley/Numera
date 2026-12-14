@@ -29,6 +29,7 @@ export const makeLink = (over: Partial<BankLink> = {}): BankLink => ({
   last_sync_at: "2026-12-08T10:00:00",
   last_error: null,
   last_imported: 4,
+  last_merged: 0,
   bank_balance: 1500,
   balance_gap: 0,
   ...over,

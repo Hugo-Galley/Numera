@@ -155,7 +155,19 @@
       "deleteError": "Error al eliminar"
     },
     "dateFrom": "Fecha de inicio",
-    "dateTo": "Fecha de fin"
+    "dateTo": "Fecha de fin",
+    "bank": {
+      "mergedToast": "Vinculada a la operación bancaria del {{date}}",
+      "undo": "Deshacer",
+      "unmerged": "Operaciones separadas",
+      "unmergeError": "No se pudieron separar las operaciones",
+      "questionTitle": "¿Ya recibida del banco?",
+      "question": "El banco ya envió «{{merchant}}» ({{amount}}, el {{date}}). ¿Es la misma operación que tu registro?",
+      "same": "Es la misma",
+      "notSame": "No es la misma",
+      "mergedInfo": "Vinculada a la operación bancaria «{{merchant}}» del {{date}}",
+      "separate": "Separar"
+    }
   },
   "load": {
     "searchError": "Error en la búsqueda",

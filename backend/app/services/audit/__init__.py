@@ -21,6 +21,7 @@ from app.services.audit.context import AuditContext, unallocated_reimbursements_
 from app.services.audit.data_audit import compute_data_audit, compute_data_audit_issue
 from app.services.audit.rules import (
     backups,
+    bank_duplicates,
     benefits,
     broker_reconciliation,
     budget,
@@ -47,6 +48,7 @@ class Rule(NamedTuple):
 RULES: list[Rule] = [
     Rule("uncategorized", uncategorized.detect),
     Rule("duplicates", duplicates.detect),
+    Rule("bank_duplicates", bank_duplicates.detect),
     Rule("missing_snapshots", missing_snapshots.detect),
     Rule("missing_salary", missing_salary.detect),
     Rule("benefits", benefits.detect),

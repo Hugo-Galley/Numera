@@ -23,6 +23,7 @@ from app.schemas.transaction import (
     TransactionSplitsUpdate,
     TransactionUpdate,
 )
+from app.services.budget import bank_merge
 from app.services.budget import reimbursements as remb
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.splits import check_split_compatible, set_splits
@@ -63,6 +64,9 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
         validate_solde_initial(db, payload.account_id, payload.date)
 
     currency = payload.currency or account.currency
+    amount = await _in_account_currency(db, account, payload.amount, currency, payload.date)
+    if payload.merge_into_id is not None:
+        return _complete_bank_line(db, payload, transaction_type, amount)
     transaction = Transaction(
         account_id=payload.account_id,
         date=payload.date,
@@ -70,7 +74,7 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
         type=transaction_type,
         merchant=payload.merchant,
         category_id=payload.category_id,
-        amount=await _in_account_currency(db, account, payload.amount, currency, payload.date),
+        amount=amount,
         currency=currency,
         original_amount=payload.amount,
         running_balance=0.0,  # recalculé ci-dessous
@@ -80,6 +84,7 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
         is_recurring=payload.is_recurring,
         custom_icon=payload.custom_icon,
         custom_color=payload.custom_color,
+        bank_match_ignored=payload.ignore_bank_match,
     )
     if payload.tag_ids:
         transaction.tags = repo.tags_by_ids(db, payload.tag_ids)
@@ -92,6 +97,30 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
     await auto_link_transfers(db)
     db.refresh(transaction)
     return transaction
+
+
+def _complete_bank_line(db: Session, payload: TransactionCreate, transaction_type: str, amount: float) -> Transaction:
+    """La saisie complète l'opération bancaire `merge_into_id` (même compte, type et montant, pas encore rapprochée) :
+    ses champs l'emportent, le côté banque est gardé pour pouvoir séparer les lignes."""
+    bank = repo.get(db, payload.merge_into_id) if payload.merge_into_id is not None else None
+    if (bank is None or bank.account_id != payload.account_id or bank.external_ref is None
+            or bank.bank_merge is not None or bank.type != transaction_type
+            or round(bank.amount, 2) != round(amount, 2)):
+        raise BusinessRuleError(tr("errors.bank_merge_target"))
+    side = bank_merge.snapshot(bank)
+    bank.date, bank.month_label = payload.date, month_label_from_date(payload.date)
+    bank.merchant, bank.merchant_id, bank.category_id = payload.merchant, payload.merchant_id, payload.category_id
+    bank.note, bank.is_recurring = payload.note, payload.is_recurring
+    bank.is_exceptional = payload.is_exceptional and transaction_type == "Sortie"
+    bank.custom_icon, bank.custom_color = payload.custom_icon, payload.custom_color
+    if payload.tag_ids:
+        bank.tags = repo.tags_by_ids(db, payload.tag_ids)
+    bank_merge.absorb(bank, side, previous_original_merchant=None)
+    db.flush()
+    recalculate_running_balances(db, bank.account_id)
+    db.commit()
+    db.refresh(bank)
+    return bank
 
 
 def _bulk_type(payload: TransactionBulkUpdate, transactions: list[Transaction], db: Session) -> str | None:

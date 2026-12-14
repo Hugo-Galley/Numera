@@ -105,6 +105,7 @@ function BankSyncContent({ accountId, currency, onSynced }: Props) {
                 <p className="font-semibold text-slate-900">{link.aspsp_name} <span className="amount-blur font-mono text-xs text-slate-500">{link.iban_hint}</span></p>
                 <p className="text-xs text-slate-500">{link.last_sync_at ? t("sync.lastSync", { date: parseUtc(link.last_sync_at).toLocaleString(appLocale()) }) : t("sync.never")}</p>
                 {link.last_sync_at && <p className="text-xs text-slate-500">{t("sync.imported", { count: link.last_imported })}</p>}
+                {link.last_sync_at && link.last_merged > 0 && <p className="text-xs text-slate-500">{t("sync.merged", { count: link.last_merged })}</p>}
                 <p className={`text-xs ${daysLeft(link.valid_until) < 7 ? "font-medium text-amber-700" : "text-slate-500"}`}>{t("sync.validUntil", { date: dateOf(link.valid_until) })}</p>
                 {link.balance_gap !== null && link.balance_gap !== 0 && (
                   <p className="text-xs font-medium text-amber-700">{t("sync.gap", { amount: formatCurrency(link.balance_gap, currency) })}</p>

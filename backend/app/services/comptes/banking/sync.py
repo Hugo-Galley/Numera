@@ -6,6 +6,8 @@
 - Premier passage : compte avec historique → seulement ce qui suit sa dernière transaction (jamais de doublon d'un
   historique CSV aux libellés différents) ; compte vide → 90 jours et un `Solde Initial` calé sur le solde bancaire.
   Passages suivants : depuis la dernière synchro réussie − 5 jours.
+- Saisie déjà là (manuelle, générée, CSV) : opération sûrement la même → fusionnée dans la saisie, rien de créé ;
+  doute → créée et marquée doublon possible (`services/budget/bank_merge.py`, `domain/bank_matching.py`).
 - Solde bancaire comparé au solde courant Numera (règle 12) : égal à 0,01 près → compte vérifié, sinon écart.
 - Erreur (session expirée, banque en panne, quota) : rien n'est écrit, `last_error` dit pourquoi.
 """
@@ -30,6 +32,7 @@ from app.repositories.comptes import accounts as account_repo
 from app.repositories.comptes import balances as balances_repo
 from app.repositories.comptes import banking as repo
 from app.schemas.banking import BankLinkRead
+from app.services.budget import bank_merge
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.benefit_generation import reconcile_provisional
 from app.services.budget.imports import ImportRun, import_row, start_run
@@ -95,12 +98,38 @@ def _add_initial(db: Session, run: ImportRun, start: date, amount: float) -> int
     return added
 
 
+@dataclass
+class _Added:
+    imported: int = 0
+    merged: int = 0
+
+
+def _merge_or_flag(db: Session, account: Account, tx: BankTransaction, claimed: set[int]) -> tuple[bool, int | None]:
+    """Saisie que l'opération recouvre : (True, None) fusionnée ; (False, id) doublon possible ; (False, None) aucune."""
+    found = bank_merge.find_manual_for(db, account.id, tx.date, tx.type, tx.amount, tx.merchant, exclude=claimed)
+    if found is None:
+        return False, None
+    result, manual = found
+    claimed.add(manual.id)
+    if not result.sure:
+        return False, manual.id
+    bank_merge.absorb(manual, bank_merge.bank_side(tx.external_ref, tx.date, tx.merchant, note=tx.note or None),
+                      manual.original_merchant)
+    return True, None
+
+
 def _add_transactions(db: Session, run: ImportRun, account: Account,
-                      pairs: list[tuple[BankTransaction, BankTransaction]]) -> int:
+                      pairs: list[tuple[BankTransaction, BankTransaction]]) -> _Added:
     known = repo.external_refs(db, account.id)
-    added = 0
+    claimed: set[int] = set()
+    added = _Added()
     for original, converted in pairs:
         if converted.external_ref and converted.external_ref in known:
+            continue
+        merged, duplicate_of = _merge_or_flag(db, account, converted, claimed)
+        if merged:
+            known.add(converted.external_ref or "")
+            added.merged += 1
             continue
         try:
             transaction = _add_row(db, run, converted.date, converted.type, converted.merchant, converted.amount,
@@ -112,9 +141,10 @@ def _add_transactions(db: Session, run: ImportRun, account: Account,
             continue
         transaction.external_ref = converted.external_ref
         transaction.original_amount, transaction.currency = original.amount, original.currency
+        transaction.possible_duplicate_of_id = duplicate_of
         if converted.external_ref:
             known.add(converted.external_ref)
-        added += 1
+        added.imported += 1
     return added
 
 
@@ -157,12 +187,13 @@ async def _synchronize(db: Session, link: BankLink, session: BankSession, accoun
     imported = 0
     if window.empty and bank is not None:
         imported += _add_initial(db, run, window.date_from, initial_balance(bank, [c for _, c in pairs]))
-    imported += _add_transactions(db, run, account, pairs)
+    added = _add_transactions(db, run, account, pairs)
+    imported += added.imported
     db.flush()  # autoflush désactivé : le recalcul doit voir les lignes ajoutées
-    if imported:
+    if imported or added.merged:
         recalculate_running_balances(db, account.id)
     _record_balance(db, link, account, bank, now)
-    link.last_imported, link.synced_until, link.last_error = imported, now, None
+    link.last_imported, link.last_merged, link.synced_until, link.last_error = imported, added.merged, now, None
     return imported
 
 
