@@ -4,7 +4,7 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from app.core.time import now_local
-from app.domain.dividends import aggregate_dividends, dividend_tickers, month_keys, position_values
+from app.domain.dividends import aggregate_dividends, dividend_tickers, month_keys, own_dividends, owned_shares, position_values
 from app.repositories.investissement import holdings as holdings_repo
 from app.schemas.dividend import DividendMonth, DividendSummary, DividendTotals, DividendUnlinked, DividendYear
 from app.services.investissement.dividends import load_dividends_eur
@@ -12,12 +12,13 @@ from app.services.investissement.market.quotes import get_market_quotes, persist
 
 
 async def compute_dividends(db: Session, account_id: int | None, months: int) -> DividendSummary:
-    rows = await load_dividends_eur(db, account_id)
+    holdings = holdings_repo.held_positions(db, account_id)
+    # Position partagée avec un tiers : seule ma part du dividende compte, comme pour sa valeur
+    rows = own_dividends(await load_dividends_eur(db, account_id), owned_shares(holdings))
     now = now_local()
     agg = aggregate_dividends(rows, now - timedelta(days=365))
 
     # Positions : coût de revient et valeur actuelle par ticker, pour les rendements
-    holdings = holdings_repo.held_positions(db, account_id)
     quotes = await get_market_quotes([h.ticker for h in holdings if h.ticker.upper() in agg.by_ticker], db=db) if holdings else {}
     persist_fetched_prices(db)
     totals, unlinked = agg.totals, agg.unlinked

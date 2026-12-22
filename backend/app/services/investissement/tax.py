@@ -1,11 +1,11 @@
 """Page Fiscalité : réglages, aperçu des enveloppes, récap annuel du CTO."""
-from datetime import date
+from datetime import date, datetime, time
 
 from sqlalchemy.orm import Session
 
 from app.core.i18n import tr
 from app.core.logging import get_logger
-from app.core.time import today_local
+from app.core.time import end_of_today, today_local
 from app.db.system_settings import get_setting, set_setting
 from app.domain.tax import (
     PeeLot,
@@ -34,6 +34,7 @@ from app.schemas.tax import (
     WrapperSuggestion,
 )
 from app.services.analytics.budget import compute_resilience
+from app.services.budget.budget_period import current_period
 from app.services.comptes.wealth import account_values
 from app.services.investissement.dividends import load_dividends_eur
 from app.services.investissement.holdings.replay import replay_account
@@ -78,6 +79,7 @@ async def build_overview(db: Session, today: date, precaution_months: float | No
     """Cartes par enveloppe + ordre de remplissage conseillé (`precaution_months` = mois de dépenses couverts)."""
     rules = rules_for(today.year)
     settings = load_tax_settings(db)
+    before = end_of_today()  # règle 12 : un versement à venir n'entame aucun plafond
     accounts = repo.wrapped_accounts(db)
     values = await account_values(db, accounts)
     cards: list[WrapperCard] = []
@@ -86,8 +88,8 @@ async def build_overview(db: Session, today: date, precaution_months: float | No
         kind = account.tax_wrapper
         name = account.name
         if kind == "pea":
-            versements = sum(t.amount for t in repo.contributions(db, account.id, "versement"))
-            withdrawals = [t.date.date() for t in repo.contributions(db, account.id, "retrait")]
+            versements = sum(t.amount for t in repo.contributions(db, account.id, "versement", before))
+            withdrawals = [t.date.date() for t in repo.contributions(db, account.id, "retrait", before)]
             status = pea_status(versements, account.opened_at, withdrawals, today, rules)
             partial = _partial_history_alert(db, account)
             if partial:
@@ -96,7 +98,7 @@ async def build_overview(db: Session, today: date, precaution_months: float | No
             if account is not per_accounts[0]:
                 continue  # le plafond de déduction est celui du foyer : une seule carte pour tous les PER
             versements = sum(
-                t.amount for a in per_accounts for t in repo.contributions(db, a.id, "versement", year=today.year)
+                t.amount for a in per_accounts for t in repo.contributions(db, a.id, "versement", before, year=today.year)
             )
             status = per_status(versements, settings.prior_year_pro_income, settings.tmi_pct, rules)
             name = " + ".join(a.name for a in per_accounts)
@@ -111,9 +113,9 @@ async def build_overview(db: Session, today: date, precaution_months: float | No
         elif kind == "pee":
             lots = [
                 PeeLot(t.date.date(), t.amount, "abondement" in (t.note or "").lower())
-                for t in repo.contributions(db, account.id, "versement")
+                for t in repo.contributions(db, account.id, "versement", before)
             ]
-            withdrawn = sum(t.amount for t in repo.contributions(db, account.id, "retrait"))
+            withdrawn = sum(t.amount for t in repo.contributions(db, account.id, "retrait", before))
             status = pee_status(lots, withdrawn, settings.gross_annual_salary, today, rules)
         elif kind == "assurance_vie":
             status = av_status(account.opened_at, settings.household, today, rules)
@@ -149,7 +151,7 @@ async def tax_overview(db: Session, today: date | None = None) -> TaxOverview:
     """Vue fiscale du jour ; sans épargne de précaution calculable, le conseil reste donné (`precaution_months` None)."""
     today = today or today_local()
     try:
-        months = (await compute_resilience(db, today.year, today.month))["months"]
+        months = (await compute_resilience(db, *current_period(db, datetime.combine(today, time.min))))["months"]
     except Exception as exc:  # le conseil reste utile sans l'épargne de précaution
         logger.warning(f"Resilience unavailable for tax advice: {exc}")
         months = None

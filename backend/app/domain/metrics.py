@@ -2,19 +2,19 @@
 from datetime import datetime, timedelta
 from typing import Any
 
-from app.domain.currency import to_eur
+from app.domain.currency import FlowRates, convert, to_eur
 
 POSITIVE_TYPES = ["Entree", "Interets", "Solde Initial", "versement", "dividende"]
 NEGATIVE_TYPES = ["Sortie", "retrait"]
 
 
-def tag_totals(rows: list[Any], rates: dict[str, float]) -> list[dict[str, Any]]:
+def tag_totals(rows: list[Any], fx: FlowRates) -> list[dict[str, Any]]:
     """Dépenses par tag converties en EUR, de la plus forte à la plus faible, arrondies à 2 décimales."""
     totals: dict[str, Any] = {}
     for row in rows:
         if row.id not in totals:
             totals[row.id] = {"id": row.id, "name": row.name, "color": row.color, "total_eur": 0.0}
-        totals[row.id]["total_eur"] += to_eur(row.total, row.currency, rates)
+        totals[row.id]["total_eur"] += fx.convert(row.total, row.currency, row.day)
     results = sorted(totals.values(), key=lambda x: x["total_eur"], reverse=True)
     for r in results:
         r["total_eur"] = round(r["total_eur"], 2)
@@ -34,30 +34,29 @@ def variation_pct(current: float, previous: float) -> float | None:
 
 
 def savings_at(events_by_account: dict[int, list[Any]], end: datetime, accounts: dict[int, Any],
-               rates: dict[str, float]) -> float:
-    """Épargne totale en EUR : dernière valeur connue (relevé ou solde) de chaque compte à `end`."""
+               rates: dict[str, float], currency: str = "EUR") -> float:
+    """Épargne totale dans `currency` : dernière valeur connue (relevé ou solde) de chaque compte à `end`."""
     total = 0.0
     for acc_id, items in events_by_account.items():
         matching = [val for date_val, _, val in items if date_val < end]
         if matching:
             val = matching[-1]
             acc = accounts.get(acc_id)
-            total += to_eur(val, acc.currency, rates) if acc else val
+            total += convert(val, acc.currency, currency, rates) if acc else val
     return total
 
 
 def kpi_row(year: int, month: int, rev: float, inte: float, dep: float, inv: float, cat_inv: float,
-            epargne: float, account_view: bool) -> dict[str, Any]:
+            epargne: float, currency: str = "EUR") -> dict[str, Any]:
     """Point mensuel du kpi-history (mêmes formules que le budget)."""
-    # Comme le budget : seules les sorties catégorisées sont retranchées, jamais les versements
+    # Comme le budget : seules les sorties catégorisées sont retranchées, jamais les versements, absents de `dep`
     # (un versement financé par une sortie du mois précédent rendait les dépenses réelles négatives)
-    # (vue d'un compte inchangée : les versements y sont les flux du compte, comme dans le budget)
-    real_dep = dep - (inv if account_view else cat_inv)
+    real_dep = dep - cat_inv
     return {
         "month": month,
         "year": year,
         "label": f"{month}/{year}",
-        "base_currency": "EUR",
+        "base_currency": currency,
         "revenus": round(float(rev), 2),
         "interets": round(float(inte), 2),
         "depenses": round(float(dep), 2),

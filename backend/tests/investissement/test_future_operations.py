@@ -162,3 +162,36 @@ def test_fees_and_quantity_updates_recompute_derived_price(client, db_session):
     assert resp.json()["unit_price"] == 120  # (1000 - 40) / 8
     row = db_session.get(InvestmentTransaction, tx["id"])
     assert row.unit_price_derived is True
+
+
+def test_upcoming_dividend_and_fees_do_not_count_today(client, db_session):
+    account_id = _setup(client, db_session)
+    _post(client, account_id, "frais", 7, days_ago=-4)
+    _post(client, account_id, "dividende", 30, days_ago=-4, ticker="CW8.PA")
+
+    p = _portfolio(client, account_id)
+    summary = client.get("/analytics/dividends").json()["totals"]
+    holding = client.get("/holdings", params={"account_id": account_id}).json()[0]
+
+    assert (p["fees_eur"], p["dividends_eur"], p["dividends_12m_eur"]) == (0, 0, 0)
+    assert (summary["count"], summary["net_eur"], summary["last_12m_eur"]) == (0, 0, 0)
+    assert (holding["dividends_received_eur"], holding["last_dividend_date"]) == (0, None)
+
+
+def test_dividend_and_fees_dated_later_today_count(client, db_session):
+    account_id = _setup(client, db_session)
+    later = now_local().replace(hour=22).isoformat()
+    for tx_type, amount, extra in (("frais", 7, {}), ("dividende", 30, {"ticker": "CW8.PA"})):
+        client.post("/investment-transactions", json={"account_id": account_id, "date": later, "type": tx_type, "amount": amount, **extra})
+
+    p = _portfolio(client, account_id)
+
+    assert (p["fees_eur"], p["dividends_eur"]) == (7, 30)
+
+
+def test_upcoming_dividend_is_not_in_the_annual_tax_report(client, db_session):
+    account_id = _setup(client, db_session)
+    client.patch(f"/accounts/{account_id}", json={"tax_wrapper": "cto"})
+    _post(client, account_id, "dividende", 30, days_ago=-4, ticker="CW8.PA")
+
+    assert client.get("/tax/annual-report", params={"year": now_local().year}).json()["box_2dc"] == 0

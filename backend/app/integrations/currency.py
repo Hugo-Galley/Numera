@@ -20,6 +20,8 @@ _failed_until: dict[str, datetime] = {}
 _historical_breaker = CircuitBreaker(threshold=3, cooldown=FAILURE_CACHE_DURATION)
 # Série d'une devise en échec : pas de nouvel appel avant FAILURE_CACHE_DURATION (un scan ne relance pas Frankfurter)
 _series_failed_until: dict[str, datetime] = {}
+# Dernière série reçue par devise (début, fin, taux, expiration) : une page relit la même période sur chaque route
+_series_cache: dict[str, tuple[date_type, date_type, dict[date_type, float], datetime]] = {}
 
 # Taux hors-ligne (1 EUR = X devise), utilisés uniquement si Frankfurter est injoignable
 # et qu'aucun taux n'a jamais été récupéré.
@@ -107,8 +109,10 @@ async def fetch_historical_rate(date: date_type, currency: str) -> float | None:
 
 async def fetch_rate_series(start: date_type, end: date_type, currency: str) -> dict[date_type, float]:
     """Série Frankfurter (1 EUR = X `currency`) des jours ouvrés de `start` à `end`, en une seule requête.
-    Vide si indisponible (disjoncteur ouvert, erreur réseau ou HTTP)."""
+    Vide si indisponible (disjoncteur ouvert, erreur réseau ou HTTP). Gardée 6 h en mémoire, sous-périodes comprises."""
     now = now_local()
+    if (known := _series_cache.get(currency)) and known[0] <= start and end <= known[1] and now < known[3]:
+        return {day: rate for day, rate in known[2].items() if start <= day <= end}
     if now < _series_failed_until.get(currency, now) or not _historical_breaker.allow():
         return {}
     try:
@@ -121,8 +125,10 @@ async def fetch_rate_series(start: date_type, end: date_type, currency: str) -> 
         if response.status_code == 200:
             rates = response.json().get("rates", {})
             _series_failed_until.pop(currency, None)
-            return {date_type.fromisoformat(day): by_currency[currency] for day, by_currency in rates.items()
-                    if by_currency.get(currency)}
+            series = {date_type.fromisoformat(day): by_currency[currency] for day, by_currency in rates.items()
+                      if by_currency.get(currency)}
+            _series_cache[currency] = (start, end, series, now + CACHE_DURATION)
+            return series
         logger.warning(f"Frankfurter returned HTTP {response.status_code} for the {currency} series")
     except Exception as e:  # frontière réseau : repli sur les taux en cache ou de secours, jamais d'erreur pour l'appelant
         _historical_breaker.failure()
@@ -137,3 +143,4 @@ def reset_state() -> None:
     _cache_expiry.clear()
     _failed_until.clear()
     _series_failed_until.clear()
+    _series_cache.clear()

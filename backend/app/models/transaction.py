@@ -56,6 +56,9 @@ class Transaction(Base):
     # Valeurs brutes du relevé à l'import (clé de doublon, règle 4) : indépendantes des règles et des retouches manuelles
     original_merchant: Mapped[str | None] = mapped_column(String(120), nullable=True)
     original_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # Clé de doublon de la ligne du relevé (`domain/csv_import.py::duplicate_key`), figée à l'import : corriger la date
+    # ou le montant ne recrée pas la ligne quand le relevé est rejoué. None : saisie à la main
+    import_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     merchant_id: Mapped[int | None] = mapped_column(ForeignKey("merchants.id", ondelete="SET NULL"), nullable=True, index=True)
     # Total remboursé (Sortie) ou affecté à des créances (Entree) ; maintenu par services/reimbursements.py
     reimbursement_offset: Mapped[float] = mapped_column(Float, default=0.0, server_default="0", nullable=False)

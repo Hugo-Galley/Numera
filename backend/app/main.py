@@ -68,6 +68,7 @@ from app.services.budget.recurring import generate_recurring_transactions
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
 from app.services.comptes.banking.background import run_banking_step
 from app.services.comptes.crypto_sync import sync_due_connections
+from app.services.comptes.exchange_rates import refresh_flow_rates
 from app.services.investissement import etf_composition
 from app.services.investissement.etf_profiles import refresh_held_etf_profiles
 from app.services.investissement.holdings.rebuild import rebuild_due_holdings
@@ -111,6 +112,8 @@ async def _background_cycle() -> None:
         else:
             await _run_step(db, "récurrences", generate_recurring_transactions)
             await _run_step(db, "salaires", check_and_generate_pending_salaries)
+            # Taux quotidiens des comptes en devise (flux convertis au taux de leur jour)
+            await _run_step(db, "taux de change", refresh_flow_rates)
             # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
             await _run_step(db, "aides", reconcile_provisional)
             await _run_step(db, "aides (génération)", generate_benefit_transactions)

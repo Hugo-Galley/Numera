@@ -21,6 +21,7 @@
  "net_invested_eur": 9900.0,
  "own_value_eur": 9900.0,
  "performance_pct": 0.0,
+ "performance_unreliable": false,
  "period_days": 561,
  "positions_value_eur": 0.0,
  "realized_by_year": [],
