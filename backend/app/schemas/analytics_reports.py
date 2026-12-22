@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.common import VIEW_CURRENCY
 from app.schemas.etf_profile import EtfCompositionOrigin
 from app.schemas.transaction import TransactionRead
 
@@ -26,6 +27,7 @@ class Sankey(BaseModel):
 
     nodes: list[SankeyNode]
     links: list[SankeyLink]
+    base_currency: str = Field(description=VIEW_CURRENCY)
 
 
 class DuplicateGroup(BaseModel):

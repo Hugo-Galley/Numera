@@ -5,22 +5,39 @@ from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
 from app.core.time import today_local, utcnow_naive
-from app.domain.salary import salary_amount, salary_note
+from app.domain.salary import converted_salary, salary_amount, salary_note
 from app.models.salary_config import SalaryConfig
 from app.models.salary_month import SalaryMonth
 from app.models.transaction import Transaction
 from app.repositories.budget import salary as repo
 from app.services.budget.balances import recalculate_running_balances
+from app.services.comptes.exchange_rates import convert_amount
 
 logger = get_logger(__name__)
 
 
-def generate_salary_transactions(
+async def pay_day_rate(db: Session, account_id: int, day: date) -> float:
+    """Valeur d'un euro (le salaire est saisi en euros) dans la devise du compte qui le reçoit, au taux de la date de paie.
+
+    Sans taux exploitable : `CurrencyConversionError`, jamais 1 pour 1."""
+    return await convert_amount(1.0, "EUR", repo.account_currency(db, account_id), date=day, db=db)
+
+
+async def generate_salary_transactions(
     db: Session, config: SalaryConfig, month_record: SalaryMonth, month_label: str
 ) -> bool:
     """Generate salary transaction for a given month. Idempotent — will not create duplicates."""
+    if month_record.is_generated and is_salary_recorded(db, config, month_record):
+        return False
+    # Taux lu avant de prendre le verrou : aucun appel réseau pendant qu'il est tenu
+    rate = await pay_day_rate(db, config.salary_account_id, month_record.salary_date)
+
+    # Bouton « Générer » et tâche de fond en même temps : le second attend ici, puis relit ce que le premier a validé
+    repo.lock_month(db, month_record.id)
+    db.refresh(month_record)
     if month_record.is_generated:
         if is_salary_recorded(db, config, month_record):
+            db.commit()  # rend le verrou
             return False
         # Drapeau resté à vrai alors que la transaction a disparu (supprimée à la main, générée
         # en avance puis effacée) : sans ce contrôle le mois n'était plus jamais généré.
@@ -58,7 +75,7 @@ def generate_salary_transactions(
         type="Entree",
         merchant="Salaire",
         category_id=config.salary_category_id,
-        amount=real_salary,
+        amount=converted_salary(real_salary, rate),
         original_amount=real_salary,
         currency="EUR",
         running_balance=0.0,
@@ -126,7 +143,7 @@ def is_salary_recorded(db: Session, config: SalaryConfig, month_record: SalaryMo
     return _has_salary_entry(db, config, month_record.salary_date.year, month_record.salary_date.month)
 
 
-def check_and_generate_pending_salaries(db: Session, today: date | None = None) -> int:
+async def check_and_generate_pending_salaries(db: Session, today: date | None = None) -> int:
     """Auto-generate salary transactions for months whose salary_date has passed.
 
     Les mois récents déjà marqués générés sont revus aussi : generate_salary_transactions
@@ -142,7 +159,7 @@ def check_and_generate_pending_salaries(db: Session, today: date | None = None) 
 
     generated_count = 0
     for pm in pending_months:
-        if generate_salary_transactions(db, config, pm, pm.month_label):
+        if await generate_salary_transactions(db, config, pm, pm.month_label):
             generated_count += 1
 
     return generated_count

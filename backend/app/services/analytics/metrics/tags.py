@@ -9,10 +9,10 @@ from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import end_of_today
 from app.domain.metrics import tag_totals
-from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import metrics as repo
 from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.services.budget.budget_period import period_bounds
+from app.services.comptes.exchange_rates import flow_rates
 
 logger = get_logger(__name__)
 
@@ -23,11 +23,10 @@ async def compute_tags(db: Session, month: int | None = None, year: int | None =
     try:
         start = start_date
         end = end_date or end_of_today()
-        rates = await get_exchange_rates("EUR")
         if month and year and not start_date:
             start, end = period_bounds(db, year, month)
         tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
-        return tag_totals(repo.tag_spending_rows(db, start, end, account_id, tr_accounts), rates)
+        return tag_totals(repo.tag_spending_rows(db, start, end, account_id, tr_accounts), await flow_rates(db, start, end))
     except DomainError:
         raise
     except Exception as e:
