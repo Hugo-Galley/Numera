@@ -12,12 +12,14 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass, field
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
 from datetime import date as date_type
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from app.core.time import now_local
+from app.domain.holdings import owned_share
 from app.domain.market import extract_asset_clean_name
 from app.schemas.dividend import DividendTicker, DividendTotals, DividendUnlinked
 
@@ -74,6 +76,22 @@ class DividendRow:
     @property
     def gross_eur(self) -> float:
         return self.net_eur + self.tax_eur
+
+
+def owned_shares(holdings: Iterable[PortfolioHolding]) -> dict[tuple[int, str], float]:
+    """Part à soi de chaque position partagée avec un tiers, par (compte, ticker) ; une position absente est à soi."""
+    return {(h.account_id, h.ticker.upper()): owned_share(h.quantity, h.held_for, h.held_for_quantity) for h in holdings if h.held_for}
+
+
+def dividend_share(shares: dict[tuple[int, str], float], account_id: int, ticker: str | None) -> float:
+    """Part à soi d'un dividende : celle de sa position (source unique de la règle, à appliquer à tout total personnel)."""
+    return shares.get((account_id, ticker.upper()), 1.0) if ticker else 1.0
+
+
+def own_dividends(rows: list[DividendRow], shares: dict[tuple[int, str], float]) -> list[DividendRow]:
+    """Dividendes ramenés à mes parts ; ceux d'une position entièrement détenue pour un tiers disparaissent."""
+    scaled = [(row, dividend_share(shares, row.tx.account_id, row.tx.ticker)) for row in rows]
+    return [replace(row, net_eur=row.net_eur * share, tax_eur=row.tax_eur * share) for row, share in scaled if share > 0]
 
 
 @dataclass
@@ -154,17 +172,18 @@ def aggregate_dividends(rows: list[DividendRow], since: datetime) -> DividendAgg
 
 
 def position_values(holdings: list[PortfolioHolding], quotes: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Coût de revient et valeur actuelle (EUR) par ticker, pour les rendements ; incomplets si un coût ou un cours manque."""
+    """Coût de revient et valeur actuelle (EUR) de mes parts par ticker, pour les rendements ; incomplets si un coût ou un cours manque."""
     positions: dict[str, dict[str, Any]] = {}
     for h in holdings:
+        share = owned_share(h.quantity, h.held_for, h.held_for_quantity)
         pos = positions.setdefault(h.ticker.upper(), {"name": h.asset_name, "cost": 0.0, "has_cost": True, "value": 0.0, "has_value": True})
         if h.cost_basis_eur:
-            pos["cost"] += h.cost_basis_eur
+            pos["cost"] += h.cost_basis_eur * share
         else:
             pos["has_cost"] = False
         price_eur = (quotes.get(h.ticker.upper()) or {}).get("price_eur") or 0.0
         if price_eur > 0:
-            pos["value"] += h.quantity * price_eur
+            pos["value"] += h.quantity * share * price_eur
         else:
             pos["has_value"] = False
     return positions

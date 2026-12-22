@@ -90,8 +90,8 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
             {**y, "realized_eur": round(y["realized_eur"], 2), "proceeds_eur": round(y["proceeds_eur"], 2)}
             for y in sorted(years.values(), key=lambda e: e["year"], reverse=True)
         ],
-        dividends_eur=round(sum(a["dividends_eur"] for a in accounts), 2),
-        dividends_12m_eur=round(sum(a["dividends_12m_eur"] for a in accounts), 2),
+        dividends_eur=round(sum(a["_own_dividends_eur"] for a in accounts), 2),
+        dividends_12m_eur=round(sum(a["_own_dividends_12m_eur"] for a in accounts), 2),
         fees_eur=round(sum(a["fees_eur"] for a in accounts), 2),
     )
 

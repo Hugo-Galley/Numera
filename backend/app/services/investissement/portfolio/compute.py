@@ -26,8 +26,8 @@ from app.services.investissement.portfolio import cache
 from app.services.investissement.portfolio.books import FxBook, PriceBook, ensure_history
 from app.services.investissement.portfolio.cash import Capital, anchor_on_inventory, capital
 from app.services.investissement.portfolio.history import history_series
-from app.services.investissement.portfolio.income import dividend_totals, fees_eur, realized_summary
-from app.services.investissement.portfolio.opening import inventory_cost, opening_value
+from app.services.investissement.portfolio.income import DividendIncome, dividend_totals, fees_eur, realized_summary
+from app.services.investissement.portfolio.opening import inventory_cost, inventory_values, opening_value
 from app.services.investissement.portfolio.positions import PositionsValuation, value_positions
 
 
@@ -85,7 +85,7 @@ def _third_party_shares(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _result(account: Account, rates: dict[str, float], valued: bool, baseline_date: datetime | None, positions: PositionsValuation,
-            figures: dict[str, Any], realized: tuple[dict[int, dict[str, Any]], float, int], dividends: tuple[float, float, float],
+            figures: dict[str, Any], realized: tuple[dict[int, dict[str, Any]], float, int], dividends: DividendIncome,
             history: tuple[list[dict[str, Any]] | None, list[tuple[date_type, float, float]], list[dict[str, Any]] | None],
             latest_snapshot: BalanceSnapshot | None,
             warnings: list[str], xirr_flows: list[tuple[date_type, float]]) -> dict[str, Any]:
@@ -136,9 +136,11 @@ def _result(account: Account, rates: dict[str, float], valued: bool, baseline_da
             {**entry, "realized_eur": round(entry["realized_eur"], 2), "proceeds_eur": round(entry["proceeds_eur"], 2)}
             for entry in sorted(realized_by_year.values(), key=lambda e: e["year"], reverse=True)
         ],
-        "dividends_eur": round(dividends[0], 2),
-        "dividends_12m_eur": round(dividends[1], 2),
-        "withholding_eur": round(dividends[2], 2),
+        "dividends_eur": round(dividends.net, 2),
+        "dividends_12m_eur": round(dividends.last_12m, 2),
+        "withholding_eur": round(dividends.withholding, 2),
+        "_own_dividends_eur": dividends.own_net,
+        "_own_dividends_12m_eur": dividends.own_last_12m,
         "fees_eur": round(figures["fees"], 2),
         "lines": positions.lines,
         "stale_tickers": positions.stale,
@@ -192,11 +194,14 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
     history_start = baseline_date.date() if baseline_date else (cap.events[0].date.date() if cap.events else today_day)
     all_tickers = sorted(set(replay.positions) | set(replay.baseline) | {t for _, t, _ in replay.quantity_events})
     await ensure_history(db, book, all_tickers, history_start, fetch)
-    opening, opening_cash, opening_approx = await opening_value(db, account.id, replay, book, fx, currency)
+    line_values, opening_approx = await inventory_values(replay, book, fx, currency)
+    opening, opening_cash = opening_value(db, account.id, baseline_date, sum(line_values.values()))
     if opening_approx:
         warnings.append(tr("portfolio.warn_zero_point_quotes"))
-    cost = await inventory_cost(replay, fx, currency)
-    anchor_on_inventory(cap, baseline_date, opening, cost + opening_cash if cost is not None else None)
+    cost, without_cost = await inventory_cost(replay, fx, currency, line_values)
+    anchored = anchor_on_inventory(cap, baseline_date, opening, cost + opening_cash if cost is not None else None)
+    if anchored and without_cost:
+        warnings.append(tr("portfolio.warn_missing_cost", tickers=", ".join(sorted(without_cost))))
 
     cash = opening_cash + sum(e.cash for e in cap.events)
     value = convert(positions.value_eur, "EUR", currency, rates) + cash
@@ -204,7 +209,7 @@ async def _compute_portfolio(db: Session, account: Account, *, fetch: bool, hist
     performance_pct, unreliable = _performance(cap, baseline_date, opening, value, cash, currency, warnings)
 
     realized = realized_summary(replay)
-    dividends = await dividend_totals(db, account.id, today)
+    dividends = await dividend_totals(db, account.id, today, holdings_meta.values())
     fees = await fees_eur(db, account.id, baseline_date, currency, fx)
 
     series = reconciliation = None
