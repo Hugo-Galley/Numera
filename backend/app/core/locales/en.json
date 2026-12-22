@@ -397,6 +397,8 @@
   "reports.sankey.adjustment": "Remainder / Adjustment",
   "reports.sankey.other_income": "Other income",
   "reports.sankey.dividends": "Dividends",
+  "reports.sankey.deposits": "Deposits",
+  "reports.sankey.withdrawals": "Withdrawals",
   "reports.uncategorized": "Uncategorized",
   "projections.event_default": "Event",
   "security.global_lockout.title": "Numera: sign-in blocked",

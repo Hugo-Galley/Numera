@@ -1,6 +1,9 @@
 """Réponses élémentaires partagées par plusieurs routes d'écriture."""
 from pydantic import BaseModel
 
+# Description du champ `base_currency` des analytics
+VIEW_CURRENCY = "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`"
+
 
 class StatusResponse(BaseModel):
     status: str  # « success » ou « ok » selon la route

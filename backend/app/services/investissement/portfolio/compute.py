@@ -13,8 +13,8 @@ from app.core.i18n import tr
 from app.core.time import now_local
 from app.domain.currency import convert, eur_or_none, to_eur
 from app.domain.holdings import EPSILON
-from app.domain.performance import max_drawdown, twr, xirr
-from app.domain.portfolio import MIN_XIRR_DAYS, PRE_INVENTORY_RATIO, uses_positions
+from app.domain.performance import max_drawdown, twr
+from app.domain.portfolio import PRE_INVENTORY_RATIO, annualized_return, uses_positions
 from app.integrations.currency import CurrencyConversionError, get_exchange_rates
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
@@ -68,10 +68,8 @@ def _xirr(cap: Capital, value: float, today_day: date_type, enabled: bool) -> tu
         xirr_flows.append((cap.reference_date.date(), -start_value))
     xirr_flows += [(e.date.date(), -e.external) for e in cap.flow_events]
     xirr_flows.append((today_day, value))
-    first_flow_day = min((d for d, _ in xirr_flows), default=today_day)
-    period_days = (today_day - first_flow_day).days
-    # Annualiser une période de quelques jours produit des valeurs absurdes (« 49950 % ») : pas de XIRR
-    return xirr_flows, (xirr(xirr_flows) if enabled and period_days >= MIN_XIRR_DAYS else None), period_days
+    rate, period_days = annualized_return(xirr_flows, today_day)
+    return xirr_flows, (rate if enabled else None), period_days
 
 
 def _third_party_shares(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:

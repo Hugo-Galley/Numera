@@ -397,6 +397,8 @@
   "reports.sankey.adjustment": "Reliquat / Ajustement",
   "reports.sankey.other_income": "Autres Revenus",
   "reports.sankey.dividends": "Dividendes",
+  "reports.sankey.deposits": "Versements",
+  "reports.sankey.withdrawals": "Retraits",
   "reports.uncategorized": "Sans catégorie",
   "projections.event_default": "Événement",
   "security.global_lockout.title": "Numera : connexions bloquées",
