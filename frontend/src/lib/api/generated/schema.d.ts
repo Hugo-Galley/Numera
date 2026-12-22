@@ -10034,6 +10034,11 @@ export interface components {
              * @default false
              */
             savings_overridden?: boolean;
+            /**
+             * Total Debts
+             * @default 0
+             */
+            total_debts?: number;
             /** Years */
             years: number;
         };
