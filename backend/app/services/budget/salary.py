@@ -3,16 +3,16 @@
 Une seule transaction `Entree` « Salaire » par mois = net − jours de télétravail × part salariale du
 ticket (aucune transaction TR) ; génération idempotente (`SalaryMonth.is_generated`).
 """
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, InvalidOperationError, NotFoundError
 from app.core.i18n import tr
-from app.core.time import today_local, utcnow_naive
+from app.core.time import today_local
 from app.domain.finance import month_label_from_date
-from app.domain.salary import month_key, salary_amount, salary_note
+from app.domain.salary import converted_salary, month_key, salary_amount, salary_note
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.salary_config import SalaryConfig
 from app.models.salary_month import SalaryMonth
@@ -28,7 +28,7 @@ from app.schemas.salary_config import (
 )
 from app.services.budget import reimbursements as remb
 from app.services.budget.balances import recalculate_running_balances
-from app.services.budget.salary_generation import generate_salary_transactions, is_salary_recorded
+from app.services.budget.salary_generation import generate_salary_transactions, is_salary_recorded, pay_day_rate
 from app.services.budget.work_time import load_work_time, save_work_time
 
 
@@ -58,7 +58,7 @@ def sync_recurring_transactions(db: Session, config: SalaryConfig) -> None:
             category_id=config.salary_category_id,
             frequency="monthly",
             day_of_month=25,
-            start_date=utcnow_naive().replace(day=25, hour=0, minute=0, second=0, microsecond=0),
+            start_date=datetime.combine(today_local().replace(day=25), time.min),
             auto_generate=False,
         )
         db.add(rt_salary)
@@ -164,7 +164,7 @@ def _validated_dates(config: SalaryConfig, year: int, month: int, dates: list[da
     return dates
 
 
-def set_telecommuting_days(db: Session, year: int, month: int, data: TelecommutingDaysUpdate) -> dict[str, Any]:
+async def set_telecommuting_days(db: Session, year: int, month: int, data: TelecommutingDaysUpdate) -> dict[str, Any]:
     config = _require_config(db)
     month_label = month_key(year, month)
     dates = _validated_dates(config, year, month, data.dates)
@@ -177,9 +177,12 @@ def set_telecommuting_days(db: Session, year: int, month: int, data: Telecommuti
         real_salary = salary_amount(config.net_salary, len(dates), config.ticket_employee_share)
         tx_salary = repo.salary_transaction(db, config.salary_recurring_id, month_label)
         if tx_salary:
-            remb.check_transaction_change(db, tx_salary, tx_salary.type, real_salary)
-            tx_salary.amount = real_salary
+            rate = await pay_day_rate(db, tx_salary.account_id, tx_salary.date.date())
+            amount = converted_salary(real_salary, rate)
+            remb.check_transaction_change(db, tx_salary, tx_salary.type, amount)
+            tx_salary.amount = amount
             tx_salary.original_amount = real_salary
+            tx_salary.currency = "EUR"
             tx_salary.note = salary_note(config.net_salary, len(dates), config.ticket_employee_share, real_salary)
     db.flush()  # autoflush désactivé : le recalcul doit voir le nouveau montant
     if tx_salary:
@@ -207,7 +210,7 @@ def get_month_summary(db: Session, year: int, month: int) -> dict[str, Any]:
     }
 
 
-def trigger_generation(db: Session, year: int, month: int) -> dict[str, Any]:
+async def trigger_generation(db: Session, year: int, month: int) -> dict[str, Any]:
     """Génère à la main la transaction de salaire d'un mois."""
     config = _require_config(db)
     month_label = month_key(year, month)
@@ -220,7 +223,7 @@ def trigger_generation(db: Session, year: int, month: int) -> dict[str, Any]:
     # (check_and_generate_pending_salaries) enregistre la transaction ce jour-là.
     if month_record.salary_date > today_local():
         return {"status": "scheduled", "salary_date": month_record.salary_date.isoformat()}
-    if not generate_salary_transactions(db, config, month_record, month_label):
+    if not await generate_salary_transactions(db, config, month_record, month_label):
         raise InvalidOperationError(tr("errors.salary_generation_failed"))
     return {"status": "ok"}
 
@@ -238,6 +241,7 @@ def reset_generation(db: Session, year: int, month: int) -> dict[str, Any]:
 
     recurring_ids = [i for i in (config.salary_recurring_id, config.ticket_recurring_id) if i]
     doomed = repo.salary_transactions_for(db, labels, recurring_ids)
+    doomed_accounts = {t.account_id for t in doomed}  # pas ceux de la configuration : elle a pu changer depuis
     reimbursement_others: set[int] = set()
     for doomed_tx in doomed:
         reimbursement_others |= remb.detach_before_delete(db, doomed_tx)
@@ -245,11 +249,8 @@ def reset_generation(db: Session, year: int, month: int) -> dict[str, Any]:
     db.flush()
     repo.delete_salary_transactions(db, labels, recurring_ids)
     remb.sync_offsets(db, reimbursement_others)
-    db.commit()
-
-    if config.salary_account_id:
-        recalculate_running_balances(db, config.salary_account_id)
-    if config.ticket_account_id:
-        recalculate_running_balances(db, config.ticket_account_id)
-    db.commit()
+    db.flush()
+    for account_id in doomed_accounts:
+        recalculate_running_balances(db, account_id)
+    db.commit()  # un seul commit, après le recalcul
     return {"status": "ok"}
