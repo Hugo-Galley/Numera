@@ -8008,6 +8008,11 @@ export interface components {
             /** Performance Pct */
             performance_pct?: number | null;
             /**
+             * Performance Unreliable
+             * @default false
+             */
+            performance_unreliable?: boolean;
+            /**
              * Period Days
              * @default 0
              */

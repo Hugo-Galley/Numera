@@ -101,6 +101,7 @@ class PortfolioRead(BaseModel):
     gain_eur: float
     performance_pct: float | None = None
     xirr_pct: float | None = None
+    performance_unreliable: bool = False  # versements antérieurs à l'inventaire : ni performance ni XIRR, hors de la synthèse
     twr_pct: float | None = None
     period_days: int = 0
     # Montants en EUR (coûts de revient aux taux des achats)

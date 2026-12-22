@@ -22,10 +22,10 @@ logger = get_logger(__name__)
 
 
 async def _observed_return(db: Session) -> tuple[float | None, set[int]]:
-    """XIRR constaté des comptes valorisés par positions, et ces comptes (indisponible : None)."""
+    """XIRR constaté des comptes valorisés par positions à performance fiable, et ces comptes (indisponible : None)."""
     try:
         overview = await portfolio_service.portfolio_overview(db, with_drawdown=False)
-        return overview.xirr_pct, {a.account_id for a in overview.accounts}
+        return overview.xirr_pct, {a.account_id for a in overview.accounts if not a.performance_unreliable}
     except Exception:
         logger.warning("wealth_forecast: XIRR constaté indisponible", exc_info=True)
         return None, set()
