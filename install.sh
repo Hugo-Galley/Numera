@@ -23,7 +23,7 @@ REPO_URL="https://github.com/Hugo-Galley/numera.git"
 RELEASES_URL="https://github.com/Hugo-Galley/numera/releases"
 APP_URL="http://localhost:8082"
 # Image jetable pour hacher le mot de passe : épinglée par digest (comme backend/Dockerfile), bcrypt par version + hashes
-HASH_IMAGE="python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+HASH_IMAGE="python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
 BCRYPT_REQUIREMENTS='bcrypt==5.0.0 \
     --hash=sha256:c2388ca94ffee269b6038d48747f4ce8df0ffbea43f31abfa18ac72f0218effb \
     --hash=sha256:560ddb6ec730386e7b3b26b8b4c88197aaed924430e7b74666a586ac997249ef \

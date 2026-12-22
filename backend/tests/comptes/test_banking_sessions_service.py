@@ -235,3 +235,32 @@ async def test_unlink_and_list_links(db_session, fake_bank):
     assert link_service.list_links(db_session) == []
     with pytest.raises(NotFoundError):
         link_service.unlink_account(db_session, account.id)
+
+
+@sync
+async def test_renewal_reaches_the_bank_without_holding_the_write_lock(db_session, fresh_db, fake_bank):
+    """L'ancienne session est supprimée chez Enable Banking une fois les liens déplacés et validés."""
+    from sqlalchemy import text
+
+    old = await connected_session(db_session, fake_bank)
+    account = make_account(db_session)
+    link_service.link_account(db_session, account.id, old.id, "uid-1")
+    await session_service.authorize(db_session, "Banque Démo", "FR", renew_session_id=old.id)
+    state = db_session.query(BankSession).filter_by(status="pending").one().state
+    seen: list[int] = []
+    delete = fake_bank.deleted.append
+
+    class Deleted(list):
+        def append(self, session_id):
+            with fresh_db() as other:
+                other.execute(text("PRAGMA busy_timeout = 100"))
+                other.execute(text("UPDATE accounts SET name = name"))
+                other.commit()
+                seen.append(other.query(BankLink).one().session_id)
+            delete(session_id)
+            super().append(session_id)
+
+    fake_bank.deleted = Deleted()
+    new = await session_service.complete_session(db_session, "code-2", state)
+    assert seen == [new.id]
+    assert fake_bank.deleted == ["sess-1"]

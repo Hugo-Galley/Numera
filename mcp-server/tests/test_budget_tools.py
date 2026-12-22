@@ -205,5 +205,6 @@ def test_compare_prepay_or_invest_renders_assumptions_and_result(api_routes, com
 
     assert api_routes.seen[-1][0] == "/loans/3/prepay-or-invest"
     assert api_routes.seen[-1][1]["amount"] == "10000"
+    assert "tax_pct" not in api_routes.seen[-1][1]  # sans saisie, le backend applique le PFU de l'année
     assert "pas un conseil financier" in text and "annual_return_pct" in text and "invest" in text
     assert "2030-01-01" not in text

@@ -8,6 +8,8 @@
   Passages suivants : depuis la dernière synchro réussie − 5 jours.
 - Saisie déjà là (manuelle, générée, CSV) : opération sûrement la même → fusionnée dans la saisie, rien de créé ;
   doute → créée et marquée doublon possible (`services/budget/bank_merge.py`, `domain/bank_matching.py`).
+- Une opération déjà connue ou fusionnée « consomme » sa ligne en base : un second achat identique, reçu au même
+  passage ou plus tard, est bien ajouté. Une opération que l'utilisateur a supprimée ne revient pas.
 - Solde bancaire comparé au solde courant Numera (règle 12) : égal à 0,01 près → compte vérifié, sinon écart.
 - Erreur (session expirée, banque en panne, quota) : rien n'est écrit, `last_error` dit pourquoi.
 """
@@ -23,7 +25,7 @@ from app.core.logging import get_logger
 from app.core.request_info import RequestInfo, client_ip
 from app.core.time import end_of_today, today_local, utcnow_naive
 from app.domain.banking import BankTransaction, initial_balance, parse_transaction, pick_balance
-from app.domain.csv_import import ParsedRow
+from app.domain.csv_import import ParsedRow, duplicate_key, row_keys
 from app.integrations.enable_banking import UNREACHABLE, EnableBankingError
 from app.models.account import Account
 from app.models.bank_connection import BankLink, BankSession
@@ -80,7 +82,9 @@ def _window(db: Session, link: BankLink, account: Account) -> _Window:
 async def _in_account_currency(db: Session, account: Account, amount: float, currency: str, day: date) -> float:
     if currency == account.currency:
         return amount
-    return round(await convert_amount(amount, currency, account.currency, date=day, db=db), 2)
+    converted = round(await convert_amount(amount, currency, account.currency, date=day, db=db), 2)
+    db.commit()  # taux mis en cache : ne pas garder le verrou d'écriture pendant l'appel réseau suivant
+    return converted
 
 
 def _add_row(db: Session, run: ImportRun, day: datetime, tx_type: str, merchant: str, amount: float,
@@ -90,11 +94,15 @@ def _add_row(db: Session, run: ImportRun, day: datetime, tx_type: str, merchant:
 
 
 def _add_initial(db: Session, run: ImportRun, start: date, amount: float) -> int:
-    """Solde Initial la veille de la fenêtre lue ; un solde négatif (découvert) devient 0 puis une sortie."""
+    """Solde Initial la veille de la fenêtre lue ; un solde négatif (découvert) devient 0 puis une sortie, marquée
+    virement interne sans contrepartie : elle compte dans le solde, jamais dans les dépenses."""
     day = datetime.combine(start - timedelta(days=1), datetime.min.time())
     added = int(_add_row(db, run, day, INITIAL, INITIAL, max(amount, 0.0)) is not None)
     if amount < 0:
-        added += int(_add_row(db, run, day + timedelta(minutes=1), "Sortie", INITIAL, -amount) is not None)
+        overdraft = _add_row(db, run, day + timedelta(minutes=1), "Sortie", INITIAL, -amount)
+        if overdraft is not None:
+            overdraft.is_transfer = overdraft.is_transfer_ignored = True
+            added += 1
     return added
 
 
@@ -104,29 +112,36 @@ class _Added:
     merged: int = 0
 
 
-def _merge_or_flag(db: Session, account: Account, tx: BankTransaction, claimed: set[int]) -> tuple[bool, int | None]:
+def _merge_or_flag(db: Session, run: ImportRun, original: BankTransaction, tx: BankTransaction,
+                   claimed: set[int]) -> tuple[bool, int | None]:
     """Saisie que l'opération recouvre : (True, None) fusionnée ; (False, id) doublon possible ; (False, None) aucune."""
-    found = bank_merge.find_manual_for(db, account.id, tx.date, tx.type, tx.amount, tx.merchant, exclude=claimed)
+    found = bank_merge.find_manual_for(db, run.account.id, tx.date, tx.type, tx.amount, tx.merchant, exclude=claimed)
     if found is None:
         return False, None
     result, manual = found
     claimed.add(manual.id)
     if not result.sure:
         return False, manual.id
-    bank_merge.absorb(manual, bank_merge.bank_side(tx.external_ref, tx.date, tx.merchant, note=tx.note or None),
-                      manual.original_merchant)
+    run.release(row_keys(manual))
+    side = bank_merge.bank_side(tx.external_ref, tx.date, tx.merchant, note=tx.note or None,
+                                import_key=duplicate_key(tx.date, tx.amount, tx.merchant, tx.type),
+                                money=(tx.amount, original.amount, original.currency))
+    bank_merge.absorb(manual, side, manual.original_merchant)
     return True, None
 
 
 def _add_transactions(db: Session, run: ImportRun, account: Account,
                       pairs: list[tuple[BankTransaction, BankTransaction]]) -> _Added:
-    known = repo.external_refs(db, account.id)
+    keys_by_ref = import_repo.keys_by_external_ref(db, account.id)
+    known = set(keys_by_ref)
+    for ref in known & {converted.external_ref for _, converted in pairs}:
+        run.release(keys_by_ref[ref])  # avant la boucle : la banque peut renvoyer le nouvel achat en premier
     claimed: set[int] = set()
     added = _Added()
     for original, converted in pairs:
         if converted.external_ref and converted.external_ref in known:
             continue
-        merged, duplicate_of = _merge_or_flag(db, account, converted, claimed)
+        merged, duplicate_of = _merge_or_flag(db, run, original, converted, claimed)
         if merged:
             known.add(converted.external_ref or "")
             added.merged += 1
@@ -176,7 +191,8 @@ async def _synchronize(db: Session, link: BankLink, session: BankSession, accoun
     async with config.open_client(db) as client:
         rows = await client.transactions(link.account_uid, window.date_from, psu=psu)
         balances = await client.balances(link.account_uid, psu=psu)
-    parsed = [tx for row in rows if (tx := parse_transaction(row))]
+    deleted = repo.deleted_refs(db, account.id)
+    parsed = [tx for row in rows if (tx := parse_transaction(row)) and tx.external_ref not in deleted]
     if window.after is not None:
         parsed = [tx for tx in parsed if tx.date.date() > window.after]
     parsed.sort(key=lambda tx: tx.date)

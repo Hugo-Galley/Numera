@@ -171,7 +171,7 @@ def compare_buy_or_rent(
     price_growth_pct: float = 2.0,
     rent_growth_pct: float = 2.0,
     return_pct: float = 4.0,
-    tax_pct: float = 30.0,
+    tax_pct: float | None = None,
     selling_cost_pct: float = 5.0,
 ) -> str:
     """Simulation : acheter ou louer. Compare le patrimoine net après N années (bien moins dette, frais de vente
@@ -192,7 +192,7 @@ def compare_buy_or_rent(
         price_growth_pct: Hausse annuelle du prix du bien (%, défaut 2)
         rent_growth_pct: Hausse annuelle du loyer (%, défaut 2)
         return_pct: Rendement brut annuel du capital placé par le locataire (%, défaut 4)
-        tax_pct: Impôt sur la plus-value du placement (%, défaut 30)
+        tax_pct: Impôt sur la plus-value du placement (%, défaut : PFU de l'année en cours)
         selling_cost_pct: Frais de vente du bien (%, défaut 5)
     """
     try:
@@ -201,9 +201,11 @@ def compare_buy_or_rent(
             "loan_rate_pct": loan_rate_pct, "loan_years": loan_years, "horizon_years": horizon_years,
             "notary_pct": notary_pct, "property_tax_yearly": property_tax_yearly, "charges_monthly": charges_monthly,
             "maintenance_pct": maintenance_pct, "price_growth_pct": price_growth_pct,
-            "rent_growth_pct": rent_growth_pct, "return_pct": return_pct, "tax_pct": tax_pct,
+            "rent_growth_pct": rent_growth_pct, "return_pct": return_pct,
             "selling_cost_pct": selling_cost_pct,
         }
+        if tax_pct is not None:
+            params["tax_pct"] = tax_pct
         resp = api.get("/analytics/buy-or-rent", params=params)
         error = handle_response(resp)
         if error:

@@ -14,15 +14,16 @@ from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import end_of_today, now_local
 from app.domain.budget import elapsed_days, savings_rate
-from app.domain.currency import convert, sum_eur
+from app.domain.currency import FlowRates, convert
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.repositories.analytics import budget as repo
-from app.repositories.analytics.common import savings_account_ids, savings_events_by_account, ticket_restaurant_account_ids
+from app.repositories.analytics.common import savings_events_by_account, ticket_restaurant_account_ids
 from app.repositories.comptes import accounts as accounts_repo
 from app.repositories.comptes import balances
 from app.repositories.comptes.balances import active_accounts
 from app.services.budget.budget_period import period_bounds
+from app.services.comptes.exchange_rates import flow_rates
 from app.services.comptes.wealth import account_values
 from app.services.investissement.portfolio import positions_values_eur
 
@@ -74,9 +75,10 @@ async def compute_budget(db: Session, month: int | None = None, year: int | None
             wealth = await _account_wealth(db, account, end, rates, is_current_period)
             flows = _account_flows(db, account, start, end, days)
         else:
-            flows = _global_flows(db, start, end, rates, days)
+            account = None
+            flows = _global_flows(db, start, end, await flow_rates(db, start, end), days)
             wealth = await _global_wealth(db, end, is_current_period)
-        return _response(month, year, flows, wealth, account_id)
+        return _response(month, year, flows, wealth, account)
     except DomainError:
         raise
     except Exception:
@@ -93,21 +95,21 @@ def _days(db: Session, start: datetime | None, end: datetime, monthly: bool) -> 
     return max((now_local() - earliest).days, 1) if earliest else 1
 
 
-def _global_flows(db: Session, start: datetime | None, end: datetime, rates: dict[str, Any], days: int) -> _Flows:
-    """Flux de la vue globale en EUR (courant/épargne hors tickets restaurant, dividendes)."""
+def _global_flows(db: Session, start: datetime | None, end: datetime, fx: FlowRates, days: int) -> _Flows:
+    """Flux de la vue globale en EUR, au taux de leur jour (courant/épargne hors tickets restaurant, dividendes)."""
     tr_accounts = ticket_restaurant_account_ids(db)
-    revenus = sum_eur(repo.income_by_currency(db, start, end, tr_accounts), rates)
-    revenus += sum_eur(repo.dividends_total_by_currency(db, start, end), rates)
-    interets = sum_eur(repo.interests_by_currency(db, start, end, tr_accounts), rates)
-    interets += sum_eur(repo.dividends_by_currency(db, start, end), rates)
-    depenses = sum_eur(repo.expenses_by_currency(db, start, end, tr_accounts), rates)
+    dividends = fx.total(repo.dividends_by_currency(db, start, end))
+    revenus = fx.total(repo.income_by_currency(db, start, end, tr_accounts)) + dividends
+    interets = fx.total(repo.interests_by_currency(db, start, end, tr_accounts)) + dividends
+    depenses = fx.total(repo.expenses_by_currency(db, start, end, tr_accounts))
     # Les dépenses ne contiennent que les sorties catégorisées : on ne retranche
     # que celles-ci, jamais les versements (absents de `depenses`).
-    categorized = sum_eur(repo.categorized_investments_by_currency(db, start, end, tr_accounts), rates)
-    investments = categorized + sum_eur(repo.budget_versements_by_currency(db, start, end), rates)
+    categorized = fx.total(repo.categorized_investments_by_currency(db, start, end, tr_accounts))
+    investments = categorized + fx.total(repo.budget_versements_by_currency(db, start, end))
     real_depenses = depenses - categorized
     # Mis de côté : l'investi du mois + les virements nets du courant vers l'épargne (Livret A, assurance-vie…)
-    set_aside = investments + sum_eur(repo.savings_transfers_by_currency(db, start, end), rates)
+    to_savings, from_savings = repo.savings_transfers_by_currency(db, start, end)
+    set_aside = investments + fx.total(to_savings) - fx.total(from_savings)
     return _Flows(
         revenus=revenus, interets=interets, depenses=depenses, real_depenses=real_depenses,
         investments=investments, remaining=revenus - depenses, set_aside=set_aside,
@@ -116,10 +118,11 @@ def _global_flows(db: Session, start: datetime | None, end: datetime, rates: dic
 
 
 def _account_flows(db: Session, account: Account, start: datetime | None, end: datetime, days: int) -> _Flows:
-    """Flux d'un compte dans sa devise ; un versement est une entrée, un retrait une dépense."""
+    """Flux d'un compte dans sa devise ; un versement ou un dividende est une entrée, un retrait une dépense."""
     account_id = account.id
     revenus = repo.account_transactions_sum(db, account_id, start, end, ["Entree", "Interets"])
-    revenus += repo.account_investment_sum(db, account_id, start, end, "versement")
+    dividends = repo.account_investment_sum(db, account_id, start, end, "dividende")
+    revenus += repo.account_investment_sum(db, account_id, start, end, "versement") + dividends
     depenses = repo.account_transactions_sum(db, account_id, start, end, ["Sortie"])
     depenses += repo.account_investment_sum(db, account_id, start, end, "retrait")
     investments = repo.account_transactions_sum(db, account_id, start, end, ["Sortie"], investment_categories=True)
@@ -128,7 +131,7 @@ def _account_flows(db: Session, account: Account, start: datetime | None, end: d
     real_depenses = depenses if account.type in INVESTMENT_ACCOUNT_TYPES else depenses - investments
     return _Flows(
         revenus=revenus,
-        interets=repo.account_transactions_sum(db, account_id, start, end, ["Interets"]),
+        interets=repo.account_interest_sum(db, account_id, start, end) + dividends,
         depenses=depenses, real_depenses=real_depenses, investments=investments, remaining=revenus - depenses,
         set_aside=investments,
         # Mêmes formules que la vue globale : taux plafonné, burn rate sur les jours écoulés
@@ -164,7 +167,7 @@ async def _account_wealth(db: Session, account: Account, end: datetime, rates: d
         if row.type == "courant":
             wealth.checking += row.total
     # Épargne : valeur tenant compte des relevés, pas seulement des transactions
-    if account.id in savings_account_ids(db):
+    if account.type == "epargne" and account.active:
         for items in savings_events_by_account(db, [account.id], end).values():
             if items:
                 wealth.savings += items[-1][2]
@@ -192,12 +195,12 @@ async def _account_investment_value(db: Session, account: Account, end: datetime
     return float(last_tx.running_balance) if last_tx else 0.0
 
 
-def _response(month: int | None, year: int | None, flows: _Flows, wealth: _Wealth, account_id: int | None) -> dict[str, Any]:
-    saved = flows.remaining if account_id else flows.revenus - flows.real_depenses
+def _response(month: int | None, year: int | None, flows: _Flows, wealth: _Wealth, account: Account | None) -> dict[str, Any]:
+    saved = flows.remaining if account else flows.revenus - flows.real_depenses
     return {
         "month": month,
         "year": year,
-        "base_currency": "EUR",
+        "base_currency": account.currency if account else "EUR",
         "revenus_totaux": round(float(flows.revenus), 2),
         "interets_totaux": round(float(flows.interets), 2),
         "depenses_totales": round(float(flows.depenses), 2),
@@ -212,7 +215,7 @@ def _response(month: int | None, year: int | None, flows: _Flows, wealth: _Wealt
         # `mis_de_cote` = argent envoyé vers l'épargne et les placements (investi du mois + virements nets vers l'épargne).
         "solde_du_mois": round(float(saved), 2),
         "mis_de_cote": round(float(flows.set_aside), 2),
-        "reste_tresorerie": round(float(saved - (0.0 if account_id else flows.investments)), 2),
+        "reste_tresorerie": round(float(saved - (0.0 if account else flows.investments)), 2),
         "taux_epargne": round(float(flows.savings_rate), 2),
         "burn_rate": round(float(flows.burn_rate), 2),
         "patrimoine_net_total": round(float(wealth.checking + wealth.savings + wealth.investments + wealth.other), 2),

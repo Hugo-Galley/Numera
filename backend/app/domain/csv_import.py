@@ -162,8 +162,9 @@ class ParsedRow:
     type: str
     merchant: str
     category_name: str
-    amount: float  # toujours positif
+    amount: float  # toujours positif, dans la devise de la ligne
     note: str
+    currency: str = ""  # devise de la ligne quand le relevé la donne, sinon celle du compte
 
 
 def is_blank(row: dict[str, str]) -> bool:
@@ -215,12 +216,32 @@ def parse_row(row: dict[str, str]) -> ParsedRow:
         category_name=(row.get("Categorie") or "").strip(),
         amount=amount,
         note=row.get("Note") or "",
+        currency=(row.get("Devise") or "").strip().upper(),
     )
 
 
-def duplicate_key(date: datetime, amount: float, merchant: str, tx_type: str) -> tuple[Any, ...]:
-    """Clé de doublon d'une ligne dans un compte (règle métier 4 : date, montant, marchand, type)."""
-    return (date, round(float(amount), 4), merchant, tx_type)
+def duplicate_key(date: datetime, amount: float, merchant: str, tx_type: str) -> str:
+    """Clé de doublon d'une ligne dans un compte (règle métier 4 : date, montant, marchand, type), sur les valeurs
+    brutes du relevé (montant avant conversion). Enregistrée telle quelle dans `transactions.import_key` : ne pas
+    changer ce format sans migration."""
+    return f"{date.isoformat()}|{float(amount):.4f}|{tx_type}|{merchant}"
+
+
+def row_keys(tx: Any) -> set[str]:
+    """Clés de doublon d'une transaction en base : celle de la ligne du relevé dont elle vient (`import_key`, figée :
+    ni une règle ni une retouche ne la fait bouger ; à défaut, les valeurs stockées) et, pour une saisie fusionnée
+    avec une opération de la banque, celle de cette opération."""
+    side = tx.bank_merge or {}
+    tx_type = tx.original_type or tx.type
+    original = side.get("previous_original_merchant") if side else tx.original_merchant
+    previous = side.get("previous_amount")
+    amount = tx.amount if previous is None else previous
+    keys = {tx.import_key or duplicate_key(tx.date, amount, original or tx.merchant, tx_type)}
+    if side.get("import_key"):
+        keys.add(side["import_key"])
+    elif side.get("date"):
+        keys.add(duplicate_key(datetime.fromisoformat(side["date"]), tx.amount, side["merchant"], tx_type))
+    return keys
 
 
 def apply_import_rules(rules: list[Any], merchant: str, note: str, tx_type: str) -> tuple[int | None, str, str | None]:

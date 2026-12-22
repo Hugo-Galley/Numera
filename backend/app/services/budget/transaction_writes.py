@@ -171,6 +171,7 @@ def bulk_update_transactions(db: Session, payload: TransactionBulkUpdate) -> Non
 def _delete(db: Session, transactions: list[Transaction]) -> None:
     """Délie virements et remboursements, supprime, resynchronise l'autre côté des remboursements."""
     deleted_ids = {tx.id for tx in transactions}
+    bank_merge.remember_deleted(db, transactions)
     others: set[int] = set()
     for tx in transactions:
         release_partner(db, tx)  # le partenaire ne doit pas rester marqué is_transfer sans lien

@@ -206,3 +206,10 @@ def third_party_quantity(quantity: float, held_for: str | None, held_for_quantit
 def owned_quantity(quantity: float, held_for: str | None, held_for_quantity: float | None) -> float:
     """Parts d'une position qui sont à soi (jamais négatives)."""
     return quantity - third_party_quantity(quantity, held_for, held_for_quantity)
+
+
+def owned_share(quantity: float, held_for: str | None, held_for_quantity: float | None) -> float:
+    """Part (0 à 1) d'une position qui est à soi : clé de répartition de sa valeur, de son coût et de ses dividendes."""
+    if not held_for:
+        return 1.0
+    return owned_quantity(quantity, held_for, held_for_quantity) / quantity if quantity > EPSILON else 0.0

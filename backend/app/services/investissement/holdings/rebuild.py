@@ -64,7 +64,7 @@ async def rebuild_due_holdings(db: Session) -> None:
     Le rejeu ignore les opérations à venir (règle 12) : les positions stockées ne bougent qu'ici, à la
     première exécution horaire qui suit la date de l'opération. La fenêtre de 7 jours rattrape un arrêt du serveur.
     """
-    until = end_of_today()
-    for account_id in tx_repo.trade_account_ids_between(db, until - DUE_WINDOW, until):
+    before = end_of_today()
+    for account_id in tx_repo.trade_account_ids_between(db, before - DUE_WINDOW, before):
         await rebuild_holdings(db, account_id)
     db.commit()
