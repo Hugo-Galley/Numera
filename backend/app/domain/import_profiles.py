@@ -25,6 +25,8 @@ ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 # Colonnes canoniques que le profil peut remplir ; chaque entrée = un ou plusieurs en-têtes (le premier non vide gagne).
 TEXT_FIELDS = {"date": "Date", "merchant": "Commercant", "category": "Categorie", "note": "Note", "currency": "Devise"}
 AMOUNT_FIELDS = {"amount", "debit", "credit"}
+FEE_LABEL = "Frais"  # donnée enregistrée (libellé, clé de doublon) : jamais traduite
+FEE_FIELD = "fee"  # frais prélevés en plus du montant : une ligne à part
 
 
 @dataclass(frozen=True)
@@ -58,7 +60,7 @@ def profile_from_dict(data: dict[str, Any]) -> ImportProfile:
     if not detect:
         raise ValueError(f"{profile_id}: [detect] headers is required (how to recognise the file)")
     columns = {key: _as_tuple(value) for key, value in (data.get("columns") or {}).items() if _as_tuple(value)}
-    unknown = set(columns) - set(TEXT_FIELDS) - AMOUNT_FIELDS
+    unknown = set(columns) - set(TEXT_FIELDS) - AMOUNT_FIELDS - {FEE_FIELD}
     if unknown:
         raise ValueError(f"{profile_id}: unknown columns {sorted(unknown)}")
     if "date" not in columns or "merchant" not in columns:
@@ -124,6 +126,41 @@ def apply_profile(profile: ImportProfile, raw_row: dict[str, str]) -> dict[str, 
     return out
 
 
+def _is_zero(value: str) -> bool:
+    try:
+        return parse_amount(value) == 0
+    except ValueError:
+        return False
+
+
+def fee_row(profile: ImportProfile, raw_row: dict[str, str], row: dict[str, str]) -> dict[str, str] | None:
+    """Frais de l'opération `row` (déjà traduite), en ligne séparée « Frais <banque> » : le montant de l'opération
+    reste celui du relevé, donc un relevé importé sans ses frais se complète en le rejouant. `None` sans frais."""
+    if FEE_FIELD not in profile.columns:
+        return None
+    by_header = {normalize_header(k): (v or "") for k, v in raw_row.items() if k != "_line"}
+    fee = _cell(by_header, profile.columns[FEE_FIELD])
+    if not fee or _is_zero(fee):
+        return None
+    try:
+        amount = repr(-parse_amount(fee))
+    except ValueError:
+        amount = fee  # illisible : parse_row le signalera avec le texte d'origine
+    return {**row, "Commercant": f"{FEE_LABEL} {profile.name}", "Montant": amount, "Categorie": "",
+            "Note": row["Commercant"]}
+
+
+def _translate(profile: ImportProfile, raw_row: dict[str, str]) -> list[dict[str, str]]:
+    """Lignes canoniques d'une ligne brute : l'opération, puis ses frais ; vide si le filtre l'écarte."""
+    row = apply_profile(profile, raw_row)
+    if row is None:
+        return []
+    fee = fee_row(profile, raw_row, row)
+    if fee is None:
+        return [row]
+    return [fee] if _is_zero(row["Montant"]) else [row, fee]
+
+
 def _signed_amount(profile: ImportProfile, by_header: dict[str, str]) -> str:
     if "amount" in profile.columns:
         return _cell(by_header, profile.columns["amount"])
@@ -173,9 +210,9 @@ def parse_file(file_bytes: bytes, profiles: list[ImportProfile], selection: str 
     if not raw_headers:
         raise BusinessRuleError(tr("errors.csv_empty"))
     if profile:
-        translated = [apply_profile(profile, row) for row in rows]
-        canonical = [row for row in translated if row is not None]
-        ignored = len(translated) - len(canonical)
+        translated = [_translate(profile, row) for row in rows]
+        canonical = [row for lines in translated for row in lines]
+        ignored = sum(1 for lines in translated if not lines)
     else:
         canonical, ignored = [canonicalize_row(row) for row in rows], 0
     available = {k for row in canonical for k, v in row.items() if (v or "").strip() != ""}

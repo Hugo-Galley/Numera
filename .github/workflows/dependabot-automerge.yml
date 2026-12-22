@@ -4,6 +4,7 @@ name: Dependabot auto-merge
 # développement. Les minor de production et les majeures restent à relire à la main. La fusion n'a lieu que
 # quand les checks exigés par le ruleset « main protégée » (CI ok : tests, types, lint, scans) sont tous verts,
 # et le `cooldown` de dependabot.yml laisse passer 7 jours après la publication d'une version.
+# La CI de `main` après cette fusion est lancée par main-ci-after-automerge.yml.
 on: pull_request
 
 permissions:

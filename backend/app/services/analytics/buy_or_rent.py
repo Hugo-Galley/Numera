@@ -3,13 +3,18 @@ from dataclasses import asdict
 
 from app.core.errors import BusinessRuleError
 from app.core.i18n import tr
+from app.core.time import today_local
 from app.domain.buy_or_rent import BuyOrRentInputs, compare_buy_or_rent
+from app.domain.tax_rules import default_gains_tax_pct
 from app.schemas.buy_or_rent import BuyOrRentAssumptions, BuyOrRentQuery, BuyOrRentResult, YearPointRead
 
 
 def simulate(query: BuyOrRentQuery) -> BuyOrRentResult:
-    assumptions = BuyOrRentAssumptions(**query.model_dump())
-    inputs = BuyOrRentInputs(**query.model_dump())
+    values = query.model_dump()
+    if query.tax_pct is None:
+        values["tax_pct"] = default_gains_tax_pct(today_local().year)
+    assumptions = BuyOrRentAssumptions(**values)
+    inputs = BuyOrRentInputs(**values)
     try:
         result = compare_buy_or_rent(inputs)
     except ValueError as exc:

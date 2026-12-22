@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
-from app.core.time import end_of_today, now_local
+from app.core.time import end_of_today
 from app.domain.investments import life_insurance_split
 from app.domain.portfolio import regular_flow_direction, uses_positions
 from app.models.account import Account
@@ -30,7 +30,7 @@ def _require_investment_account(db: Session, account_id: int) -> Account:
 async def compute_investment_account(db: Session, account_id: int) -> dict[str, Any]:
     account = _require_investment_account(db, account_id)
     # Flux dans la devise du compte
-    flows = await calculate_investment_flows(db, account, now_local(), target_currency=account.currency)
+    flows = await calculate_investment_flows(db, account, end_of_today(), target_currency=account.currency)
     net_invested = flows["net_invested_target"]
     baseline_date = flows["baseline_date"]
 
@@ -159,13 +159,13 @@ async def compute_performance_history(db: Session, account_id: int) -> dict[str,
         baseline_value_raw, account.currency, account.currency, date=baseline_date.date() if baseline_date else None, db=db
     )
     events = await _flows_by_day(db, account, baseline_date)
-    return {"items": _history_series(events, repo.snapshots(db, account_id, since=baseline_date), baseline_value)}
+    return {"items": _history_series(events, repo.snapshots(db, account_id, since=baseline_date, before=end_of_today()), baseline_value)}
 
 
 async def _flows_by_day(db: Session, account: Account, baseline_date: datetime | None) -> dict[str, dict[str, float]]:
-    """Versements et retraits par jour depuis la base (opérations, puis transactions bancaires)."""
+    """Versements et retraits par jour depuis la base, hors opérations à venir (opérations, puis transactions bancaires)."""
     by_day: dict[str, dict[str, float]] = {}
-    txs = repo.investment_operations(db, account.id, since=baseline_date, ordered=True)
+    txs = repo.investment_operations(db, account.id, before=end_of_today(), since=baseline_date, ordered=True)
     for tx in txs:
         day = by_day.setdefault(tx.date.date().isoformat(), {"versement_target": 0.0, "retrait_target": 0.0})
         if tx.type == "dividende":
@@ -177,7 +177,7 @@ async def _flows_by_day(db: Session, account: Account, baseline_date: datetime |
             day["retrait_target"] += amount_target
 
     transfer_legs_only = bool(txs) or repo.has_investment_operations(db, account.id)
-    for bank_tx in repo.account_transactions(db, account.id, since=baseline_date, transfer_legs_only=transfer_legs_only):
+    for bank_tx in repo.account_transactions(db, account.id, before=end_of_today(), since=baseline_date, transfer_legs_only=transfer_legs_only):
         day = by_day.setdefault(bank_tx.date.date().isoformat(), {"versement_target": 0.0, "retrait_target": 0.0})
         direction = regular_flow_direction(bank_tx)
         if direction == 0:

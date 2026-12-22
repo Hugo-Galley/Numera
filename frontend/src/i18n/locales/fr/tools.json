@@ -291,6 +291,7 @@
     "expensesPerYear": "{{amount}} de dépenses par an",
     "mealDeduction": "Déduction TR ({{count}} × {{amount}})",
     "mealCredited": "Tickets crédités ({{count}} × {{amount}})",
+    "startDebts": "Tes crédits en cours en sont déjà déduits : <b>{{amount}}</b>. Le rendement ne porte que sur ce que tu possèdes.",
     "startWealth": "Ce que valent tous tes comptes aujourd'hui (courant, épargne et investissements) : <b>{{amount}}</b>.",
     "savingsNote": "Les virements vers ton épargne ou tes investissements ne sont pas des dépenses (l'argent reste à toi), ils ne sont donc pas retirés.",
     "avgLastMonths": "Moyenne des {{count}} derniers mois.",

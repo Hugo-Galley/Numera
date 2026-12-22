@@ -34,26 +34,29 @@ def securities_accounts(db: Session, third_party: bool = False) -> list[Account]
     return db.query(Account).filter(Account.type == "investissement", Account.active.is_(True), ownership).order_by(Account.id).all()
 
 
-def latest_zero_point(db: Session, account_id: int, until: datetime | None = None) -> BalanceSnapshot | None:
+def latest_zero_point(db: Session, account_id: int, before: datetime | None = None) -> BalanceSnapshot | None:
     query = db.query(BalanceSnapshot).filter(BalanceSnapshot.account_id == account_id, BalanceSnapshot.is_zero_point.is_(True))
-    if until is not None:
-        query = query.filter(BalanceSnapshot.date <= until)
+    if before is not None:
+        query = query.filter(BalanceSnapshot.date < before)
     return query.order_by(BalanceSnapshot.date.desc(), BalanceSnapshot.id.desc()).first()
 
 
-def snapshots(db: Session, account_id: int, since: datetime | None = None) -> list[BalanceSnapshot]:
+def snapshots(db: Session, account_id: int, since: datetime | None = None, before: datetime | None = None) -> list[BalanceSnapshot]:
+    """Relevés du compte par date, depuis `since` (inclus) et avant `before` (exclu)."""
     query = db.query(BalanceSnapshot).filter(BalanceSnapshot.account_id == account_id)
+    if before is not None:
+        query = query.filter(BalanceSnapshot.date < before)
     if since is not None:
         query = query.filter(BalanceSnapshot.date >= since)
     return query.order_by(BalanceSnapshot.date.asc(), BalanceSnapshot.id.asc()).all()
 
 
-def investment_operations(db: Session, account_id: int, until: datetime | None = None, since: datetime | None = None,
+def investment_operations(db: Session, account_id: int, before: datetime | None = None, since: datetime | None = None,
                           after: datetime | None = None, ordered: bool = False) -> list[InvestmentTransaction]:
-    """Opérations d'investissement du compte : jusqu'à `until`, depuis `since` (inclus) ou après `after` (exclu)."""
+    """Opérations d'investissement du compte : avant `before` (exclu, règle 12), depuis `since` (inclus) ou après `after` (exclu)."""
     query = db.query(InvestmentTransaction).filter(InvestmentTransaction.account_id == account_id)
-    if until is not None:
-        query = query.filter(InvestmentTransaction.date <= until)
+    if before is not None:
+        query = query.filter(InvestmentTransaction.date < before)
     if since is not None:
         query = query.filter(InvestmentTransaction.date >= since)
     elif after is not None:
@@ -67,14 +70,14 @@ def has_investment_operations(db: Session, account_id: int) -> bool:
     return db.query(InvestmentTransaction.id).filter(InvestmentTransaction.account_id == account_id).first() is not None
 
 
-def account_transactions(db: Session, account_id: int, until: datetime | None = None, since: datetime | None = None,
+def account_transactions(db: Session, account_id: int, before: datetime | None = None, since: datetime | None = None,
                          after: datetime | None = None, transfer_legs_only: bool = False, ordered: bool = False) -> list[Transaction]:
     """Transactions bancaires du compte (catégorie jointe) ; `transfer_legs_only` ne garde que les virements."""
     query = db.query(Transaction).outerjoin(Category, Transaction.category_id == Category.id).filter(
         Transaction.account_id == account_id
     )
-    if until is not None:
-        query = query.filter(Transaction.date <= until)
+    if before is not None:
+        query = query.filter(Transaction.date < before)
     if since is not None:
         query = query.filter(Transaction.date >= since)
     elif after is not None:

@@ -3,6 +3,7 @@ from datetime import date, datetime
 from sqlalchemy import ColumnElement, and_, func, or_
 from sqlalchemy.orm import Query, Session
 
+from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.salary_config import SalaryConfig
@@ -27,6 +28,16 @@ def get_recurring(db: Session, recurring_id: int) -> RecurringTransaction | None
 
 def disable_recurring(db: Session, recurring_id: int) -> None:
     db.query(RecurringTransaction).filter_by(id=recurring_id).update({"is_active": False, "auto_generate": False})
+
+
+def account_currency(db: Session, account_id: int) -> str:
+    return db.query(Account.currency).filter(Account.id == account_id).scalar() or "EUR"
+
+
+def lock_month(db: Session, month_id: int) -> None:
+    """Prend le verrou d'écriture sur le mois (mise à jour neutre), rendu au commit : une génération à la fois."""
+    db.query(SalaryMonth).filter(SalaryMonth.id == month_id).update(
+        {SalaryMonth.is_generated: SalaryMonth.is_generated}, synchronize_session=False)
 
 
 def months_of_year(db: Session, config_id: int, year: int) -> list[SalaryMonth]:

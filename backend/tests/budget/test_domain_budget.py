@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.domain.budget import budget_alert, elapsed_days, savings_rate, sort_alerts, spending_by_category
+from app.domain.currency import FlowRates
 
 RATES = {"EUR": 1.0, "USD": 1.08}
 
@@ -26,8 +27,9 @@ def test_elapsed_days_stops_at_tomorrow_and_is_at_least_one():
 
 
 def test_spending_by_category_converts_and_accumulates():
-    rows = [(1, "EUR", 10.0), (1, "USD", 10.8), (2, "EUR", 5.0)]
-    assert spending_by_category(rows, RATES) == pytest.approx({1: 20.0, 2: 5.0})
+    rows = [SimpleNamespace(category_id=c, currency=cur, day=None, total=t) for c, cur, t in
+            ((1, "EUR", 10.0), (1, "USD", 10.8), (2, "EUR", 5.0))]
+    assert spending_by_category(rows, FlowRates("EUR", RATES)) == pytest.approx({1: 20.0, 2: 5.0})
 
 
 def test_budget_alert_ratios_and_sort():
