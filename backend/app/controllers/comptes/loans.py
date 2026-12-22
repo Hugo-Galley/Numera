@@ -83,10 +83,11 @@ def prepay_or_invest(
     mode: PrepaymentMode = "reduce_duration",
     penalty_pct: float = Query(default=0.0, ge=0, le=10, allow_inf_nan=False),
     annual_return_pct: float = Query(default=5.0, ge=-50, le=50, allow_inf_nan=False),
-    tax_pct: float = Query(default=30.0, ge=0, le=100, allow_inf_nan=False),
+    tax_pct: float | None = Query(default=None, ge=0, le=100, allow_inf_nan=False),
     db: Session = Depends(get_db),
 ) -> PrepayOrInvestResult:
-    """Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré)."""
+    """Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+    Sans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année."""
     return service.prepay_or_invest(
         db, loan_id, amount=amount, at=date, mode=mode, penalty_pct=penalty_pct,
         annual_return_pct=annual_return_pct, tax_pct=tax_pct,

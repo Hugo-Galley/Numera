@@ -25,6 +25,10 @@ def delete(db: Session, goal: SavingsGoal) -> None:
     db.delete(goal)
 
 
+def accounts_by_id(db: Session, account_ids: set[int]) -> list[Account]:
+    return db.query(Account).filter(Account.id.in_(account_ids)).all() if account_ids else []
+
+
 def goal_rows(db: Session, goal: SavingsGoal) -> list[tuple[str, float, str]]:
     """(type, montant, devise du compte) des transactions suivies par l'objectif, saisies à venir exclues.
 

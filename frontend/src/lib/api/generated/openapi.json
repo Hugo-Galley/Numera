@@ -22066,11 +22066,17 @@
       "name": "tax_pct",
       "required": false,
       "schema": {
-       "default": 30.0,
-       "maximum": 100,
-       "minimum": 0,
-       "title": "Tax Pct",
-       "type": "number"
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
       }
      },
      {
@@ -28757,7 +28763,7 @@
   },
   "/loans/{loan_id}/prepay-or-invest": {
    "get": {
-    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).",
+    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).\nSans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.",
     "operationId": "prepay_or_invest_loans__loan_id__prepay_or_invest_get",
     "parameters": [
      {
@@ -28840,11 +28846,17 @@
       "name": "tax_pct",
       "required": false,
       "schema": {
-       "default": 30.0,
-       "maximum": 100,
-       "minimum": 0,
-       "title": "Tax Pct",
-       "type": "number"
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
       }
      }
     ],

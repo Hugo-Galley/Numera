@@ -2365,6 +2365,7 @@ export interface paths {
         /**
          * Prepay Or Invest
          * @description Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+         *     Sans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.
          */
         get: operations["prepay_or_invest_loans__loan_id__prepay_or_invest_get"];
         put?: never;
@@ -11134,7 +11135,7 @@ export interface operations {
                 monthly_rent: number;
                 rent_growth_pct?: number;
                 return_pct?: number;
-                tax_pct?: number;
+                tax_pct?: number | null;
                 selling_cost_pct?: number;
                 horizon_years?: number;
             };
@@ -15111,7 +15112,7 @@ export interface operations {
                 mode?: "reduce_duration" | "reduce_payment";
                 penalty_pct?: number;
                 annual_return_pct?: number;
-                tax_pct?: number;
+                tax_pct?: number | null;
             };
             header?: never;
             path: {

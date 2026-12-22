@@ -10,7 +10,7 @@ const result = {
   assumptions: {
     price: 250000, down_payment: 50000, notary_pct: 7.5, loan_rate_pct: 3.5, loan_years: 20, property_tax_yearly: 1000,
     charges_monthly: 100, maintenance_pct: 1, price_growth_pct: 2, monthly_rent: 900, rent_growth_pct: 2, return_pct: 4,
-    tax_pct: 30, selling_cost_pct: 5, horizon_years: 20,
+    tax_pct: 31.4, selling_cost_pct: 5, horizon_years: 20,
   },
   initial_capital: 68750, loan_amount: 200000, monthly_payment: 1160.14, owner_monthly_cost: 1427.5,
   final_buy: 310000, final_rent: 280000, difference: 30000, advantage: 30000, winner: "buy", break_even_years: 12,
@@ -38,6 +38,21 @@ describe("BuyOrRent", () => {
     expect(queries[0].get("price")).toBe("250000")
     expect(queries[0].get("return_pct")).toBe("4")
     expect(queries[0].get("horizon_years")).toBe("20")
+  })
+
+  it("impôt : la valeur de l'année vient du backend, une saisie la remplace", async () => {
+    const queries = serve()
+    const { user } = renderWithProviders(<BuyOrRent />, { auth: true })
+    await screen.findByText(/Acheter l'emporte de/)
+
+    const field = screen.getByLabelText(/Impôt sur la plus-value/)
+    expect(queries[0].has("tax_pct")).toBe(false)
+    expect(field).toHaveValue(31.4)
+
+    await user.clear(field)
+    await user.type(field, "17.2")
+
+    await waitFor(() => expect(queries.slice(-1)[0].get("tax_pct")).toBe("17.2"))
   })
 
   it("modifier le loyer relance la comparaison", async () => {
