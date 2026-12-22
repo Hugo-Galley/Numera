@@ -59,19 +59,43 @@ def _prepare_clone() -> None:
         pass
 
 
+def _backup_day(path: Path) -> str:
+    """`suivi_budget_AAAAMMJJ_HHMMSS.db.enc` -> `AAAAMMJJ`."""
+    return path.name.split("_")[2]
+
+
 def _select_for_github(files: list[Path]) -> dict[str, Path]:
-    """Une sauvegarde par jour (la dernière), sur KEEP_DAYS jours : `AAAA-MM/<fichier>` -> source locale."""
+    """Une sauvegarde par jour (la dernière), sur KEEP_DAYS jours : `AAAA-MM/<fichier>` -> source."""
     cutoff = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
     latest_per_day: dict[str, Path] = {}
-    for path in sorted(files):  # le nom contient l'horodatage : l'ordre alphabétique est chronologique
-        day = path.name.split("_")[2]
+    # Le nom contient l'horodatage : l'ordre alphabétique est chronologique
+    for path in sorted(files, key=lambda p: p.name):
+        day = _backup_day(path)
         if day >= cutoff:
             latest_per_day[day] = path
     return {f"{day[:4]}-{day[4:6]}/{path.name}": path for day, path in latest_per_day.items()}
 
 
+def _merge_into_clone(local: list[Path]) -> None:
+    """Fusionne les sauvegardes locales avec celles du dépôt, puis retire celles que la sélection écarte.
+
+    Le dossier local ne fait pas foi pour l'historique : il est purgé à RETENTION_DAYS, et vide après une
+    réinstallation.
+    """
+    remote = list(WORK_DIR.glob("**/suivi_budget_*.db.enc"))
+    selected = _select_for_github([*local, *remote])  # à nom égal, la copie déjà dans le dépôt l'emporte
+    for rel, source in selected.items():
+        if source not in remote:
+            (WORK_DIR / rel).parent.mkdir(exist_ok=True)
+            shutil.copy2(source, WORK_DIR / rel)
+    kept = set(selected.values())
+    for path in remote:
+        if path not in kept:
+            path.unlink()
+
+
 def sync_backups() -> bool:
-    """Reflète les sauvegardes chiffrées locales dans le dépôt GitHub. False si désactivé."""
+    """Ajoute les sauvegardes chiffrées locales au dépôt GitHub (KEEP_DAYS jours). False si désactivé."""
     if not REPO:
         return False
     if not TOKEN:
@@ -81,11 +105,7 @@ def sync_backups() -> bool:
         raise RuntimeError("Aucune sauvegarde chiffrée à envoyer (BACKUP_KEY configurée ?)")
 
     _prepare_clone()
-    for old in WORK_DIR.glob("**/suivi_budget_*.db.enc"):
-        old.unlink()
-    for rel, path in _select_for_github(encrypted).items():
-        (WORK_DIR / rel).parent.mkdir(exist_ok=True)
-        shutil.copy2(path, WORK_DIR / rel)
+    _merge_into_clone(encrypted)
 
     _git("add", "-A", cwd=WORK_DIR)
     if not _git("status", "--porcelain", cwd=WORK_DIR).strip():
