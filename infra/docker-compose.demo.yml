@@ -9,6 +9,7 @@ services:
     container_name: numera-demo-backend
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - APP_ENV=prod
       - DEMO_MODE=true
       - DATABASE_URL=sqlite:////app/data/demo.db
@@ -46,6 +47,7 @@ services:
       context: ../mcp-server
     container_name: numera-demo-mcp
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - MCP_API_URL=http://backend:8001
       - MCP_TRANSPORT=streamable-http
     depends_on:

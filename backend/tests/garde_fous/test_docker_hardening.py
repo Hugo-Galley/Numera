@@ -47,3 +47,11 @@ def test_every_compose_service_is_locked_down():
             assert conf.get("cap_drop") == ["ALL"], where
             assert "no-new-privileges:true" in conf.get("security_opt", []), where
             assert "privileged" not in conf, where
+
+
+def test_python_containers_run_in_a_configurable_local_timezone():
+    """« Aujourd'hui » et l'heure du résumé suivent l'horloge du conteneur, en UTC sans `TZ`."""
+    for compose in [*COMPOSE_FILES, "infra/docker-compose.yml"]:
+        services = yaml.safe_load((REPO_ROOT / compose).read_text())["services"]
+        for name in {"backend", "backup", "mcp-server"} & set(services):
+            assert "TZ=${TZ:-Europe/Paris}" in services[name]["environment"], f"{compose}: {name}"
