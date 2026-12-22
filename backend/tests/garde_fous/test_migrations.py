@@ -505,3 +505,44 @@ def test_salary_account_is_removed_from_ticket_account(tmp_path):
         rows = conn.execute(text("SELECT id, ticket_account_id FROM salary_configs ORDER BY id")).all()
     engine.dispose()
     assert [tuple(r) for r in rows] == [(1, None), (2, None), (3, 4)]
+
+
+def test_import_key_migration_freezes_keys_and_excludes_the_initial_overdraft(tmp_path):
+    from datetime import datetime
+
+    from app.domain.csv_import import duplicate_key
+
+    url = f"sqlite:///{tmp_path / 'keys.db'}"
+    assert _alembic(url, "upgrade", "b8d4f2a6c1e9").returncode == 0
+    merged = json.dumps({"date": "2026-01-06T00:00:00", "merchant": "Carrefour", "external_ref": "r1",
+                         "previous_original_merchant": "CB CARREFOUR 05/01"})
+    rows = [  # id, type, libellé, libellé du relevé, note, côté banque
+        (1, "Sortie", "Amazon", "CB AMAZON", None, None),  # importée puis renommée
+        (2, "Sortie", "Courses", "Carrefour", None, merged),  # CSV fusionné avec la banque
+        (3, "Sortie", "Pain", None, None, None),  # saisie à la main
+        (4, "Sortie", "Solde Initial", "Solde Initial", "Enable Banking", None),  # découvert de départ
+    ]
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO accounts (id, name, type, currency, active, is_main, created_at) "
+                          "VALUES (1, 'C', 'courant', 'EUR', 1, 0, '2026-01-01')"))
+        for tx_id, tx_type, merchant, original, note, side in rows:
+            conn.execute(text(
+                "INSERT INTO transactions (id, account_id, date, month_label, type, merchant, amount, currency, "
+                "original_amount, running_balance, original_merchant, original_type, note, bank_merge, is_recurring, "
+                "is_subscription_ignored, is_transfer, is_transfer_ignored, is_duplicate_ignored) VALUES "
+                "(:id, 1, '2026-01-05 00:00:00.000000', 'Janvier', :type, :merchant, 42.5, 'EUR', 42.5, 0, :original, "
+                ":type, :note, :side, 0, 0, 0, 0, 0)"),
+                {"id": tx_id, "type": tx_type, "merchant": merchant, "original": original, "note": note, "side": side})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        found = {r[0]: (r[1], r[2]) for r in conn.execute(text("SELECT id, import_key, is_transfer FROM transactions"))}
+    engine.dispose()
+    day = datetime(2026, 1, 5)
+    assert found == {1: (duplicate_key(day, 42.5, "CB AMAZON", "Sortie"), 0),
+                     2: (duplicate_key(day, 42.5, "CB CARREFOUR 05/01", "Sortie"), 0), 3: (None, 0),
+                     4: (duplicate_key(day, 42.5, "Solde Initial", "Sortie"), 1)}

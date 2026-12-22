@@ -200,3 +200,26 @@ def bank_match_candidates(db: Session, account_id: int, tx_type: str, amount: fl
         )
         .all()
     )
+
+
+def foreign_match_candidates(db: Session, account_id: int, tx_type: str, amount: float, around: datetime,
+                             tolerance: float) -> list[Transaction]:
+    """Saisies en devise (autre que celle du compte), sans référence bancaire ni écartées ni provisoires, dont le
+    montant converti est à `tolerance` près celui du débit, à 6 jours près (`match_foreign` affine)."""
+    margin = timedelta(days=6)
+    return (
+        db.query(Transaction)
+        .join(Account, Account.id == Transaction.account_id)
+        .filter(
+            Transaction.account_id == account_id,
+            Transaction.type == tx_type,
+            Transaction.currency != Account.currency,
+            Transaction.amount.between(amount * (1 - tolerance), amount * (1 + tolerance)),
+            Transaction.date >= around - margin,
+            Transaction.date < around + margin,
+            Transaction.external_ref.is_(None),
+            Transaction.bank_match_ignored.is_(False),
+            Transaction.is_provisional.is_(False),
+        )
+        .all()
+    )
