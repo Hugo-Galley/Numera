@@ -10,12 +10,15 @@ du courtier.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from app.domain.holdings import Replay
+from app.domain.performance import xirr
 
 if TYPE_CHECKING:
     from app.models.account import Account
@@ -25,7 +28,8 @@ RECONCILIATION_THRESHOLD_PCT = 2.0
 SNAPSHOT_MATCH_DAYS = 7
 
 INTEREST_CATEGORIES = {"Interets", "Intérêts", "Intérêt", "Interet", "Dividendes", "Dividende"}
-FEE_KEYWORDS = ("achat", "frais", "commission", "tax")
+# Mots entiers, sans accent ni pluriel (`_label_words`) : « rachat » n'est pas un « achat »
+FEE_WORDS = {"achat", "frai", "commission", "tax", "taxe"}
 
 # Versements antérieurs à l'inventaire : au-delà de ce multiple de la valeur d'ouverture, la performance est douteuse
 PRE_INVENTORY_RATIO = 2.0
@@ -40,21 +44,28 @@ class CashEvent:
     external: float = 0.0  # flux externe (versement + / retrait −), devise du compte
 
 
+def _label_words(label: str | None) -> set[str]:
+    """Mots d'un libellé en minuscules, sans accents ni « s » final (« Frais » → « frai », « Achats » → « achat »)."""
+    decomposed = unicodedata.normalize("NFKD", label or "")
+    plain = "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
+    return {word.rstrip("s") for word in re.findall(r"[a-z]+", plain)}
+
+
 def regular_flow_direction(tx: Transaction) -> int:
     """Sens du flux externe d'une transaction bancaire classique sur un compte titres : +1 versement, −1 retrait, 0 aucun.
 
     Source unique du capital investi (valorisation par positions, synthèse, courbe par relevés). Un « vente » est
     de l'argent rendu par le marché : retrait. Intérêts, dividendes, frais et taxes sont de la performance.
     """
-    merchant = (tx.merchant or "").lower()
+    words = _label_words(tx.merchant)
     if tx.type in ("Solde Initial", "Entree"):
         if tx.category and tx.category.name in INTEREST_CATEGORIES:
             return 0
-        if "dividende" in merchant:
+        if "dividende" in words:
             return 0
-        return -1 if "vente" in merchant else 1
+        return -1 if "vente" in words else 1
     if tx.type == "Sortie":
-        return 0 if any(k in merchant for k in FEE_KEYWORDS) else -1
+        return 0 if words & FEE_WORDS else -1
     return 0
 
 
@@ -73,6 +84,13 @@ def sample_days(start: date_type, end: date_type, extra: set[date_type]) -> list
         days.add(day)
         day += timedelta(days=step)
     return sorted(days)
+
+
+def annualized_return(flows: list[tuple[date_type, float]], today: date_type) -> tuple[float | None, int]:
+    """(XIRR, durée en jours depuis le premier flux), pour un compte comme pour une synthèse. Annualiser une période
+    de quelques jours produit des valeurs absurdes (« 493 % » pour +5 % en dix jours) : pas de XIRR sous `MIN_XIRR_DAYS`."""
+    period_days = (today - min((day for day, _ in flows), default=today)).days
+    return (xirr(flows) if period_days >= MIN_XIRR_DAYS else None), period_days
 
 
 def uses_positions(account: Account, replay: Replay) -> bool:

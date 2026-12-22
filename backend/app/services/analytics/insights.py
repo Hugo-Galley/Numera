@@ -3,11 +3,9 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.i18n import tr
-from app.domain.currency import to_eur
+from app.core.i18n import currency_symbol, format_currency, tr
 from app.domain.insights import category_anomalies, eur, health_score, income_base, is_habitual, large_expense_threshold
 from app.domain.transactions import net_amount
-from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import insights as repo
 from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.schemas.insight import Insight, IntelligentInsights
@@ -16,6 +14,7 @@ from app.services.analytics.metrics import compute_expenses_by_category
 from app.services.analytics.metrics.categories import uncategorized
 from app.services.analytics.subscriptions import get_subscription_total_for_period
 from app.services.budget.budget_period import period_bounds
+from app.services.comptes.exchange_rates import flow_rates
 
 
 def _previous(month: int, year: int, back: int = 1) -> tuple[int, int]:
@@ -27,7 +26,6 @@ def _previous(month: int, year: int, back: int = 1) -> tuple[int, int]:
 
 
 async def compute_insights(db: Session, month: int, year: int, account_id: int | None = None) -> IntelligentInsights:
-    rates = await get_exchange_rates("EUR")
     budget_data = await compute_budget(month=month, year=year, account_id=account_id, db=db)
     if account_id:
         burn_rate, epargne_total = budget_data["burn_rate"], budget_data["epargne_total"]
@@ -35,11 +33,12 @@ async def compute_insights(db: Session, month: int, year: int, account_id: int |
     else:
         # Vue globale : même indice que la page Épargne (moyenne des derniers mois complets)
         runway_months = (await compute_resilience(db, year, month))["months"] or 0.0
+    currency = budget_data["base_currency"]
     score = health_score(budget_data, runway_months)
 
     insights = await _subscription_increase(db, month, year)
-    insights += await _large_expenses(db, month, year, account_id, budget_data["revenus_totaux"], rates)
-    insights += await _category_anomalies(db, month, year, account_id)
+    insights += await _large_expenses(db, month, year, account_id, budget_data["revenus_totaux"], currency)
+    insights += await _category_anomalies(db, month, year, account_id, currency)
     insights += _positive_insights(budget_data["taux_epargne"], runway_months, month, year)
 
     # Un insight écarté l'est pour son mois et son objet (la clé en porte les deux), pas pour son titre générique
@@ -65,7 +64,7 @@ async def _subscription_increase(db: Session, month: int, year: int) -> list[Ins
 
 
 async def _large_expenses(db: Session, month: int, year: int, account_id: int | None, revenus: float,
-                          rates: dict[str, Any]) -> list[Insight]:
+                          currency: str) -> list[Insight]:
     """Sorties isolées au-delà de 10 % du revenu de référence (au moins 500 €), hors épargne/investissement.
 
     Revenu de référence : le plus haut entre le revenu du mois et la moyenne des 3 mois précédents, pour
@@ -74,6 +73,7 @@ async def _large_expenses(db: Session, month: int, year: int, account_id: int | 
     habituelle (même marchand, montant à ±20 %, au moins deux fois dans les 3 mois précédents).
     """
     start, end = period_bounds(db, year, month)
+    fx = await flow_rates(db, start, end, account_id)
     previous = [_previous(month, year, back) for back in range(1, 4)]
     previous_incomes = [
         float((await compute_budget(month=m, year=y, account_id=account_id, db=db))["revenus_totaux"]) for m, y in previous
@@ -83,29 +83,30 @@ async def _large_expenses(db: Session, month: int, year: int, account_id: int | 
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
     candidates = []
     for tx, curr in repo.month_expenses(db, start, end, account_id, tr_accounts):
-        val_eur = to_eur(net_amount(tx), curr, rates)
+        value = fx.convert(net_amount(tx), curr, tx.date.date())
         if tx.category and tx.category.name in ("Investissement", "Epargne"):
             continue
-        if tx.recurring_transaction_id is not None or tx.is_recurring or val_eur <= threshold:
+        if tx.recurring_transaction_id is not None or tx.is_recurring or value <= threshold:
             continue
-        candidates.append((tx, val_eur))
+        candidates.append((tx, value))
     history_start = period_bounds(db, previous[-1][1], previous[-1][0])[0]
-    history = repo.previous_expense_amounts(db, {tx.merchant.lower() for tx, _ in candidates}, history_start, start)
+    history = repo.previous_expense_amounts(db, {tx.merchant.lower() for tx, _ in candidates}, history_start, start, account_id)
     return [
         Insight(
             type="anomaly",
             key=f"large-expense-{tx.id}",
             title=tr("insights.large_expense.title"),
-            description=tr("insights.large_expense.description", merchant=tx.merchant, amount=eur(val_eur)),
-            severity="high" if val_eur > base * 0.3 else "medium",
-            value=val_eur,
+            description=tr("insights.large_expense.description", merchant=tx.merchant, amount=format_currency(value, currency)),
+            severity="high" if value > base * 0.3 else "medium",
+            value=value,
+            unit=currency_symbol(currency),
         )
-        for tx, val_eur in candidates
+        for tx, value in candidates
         if not is_habitual(float(tx.amount), history.get(tx.merchant.lower(), []))
     ]
 
 
-async def _category_anomalies(db: Session, month: int, year: int, account_id: int | None) -> list[Insight]:
+async def _category_anomalies(db: Session, month: int, year: int, account_id: int | None, currency: str) -> list[Insight]:
     """Catégories à plus de deux fois leur moyenne des trois mois précédents."""
     current = await compute_expenses_by_category(month=month, year=year, account_id=account_id, db=db)
     current_totals = {item["category"]["id"]: item["total"] for item in current["items"]}
@@ -125,9 +126,11 @@ async def _category_anomalies(db: Session, month: int, year: int, account_id: in
             type="anomaly",
             key=f"category-anomaly-{year}-{month:02d}-{cat_id}",
             title=tr("insights.category_alert.title", category=cat_obj.name),
-            description=tr("insights.category_alert.description", category=cat_obj.name, current=eur(current_total), average=eur(avg)),
+            description=tr("insights.category_alert.description", category=cat_obj.name,
+                           current=format_currency(current_total, currency), average=format_currency(avg, currency)),
             severity="medium",
             value=current_total,
+            unit=currency_symbol(currency),
             category_id=cat_obj.id,
         ))
     return insights

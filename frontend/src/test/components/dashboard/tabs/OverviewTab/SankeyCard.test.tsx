@@ -5,7 +5,7 @@ import { useOverviewTab } from "@/components/dashboard/tabs/OverviewTab/useOverv
 import { renderWithProviders } from "@/test/support/render"
 
 function Card({ incomePending }: { incomePending: boolean }) {
-  const ctx = useOverviewTab({ nodes: [], links: [] }, [], "EUR", [], null, { month: 11, year: 2026, accountId: null })
+  const ctx = useOverviewTab({ base_currency: "EUR", nodes: [], links: [] }, [], "EUR", [], null, { month: 11, year: 2026, accountId: null })
   return <SankeyCard ctx={ctx} incomePending={incomePending} />
 }
 

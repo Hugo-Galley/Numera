@@ -6,7 +6,7 @@
 - Découvert de départ d'un compte relié (sortie « Solde Initial » de la synchro) : n'est plus une dépense.
 
 Revision ID: c4e7a2d9f1b6
-Revises: b8d4f2a6c1e9
+Revises: c1f7a3e9d5b2
 """
 
 import json
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "c4e7a2d9f1b6"
-down_revision: str | Sequence[str] | None = "b8d4f2a6c1e9"
+down_revision: str | Sequence[str] | None = "c1f7a3e9d5b2"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

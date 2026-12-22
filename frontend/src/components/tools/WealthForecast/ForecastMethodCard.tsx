@@ -32,6 +32,9 @@ export function ForecastMethodCard({ ctx }: { ctx: WealthForecastView }) {
             <Step n={1} title={t("forecastMethodCard.tonPointDeDepart")}>
               <p>
                 <Trans t={t} i18nKey="misc.startWealth" values={{ amount: formatCurrency(data.current_wealth, "EUR") }} components={{ b: <b className="text-slate-900 amount-blur" /> }} />
+                {data.total_debts > 0 && (
+                  <> <Trans t={t} i18nKey="misc.startDebts" values={{ amount: formatCurrency(data.total_debts, "EUR") }} components={{ b: <b className="text-slate-900 amount-blur" /> }} /></>
+                )}
               </p>
             </Step>
 

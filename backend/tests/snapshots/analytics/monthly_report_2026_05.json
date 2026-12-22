@@ -1,4 +1,5 @@
 {
+ "base_currency": "EUR",
  "burn_rate": 67.23,
  "burn_rate_excl_exceptional": 67.23,
  "comparison": {
@@ -51,6 +52,7 @@
  "income": 2906.87,
  "insights": [],
  "money_flow": {
+  "base_currency": "EUR",
   "fixed_charges": {
    "amount": 1133.39,
    "diff_prev_month": 0.0,

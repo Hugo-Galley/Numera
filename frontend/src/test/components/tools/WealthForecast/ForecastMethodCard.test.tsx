@@ -17,6 +17,7 @@ const forecast: Forecast = {
     { type: "autres", balance: 5000, rate_pct: 2, source: "manual" },
   ],
   current_wealth: 15000,
+  total_debts: 0,
   avg_monthly_savings: 420,
   months_used: 6,
   annual_return_pct: 5.1,
@@ -65,6 +66,15 @@ describe("ForecastMethodCard", () => {
     expect(screen.getByText(/15\s000,00\s€/)).toBeInTheDocument()
     expect(screen.getByText(/On répète pendant 10 ans/)).toBeInTheDocument()
     expect(screen.queryByText(/pour la courbe verte/)).not.toBeInTheDocument()
+  })
+
+  it("crédits déduits : affichés avec le point de départ, seulement s'il y en a", () => {
+    const { unmount } = setup()
+    expect(screen.queryByText(/crédits en cours/)).not.toBeInTheDocument()
+    unmount()
+
+    setup({}, { total_debts: 8000 })
+    expect(screen.getByText(/crédits en cours/)).toHaveTextContent(/8\s000,00\s€/)
   })
 
   it("mentionne le complément mensuel quand la courbe verte est affichée", () => {

@@ -36,7 +36,8 @@ export function PrepayOrInvest() {
   const [mode, setMode] = useState("reduce_duration")
   const [penalty, setPenalty] = useState("0")
   const [ret, setRet] = useState("5")
-  const [tax, setTax] = useState("30")
+  // `null` : pas encore saisi, le backend applique l'impôt de l'année (PFU) et le renvoie dans les hypothèses
+  const [tax, setTax] = useState<string | null>(null)
   const [data, setData] = useState<Comparison | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -69,7 +70,7 @@ export function PrepayOrInvest() {
     const timer = setTimeout(async () => {
       try {
         const qs = new URLSearchParams({ amount: amountValue, mode })
-        const optional: [string, string][] = [["penalty_pct", penalty], ["annual_return_pct", ret], ["tax_pct", tax], ["date", date]]
+        const optional: [string, string][] = [["penalty_pct", penalty], ["annual_return_pct", ret], ["tax_pct", tax ?? ""], ["date", date]]
         optional.forEach(([key, value]) => {
           const v = numberOrNull(value) ?? (key === "date" && value ? value : null)
           if (v !== null) qs.set(key, v)
@@ -165,7 +166,7 @@ export function PrepayOrInvest() {
           </label>
           <label className="space-y-1 text-xs text-slate-500">
             {t("prepayOrInvest.tax")}
-            <Input type="number" inputMode="decimal" min={0} max={100} step="0.1" className="h-10 md:h-9" value={tax} onChange={(e) => setTax(e.target.value)} />
+            <Input type="number" inputMode="decimal" min={0} max={100} step="0.1" className="h-10 md:h-9" value={tax ?? String(a?.tax_pct ?? "")} onChange={(e) => setTax(e.target.value)} />
           </label>
         </div>
 
