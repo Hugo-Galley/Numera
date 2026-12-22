@@ -13293,6 +13293,11 @@
       ],
       "title": "Performance Pct"
      },
+     "performance_unreliable": {
+      "default": false,
+      "title": "Performance Unreliable",
+      "type": "boolean"
+     },
      "period_days": {
       "default": 0,
       "title": "Period Days",

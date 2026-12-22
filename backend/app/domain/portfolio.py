@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from app.domain.holdings import Replay
+from app.domain.performance import xirr
 
 if TYPE_CHECKING:
     from app.models.account import Account
@@ -73,6 +74,13 @@ def sample_days(start: date_type, end: date_type, extra: set[date_type]) -> list
         days.add(day)
         day += timedelta(days=step)
     return sorted(days)
+
+
+def annualized_return(flows: list[tuple[date_type, float]], today: date_type) -> tuple[float | None, int]:
+    """(XIRR, durée en jours depuis le premier flux), pour un compte comme pour une synthèse. Annualiser une période
+    de quelques jours produit des valeurs absurdes (« 493 % » pour +5 % en dix jours) : pas de XIRR sous `MIN_XIRR_DAYS`."""
+    period_days = (today - min((day for day, _ in flows), default=today)).days
+    return (xirr(flows) if period_days >= MIN_XIRR_DAYS else None), period_days
 
 
 def uses_positions(account: Account, replay: Replay) -> bool:
