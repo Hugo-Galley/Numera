@@ -40,6 +40,8 @@ Le correctif se fait d'abord sur `main` (PR normale), puis se rétro-porte par u
 
 Les PRs Dependabot (préfixe `build(deps)`) suivent le même chemin : checks verts, squash. Une montée de version majeure se lit avant de merger.
 
+Les correctifs (et les mineures de développement) se fusionnent seuls (`dependabot-automerge.yml`). Cette fusion est faite avec `GITHUB_TOKEN`, dont les push ne déclenchent aucun workflow : `main-ci-after-automerge.yml` attend la fusion, puis lance `ci.yml` sur `main` par `workflow_dispatch` si le dernier commit n'a pas de CI (contrôle repris chaque jour). `release.yml` accepte ce run comme celui d'un push. À la main : `gh workflow run ci.yml --ref main`.
+
 ## Pourquoi la branche doit être à jour avec `main`
 
 Sans le mode strict, une PR est testée sur sa base et non sur le résultat exact du merge : deux PR vertes qui se contredisent sémantiquement (sans conflit de texte) cassent `main`, ce que la CI du push sur `main` ne voit qu'après coup. Avec plusieurs sessions qui ouvrent des PR en parallèle, ce risque devient courant. Le coût accepté : après chaque merge, les PR ouvertes se mettent à jour et rejouent la CI (4 à 6 min ; la merge queue de GitHub n'existe pas pour un dépôt de compte personnel). `gh pr merge --squash --auto` limite l'attente : la PR se merge dès que sa CI à jour est verte.
