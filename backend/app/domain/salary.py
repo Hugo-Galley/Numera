@@ -11,6 +11,11 @@ def salary_amount(net_salary: float, telework_days: int, ticket_employee_share: 
     return net_salary - telework_days * ticket_employee_share
 
 
+def converted_salary(salary_eur: float, rate: float) -> float:
+    """Salaire en euros dans la devise du compte (`rate` = 1 € dans cette devise) ; inchangé sur un compte en euros."""
+    return salary_eur if rate == 1.0 else round(salary_eur * rate, 2)
+
+
 def salary_note(net_salary: float, nb_tickets: int, ticket_employee_share: float, real_salary: float) -> str:
     return (
         f"Net: {net_salary:.2f}€ - TR({nb_tickets}×{ticket_employee_share:.2f}€): "

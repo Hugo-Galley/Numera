@@ -473,3 +473,35 @@ def test_secret_settings_migration_encrypts_plain_values(tmp_path):
     assert decrypt_secret(values["notify.ntfy.token"]) == "tk_ntfy"
     assert values["notify.telegram.bot_token"] == ""
     assert values["admin_username"] == "admin"
+
+
+def test_salary_account_is_removed_from_ticket_account(tmp_path):
+    """Configurations enregistrées avant la correction : le compte du salaire y servait de compte tickets, donc exclu du budget."""
+    url = f"sqlite:///{tmp_path / 'salaire.db'}"
+    assert _alembic(url, "upgrade", "b8d4f2a6c1e9").returncode == 0
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for account_id in (1, 2, 3, 4):
+            conn.execute(text("INSERT INTO accounts (id, name, type, currency, active, is_main, created_at, last_verified_at, valuation_mode) "
+                              "VALUES (:i, 'C' || :i, 'courant', 'EUR', 1, 0, '2026-01-01', '2026-01-01', 'snapshot')"), {"i": account_id})
+        conn.execute(text("INSERT INTO recurring_transactions (id, account_id, name, type, amount, currency, frequency, start_date, "
+                          "auto_generate, is_active) VALUES (1, 3, 'Salaire', 'Entree', 2000, 'EUR', 'monthly', '2026-01-25', 0, 1)"))
+        conn.execute(text("INSERT INTO transactions (account_id, date, month_label, type, merchant, amount, currency, original_amount, "
+                          "running_balance, recurring_transaction_id) "
+                          "VALUES (2, '2026-01-25', '2026-01', 'Entree', 'Salaire', 2000, 'EUR', 2000, 2000, 1)"))
+        # 1 : valeur par défaut fautive ; 2 : compte de salaire changé depuis (l'ancien est resté) ; 3 : vrai compte tickets
+        for config_id, salary, tickets, recurring in ((1, 1, 1, None), (2, 3, 2, 1), (3, 3, 4, None)):
+            conn.execute(text("INSERT INTO salary_configs (id, salary_account_id, ticket_account_id, net_salary, ticket_value, "
+                              "ticket_employee_share, salary_recurring_id, is_active, created_at, updated_at) "
+                              "VALUES (:c, :s, :t, 2000, 10.5, 4.2, :r, 1, '2026-01-01', '2026-01-01')"),
+                         {"c": config_id, "s": salary, "t": tickets, "r": recurring})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT id, ticket_account_id FROM salary_configs ORDER BY id")).all()
+    engine.dispose()
+    assert [tuple(r) for r in rows] == [(1, None), (2, None), (3, 4)]
