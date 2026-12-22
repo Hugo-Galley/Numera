@@ -5,6 +5,7 @@ Règles et agrégats purs : `domain/dividends.py`.
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
+from app.core.time import end_of_today
 from app.domain.dividends import DividendRow
 from app.integrations.currency import CurrencyConversionError
 from app.models.investment_transaction import InvestmentTransaction
@@ -48,7 +49,7 @@ def sync_reinvestment(db: Session, dividend: InvestmentTransaction) -> None:
 
 async def load_dividends_eur(db: Session, account_id: int | None = None) -> list[DividendRow]:
     """
-    Tous les dividendes (optionnellement d'un compte) en EUR.
+    Tous les dividendes reçus à ce jour (optionnellement d'un compte) en EUR ; un dividende à venir ne compte qu'à sa date.
 
     Le net vient de `amount`, déjà converti dans la devise du compte à la saisie (aucun appel de taux
     pour un compte en EUR) ; la retenue, exprimée dans `currency`, est convertie au taux du jour de versement.
@@ -56,7 +57,7 @@ async def load_dividends_eur(db: Session, account_id: int | None = None) -> list
     account_currency = repo.account_currencies(db)
 
     rows: list[DividendRow] = []
-    for tx in repo.dividends(db, account_id):
+    for tx in repo.dividends(db, account_id, before=end_of_today()):
         try:
             net = await convert_amount(
                 tx.amount, account_currency.get(tx.account_id, "EUR"), "EUR", date=tx.date.date(), db=db

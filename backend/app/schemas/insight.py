@@ -2,6 +2,8 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas.common import VIEW_CURRENCY
+
 
 class MetricDetail(BaseModel):
     name: str
@@ -45,6 +47,7 @@ class MonthlyComparison(BaseModel):
 class MonthlyReport(BaseModel):
     month: int
     year: int
+    base_currency: str = Field(description=VIEW_CURRENCY)
     income: float
     expenses: float = Field(description="Sorties totales, sorties vers épargne/investissement non liées comprises")
     real_expenses: float = Field(description="Dépenses de consommation (hors épargne, investissement et virements)")
@@ -213,7 +216,8 @@ class WealthForecastReturnItem(BaseModel):
 
 
 class WealthForecastResponse(BaseModel):
-    current_wealth: float
+    current_wealth: float  # net des crédits
+    total_debts: float = 0.0  # capital restant dû, déjà déduit de `current_wealth`
     avg_monthly_savings: float
     months_used: int
     annual_return_pct: float
@@ -247,6 +251,7 @@ class MoneyFlowBlock(BaseModel):
 class MoneyFlowReport(BaseModel):
     month: int
     year: int
+    base_currency: str = Field(description=VIEW_CURRENCY)
     income: float
     fixed_charges: MoneyFlowBlock
     variable_expenses: MoneyFlowBlock

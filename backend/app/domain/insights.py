@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from app.core.i18n import format_money, tr
+from app.core.i18n import currency_symbol, format_money, tr
 from app.schemas.insight import HealthScore, MetricDetail
 
 
@@ -38,7 +38,8 @@ def health_score(budget_data: dict[str, Any], runway_months: float) -> HealthSco
             unit="mois", status="good" if runway_months >= 6 else "warning" if runway_months >= 3 else "critical"
         ),
         MetricDetail(
-            name=tr("insights.health.cash_flow"), score=cf_score, max_score=20.0, value=round(cashflow, 2), unit="€",
+            name=tr("insights.health.cash_flow"), score=cf_score, max_score=20.0, value=round(cashflow, 2),
+            unit=currency_symbol(budget_data.get("base_currency", "EUR")),
             status="good" if cashflow > 0 else "critical"
         ),
         MetricDetail(
