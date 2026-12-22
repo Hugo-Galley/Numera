@@ -8,6 +8,7 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
 
@@ -17,6 +18,8 @@ def recurrings(db: Session, account_id: int | None, include_other: bool) -> list
         query = query.filter(RecurringTransaction.type == "Sortie")
     if account_id:
         query = query.filter(RecurringTransaction.account_id == account_id)
+    else:
+        query = query.join(Account, RecurringTransaction.account_id == Account.id).filter(own_account())
     return query.all()
 
 
@@ -44,6 +47,8 @@ def potential_subscriptions(db: Session, since: datetime, account_id: int | None
      .having(func.count(Transaction.id) >= 2)
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
+    else:
+        query = query.join(Account, Transaction.account_id == Account.id).filter(own_account())
     return query.all()
 
 
@@ -67,6 +72,7 @@ def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_a
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
             Category.name == "Abonnement",
+            own_account(),
         )
     )
     if tr_accounts:

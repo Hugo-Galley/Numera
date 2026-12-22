@@ -22,9 +22,11 @@ def _add(totals: dict[str, float], key: str, amount: float) -> None:
 
 async def compute_kpi_history(db: Session, months_count: int = 6, account_id: int | None = None) -> list[dict[str, Any]]:
     now = now_local()
-    savings_ids = savings_account_ids(db)
-    if account_id:
-        savings_ids = [account_id] if account_id in savings_ids else []
+    if account_id:  # compte demandé, y compris celui d'un tiers
+        account = repo.get_account(db, account_id)
+        savings_ids = [account_id] if account and account.type == "epargne" and account.active else []
+    else:
+        savings_ids = savings_account_ids(db)
     savings_accounts = repo.accounts_by_ids(db, savings_ids)
     rates = await get_exchange_rates("EUR")
     tr_accounts = ticket_restaurant_account_ids(db)

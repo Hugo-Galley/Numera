@@ -12,6 +12,7 @@ from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
 from app.repositories.analytics.common import ticket_restaurant_account_ids
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT
 from app.schemas.transaction_filters import TransactionFilters
 
@@ -75,6 +76,8 @@ def _join_filters(db: Session, query: Query[Any], f: TransactionFilters) -> Quer
         )
     if f.budget_scope:
         query = query.join(Account, Transaction.account_id == Account.id).filter(Account.type.in_(["courant", "epargne"]))
+        if f.account_id is None:
+            query = query.filter(own_account())  # même périmètre que les totaux du budget
         tr_accounts = ticket_restaurant_account_ids(db)
         if tr_accounts:
             query = query.filter(Transaction.account_id.notin_(tr_accounts))

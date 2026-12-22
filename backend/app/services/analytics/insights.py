@@ -90,7 +90,7 @@ async def _large_expenses(db: Session, month: int, year: int, account_id: int | 
             continue
         candidates.append((tx, val_eur))
     history_start = period_bounds(db, previous[-1][1], previous[-1][0])[0]
-    history = repo.previous_expense_amounts(db, {tx.merchant.lower() for tx, _ in candidates}, history_start, start)
+    history = repo.previous_expense_amounts(db, {tx.merchant.lower() for tx, _ in candidates}, history_start, start, account_id)
     return [
         Insight(
             type="anomaly",
