@@ -5,6 +5,8 @@ on:
     branches: [main, "release/**"]
   pull_request:
     branches: [main, "release/**"]
+  # Lancé par main-ci-after-automerge.yml : une fusion faite par GITHUB_TOKEN ne déclenche pas `push`
+  workflow_dispatch:
 
 # Moindre privilège : jeton en lecture seule pour tous les jobs (aucun n'écrit sur le dépôt ni ne publie ;
 # le cache Actions de buildx n'a pas besoin de permission). Un job qui aurait besoin de plus le déclare lui-même.

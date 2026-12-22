@@ -1,11 +1,13 @@
 """Réponses de `/analytics/{budget,resilience,budget-period}`."""
 from pydantic import BaseModel, Field
 
+from app.schemas.common import VIEW_CURRENCY
+
 
 class BudgetOverview(BaseModel):
     month: int | None
     year: int | None
-    base_currency: str
+    base_currency: str = Field(description=VIEW_CURRENCY)
     revenus_totaux: float
     interets_totaux: float
     depenses_totales: float

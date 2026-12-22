@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-from app.core.time import now_local
+from app.core.time import end_of_today
 from app.domain.investments import AllocationGroups, Tags, net_purchase_weights, patrimoine_items, ticker_tags
 from app.domain.portfolio import uses_positions
 from app.models.account import Account
@@ -24,7 +24,6 @@ DEFAULT_ZONES = ["Europe", "USA", "Asie", "Marchés Émergents", "France", "Mond
 
 async def compute_allocation(db: Session, account_id: int | None = None) -> dict[str, Any]:
     accounts = repo.investment_accounts(db, account_id)
-    now = now_local()
     values = await account_values(db, accounts)
     total_value = total_invested = 0.0
     items = []
@@ -36,7 +35,7 @@ async def compute_allocation(db: Session, account_id: int | None = None) -> dict
         else:
             # Capital net investi aux taux historiques ; valeur identique au patrimoine (relevé, sinon solde),
             # 0 sans valorisation, jamais le capital investi
-            flows = await calculate_investment_flows(db, acc, now, target_currency="EUR")
+            flows = await calculate_investment_flows(db, acc, end_of_today(), target_currency="EUR")
             net_invested_eur, value_eur, source = flows["net_invested_target"], values[acc.id].value_eur, values[acc.id].source
         total_invested += net_invested_eur
         total_value += value_eur

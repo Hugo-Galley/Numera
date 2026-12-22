@@ -145,7 +145,7 @@ def test_forecast_observed_return_only_applies_to_measured_accounts(client, db_s
 
     async def fake_overview(db, *, with_drawdown=True):
         assert with_drawdown is False  # la prévision ne reconstitue pas les courbes
-        return SimpleNamespace(xirr_pct=20.0, accounts=[SimpleNamespace(account_id=measured.id)])
+        return SimpleNamespace(xirr_pct=20.0, accounts=[SimpleNamespace(account_id=measured.id, performance_unreliable=False)])
 
     monkeypatch.setattr(portfolio, "portfolio_overview", fake_overview)
 

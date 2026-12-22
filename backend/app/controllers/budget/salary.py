@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.controllers.deps import get_db
+from app.core.sync_bridge import run_async
 from app.schemas.salary_config import (
     SalaryConfigCreate,
     SalaryConfigRead,
@@ -68,7 +69,7 @@ def get_telecommuting_days(year: int, month: int, db: Session = Depends(get_db))
 
 @router.put("/telecommuting/{year}/{month}")
 def set_telecommuting_days(year: int, month: int, data: TelecommutingDaysUpdate, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return service.set_telecommuting_days(db, year, month, data)
+    return run_async(service.set_telecommuting_days(db, year, month, data))
 
 
 @router.get("/summary/{year}/{month}", response_model=SalaryMonthSummary)
@@ -79,7 +80,7 @@ def get_month_summary(year: int, month: int, db: Session = Depends(get_db)) -> d
 @router.post("/generate/{year}/{month}")
 def trigger_generation(year: int, month: int, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Manually trigger salary transaction generation for a specific month."""
-    return service.trigger_generation(db, year, month)
+    return run_async(service.trigger_generation(db, year, month))
 
 
 @router.delete("/generate/{year}/{month}")

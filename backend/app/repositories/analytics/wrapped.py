@@ -11,13 +11,13 @@ from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
-from app.repositories.analytics.common import NET_AMOUNT
+from app.repositories.analytics.common import NET_AMOUNT, flow_day
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
 
 def expense_query(db: Session, start: datetime, end: datetime, tr_accounts: set[int]) -> Query[Any]:
-    """Sorties réelles du budget : hors virements internes et comptes tickets restaurant."""
+    """Sorties réelles du budget : hors virements internes, comptes tickets restaurant et comptes de tiers."""
     query = (
         db.query(Transaction)
         .join(Account, Transaction.account_id == Account.id)
@@ -28,6 +28,7 @@ def expense_query(db: Session, start: datetime, end: datetime, tr_accounts: set[
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
             Account.type.in_(["courant", "epargne"]),
+            own_account(),
         )
     )
     if tr_accounts:
@@ -39,10 +40,12 @@ def subscription_recurrings(db: Session) -> list[RecurringTransaction]:
     """Récurrences de dépense « abonnement » : ni virement, ni épargne/investissement."""
     return (
         db.query(RecurringTransaction)
+        .join(Account, RecurringTransaction.account_id == Account.id)
         .outerjoin(Category, RecurringTransaction.category_id == Category.id)
         .filter(
             RecurringTransaction.type == "Sortie",
             RecurringTransaction.transfer_to_account_id.is_(None),
+            own_account(),
             func.coalesce(Category.name, "").notin_(NON_EXPENSE_CATEGORIES),
         )
         .all()
@@ -51,7 +54,8 @@ def subscription_recurrings(db: Session) -> list[RecurringTransaction]:
 
 def dividend_rows(db: Session, start: datetime, end: datetime) -> Rows:
     return (
-        db.query(Account.currency, func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total"))
+        db.query(Account.currency, flow_day(InvestmentTransaction.date),
+                 func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total"))
         .join(Account, InvestmentTransaction.account_id == Account.id)
         .filter(
             InvestmentTransaction.type == "dividende",
@@ -59,7 +63,7 @@ def dividend_rows(db: Session, start: datetime, end: datetime) -> Rows:
             InvestmentTransaction.date < end,
             own_account(),
         )
-        .group_by(Account.currency)
+        .group_by(Account.currency, "day")
         .all()
     )
 
@@ -69,8 +73,8 @@ def subscription_expense_rows(db: Session, start: datetime, end: datetime, tr_ac
     return (
         expense_query(db, start, end, tr_accounts)
         .filter(Transaction.recurring_transaction_id.in_(recurring_ids))
-        .with_entities(Account.currency, func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
-        .group_by(Account.currency)
+        .with_entities(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
+        .group_by(Account.currency, "day")
         .all()
     )
 
@@ -108,7 +112,8 @@ def recurring_bounds(db: Session, recurring_ids: list[int]) -> Rows:
 def available_years(db: Session) -> list[int]:
     rows = (
         db.query(func.strftime("%Y", Transaction.date))
-        .filter(Transaction.type != "Solde Initial")
+        .join(Account, Transaction.account_id == Account.id)
+        .filter(Transaction.type != "Solde Initial", own_account())
         .distinct()
         .all()
     )

@@ -23,7 +23,7 @@ from app.models.balance_snapshot import BalanceSnapshot
 from app.repositories.comptes import balance_snapshots as snapshot_repo
 from app.repositories.comptes import connections as repo
 from app.services.comptes.balance_snapshots import VALUED_ACCOUNT_TYPES
-from app.services.investissement.market.quotes import get_market_quotes
+from app.services.investissement.market.quotes import get_market_quotes, persist_fetched_prices
 
 logger = get_logger(__name__)
 
@@ -99,6 +99,7 @@ def disconnect(db: Session, account_id: int) -> None:
 
 async def crypto_price(db: Session, symbol: str) -> float | None:
     quote = (await get_market_quotes([symbol], db)).get(symbol) or {}
+    persist_fetched_prices(db)  # ne pas garder le verrou d'écriture pendant l'appel réseau suivant
     price = float(quote.get("price") or 0.0)
     return price if price > 0 else None
 
@@ -133,6 +134,13 @@ async def _holdings(connection: AccountConnection) -> dict[str, float]:
     return await coinbase.fetch_balances(credentials["key_name"], credentials["private_key"])
 
 
+def _converted(amount: float, currency: str, target: str, rates: dict[str, float]) -> float:
+    """Conversion aux taux courants ; devise du compte sans taux : erreur, jamais 0."""
+    if not rates.get(target):
+        raise UnpricedCurrencyError(tr("errors.connection_unpriced", currency=target))
+    return convert(amount, currency, target, rates)
+
+
 async def _value(db: Session, holdings: dict[str, float], target: str) -> float:
     rates = await get_exchange_rates("EUR")
     total = 0.0
@@ -143,7 +151,7 @@ async def _value(db: Session, holdings: dict[str, float], target: str) -> float:
         if currency == target:
             total += amount
         elif currency in rates:  # monnaie fiat (ou stablecoin au pair)
-            total += convert(amount, currency, target, rates)
+            total += _converted(amount, currency, target, rates)
         else:
             total += await _crypto_value(db, currency, amount, target, rates)
     return round(total, 2)
@@ -157,7 +165,7 @@ async def _crypto_value(db: Session, currency: str, amount: float, target: str, 
     if target != "USD" and "USD" in rates:
         usd_price = await crypto_price(db, f"{currency}-USD")
         if usd_price is not None:
-            return convert(amount * usd_price, "USD", target, rates)
+            return _converted(amount * usd_price, "USD", target, rates)
     raise UnpricedCurrencyError(tr("errors.connection_unpriced", currency=currency))
 
 
