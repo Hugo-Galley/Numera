@@ -68,6 +68,12 @@ def sync_recurring_transactions(db: Session, config: SalaryConfig) -> None:
         repo.disable_recurring(db, config.ticket_recurring_id)
 
 
+def _separate_ticket_account(config: SalaryConfig) -> None:
+    """Le compte tickets sort de tout le budget : ce n'est donc jamais le compte du salaire (aucun compte dédié → None)."""
+    if config.ticket_account_id == config.salary_account_id:
+        config.ticket_account_id = None
+
+
 def get_salary_config(db: Session) -> SalaryConfig:
     return _require_config(db)
 
@@ -79,10 +85,8 @@ def create_salary_config(db: Session, config_in: SalaryConfigCreate) -> SalaryCo
         for recurring_id in (old.salary_recurring_id, old.ticket_recurring_id):
             if recurring_id:
                 repo.disable_recurring(db, recurring_id)
-    config_data = config_in.model_dump()
-    if config_data.get("ticket_account_id") is None:
-        config_data["ticket_account_id"] = config_data["salary_account_id"]
-    config = SalaryConfig(**config_data)
+    config = SalaryConfig(**config_in.model_dump())
+    _separate_ticket_account(config)
     db.add(config)
     db.flush()
     sync_recurring_transactions(db, config)
@@ -101,6 +105,7 @@ def update_salary_config(db: Session, config_in: SalaryConfigUpdate) -> SalaryCo
         raise BusinessRuleError(tr("errors.salary_deduction_exceeds"))
     for field, value in changes.items():
         setattr(config, field, value)
+    _separate_ticket_account(config)
     sync_recurring_transactions(db, config)
     db.commit()
     db.refresh(config)
@@ -244,7 +249,7 @@ def reset_generation(db: Session, year: int, month: int) -> dict[str, Any]:
 
     if config.salary_account_id:
         recalculate_running_balances(db, config.salary_account_id)
-    if config.ticket_account_id and config.ticket_account_id != config.salary_account_id:
+    if config.ticket_account_id:
         recalculate_running_balances(db, config.ticket_account_id)
     db.commit()
     return {"status": "ok"}
