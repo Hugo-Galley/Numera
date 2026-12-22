@@ -187,3 +187,11 @@ def test_dividend_and_fees_dated_later_today_count(client, db_session):
     p = _portfolio(client, account_id)
 
     assert (p["fees_eur"], p["dividends_eur"]) == (7, 30)
+
+
+def test_upcoming_dividend_is_not_in_the_annual_tax_report(client, db_session):
+    account_id = _setup(client, db_session)
+    client.patch(f"/accounts/{account_id}", json={"tax_wrapper": "cto"})
+    _post(client, account_id, "dividende", 30, days_ago=-4, ticker="CW8.PA")
+
+    assert client.get("/tax/annual-report", params={"year": now_local().year}).json()["box_2dc"] == 0
