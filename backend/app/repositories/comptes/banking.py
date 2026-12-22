@@ -1,10 +1,10 @@
 from collections.abc import Iterable
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.bank_connection import BankLink, BankSession
-from app.models.transaction import Transaction
+from app.models.bank_connection import BankLink, BankSession, DeletedBankOperation
 
 
 def add(db: Session, obj: BankSession | BankLink) -> None:
@@ -71,7 +71,12 @@ def due_links(db: Session, synced_before: datetime) -> list[BankLink]:
             .order_by(BankLink.account_id).all())
 
 
-def external_refs(db: Session, account_id: int) -> set[str]:
-    rows = (db.query(Transaction.external_ref)
-            .filter(Transaction.account_id == account_id, Transaction.external_ref.isnot(None)).all())
-    return {ref for (ref,) in rows if ref}
+def deleted_refs(db: Session, account_id: int) -> set[str]:
+    """Références des opérations bancaires que l'utilisateur a supprimées de ce compte."""
+    return set(db.scalars(select(DeletedBankOperation.external_ref)
+                          .where(DeletedBankOperation.account_id == account_id)))
+
+
+def remember_deleted(db: Session, account_id: int, external_refs: set[str]) -> None:
+    known = deleted_refs(db, account_id)
+    db.add_all(DeletedBankOperation(account_id=account_id, external_ref=ref) for ref in sorted(external_refs - known))

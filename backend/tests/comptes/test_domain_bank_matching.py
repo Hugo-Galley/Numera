@@ -62,3 +62,16 @@ def test_labels_match_ignores_case_accents_digits():
     assert not labels_match("Courses", "CB CARREFOUR")
     assert not labels_match("", "CB CARREFOUR")
     assert not labels_match("123", "CB 123")
+
+
+def test_foreign_match_is_always_a_doubt_on_the_closest_amount():
+    from datetime import datetime
+
+    from app.domain.bank_matching import BankMatch, MatchLine, match_foreign
+
+    def line(line_id, amount, day=15, tx_type="Sortie"):
+        return MatchLine(id=line_id, date=datetime(2026, 11, day), type=tx_type, amount=amount, merchant="AMAZON US")
+
+    debit = line(0, 100.0)
+    assert match_foreign(debit, [line(1, 104.0), line(2, 99.5, day=12)]) == BankMatch(2, sure=False)
+    assert match_foreign(debit, [line(1, 105.1), line(2, 100.0, day=9), line(3, 100.0, tx_type="Entree")]) is None

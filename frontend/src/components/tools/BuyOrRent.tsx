@@ -16,7 +16,7 @@ import { errorMessage, formatCompactCurrency, formatCurrency, formatRate } from 
 
 type Comparison = ApiResponse<"/analytics/buy-or-rent", "get">
 
-/** Champs de saisie : clé de requête, libellé (valeurs par défaut dans `DEFAULTS`, les mêmes que celles du backend sauf prix, apport et loyer). */
+/** Champs de saisie : clé de requête, libellé (valeurs par défaut dans `DEFAULTS`, les mêmes que celles du backend sauf prix, apport et loyer ; impôt : fourni par le backend). */
 const FIELDS = [
   ["price", "price"], ["down_payment", "down"], ["monthly_rent", "rent"], ["notary_pct", "notary"], ["loan_rate_pct", "rate"],
   ["loan_years", "years"], ["property_tax_yearly", "tax"], ["charges_monthly", "charges"], ["maintenance_pct", "maintenance"],
@@ -24,12 +24,14 @@ const FIELDS = [
   ["selling_cost_pct", "selling"], ["horizon_years", "horizon"],
 ] as const
 
-type Values = Record<(typeof FIELDS)[number][0], string>
+type Field = (typeof FIELDS)[number][0]
+/** `tax_pct` absent : pas encore saisi, le backend applique l'impôt de l'année (PFU) et le renvoie dans les hypothèses. */
+type Values = Record<Exclude<Field, "tax_pct">, string> & { tax_pct?: string }
 
 const DEFAULTS: Values = {
   price: "250000", down_payment: "50000", monthly_rent: "900", notary_pct: "7.5", loan_rate_pct: "3.5", loan_years: "20",
   property_tax_yearly: "1000", charges_monthly: "100", maintenance_pct: "1", price_growth_pct: "2", rent_growth_pct: "2",
-  return_pct: "4", tax_pct: "30", selling_cost_pct: "5", horizon_years: "20",
+  return_pct: "4", selling_cost_pct: "5", horizon_years: "20",
 }
 
 /** Acheter ou louer : toutes les valeurs affichées sont calculées par le backend. */
@@ -93,7 +95,7 @@ export function BuyOrRent() {
             <label key={key} className="space-y-1 text-xs text-slate-500">
               {t(`buyOrRent.${label}`)}
               <Input
-                type="number" inputMode="decimal" step="any" className="h-10 md:h-9" value={values[key]}
+                type="number" inputMode="decimal" step="any" className="h-10 md:h-9" value={values[key] ?? String(a?.[key] ?? "")}
                 onChange={(e) => setValues((prev) => ({ ...prev, [key]: e.target.value }))}
               />
             </label>

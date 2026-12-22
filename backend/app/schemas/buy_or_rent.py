@@ -18,7 +18,7 @@ class BuyOrRentQuery(BaseModel):
     monthly_rent: float = Field(ge=0, lt=1e6, allow_inf_nan=False)
     rent_growth_pct: float = Field(default=2.0, ge=-20, le=20, allow_inf_nan=False)
     return_pct: float = Field(default=4.0, ge=-50, le=50, allow_inf_nan=False)
-    tax_pct: float = Field(default=30.0, ge=0, le=100, allow_inf_nan=False)
+    tax_pct: float | None = Field(default=None, ge=0, le=100, allow_inf_nan=False)  # défaut : PFU de l'année
     selling_cost_pct: float = Field(default=5.0, ge=0, le=30, allow_inf_nan=False)
     horizon_years: int = Field(default=20, ge=1, le=50)
 

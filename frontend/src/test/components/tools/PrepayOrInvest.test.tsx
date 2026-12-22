@@ -9,7 +9,7 @@ import { PrepayOrInvest } from "@/components/tools/PrepayOrInvest"
 const loans = [{ id: 3, name: "Prêt immo" }]
 
 const comparison = {
-  assumptions: { amount: 10000, date: "2026-06-01", mode: "reduce_duration", penalty_pct: 0, annual_return_pct: 5, tax_pct: 30 },
+  assumptions: { amount: 10000, date: "2026-06-01", mode: "reduce_duration", penalty_pct: 0, annual_return_pct: 5, tax_pct: 31.4 },
   amount_applied: 10000,
   penalty: 0,
   max_penalty: 300,
@@ -48,8 +48,23 @@ describe("PrepayOrInvest", () => {
     expect(screen.getByText(/Rendement d'équilibre : 4,2/)).toBeInTheDocument()
     expect(queries[0].get("amount")).toBe("10000")
     expect(queries[0].get("annual_return_pct")).toBe("5")
-    expect(queries[0].get("tax_pct")).toBe("30")
+    expect(queries[0].has("tax_pct")).toBe(false)
     expect(queries[0].has("date")).toBe(false)
+  })
+
+  it("impôt : la valeur de l'année vient du backend, une saisie la remplace", async () => {
+    const queries = serve()
+    const { user } = renderWithProviders(<PrepayOrInvest />, { auth: true })
+    await screen.findByText(/Investir l'emporte de/)
+
+    const field = screen.getByLabelText(/Impôt sur la plus-value/)
+    expect(queries[0].has("tax_pct")).toBe(false)
+    expect(field).toHaveValue(31.4)
+
+    await user.clear(field)
+    await user.type(field, "17.2")
+
+    await waitFor(() => expect(queries.slice(-1)[0].get("tax_pct")).toBe("17.2"))
   })
 
   it("modifier le rendement relance la comparaison avec cette valeur", async () => {

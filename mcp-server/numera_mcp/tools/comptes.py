@@ -121,7 +121,7 @@ def compare_prepay_or_invest(
     loan_id: int,
     amount: float,
     annual_return_pct: float = 5.0,
-    tax_pct: float = 30.0,
+    tax_pct: float | None = None,
     penalty_pct: float = 0.0,
     date: str | None = None,
     mode: str = "reduce_duration",
@@ -135,16 +135,18 @@ def compare_prepay_or_invest(
         loan_id: Identifiant du crédit (voir list_loans)
         amount: Capital remboursé par anticipation (€)
         annual_return_pct: Rendement brut annuel du placement (%, défaut 5)
-        tax_pct: Impôt sur la plus-value du placement (%, défaut 30)
+        tax_pct: Impôt sur la plus-value du placement (%, défaut : PFU de l'année en cours)
         penalty_pct: Indemnités de remboursement anticipé (% du capital, défaut 0)
         date: Date du remboursement AAAA-MM-JJ (défaut : aujourd'hui)
         mode: reduce_duration (mensualité conservée) ou reduce_payment (mensualité réduite)
     """
     try:
         params = {
-            "amount": amount, "annual_return_pct": annual_return_pct, "tax_pct": tax_pct,
+            "amount": amount, "annual_return_pct": annual_return_pct,
             "penalty_pct": penalty_pct, "mode": mode,
         }
+        if tax_pct is not None:
+            params["tax_pct"] = tax_pct
         if date:
             params["date"] = date
         resp = api.get(f"/loans/{loan_id}/prepay-or-invest", params=params)

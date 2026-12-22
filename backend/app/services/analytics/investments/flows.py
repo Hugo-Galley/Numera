@@ -13,6 +13,7 @@ from app.services.comptes.exchange_rates import convert_amount
 
 async def calculate_investment_flows(db: Session, account: Account, end_date: datetime, start_date: datetime | None = None,
                                      target_currency: str = "EUR") -> dict[str, Any]:
+    """Flux du compte jusqu'à `end_date` **exclu** (fin de période, ou `end_of_today()` pour tout l'historique)."""
     baseline_val_raw, baseline_date = _baseline(db, account, end_date, start_date)
     baseline_val_target = 0.0
     if baseline_val_raw != 0:
@@ -45,7 +46,7 @@ def _baseline(db: Session, account: Account, end_date: datetime, start_date: dat
         if last_tx:
             return float(last_tx.running_balance), last_tx.date
         return 0.0, None
-    zero_point = repo.latest_zero_point(db, account.id, until=end_date)
+    zero_point = repo.latest_zero_point(db, account.id, before=end_date)
     if zero_point:
         return float(zero_point.current_value), zero_point.date
     return 0.0, None
@@ -57,7 +58,7 @@ async def _operation_flows(db: Session, account: Account, end_date: datetime, st
     verse = retire = 0.0
     last_flow_date: datetime | None = None
     # Sur tout l'historique, seules les opérations postérieures au Point Zéro comptent
-    for tx in repo.investment_operations(db, account.id, until=end_date, since=start_date, after=baseline_date):
+    for tx in repo.investment_operations(db, account.id, before=end_date, since=start_date, after=baseline_date):
         amount_target = await convert_amount(tx.original_amount, tx.currency, target_currency, date=tx.date.date(), db=db)
         if tx.type == "versement":
             verse += amount_target
@@ -75,7 +76,7 @@ async def _bank_flows(db: Session, account: Account, end_date: datetime, start_d
     # Un compte qui a des opérations d'investissement n'est alimenté par ses transactions bancaires que via
     # ses virements (un virement vers une assurance-vie crée une Entree, pas un versement)
     rtxs = repo.account_transactions(
-        db, account.id, until=end_date, since=start_date, after=baseline_date,
+        db, account.id, before=end_date, since=start_date, after=baseline_date,
         transfer_legs_only=repo.has_investment_operations(db, account.id),
     )
     for tx in rtxs:
