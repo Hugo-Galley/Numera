@@ -14,6 +14,7 @@ services:
     container_name: numera-backend-prod
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - APP_ENV=prod
       - DATABASE_URL=sqlite:////app/data/suivi_budget.db
       - SECRET_KEY=${SECRET_KEY}
@@ -52,6 +53,7 @@ services:
     container_name: numera-backup-prod
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - DB_PATH=/app/data/suivi_budget.db
       - BACKUP_DIR=/app/backups
       - BACKUP_KEY=${BACKUP_KEY}
@@ -86,6 +88,7 @@ services:
     # Exposé uniquement via Nginx (/mcp). Aucun secret : chaque client présente un token MCP
     # généré dans Paramètres → Compte, validé par le backend.
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - MCP_API_URL=http://backend:8001
       - MCP_TRANSPORT=streamable-http
     depends_on:
