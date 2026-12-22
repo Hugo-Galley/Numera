@@ -19574,6 +19574,11 @@
       "title": "Savings Overridden",
       "type": "boolean"
      },
+     "total_debts": {
+      "default": 0.0,
+      "title": "Total Debts",
+      "type": "number"
+     },
      "years": {
       "title": "Years",
       "type": "integer"

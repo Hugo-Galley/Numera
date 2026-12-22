@@ -291,6 +291,7 @@
     "expensesPerYear": "{{amount}} de gastos al año",
     "mealDeduction": "Deducción TR ({{count}} × {{amount}})",
     "mealCredited": "Tickets abonados ({{count}} × {{amount}})",
+    "startDebts": "Tus préstamos pendientes ya están descontados: <b>{{amount}}</b>. La rentabilidad solo se aplica a lo que posees.",
     "startWealth": "Lo que valen hoy todas tus cuentas (corriente, ahorro e inversiones): <b>{{amount}}</b>.",
     "savingsNote": "Las transferencias a tu ahorro o a tus inversiones no son gastos (el dinero sigue siendo tuyo), así que no se descuentan.",
     "avgLastMonths": "Media de los {{count}} últimos meses.",

@@ -36,6 +36,7 @@ export interface Forecast {
   savings_months: SavingsMonth[]
   return_breakdown: ReturnItem[]
   current_wealth: number
+  total_debts: number
   avg_monthly_savings: number
   months_used: number
   annual_return_pct: number

@@ -1,5 +1,5 @@
 """Page Fiscalité : réglages, aperçu des enveloppes, récap annuel du CTO."""
-from datetime import date
+from datetime import date, datetime, time
 
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,7 @@ from app.schemas.tax import (
     WrapperSuggestion,
 )
 from app.services.analytics.budget import compute_resilience
+from app.services.budget.budget_period import current_period
 from app.services.comptes.wealth import account_values
 from app.services.investissement.dividends import load_dividends_eur
 from app.services.investissement.holdings.replay import replay_account
@@ -149,7 +150,7 @@ async def tax_overview(db: Session, today: date | None = None) -> TaxOverview:
     """Vue fiscale du jour ; sans épargne de précaution calculable, le conseil reste donné (`precaution_months` None)."""
     today = today or today_local()
     try:
-        months = (await compute_resilience(db, today.year, today.month))["months"]
+        months = (await compute_resilience(db, *current_period(db, datetime.combine(today, time.min))))["months"]
     except Exception as exc:  # le conseil reste utile sans l'épargne de précaution
         logger.warning(f"Resilience unavailable for tax advice: {exc}")
         months = None

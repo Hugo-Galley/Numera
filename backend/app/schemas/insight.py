@@ -216,7 +216,8 @@ class WealthForecastReturnItem(BaseModel):
 
 
 class WealthForecastResponse(BaseModel):
-    current_wealth: float
+    current_wealth: float  # net des crédits
+    total_debts: float = 0.0  # capital restant dû, déjà déduit de `current_wealth`
     avg_monthly_savings: float
     months_used: int
     annual_return_pct: float
