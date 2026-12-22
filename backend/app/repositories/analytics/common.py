@@ -2,14 +2,16 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Subquery, and_, func, literal_column, or_, select, union_all
+from sqlalchemy import ColumnElement, Label, Subquery, and_, case, func, literal_column, or_, select, union_all
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Query, Session
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql.base import ReadOnlyColumnCollection
 from sqlalchemy.sql.elements import KeyedColumnElement
 
 from app.core.logging import get_logger
 from app.domain.currency import sum_eur
+from app.domain.portfolio import INTEREST_CATEGORIES
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
@@ -55,6 +57,23 @@ def category_lines() -> CategoryLines:
         .join(Transaction, Transaction.id == TransactionSplit.transaction_id)
     )
     return union_all(whole, parts).subquery("category_lines")
+
+
+def flow_day(column: InstrumentedAttribute[datetime]) -> Label[str | None]:
+    """Jour du flux (colonne `day`), à ajouter au regroupement par devise : chaque jour a son taux (`FlowRates`).
+
+    NULL sur un compte en euros, qui garde ainsi une seule ligne. La requête doit être jointe à `Account`."""
+    return case((Account.currency == "EUR", None), else_=func.date(column)).label("day")
+
+
+def interest_criterion() -> ColumnElement[bool]:
+    """Intérêts reçus : type `Interets`, ou entrée d'une catégorie d'intérêts (requête jointe à `Category`).
+
+    Une sortie de cette catégorie (agios) est une dépense, jamais des intérêts perçus."""
+    return or_(
+        Transaction.type == "Interets",
+        and_(Transaction.type == "Entree", func.coalesce(Category.name, "").in_(INTEREST_CATEGORIES)),
+    )
 
 
 def income_criterion(db: Session) -> ColumnElement[bool]:
@@ -175,5 +194,5 @@ def active_recurrings(db: Session, account_id: int | None, tr_accounts: set[int]
                                  RecurringTransaction.transfer_to_account_id == account_id))
     else:
         query = query.join(Account, RecurringTransaction.account_id == Account.id).filter(
-            own_account(), RecurringTransaction.account_id.notin_(tr_accounts))
+            own_account(), Account.active.is_(True), RecurringTransaction.account_id.notin_(tr_accounts))
     return query.all()

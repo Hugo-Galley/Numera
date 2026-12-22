@@ -396,6 +396,8 @@
   "reports.sankey.adjustment": "Remanente / Ajuste",
   "reports.sankey.other_income": "Otros ingresos",
   "reports.sankey.dividends": "Dividendos",
+  "reports.sankey.deposits": "Aportaciones",
+  "reports.sankey.withdrawals": "Retiradas",
   "reports.uncategorized": "Sin categoría",
   "projections.event_default": "Evento",
   "security.global_lockout.title": "Numera: inicios de sesión bloqueados",

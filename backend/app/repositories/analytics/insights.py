@@ -23,7 +23,8 @@ def month_expenses(db: Session, start: datetime, end: datetime, account_id: int 
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
     else:
-        query = query.filter(own_account(), Transaction.account_id.notin_(tr_accounts))
+        # Même périmètre que les dépenses du budget
+        query = query.filter(Account.type.in_(["courant", "epargne"]), own_account(), Transaction.account_id.notin_(tr_accounts))
     return query.all()
 
 

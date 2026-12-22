@@ -9,7 +9,7 @@ from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
 from app.repositories.analytics.budget import INVESTMENT_CATEGORIES
-from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, income_criterion
+from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, flow_day, income_criterion
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
@@ -37,9 +37,9 @@ def money_flow_rows(db: Session, start: datetime, end: datetime, account_id: int
 
 
 def budget_versements(db: Session, start: datetime, end: datetime) -> Rows:
-    """(montant, devise, nom du compte) des versements alimentés par un virement interne lié."""
+    """(montant, devise, date, nom du compte) des versements alimentés par un virement interne lié."""
     return (
-        db.query(InvestmentTransaction.amount, Account.currency, Account.name)
+        db.query(InvestmentTransaction.amount, Account.currency, InvestmentTransaction.date, Account.name)
         .join(Account, InvestmentTransaction.account_id == Account.id)
         .filter(
             InvestmentTransaction.type == "versement",
@@ -53,29 +53,31 @@ def budget_versements(db: Session, start: datetime, end: datetime) -> Rows:
 
 
 def sankey_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int]) -> Rows:
-    """(Category, devise, total) des dépenses catégorisées hors Investissement/Epargne (traités à part)."""
+    """(Category | None, devise, jour, total) des dépenses hors Investissement/Epargne (traités à part)."""
     lines = category_lines()
     query = (
-        db.query(Category, Account.currency, func.coalesce(func.sum(lines.c.net_amount), 0.0).label("total"))
+        db.query(Category, Account.currency, flow_day(Transaction.date),
+                 func.coalesce(func.sum(lines.c.net_amount), 0.0).label("total"))
         .select_from(Transaction)
         .join(lines, lines.c.transaction_id == Transaction.id)
         .join(Account, Transaction.account_id == Account.id)
-        .join(Category, lines.c.category_id == Category.id)
+        .outerjoin(Category, lines.c.category_id == Category.id)
         .filter(
             Transaction.date >= start,
             Transaction.date < end,
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
-            ~Category.name.in_(INVESTMENT_CATEGORIES)
+            func.coalesce(Category.name, "").notin_(INVESTMENT_CATEGORIES),
         )
     )
-    return _scope(query, account_id, tr_accounts).group_by(Category.id, Account.currency).all()
+    return _scope(query, account_id, tr_accounts).group_by(Category.id, Account.currency, "day").all()
 
 
 def sankey_income_rows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int]) -> Rows:
     """(Category | None, devise, total) des revenus (Solde Initial exclu : base du solde, pas un revenu)."""
     query = (
-        db.query(Category, Account.currency, func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
+        db.query(Category, Account.currency, flow_day(Transaction.date),
+                 func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
         .outerjoin(Category, Transaction.category_id == Category.id)
         .filter(
@@ -85,11 +87,11 @@ def sankey_income_rows(db: Session, start: datetime, end: datetime, account_id: 
             Transaction.is_transfer == False
         )
     )
-    return _scope(query, account_id, tr_accounts, income_criterion(db)).group_by(Category.id, Account.currency).all()
+    return _scope(query, account_id, tr_accounts, income_criterion(db)).group_by(Category.id, Account.currency, "day").all()
 
 
 def dividend_rows(db: Session, start: datetime, end: datetime, account_id: int | None) -> Rows:
-    query = db.query(Account.currency, func.sum(InvestmentTransaction.amount)).join(
+    query = db.query(Account.currency, flow_day(InvestmentTransaction.date), func.sum(InvestmentTransaction.amount).label("total")).join(
         Account, InvestmentTransaction.account_id == Account.id
     ).filter(
         InvestmentTransaction.type == "dividende",
@@ -97,7 +99,7 @@ def dividend_rows(db: Session, start: datetime, end: datetime, account_id: int |
         InvestmentTransaction.date < end
     )
     query = query.filter(InvestmentTransaction.account_id == account_id) if account_id else query.filter(own_account())
-    return query.group_by(Account.currency).all()
+    return query.group_by(Account.currency, "day").all()
 
 
 # --- Projection de trésorerie ---

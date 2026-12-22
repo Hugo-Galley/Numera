@@ -8,6 +8,7 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.analytics.common import flow_day
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
@@ -63,7 +64,7 @@ def ignore_detection(db: Session, merchant: str, amount: float) -> None:
 def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_accounts: set[int]) -> Rows:
     """Sorties de catégorie « Abonnement » par devise, hors tickets restaurant."""
     query = (
-        db.query(Account.currency, func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
+        db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
         .join(Category, Transaction.category_id == Category.id)
         .filter(
@@ -77,4 +78,4 @@ def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_a
     )
     if tr_accounts:
         query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    return query.group_by(Account.currency).all()
+    return query.group_by(Account.currency, "day").all()

@@ -1,4 +1,4 @@
-"""kpi-history : un mois passé est converti en EUR au taux de ce mois-là, pas au taux du jour."""
+"""kpi-history : un flux passé est converti en EUR au taux de sa date, pas au taux du jour."""
 from datetime import date, datetime
 
 import pytest
@@ -22,6 +22,7 @@ def _rates(monkeypatch):
 
     monkeypatch.setattr(currency_module, "get_exchange_rates", current)
     monkeypatch.setattr(kpi_history, "get_exchange_rates", current)
+    monkeypatch.setattr(exchange_rates, "get_exchange_rates", current)
     monkeypatch.setattr(exchange_rates, "fetch_rate_series", no_series)
 
 
