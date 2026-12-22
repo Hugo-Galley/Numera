@@ -8,9 +8,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import today_local, utcnow_naive
-from app.domain.currency import sum_eur
+from app.domain.currency import FlowRates
 from app.domain.transactions import net_amount
-from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.models.month_closure import MonthClosure
 from app.models.transaction import Transaction
@@ -20,6 +19,7 @@ from app.repositories.comptes import balances
 from app.schemas.month_review import CloseRequest, ClosureRead
 from app.services.analytics.budget import compute_budget, compute_budget_alerts
 from app.services.budget.budget_period import period_bounds
+from app.services.comptes.exchange_rates import flow_rates
 from app.services.comptes.wealth import INVESTMENT_TYPES, account_values
 
 # Même liste que budget_analytics : ces catégories ne sont pas de la consommation
@@ -36,14 +36,14 @@ def exceptional_expenses(
     db: Session,
     start: datetime,
     end: datetime,
-    rates: dict[str, float],
+    fx: FlowRates,
     account_id: int | None = None,
 ) -> float:
     """Dépenses nettes marquées exceptionnelles, hors catégories d'investissement (déjà exclues des dépenses réelles)."""
 
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
     rows = repo.exceptional_expense_totals(db, start, end, INVESTMENT_CATEGORIES, account_id, tr_accounts)
-    return float(sum_eur(rows, rates))
+    return fx.total(rows)
 
 
 def savings_basis(budget: dict[str, Any]) -> float:
@@ -171,7 +171,7 @@ async def _build_review(db: Session, year: int, month: int) -> tuple[dict[str, A
     budget = await compute_budget(month=month, year=year, account_id=None, db=db)
     previous = await compute_budget(month=prev_month, year=prev_year, account_id=None, db=db)
     alerts = await compute_budget_alerts(year=year, month=month, account_id=None, db=db)
-    rates = await get_exchange_rates("EUR")
+    fx = await flow_rates(db, start, end)
 
     categorize = categorize_step(db, start, end)
     accounts = await _accounts_step(db, year, month, end)
@@ -205,7 +205,7 @@ async def _build_review(db: Session, year: int, month: int) -> tuple[dict[str, A
             "savings": round(savings_basis(budget), 2),
             "savings_rate": budget["taux_epargne"],
             "burn_rate": budget["burn_rate"],
-            **without_exceptional(budget, exceptional_expenses(db, start, end, rates)),
+            **without_exceptional(budget, exceptional_expenses(db, start, end, fx)),
             "previous_real_expenses": previous["depenses_reelles"],
             "alerts": alerts,
             "top_expenses": top_expenses(db, start, end),

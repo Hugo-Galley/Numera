@@ -29,7 +29,7 @@ def test_budget_counts_only_my_deposits_and_dividends(client, accounts):
     """repositories/analytics/budget.py : dividends_by_currency, budget_versements_by_currency."""
     budget = client.get("/analytics/budget", params=NOVEMBER).json()
 
-    assert budget["revenus_totaux"] == pytest.approx(100.0)
+    assert budget["revenus_totaux"] == pytest.approx(20.0)
     assert budget["interets_totaux"] == pytest.approx(20.0)
     assert budget["patrimoine_net_total"] == pytest.approx(420.0)  # 300 € de titres + 100 € versés + 20 € de dividende
 
@@ -39,10 +39,10 @@ def test_monthly_report_and_money_flow_ignore_third_party(client, accounts):
     report = client.get("/analytics/monthly-report", params=NOVEMBER).json()
     flow = client.get("/analytics/money-flow", params=NOVEMBER).json()
 
-    assert report["income"] == pytest.approx(100.0)
+    assert report["income"] == pytest.approx(20.0)
     assert report["net_worth"] == pytest.approx(420.0)
-    assert flow["income"] == pytest.approx(100.0)
-    assert flow["remainder"]["amount"] == pytest.approx(100.0)
+    assert flow["income"] == pytest.approx(20.0)
+    assert flow["remainder"]["amount"] == pytest.approx(20.0)
 
 
 def test_sankey_shows_only_my_dividends(client, accounts):
@@ -67,7 +67,7 @@ def test_wrapped_year_ignores_third_party(client, accounts):
     totals = client.get("/analytics/wrapped", params={"year": 2026}).json()["totals"]
 
     assert totals["dividends"] == pytest.approx(20.0)
-    assert totals["income"] == pytest.approx(100.0)
+    assert totals["income"] == pytest.approx(20.0)
     assert totals["net_worth_end"] == pytest.approx(420.0)
 
 

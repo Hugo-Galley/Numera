@@ -4855,7 +4855,10 @@ export interface components {
         };
         /** BudgetOverview */
         BudgetOverview: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Burn Rate */
             burn_rate: number;
@@ -6299,6 +6302,11 @@ export interface components {
         };
         /** ExpensesByCategory */
         ExpensesByCategory: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["CategoryExpense"][];
             /** Month */
@@ -6973,7 +6981,10 @@ export interface components {
         };
         /** KpiHistoryPoint */
         KpiHistoryPoint: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Cash Flow */
             cash_flow: number;
@@ -7362,6 +7373,11 @@ export interface components {
         };
         /** MoneyFlowReport */
         MoneyFlowReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             fixed_charges: components["schemas"]["MoneyFlowBlock"];
             /** Income */
             income: number;
@@ -7442,6 +7458,11 @@ export interface components {
         };
         /** MonthlyReport */
         MonthlyReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Burn Rate */
             burn_rate: number;
             /** Burn Rate Excl Exceptional */
@@ -8007,6 +8028,11 @@ export interface components {
             own_value_eur?: number;
             /** Performance Pct */
             performance_pct?: number | null;
+            /**
+             * Performance Unreliable
+             * @default false
+             */
+            performance_unreliable?: boolean;
             /**
              * Period Days
              * @default 0
@@ -8884,6 +8910,11 @@ export interface components {
          * @description Servi avec `response_model_exclude_unset=True` : `color` et `category_id` n'existent pas sur tous les nœuds.
          */
         Sankey: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Links */
             links: components["schemas"]["SankeyLink"][];
             /** Nodes */
@@ -9460,6 +9491,11 @@ export interface components {
             account_id: number | null;
             /** Balance Points */
             balance_points: components["schemas"]["BalancePoint"][];
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Monthly Flows */
             monthly_flows: components["schemas"]["MonthlyFlow"][];
             /** Salary Series */
@@ -9469,6 +9505,11 @@ export interface components {
         };
         /** TopMerchants */
         TopMerchants: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["MerchantTotal"][];
             /** Month */
