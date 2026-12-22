@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
 
-from app.domain.currency import to_eur
+from app.domain.currency import FlowRates
 from app.schemas.category import BudgetAlert
 
 
@@ -19,14 +19,12 @@ def elapsed_days(start: datetime, end: datetime, now: datetime) -> int:
     return max((min(end.date(), now.date() + timedelta(days=1)) - start.date()).days, 1)
 
 
-def spending_by_category(rows: Iterable[tuple[int | None, str, float]], rates: dict[str, float],
+def spending_by_category(rows: Iterable[Any], fx: FlowRates,
                          totals: dict[int | None, float] | None = None) -> dict[int | None, float]:
-    """Cumule des lignes (catégorie, devise, montant) en EUR par catégorie."""
+    """Cumule des lignes (`category_id`, `currency`, `day`, `total`) par catégorie, chacune au taux de son jour."""
     totals = {} if totals is None else totals
-    for cat_id, currency, amount in rows:
-        if cat_id not in totals:
-            totals[cat_id] = 0.0
-        totals[cat_id] += to_eur(amount, currency, rates)
+    for row in rows:
+        totals[row.category_id] = totals.get(row.category_id, 0.0) + fx.convert(row.total, row.currency, row.day)
     return totals
 
 

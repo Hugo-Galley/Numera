@@ -75,14 +75,17 @@ def capital(db: Session, account_id: int, baseline_date: datetime | None, before
 
 
 def anchor_on_inventory(cap: Capital, baseline_date: datetime | None, opening_value: float,
-                        opening_cost: float | None = None) -> None:
+                        opening_cost: float | None = None) -> bool:
     """Sans snapshot Point Zéro ni versement antérieur à l'inventaire, rien ne justifie le capital déjà en
     portefeuille : on le compte comme investi à son coût (PRU saisi, `opening_cost`, espèces comprises), sinon à
     la valeur d'ouverture (sinon tout le portefeuille serait « gain »). Le XIRR part de la valeur d'ouverture.
+    Renvoie si l'inventaire sert ainsi de référence.
     """
-    if cap.reference is None and baseline_date is not None and not any(e.date <= baseline_date for e in cap.flow_events):
-        cap.reference_date = baseline_date
-        cap.reference_value = opening_cost if opening_cost is not None else opening_value
-        cap.xirr_reference_value = opening_value
-        cap.flow_events = [e for e in cap.flow_events if e.date > baseline_date]
-        cap.external_total = sum(e.external for e in cap.flow_events)
+    if cap.reference is not None or baseline_date is None or any(e.date <= baseline_date for e in cap.flow_events):
+        return False
+    cap.reference_date = baseline_date
+    cap.reference_value = opening_cost if opening_cost is not None else opening_value
+    cap.xirr_reference_value = opening_value
+    cap.flow_events = [e for e in cap.flow_events if e.date > baseline_date]
+    cap.external_total = sum(e.external for e in cap.flow_events)
+    return True

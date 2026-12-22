@@ -30,6 +30,7 @@ from app.schemas.insight import (
 )
 from app.services.budget.budget_period import period_bounds
 from app.services.budget.subscription_prices import detect_price_changes
+from app.services.comptes.exchange_rates import flow_rates
 
 
 async def compute_subscriptions(db: Session, account_id: int | None = None, include_other: bool = False) -> SubscriptionsResponse:
@@ -158,8 +159,5 @@ def ignore_subscription_detection(db: Session, data: SubscriptionIgnore) -> dict
 async def get_subscription_total_for_period(month: int, year: int, db: Session) -> float:
     """Total EUR des sorties de catégorie « Abonnement » du mois budgétaire."""
     start, end = period_bounds(db, year, month)
-    rates = await get_exchange_rates("EUR")
-    total_eur = 0.0
-    for row in repo.subscription_category_rows(db, start, end, ticket_restaurant_account_ids(db)):
-        total_eur += to_eur(row.total, row.currency, rates)
-    return total_eur
+    fx = await flow_rates(db, start, end)
+    return fx.total(repo.subscription_category_rows(db, start, end, ticket_restaurant_account_ids(db)))

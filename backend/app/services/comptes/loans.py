@@ -16,6 +16,7 @@ from app.domain.loans import (
     yearly_totals,
 )
 from app.domain.prepay_or_invest import compare_prepay_or_invest
+from app.domain.tax_rules import default_gains_tax_pct
 from app.models.account import Account
 from app.models.loan import Loan, LoanPrepayment
 from app.repositories.comptes import loans as repo
@@ -143,11 +144,12 @@ def simulate(db: Session, loan_id: int, payload: SimulationRequest) -> Simulatio
 
 def prepay_or_invest(
     db: Session, loan_id: int, *, amount: float, at: date | None = None, mode: str = "reduce_duration", penalty_pct: float = 0.0,
-    annual_return_pct: float = 5.0, tax_pct: float = 30.0,
+    annual_return_pct: float = 5.0, tax_pct: float | None = None,
 ) -> PrepayOrInvestResult:
     """Rembourser par anticipation ou investir la même somme : patrimoine net comparé, rien n'est enregistré."""
     terms, prepayments = terms_of(_get(db, loan_id))
     at = at or today_local()
+    tax_pct = default_gains_tax_pct(today_local().year) if tax_pct is None else tax_pct
     try:
         result = compare_prepay_or_invest(
             terms, prepayments, amount=amount, at=at, mode=mode,  # type: ignore[arg-type]

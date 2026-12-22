@@ -1,4 +1,5 @@
 {
+ "base_currency": "EUR",
  "links": [
   {
    "color": "#16a34a",
@@ -10,7 +11,7 @@
    "color": "#10b981",
    "source": 0,
    "target": 2,
-   "value": 925.0
+   "value": 822.6
   },
   {
    "color": "#cbd5e1",
@@ -85,9 +86,15 @@
    "value": 29.99
   },
   {
-   "color": null,
+   "color": "#94a3b8",
    "source": 0,
    "target": 15,
+   "value": 102.4
+  },
+  {
+   "color": null,
+   "source": 0,
+   "target": 16,
    "value": 15.99
   }
  ],
@@ -160,6 +167,10 @@
    "category_id": 7,
    "color": "#22c55e",
    "name": "Sport"
+  },
+  {
+   "color": "#94a3b8",
+   "name": "Sans catégorie"
   },
   {
    "category_id": 20,

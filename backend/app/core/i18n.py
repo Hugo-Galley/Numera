@@ -104,9 +104,14 @@ def format_money(value: float, symbol: str = "€", gap: str | None = None) -> s
 CURRENCY_SYMBOLS = {"EUR": "€", "USD": "$", "GBP": "£", "CHF": "CHF", "JPY": "¥"}
 
 
+def currency_symbol(currency: str) -> str:
+    """Symbole d'une devise, à défaut son code ISO."""
+    return CURRENCY_SYMBOLS.get(currency.upper(), currency.upper())
+
+
 def format_currency(value: float, currency: str = "EUR") -> str:
     """Montant dans une devise (code ISO) : « 61,00 € », « 12,00 $ », « 10,00 CHF » en français."""
-    symbol = CURRENCY_SYMBOLS.get(currency.upper(), currency.upper())
+    symbol = currency_symbol(currency)
     return format_money(value, symbol)
 
 

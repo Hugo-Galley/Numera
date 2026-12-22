@@ -45,14 +45,16 @@ def get_import_profiles() -> list[dict[str, Any]]:
 
 
 @router.post("/preview", response_model=ImportPreview)
-async def preview_import(
+def preview_import(
     file: UploadFile = File(...),
     sample_size: int = Form(default=20, ge=1, le=200),
     account_id: int | None = Form(default=None),
     profile: str = Form(default="auto"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    return service.preview_import(db, await _read_upload(file), file.filename, sample_size, account_id, profile)
+    return run_async(service.preview_import(
+        db, lambda: _read_upload(file), file.filename, sample_size, account_id, profile,
+    ))
 
 
 @router.post("/commit", response_model=ImportResult)

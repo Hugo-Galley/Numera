@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
-from app.domain.performance import combine_points, max_drawdown, xirr
-from app.domain.portfolio import uses_positions
+from app.core.time import today_local
+from app.domain.performance import combine_points, max_drawdown
+from app.domain.portfolio import annualized_return, uses_positions
 from app.repositories.analytics import investments as repo
 from app.repositories.comptes import accounts as accounts_repo
 from app.schemas.portfolio import PortfolioOverview, PortfolioRead, ThirdPartyHolding
@@ -24,6 +25,29 @@ async def valued_accounts(db: Session, *, history: bool = False, third_party: bo
     return results
 
 
+def _net_invested(account: dict[str, Any]) -> float:
+    """Capital investi à soi : le coût des positions détenues pour un tiers en sort."""
+    return float(account["net_invested_eur"] - account["_third_party_cost_eur"])
+
+
+def _overall_performance(accounts: list[dict[str, Any]]) -> tuple[float | None, float | None]:
+    """(performance simple, XIRR) en % de l'ensemble, sur les seuls comptes dont la performance est fiable : les autres
+    n'en affichent aucune, elle fausserait la synthèse, la prévision et FIRE."""
+    reliable = [a for a in accounts if not a["performance_unreliable"]]
+    invested = sum(_net_invested(a) for a in reliable)
+    value = sum(a["own_value_eur"] for a in reliable)
+    # Valeurs finales : un flux positif par compte à la même date, on les additionne par jour
+    merged: dict[date, float] = {}
+    for a in reliable:
+        for day, amount in a["_xirr_flows_eur"]:
+            merged[day] = merged.get(day, 0.0) + amount
+    rate, _ = annualized_return(sorted(merged.items()), today_local())
+    return (
+        round((value - invested) / invested * 100.0, 2) if invested > 0 else None,
+        round(rate * 100.0, 2) if rate is not None else None,
+    )
+
+
 async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> PortfolioOverview:
     """Somme des comptes titres valorisés par positions : valeur, plus-values latente/réalisée, dividendes, XIRR,
     pire baisse de l'ensemble (courbes des comptes réunies, sans être renvoyées).
@@ -33,7 +57,7 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
     accounts = await valued_accounts(db, history=with_drawdown)
     drawdown = max_drawdown(combine_points([a["_twr_points_eur"] for a in accounts if a["_twr_points_eur"]]))
     # Part à soi : les positions détenues pour un tiers sortent de la valeur, de leur coût et de leur plus-value
-    net_invested = sum(a["net_invested_eur"] - a["_third_party_cost_eur"] for a in accounts)
+    net_invested = sum(_net_invested(a) for a in accounts)
     value = sum(a["own_value_eur"] for a in accounts)
     unrealized = [a["unrealized_eur"] - a["_third_party_unrealized_eur"] for a in accounts if a["unrealized_eur"] is not None]
 
@@ -45,12 +69,7 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
             agg["proceeds_eur"] += y["proceeds_eur"]
             agg["sales"] += y["sales"]
 
-    flows = [flow for a in accounts for flow in a["_xirr_flows_eur"] if flow[0] is not None]
-    # Valeurs finales : un flux positif par compte à la même date, on les additionne par jour
-    merged: dict[date, float] = {}
-    for day, amount in flows:
-        merged[day] = merged.get(day, 0.0) + amount
-    rate = xirr(sorted(merged.items())) if accounts else None
+    performance_pct, xirr_pct = _overall_performance(accounts)
 
     return PortfolioOverview(
         accounts=[PortfolioRead(**{**a, "history": None, "reconciliation": None}) for a in accounts],
@@ -62,8 +81,8 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
         value_eur=round(value, 2),
         net_invested_eur=round(net_invested, 2),
         gain_eur=round(value - net_invested, 2),
-        performance_pct=round((value - net_invested) / net_invested * 100.0, 2) if net_invested > 0 else None,
-        xirr_pct=round(rate * 100.0, 2) if rate is not None else None,
+        performance_pct=performance_pct,
+        xirr_pct=xirr_pct,
         drawdown=drawdown,
         unrealized_eur=round(sum(unrealized), 2) if unrealized else None,
         realized_eur=round(sum(a["realized_eur"] for a in accounts), 2),
@@ -71,8 +90,8 @@ async def portfolio_overview(db: Session, *, with_drawdown: bool = True) -> Port
             {**y, "realized_eur": round(y["realized_eur"], 2), "proceeds_eur": round(y["proceeds_eur"], 2)}
             for y in sorted(years.values(), key=lambda e: e["year"], reverse=True)
         ],
-        dividends_eur=round(sum(a["dividends_eur"] for a in accounts), 2),
-        dividends_12m_eur=round(sum(a["dividends_12m_eur"] for a in accounts), 2),
+        dividends_eur=round(sum(a["_own_dividends_eur"] for a in accounts), 2),
+        dividends_12m_eur=round(sum(a["_own_dividends_12m_eur"] for a in accounts), 2),
         fees_eur=round(sum(a["fees_eur"] for a in accounts), 2),
     )
 

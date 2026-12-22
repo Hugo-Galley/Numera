@@ -4,7 +4,7 @@ verified = true
 sources = [
   "Export CSV de l'app Revolut (relevé de compte) : en-têtes identiques dans les posts de la communauté Revolut et les outils tiers ledger-autosync, ofxstatement-revolut, revolut-toolkit",
 ]
-# Limite connue : la colonne Fee (frais) n'est pas reprise ; le montant importé est celui de la colonne Amount.
+# Fee : frais prélevés en plus de Amount (le solde Revolut baisse des deux), importés en ligne « Frais Revolut ».
 
 [detect]
 headers = ["Type", "Product", "Started Date", "Completed Date", "Description", "Amount", "State"]
@@ -13,6 +13,7 @@ headers = ["Type", "Product", "Started Date", "Completed Date", "Description", "
 date = "Started Date"
 merchant = "Description"
 amount = "Amount"
+fee = "Fee"
 currency = "Currency"
 
 # Seules les opérations terminées sont importées (ni PENDING ni REVERTED).

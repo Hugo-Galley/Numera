@@ -29,9 +29,14 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
   (`Psu-Ip-Address`, `Psu-User-Agent`) : la lecture compte alors comme lancée par l'utilisateur, hors quota.
 - Premier passage : compte avec historique (import CSV) → seulement ce qui suit sa dernière transaction ; compte vide
   → 90 jours d'historique et un `Solde Initial` calé pour que le solde final égale celui de la banque. Ensuite :
-  depuis la dernière synchro réussie − 5 jours.
+  depuis la dernière synchro réussie − 5 jours. Découvert au départ : `Solde Initial` à 0 puis une sortie marquée
+  virement interne sans contrepartie, comptée dans le solde mais jamais dans les dépenses.
 - Idempotence : `transactions.external_ref` (référence de la banque, unique par compte) et la clé de doublon de
-  l'import CSV `(compte, date, montant, marchand, type)`.
+  l'import CSV `(compte, date, montant, marchand, type)`, figée dans `transactions.import_key`. Une opération déjà
+  connue ou fusionnée ne sert de doublon qu'à elle-même : un second achat identique est ajouté, même reçu plus tard.
+- Suppression : la référence d'une opération supprimée est retenue (`deleted_bank_operations`), elle ne revient pas.
+  Une opération que la banque envoie sans référence ne peut pas être reconnue : elle revient tant qu'elle est dans la
+  fenêtre de lecture.
 - **Rapprochement des saisies** (`domain/bank_matching.py`, `services/budget/bank_merge.py`) : une opération déjà saisie
   à la main (ou générée par une récurrence, ou importée en CSV) n'est jamais doublée. Candidates : même compte, type et
   montant au centime, à 5 jours près, sans référence bancaire, ni écartées (`bank_match_ignored`), ni provisoires.
@@ -40,6 +45,8 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
   `external_ref`, le libellé bancaire dans `original_merchant` et le côté banque dans `bank_merge`), compté dans
   `bank_links.last_merged`. **Doute** → l'opération est créée avec `possible_duplicate_of_id` et remonte au Centre
   d'Actions (« C'est la même » / « Garder les deux »). Une saisie ne peut absorber qu'une opération par synchro.
+  Saisie en devise : le débit réel diffère un peu du montant converti ; à 5 % près, doublon possible, jamais fusionné
+  d'office. Confirmé, le montant débité remplace le montant converti (`original_amount` et `currency` sont gardés).
   Sens inverse (saisie après la synchro) : `GET /transactions/bank-match`, voir `ARCHITECTURE.md`. Toute fusion se
   défait (`POST /transactions/{id}/unmerge`) ; la saisie séparée n'est plus jamais proposée.
 - Même pipeline que l'import CSV (règles de catégorisation, marchand canonique), un seul commit après
