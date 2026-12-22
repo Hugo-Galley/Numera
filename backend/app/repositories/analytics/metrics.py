@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, func, or_
 from sqlalchemy.orm import Query, Session
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 from app.core.time import end_of_today
 from app.models.account import Account
@@ -18,6 +19,7 @@ from app.models.transaction import Transaction
 from app.repositories.analytics.budget import INTEREST_CATEGORIES, INVESTMENT_CATEGORIES
 from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, income_criterion
 from app.repositories.budget.transactions import with_search
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
 
@@ -25,10 +27,17 @@ def _budget_scope(query: QueryT, account_id: int | None, tr_accounts: set[int]) 
     """Un compte, ou le périmètre du budget (courant/épargne hors tickets restaurant)."""
     if account_id:
         return query.filter(Transaction.account_id == account_id)
-    query = query.filter(Account.type.in_(["courant", "epargne"]))
+    query = query.filter(Account.type.in_(["courant", "epargne"]), own_account())
     if tr_accounts:
         query = query.filter(Transaction.account_id.notin_(tr_accounts))
     return query
+
+
+def _account_or_own(query: QueryT, column: InstrumentedAttribute[int], account_id: int | None) -> QueryT:
+    """Le compte demandé, ou tous les comptes à soi (requête non jointe à `Account`)."""
+    if account_id:
+        return query.filter(column == account_id)
+    return query.join(Account, column == Account.id).filter(own_account())
 
 
 def tag_spending_rows(db: Session, start: datetime | None, end: datetime, account_id: int | None,
@@ -152,9 +161,7 @@ def account_currencies(db: Session) -> set[str]:
 
 
 def earliest_transaction_date(db: Session, account_id: int | None) -> datetime | None:
-    query = db.query(func.min(Transaction.date))
-    if account_id:
-        query = query.filter(Transaction.account_id == account_id)
+    query = _account_or_own(db.query(func.min(Transaction.date)), Transaction.account_id, account_id)
     earliest: datetime | None = query.scalar()
     return earliest
 
@@ -169,13 +176,8 @@ def kpi_transaction_rows(db: Session, label: ColumnElement[Any], start: datetime
         Transaction.is_transfer == False,
     )
     if not account_id:
-        query = query.filter(Account.type.in_(["courant", "epargne"]))
         query = query.filter(or_(Transaction.type == "Sortie", income_criterion(db)))
-        if tr_accounts:
-            query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    else:
-        query = query.filter(Transaction.account_id == account_id)
-    return query.group_by(label, Account.currency, Transaction.type).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(label, Account.currency, Transaction.type).all()
 
 
 def kpi_investment_rows(db: Session, label: ColumnElement[Any], start: datetime, end: datetime, account_id: int | None) -> Rows:
@@ -194,7 +196,7 @@ def kpi_investment_rows(db: Session, label: ColumnElement[Any], start: datetime,
         query = query.filter(or_(
             InvestmentTransaction.type != "versement",
             InvestmentTransaction.id.in_(budget_versement_ids(db)),
-        ))
+        ), own_account())
     return query.group_by(label, Account.currency, InvestmentTransaction.type).all()
 
 
@@ -211,12 +213,7 @@ def kpi_categorized_investment_rows(db: Session, label: ColumnElement[Any], star
         Transaction.is_transfer == False,
         Account.type.in_(["courant", "epargne"]),
     )
-    if not account_id:
-        if tr_accounts:
-            query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    else:
-        query = query.filter(Transaction.account_id == account_id)
-    return query.group_by(label, Account.currency).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(label, Account.currency).all()
 
 
 def kpi_category_interest_rows(db: Session, label: ColumnElement[Any], start: datetime, end: datetime, account_id: int | None,
@@ -238,9 +235,7 @@ def kpi_category_interest_rows(db: Session, label: ColumnElement[Any], start: da
 
 def has_transaction_in_year(db: Session, year: int, account_id: int | None) -> bool:
     query = db.query(Transaction).filter(func.strftime("%Y", Transaction.date) == str(year))
-    if account_id:
-        query = query.filter(Transaction.account_id == account_id)
-    return query.first() is not None
+    return _account_or_own(query, Transaction.account_id, account_id).first() is not None
 
 
 def month_income_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
@@ -253,13 +248,9 @@ def month_income_rows(db: Session, start: datetime, end: datetime, account_id: i
         Transaction.type.in_(["Entree", "Interets"]),
         Transaction.is_transfer == False,  # un virement interne n'est ni un revenu ni une dépense
     )
-    if account_id is not None:
-        query = query.filter(Transaction.account_id == account_id)
-    else:
-        query = query.filter(Account.type.in_(["courant", "epargne"]), income_criterion(db))
-        if tr_accounts:
-            query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    return query.group_by(Account.currency).all()
+    if account_id is None:
+        query = query.filter(income_criterion(db))
+    return _budget_scope(query, account_id, tr_accounts).group_by(Account.currency).all()
 
 
 def month_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
@@ -272,13 +263,7 @@ def month_expense_rows(db: Session, start: datetime, end: datetime, account_id: 
         Transaction.type == "Sortie",
         Transaction.is_transfer == False,
     )
-    if account_id is not None:
-        query = query.filter(Transaction.account_id == account_id)
-    else:
-        query = query.filter(Account.type.in_(["courant", "epargne"]))
-        if tr_accounts:
-            query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    return query.group_by(Account.currency).all()
+    return _budget_scope(query, account_id, tr_accounts).group_by(Account.currency).all()
 
 
 def month_investment_rows(db: Session, start: datetime, end: datetime, type_: str, account_id: int | None) -> Rows:
@@ -287,8 +272,7 @@ def month_investment_rows(db: Session, start: datetime, end: datetime, type_: st
     ).join(Account, InvestmentTransaction.account_id == Account.id).filter(
         InvestmentTransaction.date >= start, InvestmentTransaction.date < end, InvestmentTransaction.type == type_
     )
-    if account_id:
-        query = query.filter(InvestmentTransaction.account_id == account_id)
+    query = query.filter(InvestmentTransaction.account_id == account_id) if account_id else query.filter(own_account())
     return query.group_by(Account.currency).all()
 
 
@@ -314,8 +298,7 @@ def salary_rows(db: Session, start: datetime, end: datetime, account_id: int | N
         )
         .group_by(Account.currency)
     )
-    if account_id is not None:
-        query = query.filter(Transaction.account_id == account_id)
+    query = query.filter(own_account()) if account_id is None else query.filter(Transaction.account_id == account_id)
     return query.all()
 
 
@@ -324,9 +307,8 @@ def salary_rows(db: Session, start: datetime, end: datetime, account_id: int | N
 def transactions_between(db: Session, start: datetime, end: datetime, account_id: int | None,
                          tr_accounts: set[int]) -> list[Transaction]:
     query = db.query(Transaction).filter(Transaction.date >= start, Transaction.date < end)
-    if account_id:
-        query = query.filter(Transaction.account_id == account_id)
-    elif tr_accounts:
+    query = _account_or_own(query, Transaction.account_id, account_id)
+    if tr_accounts and not account_id:
         query = query.filter(Transaction.account_id.notin_(tr_accounts))
     return query.all()
 
@@ -334,9 +316,7 @@ def transactions_between(db: Session, start: datetime, end: datetime, account_id
 def investment_transactions_between(db: Session, start: datetime, end: datetime,
                                     account_id: int | None) -> list[InvestmentTransaction]:
     query = db.query(InvestmentTransaction).filter(InvestmentTransaction.date >= start, InvestmentTransaction.date < end)
-    if account_id:
-        query = query.filter(InvestmentTransaction.account_id == account_id)
-    return query.all()
+    return _account_or_own(query, InvestmentTransaction.account_id, account_id).all()
 
 
 def salary_config_for_recurring(db: Session, recurring_id: int) -> SalaryConfig | None:

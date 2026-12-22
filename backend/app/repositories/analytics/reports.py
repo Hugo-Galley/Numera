@@ -18,7 +18,7 @@ def _scope(query: QueryT, account_id: int | None, tr_accounts: set[int], *extra:
     """Un compte, ou courant/épargne hors tickets restaurant (plus d'éventuels critères de la vue globale)."""
     if account_id:
         return query.filter(Transaction.account_id == account_id)
-    query = query.filter(Account.type.in_(["courant", "epargne"]), *extra)
+    query = query.filter(Account.type.in_(["courant", "epargne"]), own_account(), *extra)
     if tr_accounts:
         query = query.filter(Transaction.account_id.notin_(tr_accounts))
     return query
@@ -125,7 +125,7 @@ def last_occurrences(db: Session, recurring_ids: list[int]) -> dict[int, datetim
 
 def upcoming_transactions(db: Session, account_id: int | None, excluded_account_ids: set[int],
                           start: datetime, end: datetime) -> list[Transaction]:
-    """Transactions saisies dans le futur, de `start` (inclus) à `end` (exclu), des comptes actifs."""
+    """Transactions saisies dans le futur, de `start` (inclus) à `end` (exclu), du compte, ou des comptes actifs à soi."""
     query = (
         db.query(Transaction).join(Account, Account.id == Transaction.account_id)
         .filter(Account.active.is_(True), Transaction.date >= start, Transaction.date < end,
@@ -133,6 +133,6 @@ def upcoming_transactions(db: Session, account_id: int | None, excluded_account_
     )
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
-    elif excluded_account_ids:
-        query = query.filter(Transaction.account_id.notin_(excluded_account_ids))
+    else:
+        query = query.filter(own_account(), Transaction.account_id.notin_(excluded_account_ids))
     return query.order_by(Transaction.date.asc(), Transaction.id.asc()).all()

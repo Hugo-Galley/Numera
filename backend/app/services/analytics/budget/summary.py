@@ -18,7 +18,7 @@ from app.domain.currency import convert, sum_eur
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
 from app.repositories.analytics import budget as repo
-from app.repositories.analytics.common import savings_account_ids, savings_events_by_account, ticket_restaurant_account_ids
+from app.repositories.analytics.common import savings_events_by_account, ticket_restaurant_account_ids
 from app.repositories.comptes import accounts as accounts_repo
 from app.repositories.comptes import balances
 from app.repositories.comptes.balances import active_accounts
@@ -164,7 +164,7 @@ async def _account_wealth(db: Session, account: Account, end: datetime, rates: d
         if row.type == "courant":
             wealth.checking += row.total
     # Épargne : valeur tenant compte des relevés, pas seulement des transactions
-    if account.id in savings_account_ids(db):
+    if account.type == "epargne" and account.active:
         for items in savings_events_by_account(db, [account.id], end).values():
             if items:
                 wealth.savings += items[-1][2]

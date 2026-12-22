@@ -16,6 +16,7 @@ from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
+from app.repositories.comptes.balances import own_account
 
 logger = get_logger(__name__)
 
@@ -90,7 +91,7 @@ def budget_versement_ids(db: Session) -> Query[Any]:
 
 
 def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dict[str, float]) -> float:
-    """Soldes initiaux saisis dans [start, end) sur les comptes actifs, en EUR.
+    """Soldes initiaux saisis dans [start, end) sur les comptes actifs à soi, en EUR.
 
     Ouvrir (ou commencer à suivre) un compte fait apparaître son solde dans le patrimoine
     sans que ce soit un gain : on le retranche des variations de patrimoine.
@@ -103,6 +104,7 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
             Transaction.date >= start,
             Transaction.date < end,
             Account.active.is_(True),
+            own_account(),
         )
         .group_by(Account.currency)
         .all()
@@ -111,7 +113,8 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
 
 
 def savings_account_ids(db: Session) -> list[int]:
-    return [acc.id for acc in db.query(Account).filter(Account.type == "epargne", Account.active.is_(True)).all()]
+    """Comptes d'épargne actifs à soi (vue globale)."""
+    return [acc_id for (acc_id,) in db.query(Account.id).filter(Account.type == "epargne", Account.active.is_(True), own_account())]
 
 
 def savings_events_by_account(db: Session, account_ids: list[int], end_date: datetime) -> dict[int, list[tuple[datetime, int, float]]]:
@@ -173,6 +176,7 @@ def active_recurrings(db: Session, account_id: int | None, tr_accounts: set[int]
     if account_id:
         query = query.filter(or_(RecurringTransaction.account_id == account_id,
                                  RecurringTransaction.transfer_to_account_id == account_id))
-    elif tr_accounts:
-        query = query.filter(RecurringTransaction.account_id.notin_(tr_accounts))
+    else:
+        query = query.join(Account, RecurringTransaction.account_id == Account.id).filter(
+            own_account(), RecurringTransaction.account_id.notin_(tr_accounts))
     return query.all()

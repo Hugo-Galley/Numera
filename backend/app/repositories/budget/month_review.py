@@ -9,6 +9,7 @@ from app.models.category import Category
 from app.models.month_closure import MonthClosure
 from app.models.transaction import Transaction
 from app.repositories.analytics.common import NET_AMOUNT
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
 
@@ -43,7 +44,7 @@ def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excl
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
     else:
-        query = query.filter(Account.type.in_(["courant", "epargne"]))
+        query = query.filter(Account.type.in_(["courant", "epargne"]), own_account())
         if tr_accounts:
             query = query.filter(Transaction.account_id.notin_(tr_accounts))
     rows: Rows = query.group_by(Account.currency).all()
@@ -51,14 +52,19 @@ def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excl
 
 
 def transaction_count(db: Session, start: datetime, end: datetime) -> int:
-    return db.query(Transaction).filter(Transaction.date >= start, Transaction.date < end).count()
+    """Nombre de transactions du mois sur mes comptes."""
+    return (
+        db.query(Transaction).join(Account, Transaction.account_id == Account.id)
+        .filter(Transaction.date >= start, Transaction.date < end, own_account()).count()
+    )
 
 
 def uncategorized_expenses(db: Session, start: datetime, end: datetime, limit: int) -> tuple[int, float | None, list[Transaction]]:
     """(nombre, total net, plus grosses lignes) des sorties sans catégorie du mois."""
 
     def scoped(query: QueryT) -> QueryT:
-        return query.filter(
+        return query.join(Account, Transaction.account_id == Account.id).filter(
+            own_account(),
             Transaction.category_id.is_(None),
             Transaction.type == "Sortie",
             Transaction.is_transfer.is_(False),
@@ -86,6 +92,7 @@ def top_expense_rows(db: Session, start: datetime, end: datetime, excluded_categ
             Transaction.date >= start,
             Transaction.date < end,
             Account.type.in_(["courant", "epargne"]),
+            own_account(),
             or_(Category.name.is_(None), Category.name.notin_(excluded_categories)),
         )
     )
@@ -101,6 +108,7 @@ def month_totals_by_currency(db: Session, start: datetime, end: datetime) -> Row
         db.query(Account.currency, Transaction.type, func.coalesce(func.sum(NET_AMOUNT), 0.0))
         .join(Account, Transaction.account_id == Account.id)
         .filter(
+            own_account(),
             Transaction.type.in_(["Entree", "Interets", "Sortie"]),
             Transaction.is_transfer.is_(False),
             Transaction.date >= start,
