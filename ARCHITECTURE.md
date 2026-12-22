@@ -244,7 +244,7 @@ Un point zéro sert de base de performance pour un compte. Un seul par compte, g
 - `transaction_tags`: table d'association many-to-many (`transaction_id`, `tag_id`).
 - `merchants`: marchands canoniques (`id`, `name`, `category_id`, `icon`, `color`).
 - `merchant_aliases`: alias et libellés bancaires d'origine associés aux marchands canoniques (`id`, `merchant_id`, `label`).
-- `salary_configs`: configuration de salaire pour la génération TR/TT (`id`, `salary_account_id`, `ticket_account_id`, `net_salary`, `ticket_value`, `ticket_employee_share`, `salary_category_id`, `ticket_category_id`, `salary_recurring_id`, `ticket_recurring_id`, `is_active`).
+- `salary_configs`: configuration de salaire pour la génération TR/TT (`id`, `salary_account_id`, `ticket_account_id` (compte tickets restaurant dédié, exclu du budget ; `NULL` sans compte dédié, jamais le compte du salaire, migration `c1f7a3e9d5b2`), `net_salary`, `ticket_value`, `ticket_employee_share`, `salary_category_id`, `ticket_category_id`, `salary_recurring_id`, `ticket_recurring_id`, `is_active`).
 - `salary_months`: statut de génération des salaires par mois (`id`, `salary_config_id`, `month_label`, `salary_date`, `ticket_date`, `is_generated`, `generated_at`).
 - `telecommuting_days`: jours de télétravail déclarés par mois (`id`, `salary_config_id`, `date`, `month_label`).
 - `dismissed_insights`: insights/anomalies de dépenses masqués par l'utilisateur (`id`, `title`, `dismissed_at`; `title` stocke l'`id` stable d'une insight/action masquee).

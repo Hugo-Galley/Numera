@@ -166,6 +166,7 @@ def savings_events_by_account(db: Session, account_ids: list[int], end_date: dat
 
 
 def ticket_restaurant_account_ids(db: Session) -> set[int]:
+    """Comptes tickets restaurant, exclus du budget. Le compte du salaire n'en est jamais un, quel que soit son nom."""
     from app.models.salary_config import SalaryConfig
     ticket_account_ids = set()
     try:
@@ -180,6 +181,8 @@ def ticket_restaurant_account_ids(db: Session) -> set[int]:
         ).all()
         for acc_id_tuple in matching_accounts:
             ticket_account_ids.add(acc_id_tuple[0])
+        if salary_config:
+            ticket_account_ids.discard(salary_config.salary_account_id)
     except SQLAlchemyError as e:
         logger.warning(f"Error getting ticket restaurant accounts: {e}")
 
