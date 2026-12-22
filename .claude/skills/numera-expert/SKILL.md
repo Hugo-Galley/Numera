@@ -53,6 +53,7 @@ Un virement est un couple **1 pour 1** : une `Sortie` et une `Entree` (ou un `ve
 
 - **Découpage** (`services/budget/splits.py`, `PUT /transactions/{id}/splits`) : une `Sortie` hors virement répartie en parts dont la somme égale le montant ; jamais de part Investissement/Epargne ni `revenu` (sinon les dépenses réelles changeraient). La transaction prend la catégorie de la plus grosse part. Toute répartition **par catégorie** passe par `repositories/analytics/common.py::category_lines()` (une ligne par part, remboursement au prorata) au lieu de `Transaction.category_id` ; les totaux n'en dépendent pas.
 - **Provisions** (`services/budget/provisions.py`, `/provisions`) : prévisionnel pur (aucune transaction). Effort mensuel = (montant − constitué) ÷ mois restants ; constitué = solde du compte rattaché réparti au prorata des cibles, sinon théorique.
+- **Objectifs** (`services/budget/savings_goals.py`) : un objectif lié à un compte sans mot-clé ni catégorie suit la valeur du compte (`account_values`), y compris un compte suivi par relevés ou par positions.
 - **Archivage** : `categories.archived`, `tags.archived` (masqués des sélecteurs avec `?include_archived=false`, rien ne change dans l'historique ni les analytics) ; un compte archivé = `accounts.active = False` (`DELETE /accounts/{id}`, réactivation par `PATCH active=true`).
 
 ## Remboursements
@@ -136,6 +137,9 @@ Table `financial_events` (`/financial-events`) : notes datées sans effet sur au
 - **PEE** (`pee`) : chaque `versement` est indisponible 5 ans (les `retrait` s'imputent sur les plus anciens) → total versé, bloqué, disponible, prochain déblocage ; plafond des versements volontaires de l'année = 25 % du salaire brut annuel (réglage `tax_gross_annual_salary`). Un versement dont la note contient « abondement » est l'abondement de l'employeur : il compte dans le total et le blocage, jamais dans le plafond. Aucun impôt calculé (taux de prélèvements sociaux du PEE non confirmé).
 - **Assurance-vie** : ancienneté face à 8 ans et abattement annuel rappelé (seul / couple) ; la part de gain d'un rachat n'est pas calculée.
 - **CTO** : seul compte concerné par le récap annuel : dividendes bruts (net + retenue, case 2DC), plus-values réalisées (3VG) ou moins-values (3VH) issues du rejeu `replay_account` (aucun appel réseau), impôt estimé au PFU par catégorie (`pfu_rate_dividends` et `pfu_rate_gains`, car la hausse de la CSG à 10,6 % s'applique dès les revenus 2025 aux plus-values mais seulement à partir du 1.1.2026 aux dividendes : en 2025, 30 % sur les dividendes et 31,4 % sur les plus-values ; 31,4 % partout en 2026 ; l'assurance-vie reste à 17,2 %) ; une perte ne compense pas les dividendes. Ventes sans coût de revient connu : signalées, jamais comptées à zéro en silence.
+- **Export fiscal** (`/tax/export`) : revenus au périmètre du budget (comptes courant et épargne à soi, hors tickets restaurant, reçus à ce jour, convertis en EUR) ; les intérêts d'une assurance-vie n'y sont pas. Textes protégés par `csv_safe`.
+- Règle 12 : versements, retraits et dividendes à venir ne comptent dans aucun plafond ni récap.
+- Impôt par défaut des simulateurs (acheter ou louer, rembourser ou investir) : `tax_rules.py::default_gains_tax_pct` (PFU de l'année), jamais un taux en dur, frontend et serveur MCP compris.
 - Réglages (`system_settings`) : `tax_tmi_pct`, `tax_prior_year_pro_income`, `tax_household`, `tax_gross_annual_salary`.
 
 ## Comparaison de deux mois (`/analytics/month-comparison`, page `Comparison.tsx`)
