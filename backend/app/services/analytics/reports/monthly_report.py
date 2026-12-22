@@ -13,6 +13,7 @@ from app.services.analytics.metrics import compute_expenses_by_category, compute
 from app.services.analytics.reports.money_flow import compute_money_flow
 from app.services.budget.budget_period import period_bounds
 from app.services.budget.month_review import exceptional_expenses, month_bounds, savings_basis, without_exceptional
+from app.services.comptes.exchange_rates import flow_rates
 
 
 async def compute_monthly_report(db: Session, month: int, year: int, account_id: int | None = None) -> MonthlyReport:
@@ -31,14 +32,15 @@ async def compute_monthly_report(db: Session, month: int, year: int, account_id:
     flow_data = await compute_money_flow(month=month, year=year, account_id=account_id, db=db)
 
     start, end = month_bounds(db, year, month)
-    rates = await get_exchange_rates("EUR")
+    fx = await flow_rates(db, start, end, account_id)
     excl = without_exceptional(
         current_budget,
-        exceptional_expenses(db, start, end, rates, account_id),
+        exceptional_expenses(db, start, end, fx, account_id),
     )
     return MonthlyReport(
         month=month,
         year=year,
+        base_currency=fx.currency,
         income=current_budget["revenus_totaux"],
         expenses=current_budget["depenses_totales"],
         real_expenses=current_budget["depenses_reelles"],

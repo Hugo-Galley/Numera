@@ -150,7 +150,7 @@ def test_view_of_the_third_party_account_still_works(client, db_session, mine):
     assert (history["revenus"], history["depenses"]) == (900, expenses)
     assert (month["income"], month["expense"]) == (900, expenses)
     assert get(client, "/analytics/money-flow", **NOVEMBER, **view)["income"] == 900
-    assert sum(sankey_sides(client, **view)[0].values()) == 900
+    assert sankey_sides(client, **view)[0]["Autres Revenus"] == 900
     assert get(client, "/analytics/expenses-by-category", **NOVEMBER, **view)["total"] == expenses
     assert get(client, "/analytics/top-merchants", **NOVEMBER, **view)["items"][0]["merchant"] == "TRAVAUX"
     assert {e["name"] for e in get(client, "/analytics/calendar", **NOVEMBER, **view)["events"]} >= {"RETRAITE", "EHPAD"}

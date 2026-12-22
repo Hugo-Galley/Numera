@@ -29,16 +29,18 @@ async def compute_calendar(db: Session, month: int, year: int, account_id: int |
     rates = await get_exchange_rates("EUR")
     accounts = repo.all_accounts(db)
     projected = _projected_events(db, sim_start, end_month, account_id, tr_accounts, real_txs, real_inv_txs, accounts, rates)
-    formatted_real = _real_events(real_txs, real_inv_txs)
+    currencies = {acc.id: acc.currency for acc in accounts}
+    formatted_real = _real_events(real_txs, real_inv_txs, currencies)
 
     balances = _opening_balances(db, accounts, account_id, sim_start)
-    currencies = {acc.id: acc.currency for acc in accounts}
     events = formatted_real + projected
+    # Échéance passée jamais prélevée : affichée, mais le solde du jour reste le solde réel
+    counted = formatted_real + [ev for ev in projected if datetime.fromisoformat(ev["date"]) >= today]
     return {
         "month": month,
         "year": year,
         "events": [ev for ev in sorted(events, key=lambda x: x["date"]) if datetime.fromisoformat(ev["date"]) >= start_month],
-        "daily_balances": daily_balances(events, balances, currencies, rates, sim_start, start_month, end_month, account_id),
+        "daily_balances": daily_balances(counted, balances, currencies, rates, sim_start, start_month, end_month, account_id),
     }
 
 
@@ -76,17 +78,18 @@ def _projected_events(db: Session, start: datetime, end: datetime, account_id: i
                 dest = by_id[account_id]
                 events.append(_incoming_transfer_event(rd, proj_date, proj_amount, proj_note, dest, rates))
                 continue
+            currency = by_id[rd.account_id].currency
             events.append({
                 "id": f"proj_{rd.id}_{proj_date.isoformat()}",
                 "date": proj_date.isoformat(),
                 "name": proj_note,
-                "amount": proj_amount,
+                "amount": convert(proj_amount, rd.currency, currency, rates),  # montant et solde : devise du compte
                 "type": rd.type,
                 "category_id": rd.category_id,
                 "is_projected": True,
                 "is_upcoming": True,
                 "recurring_id": rd.id,
-                "currency": rd.currency,
+                "currency": currency,
                 "account_id": rd.account_id,
                 "ticker": rd.ticker,
                 "quantity": rd.quantity,
@@ -144,7 +147,8 @@ def _salary_projection(db: Session, rd: RecurringTransaction, occ: datetime) -> 
     return proj_date, proj_amount, proj_note
 
 
-def _real_events(real_txs: list[Any], real_inv_txs: list[Any]) -> list[dict[str, Any]]:
+def _real_events(real_txs: list[Any], real_inv_txs: list[Any], currencies: dict[int, str]) -> list[dict[str, Any]]:
+    """`amount` est dans la devise du compte ; `tx.currency` est celle de la saisie d'origine."""
     events = [{
         "id": f"tx_{tx.id}",
         "date": tx.date.isoformat(),
@@ -154,7 +158,7 @@ def _real_events(real_txs: list[Any], real_inv_txs: list[Any]) -> list[dict[str,
         "category_id": tx.category_id,
         "is_projected": False,
         "is_upcoming": tx.date >= end_of_today(),
-        "currency": tx.currency,
+        "currency": currencies.get(tx.account_id, tx.currency),
         "account_id": tx.account_id,
         "running_balance": getattr(tx, "running_balance", None),
         "logo": tx.recurring_logo,
@@ -168,7 +172,7 @@ def _real_events(real_txs: list[Any], real_inv_txs: list[Any]) -> list[dict[str,
         "category_id": None,
         "is_projected": False,
         "is_upcoming": tx.date >= end_of_today(),
-        "currency": tx.currency,
+        "currency": currencies.get(tx.account_id, tx.currency),
         "account_id": tx.account_id,
         "ticker": getattr(tx, "ticker", None),
         "quantity": getattr(tx, "quantity", None),

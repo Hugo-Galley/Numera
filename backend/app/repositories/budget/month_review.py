@@ -8,7 +8,7 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.month_closure import MonthClosure
 from app.models.transaction import Transaction
-from app.repositories.analytics.common import NET_AMOUNT
+from app.repositories.analytics.common import NET_AMOUNT, flow_day
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
@@ -27,9 +27,9 @@ def list_closures(db: Session) -> list[MonthClosure]:
 
 def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excluded_categories: list[str],
                                account_id: int | None, tr_accounts: set[int]) -> Rows:
-    """(devise, total net) des dépenses exceptionnelles, hors catégories exclues ; vue globale : courant/épargne hors tickets restaurant."""
+    """(devise, jour, total net) des dépenses exceptionnelles, hors catégories exclues ; vue globale : courant/épargne hors tickets restaurant."""
     query: Query[Any] = (
-        db.query(Account.currency, func.coalesce(func.sum(NET_AMOUNT), 0.0))
+        db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
         .outerjoin(Category, Transaction.category_id == Category.id)
         .filter(
@@ -47,7 +47,7 @@ def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excl
         query = query.filter(Account.type.in_(["courant", "epargne"]), own_account())
         if tr_accounts:
             query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    rows: Rows = query.group_by(Account.currency).all()
+    rows: Rows = query.group_by(Account.currency, "day").all()
     return rows
 
 

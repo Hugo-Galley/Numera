@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.domain.currency import FlowRates
 from app.domain.metrics import daily_balances, kpi_row, net_flow, savings_at, tag_totals, variation_pct
 
 RATES = {"EUR": 1.0, "USD": 2.0}
@@ -11,11 +12,11 @@ RATES = {"EUR": 1.0, "USD": 2.0}
 
 def test_tag_totals_converts_sums_and_sorts():
     rows = [
-        SimpleNamespace(id=1, name="Vacances", color=None, currency="EUR", total=10.0),
-        SimpleNamespace(id=2, name="Cadeaux", color="#f00", currency="USD", total=50.0),
-        SimpleNamespace(id=1, name="Vacances", color=None, currency="USD", total=40.0),
+        SimpleNamespace(id=1, name="Vacances", color=None, currency="EUR", day=None, total=10.0),
+        SimpleNamespace(id=2, name="Cadeaux", color="#f00", currency="USD", day="2026-05-04", total=50.0),
+        SimpleNamespace(id=1, name="Vacances", color=None, currency="USD", day="2026-05-20", total=40.0),
     ]
-    assert tag_totals(rows, RATES) == [
+    assert tag_totals(rows, FlowRates("EUR", RATES)) == [
         {"id": 1, "name": "Vacances", "color": None, "total_eur": 30.0},
         {"id": 2, "name": "Cadeaux", "color": "#f00", "total_eur": 25.0},
     ]
@@ -27,12 +28,12 @@ def test_net_flow_and_variation():
     assert variation_pct(10.0, 0.0) is None
 
 
-def test_kpi_row_global_view_only_subtracts_categorized_investments():
-    row = kpi_row(2026, 5, rev=2000.0, inte=10.0, dep=1500.0, inv=500.0, cat_inv=200.0, epargne=8000.0, account_view=False)
+def test_kpi_row_only_subtracts_categorized_investments():
+    row = kpi_row(2026, 5, rev=2000.0, inte=10.0, dep=1500.0, inv=500.0, cat_inv=200.0, epargne=8000.0)
     assert row["depenses_reelles"] == 1300.0
     assert row["taux_epargne"] == 35.0
     assert row["label"] == "5/2026"
-    assert kpi_row(2026, 5, 0.5, 0.0, 10.0, 0.0, 0.0, 0.0, account_view=True)["taux_epargne"] is None
+    assert kpi_row(2026, 5, 0.5, 0.0, 10.0, 0.0, 0.0, 0.0)["taux_epargne"] is None
 
 
 def test_savings_at_takes_last_value_before_end_in_eur():
