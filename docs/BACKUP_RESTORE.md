@@ -43,7 +43,7 @@ Après chaque sauvegarde (toutes les 24 h via le conteneur `backup`), `backend/s
 2. Créer un token fine-grained limité à ce dépôt, permission *Contents : Read and write*.
 3. Renseigner dans `.env` : `GITHUB_BACKUP_REPO=Hugo-Galley/numera-backups` et `GITHUB_BACKUP_TOKEN=...`, puis `docker compose up -d --build backup`.
 
-Le dépôt garde **une sauvegarde par jour** (la dernière du jour), rangée par mois (`2026-10/…`), sur `GITHUB_BACKUP_KEEP_DAYS` jours (30 par défaut) ; l'historique git conserve les anciennes versions. Un échec d'envoi sort en code 2 sans annuler la sauvegarde locale. **Conservez `BACKUP_KEY` ailleurs** (gestionnaire de mots de passe) : sans elle, les sauvegardes GitHub sont illisibles.
+Le dépôt garde **une sauvegarde par jour** (la dernière du jour), rangée par mois (`2026-10/…`), sur `GITHUB_BACKUP_KEEP_DAYS` jours (30 par défaut), indépendamment du dossier local (purgé à `RETENTION_DAYS`) : chaque envoi fusionne les sauvegardes locales avec celles du dépôt, une réinstallation n'efface donc pas les précédentes. L'historique git conserve les anciennes versions. Un échec d'envoi sort en code 2 sans annuler la sauvegarde locale. **Conservez `BACKUP_KEY` ailleurs** (gestionnaire de mots de passe) : sans elle, les sauvegardes GitHub sont illisibles.
 
 ## Restauration
 
@@ -78,7 +78,7 @@ La procédure a été validée le 5 juin 2026 :
 ## Garanties de `restore.py`
 
 - La sauvegarde est déchiffrée et vérifiée (`PRAGMA integrity_check`) dans un fichier temporaire **avant** toute écriture : une mauvaise clé ou un fichier corrompu laisse la base actuelle intacte.
-- La base remplacée est conservée à côté (`<destination>.pre-restore-<horodatage>`), puis le remplacement est atomique.
+- La base remplacée est conservée à côté (`<destination>.pre-restore-<horodatage>`), y compris ses écritures encore dans le `-wal` après un arrêt brutal ; illisible, elle est copiée telle quelle avec son `-wal`. Puis le remplacement est atomique.
 - Le script sort avec un code non nul en cas d'échec.
 - Arrêtez le backend avant de restaurer (`docker compose stop backend`). Les logos (`backend/data/logos`) ne sont pas inclus dans les sauvegardes.
 
