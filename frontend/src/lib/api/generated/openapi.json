@@ -5492,6 +5492,24 @@
     "title": "CtoYearRow",
     "type": "object"
    },
+   "CurrencyDue": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     }
+    },
+    "required": [
+     "currency",
+     "amount"
+    ],
+    "title": "CurrencyDue",
+    "type": "object"
+   },
    "DataAuditIssue": {
     "properties": {
      "action_label": {
@@ -5645,8 +5663,11 @@
       "type": "string"
      },
      "due": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyDue"
+      },
       "title": "Due",
-      "type": "number"
+      "type": "array"
      }
     },
     "required": [
@@ -15479,6 +15500,7 @@
     "type": "object"
    },
    "ReimbursementSummary": {
+    "description": "Restes dus, un montant par devise de compte : jamais additionnés entre eux (la devise la plus fréquente d'abord).",
     "properties": {
      "debtors": {
       "items": {
@@ -15488,8 +15510,11 @@
       "type": "array"
      },
      "total_due": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyDue"
+      },
       "title": "Total Due",
-      "type": "number"
+      "type": "array"
      }
     },
     "required": [
@@ -24081,6 +24106,8 @@
       "schema": {
        "anyOf": [
         {
+         "maximum": 9223372036854775807,
+         "minimum": 1,
          "type": "integer"
         },
         {

@@ -5527,6 +5527,13 @@ export interface components {
             /** Withholding Eur */
             withholding_eur: number;
         };
+        /** CurrencyDue */
+        CurrencyDue: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+        };
         /** DataAuditIssue */
         DataAuditIssue: {
             /** Action Label */
@@ -5585,7 +5592,7 @@ export interface components {
             /** Debtor */
             debtor: string;
             /** Due */
-            due: number;
+            due: components["schemas"]["CurrencyDue"][];
         };
         /** DisableBody */
         DisableBody: {
@@ -8743,12 +8750,15 @@ export interface components {
             /** State */
             state: string;
         };
-        /** ReimbursementSummary */
+        /**
+         * ReimbursementSummary
+         * @description Restes dus, un montant par devise de compte : jamais additionnés entre eux (la devise la plus fréquente d'abord).
+         */
         ReimbursementSummary: {
             /** Debtors */
             debtors: components["schemas"]["DebtorDue"][];
             /** Total Due */
-            total_due: number;
+            total_due: components["schemas"]["CurrencyDue"][];
         };
         /** ResetDatabaseRequest */
         ResetDatabaseRequest: {

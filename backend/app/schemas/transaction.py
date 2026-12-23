@@ -7,7 +7,7 @@ from app.core.time import end_of_today
 from app.schemas.category import CategoryRead
 from app.schemas.merchant import MerchantRead
 from app.schemas.tag import TagRead
-from app.schemas.types import Amount, AmountOrZero, BoundedDatetime
+from app.schemas.types import Amount, AmountOrZero, BoundedDatetime, not_null
 
 
 class TransactionBase(BaseModel):
@@ -56,6 +56,8 @@ class TransactionUpdate(BaseModel):
     custom_color: str | None = None
     is_exceptional: bool | None = None
     tag_ids: list[int] | None = None
+
+    _required = not_null("date", "type", "merchant", "amount", "currency", "is_recurring", "is_transfer_ignored")
 
 
 class TransactionBulkDelete(BaseModel):

@@ -16,6 +16,7 @@ from app.schemas.metrics import (
     Timeseries,
     TopMerchants,
 )
+from app.schemas.types import MAX_ID, BoundedDatetime
 from app.services.analytics import metrics as service
 
 router = APIRouter()
@@ -25,9 +26,9 @@ router = APIRouter()
 def tags_analytics(
     month: int | None = Query(default=None, ge=1, le=12),
     year: int | None = Query(default=None, ge=2000, le=2200),
-    start_date: datetime | None = Query(default=None),
-    end_date: datetime | None = Query(default=None),
-    account_id: int | None = Query(default=None),
+    start_date: BoundedDatetime | None = Query(default=None),
+    end_date: BoundedDatetime | None = Query(default=None),
+    account_id: int | None = Query(default=None, ge=1, le=MAX_ID),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     return run_async(service.compute_tags(db, month, year, start_date, end_date, account_id))

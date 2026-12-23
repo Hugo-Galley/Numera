@@ -175,6 +175,20 @@ def list_transfer_rules() -> str:
         return f"❌ Erreur : {e}"
 
 
+def _remaining_due(debtor: str | None) -> str:
+    """« , 20.0 EUR + 12.0 USD restant dû » : totaux du backend, un par devise (de ce débiteur s'il est donné)."""
+    resp = api.get("/reimbursements/summary")
+    if handle_response(resp):
+        return ""
+    summary = resp.json()
+    dues = summary["total_due"]
+    if debtor:
+        name = debtor.strip().lower()
+        dues = next((d["due"] for d in summary["debtors"] if d["debtor"].strip().lower() == name), [])
+    amounts = " + ".join(f"{d['amount']} {d['currency']}" for d in dues)
+    return f", {amounts or 0} restant dû"
+
+
 def list_reimbursement_claims(status: str = "open", debtor: str | None = None, expense_id: int | None = None) -> str:
     """Créances de remboursement (« ce qu'on me doit ») : dépense, débiteur, attendu, reçu, reste dû.
     `status` : open (reste dû > 0, défaut), settled ou all. `expense_id` : toutes les créances d'une dépense
@@ -201,14 +215,15 @@ def list_reimbursement_claims(status: str = "open", debtor: str | None = None, e
                 "date": c["expense"]["date"][:10],
                 "depense": c["expense"]["label"],
                 "debiteur": c["debtor"],
+                "devise": c["currency"],
                 "attendu": c["expected_amount"],
                 "recu": c["received"],
                 "reste_du": c["remaining"],
             }
             for c in resp.json()
         ]
-        total = round(sum(r["reste_du"] for r in rows), 2)
-        return f"💸 {len(rows)} créance(s), {total} restant dû :\n\n" + (format_table(rows) if rows else "Aucune créance.")
+        due = "" if status == "settled" or not rows else _remaining_due(debtor)
+        return f"💸 {len(rows)} créance(s){due} :\n\n" + (format_table(rows) if rows else "Aucune créance.")
     except Exception as e:
         return f"❌ Erreur : {e}"
 

@@ -166,8 +166,8 @@ def test_api_flow(client, db_session, resto):
     assert [c["debtor"] for c in client.get("/reimbursements/claims").json()] == ["Julie"]
     assert [c["debtor"] for c in client.get("/reimbursements/claims", params={"status": "settled"}).json()] == ["Denis"]
     summary = client.get("/reimbursements/summary").json()
-    assert summary["total_due"] == 30.0
-    assert summary["debtors"] == [{"debtor": "Julie", "claims": 1, "due": 30.0}]
+    due = [{"currency": "EUR", "amount": 30.0}]
+    assert summary == {"total_due": due, "debtors": [{"debtor": "Julie", "claims": 1, "due": due}]}
 
     listed = client.get("/transactions", params={"account_id": main.id}).json()
     by_id = {t["id"]: t for t in listed}

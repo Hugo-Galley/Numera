@@ -102,7 +102,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 
 ## Règles métier critiques
 
-1. Montants **toujours positifs** ; le sens est porté par `type`.
+1. Montants **toujours positifs** ; le sens est porté par `type`. Un montant nul est refusé partout (saisie, modification, import), sauf `Solde Initial` ; une ligne ancienne à 0 reste lisible. Aucune ligne n'est saisie ni déplacée avant le `Solde Initial` du compte (`check_after_initial_balance`).
 2. **KPI calculés côté backend uniquement** (`controllers/analytics/`), jamais côté frontend : ni total, ni sous-total, ni écart de montants (garde-fou `frontend/src/test/noAmountSums.test.ts`, liste blanche motivée).
 3. `running_balance` recalculé intégralement après toute création/modification/suppression (`recalculate_running_balances` dans `services/budget/balances.py`).
 4. Import CSV **idempotent** : doublon = `(account_id, date, amount, merchant, type)` tel que lu dans le relevé, figé dans `transactions.import_key` (retouche ou fusion bancaire sans effet). Ligne en devise : convertie au taux du jour, refusée sans taux. Le commit insère avec un solde courant partant de la dernière transaction, puis appelle `recalculate_running_balances` si au moins une ligne est importée, avec un seul commit après le recalcul (les soldes sont donc corrects même pour des données antérieures). Un `Solde Initial` importé doit être la première transaction du compte.
@@ -111,7 +111,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 7. Normalisation marchands : `merchant_id` relie à un marchand canonique sans modifier le libellé bancaire `merchant`.
 8. Vérification de compte : `last_verified_at` mis à jour par validation explicite.
 9. `normalize_transaction_type()` mappe `"type"` → `"Solde Initial"` volontairement (export Numbers).
-10. Revue de fin de mois (`/month-review`) : clôturer = **marquer**, jamais verrouiller ; `transactions.is_exceptional` reste dans les totaux officiels et les soldes, seules les lectures « hors exceptionnel » (rapport mensuel, revue) l'isolent.
+10. Revue de fin de mois (`/month-review`) : clôturer = **marquer**, jamais verrouiller ; `transactions.is_exceptional` (réservé aux `Sortie`, effacé si la ligne change de type) reste dans les totaux officiels et les soldes, seules les lectures « hors exceptionnel » (rapport mensuel, revue) l'isolent.
 
 11. **Revenu** = entrées sur un compte `courant` (+ intérêts) ; une entrée sur un autre compte n'en est un que si sa catégorie est de type `revenu` (`income_criterion`, `repositories/analytics/common.py`). Même définition dans budget, money-flow, Sankey, kpi-history, timeseries. **Patrimoine** = tous les comptes actifs, tous types, via `services/comptes/wealth.py::account_values` (source unique). Un compte détenu pour un tiers (`held_for`) sort de toutes les vues globales, flux compris : `own_account()` dans chaque requête (garde-fou `tests/garde_fous/test_own_account_guard.py`).
 

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import tr
+from app.domain.reimbursements import summarize_dues
 from app.models.reimbursement import ReimbursementAllocation, ReimbursementClaim
 from app.models.transaction import Transaction
 from app.repositories.budget import reimbursements as repo
@@ -256,14 +257,8 @@ def list_claims(db: Session, status: str = "open", debtor: str | None = None) ->
 
 
 def summary(db: Session) -> dict[str, Any]:
-    by_debtor: dict[str, dict[str, Any]] = {}
-    for view in list_claims(db, "open"):
-        key = view["debtor"].strip().lower()
-        row = by_debtor.setdefault(key, {"debtor": view["debtor"], "claims": 0, "due": 0.0})
-        row["claims"] += 1
-        row["due"] = cents(row["due"] + view["remaining"])
-    debtors = sorted(by_debtor.values(), key=lambda r: (-r["due"], r["debtor"]))
-    return {"total_due": cents(sum(r["due"] for r in debtors)), "debtors": debtors}
+    """Reste dû en tout et par débiteur, un montant par devise (`domain/reimbursements.py`)."""
+    return summarize_dues((v["debtor"], v["currency"], v["remaining"]) for v in list_claims(db, "open"))
 
 
 def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
@@ -278,11 +273,12 @@ def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
     rows = repo.entree_candidates(
         db, currency, sortie.date - timedelta(days=CANDIDATE_DAYS_BEFORE), sortie.date + timedelta(days=CANDIDATE_DAYS_AFTER)
     )
+    allocated = repo.entree_allocated_totals(db, [e.id for e in rows])
     out: list[dict[str, Any]] = []
     for e in rows:
         if e.id in already:
             continue
-        available = cents(e.amount - entree_allocated(db, e.id))
+        available = cents(e.amount - cents(allocated.get(e.id)))
         if available <= EPS:
             continue
         label = _label(e)

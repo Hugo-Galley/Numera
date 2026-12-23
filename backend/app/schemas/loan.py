@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.schemas.recurring_transaction import _check_logo
+from app.schemas.types import BoundedDate
 
 LoanKind = Literal["immobilier", "auto", "consommation", "etudiant", "autre"]
 PrepaymentMode = Literal["reduce_duration", "reduce_payment"]
@@ -23,7 +24,7 @@ class LoanCreate(BaseModel):
     principal: Amount
     annual_rate_pct: Rate
     duration_months: Months
-    start_date: dt.date
+    start_date: BoundedDate
     insurance_monthly: Insurance = 0.0
 
     _validate_logo = field_validator("logo")(_check_logo)
@@ -38,14 +39,14 @@ class LoanUpdate(BaseModel):
     principal: Amount | None = None
     annual_rate_pct: Rate | None = None
     duration_months: Months | None = None
-    start_date: dt.date | None = None
+    start_date: BoundedDate | None = None
     insurance_monthly: Insurance | None = None
 
     _validate_logo = field_validator("logo")(_check_logo)
 
 
 class PrepaymentCreate(BaseModel):
-    date: dt.date
+    date: BoundedDate
     amount: Amount
     mode: PrepaymentMode = "reduce_duration"
 
@@ -54,6 +55,7 @@ class PrepaymentRead(PrepaymentCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    date: dt.date  # sans borne : une ligne ancienne reste lisible
 
 
 class LoanSummary(BaseModel):
