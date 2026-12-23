@@ -133,7 +133,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                 tickLine={false} 
                 tick={{ fontSize: isMobile ? 11 : 12, fill: CHART_COLORS.axis }} 
                 width={isMobile ? 52 : 60}
-                tickFormatter={(v) => formatCompactCurrency(v)}
+                tickFormatter={(v) => formatCompactCurrency(v, displayCurrency)}
               />
               <Tooltip itemSorter={keepSeriesOrder} 
                 contentStyle={TOOLTIP_STYLE} 

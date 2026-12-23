@@ -24,7 +24,7 @@ describe("tableau de bord en anglais", () => {
     renderWithProviders(
       <>
         <BudgetsTab budgetAlerts={[]} drilldownScope={scope} />
-        <SubscriptionsTab subscriptions={partial<SubscriptionsData>({ subscriptions: [] })} displayCurrency="EUR" />
+        <SubscriptionsTab subscriptions={partial<SubscriptionsData>({ subscriptions: [] })} />
         <InsightsTab insights={partial<Insights>({ insights: [], health_score: { total_score: 80, metrics: [] } })} />
       </>,
     )
