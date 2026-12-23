@@ -167,7 +167,7 @@ Somme des chiffres officiels mensuels (`compute_budget`, `expenses_by_category`,
 
 ## Services externes
 
-Frankfurter (taux), Yahoo Finance (recherche/cotations titres, profils ETF), émetteurs d'ETF (iShares, Amundi, SPDR sur `ssga.com`, repli justETF : compositions et ISIN). Seulement si l'utilisateur s'en sert : ntfy / Telegram (notifications), service favicon de Google (logo d'un domaine), dépôt GitHub privé (sauvegardes chiffrées) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com`. Aucun autre appel sortant, pas de télémétrie (liste de référence : `ARCHITECTURE.md`).
+Frankfurter (taux), Yahoo Finance (recherche/cotations titres, profils ETF), émetteurs d'ETF (iShares, Amundi, SPDR sur `ssga.com`, repli justETF : compositions et ISIN). Logos de titres : cherchés par le serveur (`integrations/company_logos.py`), jamais par le navigateur. Seulement si l'utilisateur s'en sert : ntfy / Telegram (notifications), service favicon de Google (logo d'un domaine), dépôt GitHub privé (sauvegardes chiffrées) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com`. Aucun autre appel sortant, pas de télémétrie (liste de référence : `ARCHITECTURE.md`).
 
 ## Référence
 

@@ -75,3 +75,23 @@ def test_cashflow_projection(client: TestClient, db_session: Session):
     assert data["projected_balance"] >= 2200.0
     assert data["days"] == 30
     assert len(data["points"]) == 31 # today + 30 days
+
+
+def test_projected_change_is_the_gap_with_the_current_balance(client: TestClient, db_session: Session):
+    account = Account(name="Courant", type="courant", currency="EUR", active=True)
+    db_session.add(account)
+    db_session.commit()
+    day = FROZEN_NOW - timedelta(days=1)
+    db_session.add_all([
+        Transaction(account_id=account.id, date=day, month_label=month_label_from_date(day), type="Solde Initial",
+                    merchant="Initial", amount=1000, original_amount=1000, currency="EUR", running_balance=1000),
+        RecurringTransaction(account_id=account.id, name="Loyer", type="Sortie", amount=300.1, currency="EUR", frequency="monthly",
+                             day_of_month=(FROZEN_NOW + timedelta(days=2)).day, start_date=FROZEN_NOW - timedelta(days=32),
+                             is_active=True, auto_generate=False),
+    ])
+    db_session.commit()
+
+    data = client.get(f"/analytics/cashflow-projection?days=20&account_id={account.id}").json()
+
+    assert data["projected_balance"] == 699.9
+    assert data["projected_change"] == -300.1

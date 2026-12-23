@@ -15,7 +15,7 @@ import { DEMO_CREDENTIALS, useDemoMode } from "@/hooks/useDemoMode"
 import { errorMessage } from "@/lib/utils"
 
 export default function Login() {
-  const { t } = useTranslation("auth")
+  const { t, i18n } = useTranslation("auth")
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
@@ -89,6 +89,7 @@ export default function Login() {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
+          "Accept-Language": i18n.language, // messages du serveur dans la langue de l'interface
         },
         body: params,
       })
@@ -122,13 +123,15 @@ export default function Login() {
     try {
       const response = await fetch(`${API_BASE}/auth/totp/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept-Language": i18n.language },
         body: JSON.stringify({ mfa_token: mfaToken, code }),
       })
       if (!response.ok) {
-        const detail = (await response.json().catch(() => null))?.detail
+        const body = (await response.json().catch(() => null))?.detail
         if (response.status === 429) throw new Error(t("tooManyAttempts"))
-        if (typeof detail === "string" && detail.startsWith("Étape de connexion")) setMfaToken(null)
+        // Le code d'erreur, jamais le texte : il est traduit
+        if (body?.code === "login_step_expired") setMfaToken(null)
+        const detail = body?.detail ?? body
         throw new Error(typeof detail === "string" && detail ? detail : t("mfa.badCode"))
       }
       login((await response.json()).access_token)
