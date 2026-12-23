@@ -36,21 +36,19 @@ def potential_subscriptions(db: Session, since: datetime, account_id: int | None
         Transaction.merchant,
         Transaction.amount,
         Category.name.label("category_name"),
+        Account.currency.label("currency"),
         func.count(Transaction.id).label("count"),
         func.max(Transaction.date).label("last_date")
     ).join(Category, Transaction.category_id == Category.id, isouter=True) \
+     .join(Account, Transaction.account_id == Account.id) \
      .filter(Transaction.type == "Sortie") \
      .filter(Transaction.date >= since) \
      .filter(Transaction.recurring_transaction_id == None) \
      .filter(Transaction.is_transfer == False) \
      .filter(Transaction.is_subscription_ignored == False) \
-     .group_by(Transaction.merchant, Transaction.amount, Category.id) \
+     .group_by(Transaction.merchant, Transaction.amount, Category.id, Account.currency) \
      .having(func.count(Transaction.id) >= 2)
-    if account_id:
-        query = query.filter(Transaction.account_id == account_id)
-    else:
-        query = query.join(Account, Transaction.account_id == Account.id).filter(own_account())
-    return query.all()
+    return query.filter(Transaction.account_id == account_id if account_id else own_account()).all()
 
 
 def ignore_detection(db: Session, merchant: str, amount: float) -> None:
