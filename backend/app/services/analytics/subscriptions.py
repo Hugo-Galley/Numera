@@ -4,9 +4,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.time import now_local
+from app.core.time import now_local, today_local
+from app.domain.annual_switch import planned_annual_ids
 from app.domain.currency import to_eur
-from app.domain.finance import get_recurring_occurrences, is_lapsed
+from app.domain.finance import excluded_months_of, get_recurring_occurrences, is_lapsed
 from app.domain.subscription_prices import PriceChange, price_change_id
 from app.domain.subscriptions import (
     RecurringLine,
@@ -38,7 +39,9 @@ async def compute_subscriptions(db: Session, account_id: int | None = None, incl
     marquées par flow_type ; elles sont exclues des totaux.
     """
     rates = await get_exchange_rates("EUR")
-    subscriptions = [_recurring_insight(db, rd, rates) for rd in repo.recurrings(db, account_id, include_other)]
+    rules = repo.recurrings(db, account_id, include_other)
+    planned = planned_annual_ids(rules, today_local())
+    subscriptions = [_recurring_insight(db, rd, rates, rd.id in planned) for rd in rules]
     subscriptions += _potential_insights(db, account_id, subscriptions)
     for s in subscriptions:
         s.in_kind_total = counted_in_kind_total(s.kind, s.status, s.counts_in_total, s.is_recurring_entity)
@@ -77,16 +80,17 @@ async def compute_reste_a_vivre(db: Session) -> ResteAVivreResponse:
     return ResteAVivreResponse(**vars(result))
 
 
-def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, Any]) -> SubscriptionInsight:
+def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, Any], planned: bool) -> SubscriptionInsight:
     # Coût mensuel/annuel en EUR : le montant d'une récurrence est dans sa propre devise
-    monthly_cost, annual_cost = recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency)
+    monthly_cost, annual_cost = recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency, excluded_months_of(rd))
     is_savings_flow = bool(rd.transfer_to_account_id) or (
         rd.category is not None and rd.category.name in ("Investissement", "Epargne")
     )
     last_tx = repo.last_occurrence(db, rd.id)
     # Prochaine échéance sur un peu plus d'un an : une récurrence annuelle a aussi sa prochaine date
     next_occs = get_recurring_occurrences(rd, now_local(), now_local() + timedelta(days=400))
-    lapsed = bool(rd.is_active) and is_lapsed(rd.frequency, last_tx.date if last_tx else None, now_local())
+    ended = rd.end_date is not None and rd.end_date.date() < today_local()
+    lapsed = bool(rd.is_active) and (ended or is_lapsed(rd.frequency, last_tx.date if last_tx else None, now_local()))
     is_essential, essential_source = effective_essential(rd.is_essential, rd.category.name if rd.category else None)
     return SubscriptionInsight(
         name=rd.name,
@@ -101,8 +105,8 @@ def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, A
         status=("lapsed" if lapsed else "active") if rd.is_active else "paused",
         logo=rd.logo,
         flow_type=rd.type,
-        # Plus prélevée depuis deux périodes : affichée à part, hors des totaux
-        counts_in_total=bool(rd.is_active) and not lapsed and not is_savings_flow,
+        # Terminée ou plus prélevée depuis deux périodes : affichée à part, hors des totaux. Annuel prévu : compté à son début
+        counts_in_total=bool(rd.is_active) and not lapsed and not planned and not is_savings_flow,
         kind=subscription_kind(rd.category.name if rd.category else None, rd.type, bool(rd.transfer_to_account_id)),
         recurring_id=rd.id,
         is_essential=is_essential,

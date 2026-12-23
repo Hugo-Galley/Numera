@@ -277,6 +277,8 @@
   "errors.passkey_not_found": "Passkey introuvable",
   "errors.holding_zero_nothing_to_add": "Position nulle : rien à ajouter",
   "errors.provision_not_found": "Provision introuvable",
+  "errors.annual_switch_after_end": "Le premier paiement annuel doit avoir lieu au plus tard à la date de fin de l'abonnement",
+  "errors.annual_switch_already_planned": "Un passage à l'annuel est déjà prévu : modifie ou supprime la récurrence annuelle",
   "errors.annual_switch_needs_monthly": "Seul un abonnement mensuel peut passer à l'annuel",
   "errors.recurring_not_found": "Transaction récurrente introuvable",
   "errors.early_repayment_not_found": "Remboursement anticipé introuvable",

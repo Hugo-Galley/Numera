@@ -18,7 +18,8 @@ class AnnualSwitchSimulation(BaseModel):
     monthly_amount: float
     annual_amount: float
     remaining_amount: float
-    current_annual_cost: float  # douze mensualités
+    billed_months: int  # mensualités prélevées dans l'année (12 moins les mois exclus)
+    current_annual_cost: float  # ces mensualités, sur un an
     annual_monthly_equivalent: float  # prix annuel ramené au mois
     first_year_cost: float  # prix annuel + reste dû sur la formule mensuelle
     annual_saving: float  # par an, à partir de la deuxième année (négatif : perte)

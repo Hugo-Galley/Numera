@@ -45,3 +45,17 @@ def test_same_price_is_neutral() -> None:
 
     assert sim.annual_saving == 0.0
     assert sim.verdict == "neutral"
+
+
+def test_excluded_months_are_not_billed() -> None:
+    """10 € sauf juillet et août = 100 € par an : un annuel à 110 € fait perdre 10 €."""
+    sim = simulate_annual_switch(monthly_amount=10.0, annual_amount=110.0, billed_months=10)
+
+    assert (sim.current_annual_cost, sim.annual_saving, sim.verdict) == (100.0, -10.0, "not_worth_it")
+    assert (sim.saving_pct, sim.free_months) == (-10.0, -1.0)
+
+
+def test_subscription_never_billed_costs_nothing() -> None:
+    sim = simulate_annual_switch(monthly_amount=10.0, annual_amount=100.0, billed_months=0)
+
+    assert (sim.current_annual_cost, sim.saving_pct, sim.verdict) == (0.0, 0.0, "not_worth_it")

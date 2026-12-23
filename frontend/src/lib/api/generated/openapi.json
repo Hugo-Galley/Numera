@@ -1385,6 +1385,10 @@
       "title": "Annual Saving",
       "type": "number"
      },
+     "billed_months": {
+      "title": "Billed Months",
+      "type": "integer"
+     },
      "currency": {
       "title": "Currency",
       "type": "string"
@@ -1443,6 +1447,7 @@
      "monthly_amount",
      "annual_amount",
      "remaining_amount",
+     "billed_months",
      "current_annual_cost",
      "annual_monthly_equivalent",
      "first_year_cost",
@@ -30690,16 +30695,6 @@
        "minimum": 1,
        "title": "Limit",
        "type": "integer"
-      }
-     },
-     {
-      "in": "query",
-      "name": "trigger",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Trigger",
-       "type": "boolean"
       }
      }
     ],
