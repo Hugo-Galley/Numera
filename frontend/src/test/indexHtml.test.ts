@@ -11,14 +11,12 @@ describe("index.html et Content-Security-Policy", () => {
     expect(nginx).not.toMatch(/script-src[^;]*'unsafe-inline'/)
   })
 
-  it("img-src se limite aux origines des logos (jamais toute origine https:)", () => {
+  it("img-src se limite au site et aux logos de banques (les autres logos passent par le backend)", () => {
     const policies = [...nginx.matchAll(/Content-Security-Policy "([^"]*)"/g)].map((m) => m[1])
     expect(policies.length).toBeGreaterThan(0)
     for (const policy of policies) {
       const imgSrc = policy.split(";").map((d) => d.trim()).find((d) => d.startsWith("img-src"))
-      expect(imgSrc).toBe(
-        "img-src 'self' data: blob: https://assets.parqet.com https://assets.coincap.io https://cdn.jsdelivr.net https://www.google.com https://enablebanking.com",
-      )
+      expect(imgSrc).toBe("img-src 'self' data: blob: https://enablebanking.com")
     }
   })
 
