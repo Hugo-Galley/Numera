@@ -37,18 +37,20 @@ from app.services.systeme.login_guard import ensure_global_allowed, record_globa
 logger = get_logger(__name__)
 
 PENDING_KEY_SETTING = "totp_pending_secret"
+# Lu par l'écran de connexion (`Login.tsx`) pour revenir au mot de passe : le texte, lui, est traduit
+STEP_EXPIRED_CODE = "login_step_expired"
 
 
 def _read_mfa_token(db: Session, token: str) -> str:
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except jwt.PyJWTError:
-        raise AuthenticationError(tr("errors.login_step_expired")) from None
+        raise AuthenticationError(tr("errors.login_step_expired"), code=STEP_EXPIRED_CODE) from None
     if payload.get("purpose") != "totp" or not payload.get("u"):
-        raise AuthenticationError(tr("errors.login_step_invalid"))
+        raise AuthenticationError(tr("errors.login_step_invalid"), code=STEP_EXPIRED_CODE)
     # Un changement de mot de passe entre les deux étapes invalide l'étape en cours
     if int(payload.get("iat") or 0) < int(get_setting(db, "auth_valid_after", "0") or 0):
-        raise AuthenticationError(tr("errors.login_step_expired"))
+        raise AuthenticationError(tr("errors.login_step_expired"), code=STEP_EXPIRED_CODE)
     username: str = payload["u"]
     return username
 
@@ -136,7 +138,7 @@ def login(db: Session, body: TotpLoginBody, request: RequestInfo) -> AccessToken
     ensure_global_allowed(db, request, "password_totp")
     username = _read_mfa_token(db, body.mfa_token)
     if username != get_setting(db, "admin_username", settings.ADMIN_USERNAME):
-        raise AuthenticationError(tr("errors.login_step_invalid"))
+        raise AuthenticationError(tr("errors.login_step_invalid"), code=STEP_EXPIRED_CODE)
     if not check_second_factor(db, body.code):
         for key in keys:
             totp_rate_limiter.record_failure(key)

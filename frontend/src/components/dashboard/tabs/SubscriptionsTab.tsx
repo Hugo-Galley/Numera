@@ -26,10 +26,10 @@ import type { SubscriptionsData } from "../types"
 
 interface SubscriptionsTabProps {
   subscriptions: SubscriptionsData | null
-  displayCurrency: string
 }
 
-export function SubscriptionsTab({ subscriptions, displayCurrency }: SubscriptionsTabProps) {
+/** Coûts toujours en euros (`/analytics/subscriptions` convertit), quel que soit le compte choisi. */
+export function SubscriptionsTab({ subscriptions }: SubscriptionsTabProps) {
   const { t } = useTranslation("dashboard")
   const isMobile = useIsMobile()
   // Filter out investments & savings, and only show active or potential subscriptions
@@ -50,13 +50,11 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
             <Briefcase className="h-5 w-5 text-slate-400" />
             <CardTitle className="text-lg">{t("subscriptions.monthlyTitle")}</CardTitle>
           </div>
-          <CardDescription>{t("subscriptions.averageCost")} <span className="text-slate-900 font-bold amount-blur">{formatCurrency(total, displayCurrency)}</span></CardDescription>
-          {displayCurrency === "EUR" && (
-            <div className="flex flex-wrap gap-x-3 text-xs text-slate-500">
-              <WorkHours amount={total} className="text-xs" />
-              <span className="inline-flex items-center gap-1">{t("subscriptions.perYear")} <WorkHours amount={annualTotal} className="text-xs" showIcon={false} /></span>
-            </div>
-          )}
+          <CardDescription>{t("subscriptions.averageCost")} <span className="text-slate-900 font-bold amount-blur">{formatCurrency(total)}</span></CardDescription>
+          <div className="flex flex-wrap gap-x-3 text-xs text-slate-500">
+            <WorkHours amount={total} className="text-xs" />
+            <span className="inline-flex items-center gap-1">{t("subscriptions.perYear")} <WorkHours amount={annualTotal} className="text-xs" showIcon={false} /></span>
+          </div>
         </CardHeader>
         <CardContent className="p-3 md:p-6">
           <PriceChangesNotice changes={subscriptions?.price_changes} className="mb-4" />
@@ -79,7 +77,7 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
                     )}
                   </div>
                 </div>
-                <span className="shrink-0 whitespace-nowrap tabular-nums font-bold text-slate-900 amount-blur">{formatCurrency(sub.monthly_cost, displayCurrency)}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums font-bold text-slate-900 amount-blur">{formatCurrency(sub.monthly_cost)}</span>
               </div>
             ))}
             {items.length === 0 && <p className="text-center text-slate-400 py-10">{t("subscriptions.empty")}</p>}
@@ -99,7 +97,7 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
               <Pie data={items} cx="50%" cy="50%" innerRadius={isMobile ? 60 : 80} outerRadius={isMobile ? 85 : 110} paddingAngle={4} dataKey="monthly_cost" nameKey="name">
                 {items.map((item, i: number) => <Cell key={i} fill={categoryColor(i, item.name)} />)}
               </Pie>
-              <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0), displayCurrency))} />
+              <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0)))} />
             </PieChart>
           </ChartContainer>
           </div>
@@ -108,7 +106,7 @@ export function SubscriptionsTab({ subscriptions, displayCurrency }: Subscriptio
               <li key={i} className="flex items-center gap-2 text-sm">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(i) }} />
                 <span className="min-w-0 flex-1 truncate text-slate-600">{sub.name}</span>
-                <span className="shrink-0 whitespace-nowrap tabular-nums font-medium text-slate-900 amount-blur">{formatCurrency(sub.monthly_cost, displayCurrency)}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums font-medium text-slate-900 amount-blur">{formatCurrency(sub.monthly_cost)}</span>
               </li>
             ))}
           </ul>

@@ -1,8 +1,13 @@
 """Règles pures des récurrences."""
 import calendar
-from datetime import datetime
+from datetime import datetime, timedelta
 
 INVESTMENT_ACCOUNT_TYPES = ("investissement", "assurance_vie")
+
+
+def generation_start(start_date: datetime, last_generated: datetime | None) -> datetime:
+    """Début de la fenêtre à générer : après la dernière échéance générée, sinon le début de la règle."""
+    return last_generated + timedelta(seconds=1) if last_generated else start_date
 
 
 def investment_leg_type(rule_type: str, account_type: str, has_ticker: bool, has_transfer: bool) -> tuple[bool, str]:

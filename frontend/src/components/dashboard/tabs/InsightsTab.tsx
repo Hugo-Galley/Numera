@@ -19,8 +19,10 @@ import type { Insights } from "../types"
 import { logger } from "@/lib/logger"
 
 /** Valeur d'un indicateur avec son unité, à la française : « 1 480,99 € », « 64,3 % », « 19,1 mois ». */
-function formatValue(value: number, unit?: string) {
+function formatValue(value: number, unit: string | undefined, displayCurrency: string) {
   if (unit === "€" || !unit) return formatCurrency(value)
+  // Autre unité que « % » et « mois » : symbole de la devise du compte affiché
+  if (unit !== "%" && unit !== "mois") return formatCurrency(value, displayCurrency)
   const text = value.toLocaleString(appLocale(), { maximumFractionDigits: 1 })
   // L'API renvoie l'unité « mois » en français : on la rend dans la langue de l'interface
   const label = unit === "mois" ? i18n.t("insights.unitMonths", { ns: "dashboard" }) : unit
@@ -29,9 +31,11 @@ function formatValue(value: number, unit?: string) {
 
 interface InsightsTabProps {
   insights: Insights | null
+  /** Devise de la vue : celle des valeurs dont l'unité n'est ni « € », ni « % », ni « mois ». */
+  displayCurrency?: string
 }
 
-export function InsightsTab({ insights }: InsightsTabProps) {
+export function InsightsTab({ insights, displayCurrency = "EUR" }: InsightsTabProps) {
   const { t } = useTranslation("dashboard")
   const [dismissedKeys, setDismissedKeys] = useState<string[]>([])
 
@@ -99,7 +103,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
               <div key={m.name} className="bg-slate-800/50 p-3 rounded-2xl border border-slate-700/50">
                 <p className="text-[11px] uppercase font-black text-slate-400 tracking-wider mb-1">{m.name}</p>
                 <p className="text-sm font-bold flex items-center justify-between">
-                  {formatValue(m.value, m.unit)}
+                  {formatValue(m.value, m.unit, displayCurrency)}
                   <span className={`h-1.5 w-1.5 rounded-full ${m.status === 'good' ? 'bg-emerald-400' : m.status === 'warning' ? 'bg-amber-400' : 'bg-rose-400'}`} />
                 </p>
               </div>
@@ -131,7 +135,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
                       <CardDescription className="text-slate-600 mt-1">{insight.description}</CardDescription>
                       {insight.value && (
                         <Badge variant="outline" className={`mt-2 md:hidden whitespace-nowrap ${insight.type === 'anomaly' ? 'text-amber-700 bg-amber-50' : 'text-emerald-700 bg-emerald-50'}`}>
-                          {insight.type === 'anomaly' ? `+${formatCurrency(insight.value)}` : formatValue(insight.value, insight.unit)}
+                          {insight.type === 'anomaly' ? "+" : ""}{formatValue(insight.value, insight.unit, displayCurrency)}
                         </Badge>
                       )}
                     </div>
@@ -139,7 +143,7 @@ export function InsightsTab({ insights }: InsightsTabProps) {
                   <div className="flex shrink-0 items-center gap-3">
                     {insight.value && (
                       <Badge variant="outline" className={`hidden md:inline-flex whitespace-nowrap ${insight.type === 'anomaly' ? 'text-amber-700 bg-amber-50' : 'text-emerald-700 bg-emerald-50'}`}>
-                        {insight.type === 'anomaly' ? `+${formatCurrency(insight.value)}` : formatValue(insight.value, insight.unit)}
+                        {insight.type === 'anomaly' ? "+" : ""}{formatValue(insight.value, insight.unit, displayCurrency)}
                       </Badge>
                     )}
                     <Button

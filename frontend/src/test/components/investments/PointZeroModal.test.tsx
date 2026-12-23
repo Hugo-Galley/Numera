@@ -266,3 +266,51 @@ describe("PointZeroModal : enregistrement", () => {
     expect(served.baselines).toEqual([])
   })
 })
+
+describe("PointZeroModal : recherche, réponses dans le désordre", () => {
+  const asset = (symbol: string, name: string) => ({ symbol, name, type: "EQUITY", exchange: "PAR", currency: "EUR" })
+
+  /** La recherche « air » ne répond qu'à l'appel de `release` ; les autres répondent tout de suite. */
+  function slowFirstSearch() {
+    const late: (() => void)[] = []
+    serve()
+    server.use(
+      http.get(apiUrl("/market/search"), async ({ request }) => {
+        const q = new URL(request.url).searchParams.get("q")
+        if (q !== "air") return HttpResponse.json([asset("MC.PA", "LVMH")])
+        await new Promise<void>((resolve) => late.push(resolve))
+        return HttpResponse.json([asset("AIR.PA", "Airbus")])
+      }),
+    )
+    return late
+  }
+
+  it("une réponse lente n'écrase pas les résultats de la dernière recherche", async () => {
+    const late = slowFirstSearch()
+    const { user } = setup()
+    await user.type(searchBox(), "air")
+    await waitFor(() => expect(late).toHaveLength(1))
+    await user.clear(searchBox())
+    await user.type(searchBox(), "lvmh")
+    expect(await screen.findByText("LVMH")).toBeInTheDocument()
+
+    late[0]()
+    await new Promise((resolve) => setTimeout(resolve, 60))
+
+    expect(screen.getByText("LVMH")).toBeInTheDocument()
+    expect(screen.queryByText("Airbus")).not.toBeInTheDocument()
+  })
+
+  it("champ vidé pendant une recherche : la liste ne se rouvre pas", async () => {
+    const late = slowFirstSearch()
+    const { user } = setup()
+    await user.type(searchBox(), "air")
+    await waitFor(() => expect(late).toHaveLength(1))
+    await user.clear(searchBox())
+
+    late[0]()
+    await new Promise((resolve) => setTimeout(resolve, 60))
+
+    expect(screen.queryByText("Airbus")).not.toBeInTheDocument()
+  })
+})

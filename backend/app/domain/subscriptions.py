@@ -1,26 +1,36 @@
 """Coût des récurrences, classement essentiel / non essentiel et reste à vivre (calcul pur)."""
 import re
 import unicodedata
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal
 
-# Multiplicateurs (coût mensuel, coût annuel) par fréquence de récurrence
-MONTHS_PER_PERIOD_FACTOR = {
-    "daily": {"monthly": 30.0, "annual": 365.0},
-    "weekly": {"monthly": 4.33, "annual": 52.0},
-    "monthly": {"monthly": 1.0, "annual": 12.0},
-    "quarterly": {"monthly": 1 / 3, "annual": 4.0},
-    "yearly": {"monthly": 1 / 12, "annual": 1.0},
-    "annual": {"monthly": 1 / 12, "annual": 1.0},  # ancien libellé
+# Échéances par an, par fréquence de récurrence
+PAYMENTS_PER_YEAR = {
+    "daily": 365,
+    "weekly": 52,
+    "monthly": 12,
+    "quarterly": 4,
+    "yearly": 1,
+    "annual": 1,  # ancien libellé
 }
+# Fréquences dont les mois exclus retirent leur part de l'année (une échéance trimestrielle ou annuelle n'en a pas)
+_SPREAD_OVER_MONTHS = ("daily", "weekly", "monthly")
 
 
-def recurring_costs(amount_eur: float, frequency: str) -> tuple[float, float]:
-    """Coût mensuel et annuel en EUR d'une récurrence (montant déjà converti : `domain/currency.py::to_eur`)."""
-    factor = MONTHS_PER_PERIOD_FACTOR.get(frequency)
-    monthly_cost = float(amount_eur) * factor["monthly"] if factor else 0.0
-    annual_cost = float(amount_eur) * factor["annual"] if factor else 0.0
-    return monthly_cost, annual_cost
+def billed_months(excluded_months: Collection[int]) -> int:
+    """Nombre de mois prélevés dans l'année."""
+    return 12 - len(set(excluded_months))
+
+
+def recurring_costs(amount_eur: float, frequency: str, excluded_months: Collection[int] = ()) -> tuple[float, float]:
+    """Coût mensuel et annuel en EUR d'une récurrence (montant déjà converti : `domain/currency.py::to_eur`).
+
+    Le coût mensuel est toujours le douzième du coût annuel, qui ne compte pas les mois exclus."""
+    annual_cost = float(amount_eur) * PAYMENTS_PER_YEAR.get(frequency, 0)
+    if frequency in _SPREAD_OVER_MONTHS:
+        annual_cost = annual_cost * billed_months(excluded_months) / 12
+    return annual_cost / 12, annual_cost
 
 
 SAVINGS_CATEGORIES = ("Investissement", "Epargne")

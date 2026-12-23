@@ -8,11 +8,13 @@ from app.models.category import Category
 from app.models.merchant import Merchant
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
 
 def series_rows(db: Session, since: datetime, latest: datetime, account_id: int | None) -> Rows:
-    """Sorties (hors virements, épargne et investissement, hors abonnements ignorés) de `since` à `latest` inclus."""
+    """Sorties (hors virements, épargne et investissement, hors abonnements ignorés) de `since` à `latest` inclus.
+    Vue globale : comptes à soi seulement."""
     query = (
         db.query(
             Transaction.account_id,
@@ -43,7 +45,6 @@ def series_rows(db: Session, since: datetime, latest: datetime, account_id: int 
         )
         .order_by(Transaction.date.asc(), Transaction.id.asc())
     )
-    if account_id is not None:
-        query = query.filter(Transaction.account_id == account_id)
+    query = query.filter(own_account() if account_id is None else Transaction.account_id == account_id)
     rows: Rows = query.all()
     return rows

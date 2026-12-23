@@ -7,7 +7,8 @@ import { ProjectionsTab } from "@/components/dashboard/tabs/ProjectionsTab"
 
 const event = (name: string, amount: number, is_income: boolean, date: string) => ({ name, amount, is_income, date })
 const projection = partial<CashflowProjection>({
-  current_balance: 1000, projected_balance: 1450, low_point: 300, low_point_date: "2026-07-03T00:00:00",
+  // Écart du serveur, volontairement différent de la soustraction : le client ne le recalcule pas
+  current_balance: 1000, projected_balance: 1450, projected_change: 444.44, low_point: 300, low_point_date: "2026-07-03T00:00:00",
   points: [{ date: "2026-07-01T00:00:00", balance: 1000 }, { date: "2026-07-03T00:00:00", balance: 300 }],
   events: [event("Salaire", 2000, true, "2026-07-01T00:00:00"), event("Loyer", 750, false, "2026-07-05T00:00:00")],
 })
@@ -18,7 +19,7 @@ describe("ProjectionsTab", () => {
 
     expect(screen.getByText("Solde projeté à 60 j")).toBeInTheDocument()
     expect(screen.getByText(/1\s450,00/)).toBeInTheDocument()
-    expect(screen.getByText(/\+450,00/)).toBeInTheDocument()
+    expect(screen.getByText(/\+444,44/)).toBeInTheDocument()
     // Le point bas figure dans la carte et dans la phrase d'analyse
     expect(screen.getAllByText(/300,00/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Prévu le 3 juillet/)).toBeInTheDocument()
@@ -44,14 +45,14 @@ describe("ProjectionsTab", () => {
 
   it("point bas négatif et solde en baisse : analyse « sous zéro », pas de conseil, écart sans signe +", () => {
     renderWithProviders(
-      <ProjectionsTab projection={partial<CashflowProjection>({ ...projection, projected_balance: 800, low_point: -150 })} displayCurrency="EUR" />,
+      <ProjectionsTab projection={partial<CashflowProjection>({ ...projection, projected_balance: 800, projected_change: -222.22, low_point: -150 })} displayCurrency="EUR" />,
       { auth: true },
     )
 
     expect(screen.getByText(/sous zéro/)).toBeInTheDocument()
     expect(screen.queryByText("Conseil")).not.toBeInTheDocument()
-    expect(screen.queryByText(/\+200,00/)).not.toBeInTheDocument()
-    expect(screen.getByText(/-200,00/)).toBeInTheDocument()
+    expect(screen.queryByText(/\+222,22/)).not.toBeInTheDocument()
+    expect(screen.getByText(/-222,22/)).toBeInTheDocument()
   })
 
   it("aucune projection : valeurs à zéro, date « - », aucun flux, sans erreur", () => {

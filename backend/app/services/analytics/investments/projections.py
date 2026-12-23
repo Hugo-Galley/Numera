@@ -153,6 +153,7 @@ def compute_wealth_simulation(initial_capital: float, monthly_contribution: floa
         total_final=last_item.total_value,
         total_interest=last_item.total_interest,
         total_contributions=last_item.total_contributions,
+        total_paid_in=round(last_item.initial_capital + last_item.total_contributions, 2),
         total_final_real=last_item.total_value_real,
         total_tax_paid=last_item.total_tax_paid,
         pessimistic_final=last_item.total_value_p10,

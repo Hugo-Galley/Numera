@@ -103,7 +103,8 @@ def test_account_portfolio_shows_total_and_third_party_share(client, db_session)
     assert portfolio["value_eur"] == pytest.approx(900.0)
     assert portfolio["own_value_eur"] == pytest.approx(600.0)
     assert portfolio["third_party_shares"] == [
-        {"held_for": "Maman", "value_eur": pytest.approx(300.0), "cost_eur": pytest.approx(200.0)}
+        {"held_for": "Maman", "value_eur": pytest.approx(300.0), "cost_eur": pytest.approx(200.0),
+         "unrealized_eur": pytest.approx(100.0)}
     ]
     line = portfolio["lines"][0]
     assert line["held_for"] == "Maman"
@@ -122,7 +123,7 @@ def test_portfolio_overview_counts_only_my_share(client, db_session):
     assert overview["unrealized_eur"] == pytest.approx(100.0)
     assert overview["third_party_holdings"] == [{
         "held_for": "Maman", "account_id": account_id, "account_name": "PEA",
-        "value_eur": pytest.approx(1200.0), "cost_eur": pytest.approx(800.0),
+        "value_eur": pytest.approx(1200.0), "cost_eur": pytest.approx(800.0), "unrealized_eur": pytest.approx(400.0),
     }]
 
 

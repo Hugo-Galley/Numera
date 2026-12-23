@@ -72,6 +72,7 @@ class LoanSummary(BaseModel):
     start_date: dt.date
     insurance_monthly: float
     monthly_payment: float  # mensualité courante, hors assurance
+    monthly_total: float  # mensualité courante, assurance comprise
     remaining_principal: float
     repaid_pct: float
     end_date: dt.date

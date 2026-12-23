@@ -32,8 +32,15 @@ def test_wealth_simulation_with_contributions(client, db_session):
     assert response.status_code == 200
     data = response.json()
     assert data["total_contributions"] == 1200
+    assert data["total_paid_in"] == 1200
     assert data["total_final"] == 1200
     assert data["total_interest"] == 0
+
+def test_wealth_simulation_paid_in_adds_the_starting_capital(client):
+    params = {"initial_capital": 1000, "monthly_contribution": 100, "annual_return_pct": 5, "years": 2}
+    data = client.get("/analytics/wealth-simulation", params=params).json()
+    assert data["total_contributions"] == 2400
+    assert data["total_paid_in"] == 3400
 
 def test_wealth_simulation_compounded(client, db_session):
     # 1000€ initial, 100€ monthly, 10% interest, 2 years

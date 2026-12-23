@@ -77,6 +77,8 @@ def update_admin_profile(db: Session, profile_in: AdminProfileUpdate) -> AdminPr
         require_current_password(db, profile_in.current_password)
     if profile_in.password and len(profile_in.password) < MIN_PASSWORD_LENGTH:
         raise BusinessRuleError(tr("errors.password_too_short", min=MIN_PASSWORD_LENGTH))
+    if profile_in.password and security.is_password_too_long(profile_in.password):
+        raise BusinessRuleError(tr("errors.password_too_long", max=security.MAX_PASSWORD_BYTES))
 
     if profile_in.username:
         set_setting(db, "admin_username", profile_in.username)

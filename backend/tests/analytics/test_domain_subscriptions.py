@@ -62,3 +62,14 @@ def test_reste_a_vivre_deducts_essential_or_all_charges():
     assert result.charges_non_essentielles == 50.0
     assert result.reste_a_vivre_essentiel == 1210.0
     assert result.reste_a_vivre_total == 1160.0
+
+
+@pytest.mark.parametrize(("frequency", "monthly", "annual"), [
+    ("daily", 304.17, 3650), ("weekly", 43.33, 520), ("quarterly", 3.33, 40), ("yearly", 0.83, 10)])
+def test_monthly_cost_is_a_twelfth_of_the_annual_cost(frequency, monthly, annual):
+    assert tuple(round(cost, 2) for cost in recurring_costs(10.0, frequency)) == (monthly, annual)
+
+
+def test_excluded_months_cost_nothing():
+    monthly, annual = recurring_costs(10.0, "monthly", {7, 8})
+    assert (round(monthly, 2), annual) == (8.33, 100.0)
