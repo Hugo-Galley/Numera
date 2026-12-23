@@ -56,7 +56,7 @@ def _first_occurrence(recurring_tx: Any) -> datetime:
     return current_date
 
 
-def _excluded_months(recurring_tx: Any) -> set[int]:
+def excluded_months_of(recurring_tx: Any) -> set[int]:
     """Mois exclus, stockés en CSV (« 5,10 » → {5, 10}) ou en liste."""
     excluded = getattr(recurring_tx, "excluded_months", None)
     if isinstance(excluded, str) and excluded:
@@ -93,12 +93,13 @@ def get_recurring_occurrences(recurring_tx: Any, start_period: datetime, end_per
     """
     Returns a list of dates when a recurring transaction occurs within a period.
     Respects excluded_months (CSV string or list of month numbers 1-12).
+    `end_period` est exclu ; le jour de `end_date`, choisi par l'utilisateur, est inclus.
     """
-    excluded_months = _excluded_months(recurring_tx)
-    # If end_date is set on the recurring tx, use the earliest of tx end_date or period end
+    excluded_months = excluded_months_of(recurring_tx)
     actual_end_period = end_period
-    if recurring_tx.end_date and recurring_tx.end_date < end_period:
-        actual_end_period = recurring_tx.end_date
+    if recurring_tx.end_date:
+        after_last_day = recurring_tx.end_date.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        actual_end_period = min(end_period, after_last_day)
 
     occurrences = []
     current_date: datetime | None = _first_occurrence(recurring_tx)

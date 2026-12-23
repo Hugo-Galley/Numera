@@ -278,6 +278,8 @@
   "errors.passkey_not_found": "Passkey no encontrada",
   "errors.holding_zero_nothing_to_add": "Posición nula: nada que añadir",
   "errors.provision_not_found": "Provisión no encontrada",
+  "errors.annual_switch_after_end": "El primer pago anual debe ser como muy tarde en la fecha de fin de la suscripción",
+  "errors.annual_switch_already_planned": "Ya hay un paso a pago anual previsto: modifica o elimina el pago recurrente anual",
   "errors.annual_switch_needs_monthly": "Solo una suscripción mensual puede pasar a pago anual",
   "errors.recurring_not_found": "Transacción periódica no encontrada",
   "errors.early_repayment_not_found": "Amortización anticipada no encontrada",

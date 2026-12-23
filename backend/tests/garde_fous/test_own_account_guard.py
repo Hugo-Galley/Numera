@@ -14,6 +14,7 @@ NOT_CHECKED = {"analytics/audit.py", "analytics/investments.py", "analytics/dive
 CHECKED = [
     *sorted({p.relative_to(REPOSITORIES).as_posix() for p in (REPOSITORIES / "analytics").glob("*.py")} - NOT_CHECKED),
     "budget/month_review.py",
+    "budget/subscription_prices.py",
 ]
 
 MODELS = {"Transaction", "InvestmentTransaction", "RecurringTransaction", "Account"}

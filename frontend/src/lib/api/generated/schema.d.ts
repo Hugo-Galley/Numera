@@ -4206,6 +4206,8 @@ export interface components {
             annual_monthly_equivalent: number;
             /** Annual Saving */
             annual_saving: number;
+            /** Billed Months */
+            billed_months: number;
             /** Currency */
             currency: string;
             /** Current Annual Cost */
@@ -16364,7 +16366,6 @@ export interface operations {
             query?: {
                 skip?: number;
                 limit?: number;
-                trigger?: boolean;
             };
             header?: never;
             path?: never;

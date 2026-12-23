@@ -25,9 +25,8 @@ def read_recurring_transactions(
     db: Session = Depends(get_db),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=1000, ge=1, le=5000),  # défaut large : une troncature silencieuse masquait des lignes
-    trigger: bool = Query(default=False)
 ) -> Any:
-    return run_async(service.read_recurring_transactions(db, skip, limit, trigger))
+    return service.read_recurring_transactions(db, skip, limit)
 
 
 @router.post("/", response_model=RecurringTransactionRead)

@@ -16,6 +16,13 @@ def list_active(db: Session) -> list[Benefit]:
     return db.query(Benefit).filter(Benefit.active.is_(True)).all()
 
 
+def lock_for_generation(db: Session, benefit_id: int) -> bool:
+    """Prend le verrou d'écriture sur l'aide (mise à jour neutre), rendu au commit. False si elle n'est plus à générer."""
+    return db.query(Benefit).filter(
+        Benefit.id == benefit_id, Benefit.active.is_(True), Benefit.auto_generate.is_(True), Benefit.account_id.isnot(None),
+    ).update({Benefit.active: Benefit.active}, synchronize_session=False) == 1
+
+
 def get(db: Session, benefit_id: int) -> Benefit | None:
     return db.get(Benefit, benefit_id)
 
