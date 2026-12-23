@@ -5,7 +5,7 @@ COMPOSE_FILE=infra/docker-compose.yml
 # Surchargeable : make test PYTHON=...
 PYTHON ?= $(shell for p in $(CURDIR)/backend/.venv/bin/python $(CURDIR)/backend/venv/bin/python; do if [ -x $$p ]; then echo $$p; exit; fi; done; command -v python3.12 || command -v python3.11)
 
-.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size ratchets check-bundle validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
+.PHONY: setup dev down prod prod-down demo demo-down backend-install frontend-install backend-seed-demo fake-banking test test-mcp coverage test-front test-e2e lint lint-fix lint-front typecheck check-size ratchets check-bundle validate hooks pre-commit-all api-contract backup-now backup-restore release-check release dead-code knip
 
 setup:
 	chmod +x setup.sh
@@ -42,6 +42,10 @@ frontend-install:
 # Régénère la démo en local dans backend/data/demo.db (jamais dans la vraie base, cf. DEMO_MODE)
 backend-seed-demo:
 	cd backend && DEMO_MODE=true DATABASE_URL=sqlite:///./data/demo.db PYTHONPATH=. $(PYTHON) scripts/seed_demo.py
+
+# Faux Enable Banking (port 8099) pour développer la connexion bancaire sans compte : docs/BANKING.md
+fake-banking:
+	cd backend && PYTHONPATH=. $(PYTHON) scripts/dev/fake_enable_banking.py
 
 test:
 	cd backend && PYTHONPATH=. $(PYTHON) -m pytest tests/ -q -n auto

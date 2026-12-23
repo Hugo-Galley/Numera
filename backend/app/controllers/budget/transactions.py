@@ -9,6 +9,7 @@ from app.core.sync_bridge import run_async
 from app.schemas.budget_tools import PotentialTransfer
 from app.schemas.common import StatusResponse
 from app.schemas.transaction import (
+    BankMatchRead,
     TransactionBulkDelete,
     TransactionBulkDeleteResult,
     TransactionBulkUpdate,
@@ -22,6 +23,7 @@ from app.schemas.transaction import (
     TransferCounterpartRead,
 )
 from app.schemas.transaction_filters import TransactionFilters
+from app.services.budget import bank_merge
 from app.services.budget import transaction_links as links
 from app.services.budget import transaction_writes as writes
 from app.services.budget import transactions as service
@@ -62,6 +64,34 @@ def transaction_filters(
         is_transfer=is_transfer, tag_ids=tag_ids, search=search, uncategorized=uncategorized,
         merchant_name=merchant_name, period=period, budget_scope=budget_scope,
     )
+
+
+@router.get("/bank-match", response_model=BankMatchRead)
+def bank_match(
+    account_id: int, date: datetime, type: str, amount: float, merchant: str = "", db: Session = Depends(get_db)
+) -> BankMatchRead:
+    """Saisie en cours : opération bancaire déjà reçue qu'elle recouvre, avec la confiance du rapprochement."""
+    confidence, candidate = bank_merge.bank_match(db, account_id, date, type, amount, merchant)
+    return BankMatchRead(confidence=confidence,
+                         candidate=TransactionRead.model_validate(candidate) if candidate else None)
+
+
+@router.post("/{transaction_id}/unmerge", response_model=TransactionRead)
+def unmerge_transaction(transaction_id: int, db: Session = Depends(get_db)) -> "Transaction":
+    """Sépare une saisie et l'opération bancaire rapprochée ; renvoie l'opération bancaire recréée."""
+    return bank_merge.unmerge(db, transaction_id)
+
+
+@router.post("/{transaction_id}/keep-both", status_code=204)
+def keep_both(transaction_id: int, db: Session = Depends(get_db)) -> None:
+    """Doublon possible écarté : l'opération bancaire et la saisie restent séparées."""
+    bank_merge.keep_both(db, transaction_id)
+
+
+@router.post("/{transaction_id}/merge-duplicate", response_model=TransactionRead)
+def merge_duplicate(transaction_id: int, db: Session = Depends(get_db)) -> "Transaction":
+    """Doublon possible confirmé : la saisie absorbe l'opération bancaire ; renvoie la saisie."""
+    return bank_merge.merge_duplicate(db, transaction_id)
 
 
 @router.get("", response_model=list[TransactionRead])

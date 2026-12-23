@@ -3,13 +3,15 @@ import { toast } from "sonner"
 import { useState, useEffect } from "react"
 import { WealthSimulator } from "@/components/analytics/WealthSimulator"
 import { WealthForecast } from "@/components/tools/WealthForecast"
+import { BuyOrRent } from "@/components/tools/BuyOrRent"
 import { FireProjection } from "@/components/tools/FireProjection"
 import { PrepayOrInvest } from "@/components/tools/PrepayOrInvest"
+import { ToolsCatalogGate } from "@/components/tools/ToolsCatalogGate"
 import { Button } from "@/components/ui/button"
 import { getAnalyticsInvestmentsAllocation } from "@/lib/api/analytics"
 import { logger } from "@/lib/logger"
 
-export default function Tools() {
+function ToolsContent() {
   const { t } = useTranslation("tools")
   const [totalValue, setTotalValue] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -49,6 +51,7 @@ export default function Tools() {
         <>
           <WealthForecast />
           <FireProjection />
+          <BuyOrRent />
           <PrepayOrInvest />
         </>
       )}
@@ -59,5 +62,13 @@ export default function Tools() {
         </Button>
       </div>
     </div>
+  )
+}
+
+export default function Tools() {
+  return (
+    <ToolsCatalogGate>
+      <ToolsContent />
+    </ToolsCatalogGate>
   )
 }

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -33,6 +34,10 @@ class TransactionBase(BaseModel):
 
 class TransactionCreate(TransactionBase):
     tag_ids: list[int] | None = None
+    # Saisie d'une opération déjà reçue de la banque (`GET /transactions/bank-match`) : `merge_into_id` complète cette
+    # ligne bancaire au lieu d'en créer une ; `ignore_bank_match` crée la ligne, que la synchro ne rapprochera jamais
+    merge_into_id: int | None = None
+    ignore_bank_match: bool = False
 
 
 class TransactionUpdate(BaseModel):
@@ -118,6 +123,11 @@ class TransactionRead(TransactionBase):
     # Liste filtrée (`GET /transactions`) : montant net retenu par le filtre (part de la catégorie filtrée d'une
     # dépense découpée, remboursements déduits) ; la somme des lignes donne le total de `/transactions/total`
     net_share: float | None = None
+    # Synchro bancaire : référence de la banque ; `bank_merge` = côté banque d'une ligne rapprochée d'une saisie
+    # (libellé, date…) ; `possible_duplicate_of_id` = saisie que cette opération bancaire double peut-être
+    external_ref: str | None = None
+    bank_merge: dict[str, Any] | None = None
+    possible_duplicate_of_id: int | None = None
 
     model_config = {"from_attributes": True, "populate_by_name": True}
 
@@ -157,3 +167,9 @@ class TransactionsTotal(BaseModel):
     count: int
     total: float
     currency: str | None = None  # devise commune des comptes filtrés ; None si plusieurs (total non additionnable)
+
+
+class BankMatchRead(BaseModel):
+    """Opération bancaire que la saisie décrite recouvre : `sure` → fusion directe, `doubt` → demander."""
+    confidence: Literal["sure", "doubt", "none"]
+    candidate: TransactionRead | None = None

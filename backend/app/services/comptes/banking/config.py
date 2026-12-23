@@ -1,0 +1,71 @@
+"""Réglages de la connexion bancaire : identifiant d'application Enable Banking et clé privée (chiffrée au repos).
+
+L'adresse de retour du consentement dérive de l'adresse publique déjà saisie pour les notifications
+(`notify.public_url`) : sans elle, la banque ne saurait où renvoyer l'utilisateur."""
+import asyncio
+from collections.abc import Awaitable, Callable
+
+import httpx
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.errors import BusinessRuleError
+from app.core.i18n import tr
+from app.db.system_settings import get_secret_setting, get_setting, set_secret_setting, set_setting
+from app.integrations.enable_banking import EnableBankingClient, validate_private_key
+from app.schemas.banking import BankingSettingsRead, BankingSettingsUpdate
+from app.services.systeme.admin import require_current_password
+from app.services.systeme.notifications import load_settings as load_notification_settings
+
+APP_ID_KEY = "banking.app_id"
+PRIVATE_KEY_KEY = "banking.private_key"
+CALLBACK_PATH = "/banking/callback"
+
+# Remplacés en test (httpx.MockTransport, attente nulle) ; None : vrai réseau
+TRANSPORT: httpx.AsyncBaseTransport | None = None
+SLEEP: Callable[[float], Awaitable[None]] = asyncio.sleep
+
+
+def redirect_url(db: Session) -> str:
+    public_url = load_notification_settings(db).public_url.strip().rstrip("/")
+    return f"{public_url}{CALLBACK_PATH}" if public_url else ""
+
+
+def get_settings(db: Session) -> BankingSettingsRead:
+    app_id = str(get_setting(db, APP_ID_KEY) or "") or None
+    has_key = bool(get_secret_setting(db, PRIVATE_KEY_KEY))
+    redirect = redirect_url(db)
+    return BankingSettingsRead(app_id=app_id, has_private_key=has_key, redirect_url=redirect,
+                               configured=bool(app_id and has_key and redirect))
+
+
+def update_settings(db: Session, payload: BankingSettingsUpdate) -> BankingSettingsRead:
+    """Mot de passe exigé : la clé donne accès aux relevés bancaires (un jeton de session volé ne suffit pas)."""
+    require_current_password(db, payload.current_password)
+    private_key = (payload.private_key or "").strip()
+    if private_key:
+        try:
+            validate_private_key(private_key)
+        except ValueError as exc:
+            raise BusinessRuleError(tr("errors.banking_invalid_key")) from exc
+        set_secret_setting(db, PRIVATE_KEY_KEY, private_key)
+    set_setting(db, APP_ID_KEY, payload.app_id.strip())
+    db.commit()
+    return get_settings(db)
+
+
+def cache_scope(db: Session) -> str:
+    """Clé de cache des lectures publiques (liste des banques) : application et serveur visés."""
+    return f"{get_setting(db, APP_ID_KEY) or ''}@{settings.ENABLE_BANKING_API_URL}"
+
+
+def open_client(db: Session) -> EnableBankingClient:
+    """Client authentifié ; `BusinessRuleError` si l'identifiant ou la clé manquent (ou si la clé est illisible)."""
+    app_id = str(get_setting(db, APP_ID_KEY) or "").strip()
+    private_key = get_secret_setting(db, PRIVATE_KEY_KEY)
+    if not app_id or not private_key:
+        raise BusinessRuleError(tr("errors.banking_not_configured"))
+    try:
+        return EnableBankingClient(app_id, private_key, transport=TRANSPORT, sleep=SLEEP)
+    except ValueError as exc:
+        raise BusinessRuleError(tr("errors.banking_invalid_key")) from exc

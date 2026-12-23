@@ -33,6 +33,11 @@ export default defineConfig({
             { name: "vendor-charts", test: /node_modules\/(recharts|victory-vendor|d3-[a-z-]+|internmap|es-toolkit|eventemitter3|tiny-invariant|decimal\.js-light|@reduxjs|@standard-schema|redux|redux-thunk|react-redux|reselect|immer|use-sync-external-store)\//, priority: 30 },
             { name: "vendor-date", test: /node_modules\/date-fns\//, priority: 20 },
             // Utilitaires partagés par l'application et par les graphiques : hors du chunk des graphiques (sinon chargé dès l'entrée)
+            // Icônes lucide : celles du chargement initial (`$initial`) dans un chunk préchargé, toutes les autres dans un seul
+            // chunk à la demande. Sans ces groupes, chaque icône partagée par deux pages devient un chunk de ~0,2 kB gzip :
+            // une soixantaine de fichiers dont l'en-tête gzip et les imports coûtaient ~10 kB de plus au total.
+            { name: "icons-initial", test: /node_modules\/lucide-react\//, tags: ["$initial"], priority: 16 },
+            { name: "icons", test: /node_modules\/lucide-react\//, priority: 15 },
             { name: "vendor-ui", test: /node_modules\/(clsx|tailwind-merge|class-variance-authority)\//, priority: 10 },
           ],
         },

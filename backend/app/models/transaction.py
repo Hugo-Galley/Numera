@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -20,6 +20,11 @@ if TYPE_CHECKING:
 
 class Transaction(Base):
     __tablename__ = "transactions"
+    # Synchro bancaire idempotente : une référence de la banque n'entre qu'une fois par compte
+    __table_args__ = (
+        Index("uq_transactions_account_external_ref", "account_id", "external_ref", unique=True,
+              sqlite_where=text("external_ref IS NOT NULL"), postgresql_where=text("external_ref IS NOT NULL")),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
@@ -51,6 +56,9 @@ class Transaction(Base):
     # Valeurs brutes du relevé à l'import (clé de doublon, règle 4) : indépendantes des règles et des retouches manuelles
     original_merchant: Mapped[str | None] = mapped_column(String(120), nullable=True)
     original_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # Clé de doublon de la ligne du relevé (`domain/csv_import.py::duplicate_key`), figée à l'import : corriger la date
+    # ou le montant ne recrée pas la ligne quand le relevé est rejoué. None : saisie à la main
+    import_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     merchant_id: Mapped[int | None] = mapped_column(ForeignKey("merchants.id", ondelete="SET NULL"), nullable=True, index=True)
     # Total remboursé (Sortie) ou affecté à des créances (Entree) ; maintenu par services/reimbursements.py
     reimbursement_offset: Mapped[float] = mapped_column(Float, default=0.0, server_default="0", nullable=False)
@@ -60,11 +68,22 @@ class Transaction(Base):
     is_provisional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     # Dépense hors norme (achat ponctuel) : reste dans les totaux, isolée dans la lecture « hors exceptionnel »
     is_exceptional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
+    # Référence de la banque (`entry_reference` Enable Banking) d'une transaction importée par la synchro bancaire
+    external_ref: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    # Rapprochement saisie / opération bancaire (services/budget/bank_merge.py) : `bank_merge` = côté banque d'une
+    # ligne fusionnée (pour la séparer) ; `possible_duplicate_of_id` = saisie que cette ligne bancaire double peut-être ;
+    # `bank_match_ignored` = saisie que l'utilisateur a dite différente, plus jamais proposée
+    bank_merge: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    possible_duplicate_of_id: Mapped[int | None] = mapped_column(
+        ForeignKey("transactions.id", ondelete="SET NULL", name="fk_tx_possible_duplicate"), nullable=True, index=True)
+    bank_match_ignored: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
 
     category: Mapped["Category"] = relationship("Category", lazy="selectin")
     benefit: Mapped["Benefit"] = relationship("Benefit", lazy="selectin")
     recurring_transaction: Mapped["RecurringTransaction"] = relationship("RecurringTransaction", lazy="selectin")
     linked_transaction: Mapped["Transaction"] = relationship("Transaction", remote_side=[id], post_update=True, foreign_keys=[linked_transaction_id])
+    possible_duplicate_of: Mapped["Transaction | None"] = relationship(
+        "Transaction", remote_side=[id], foreign_keys=[possible_duplicate_of_id])
     linked_investment_transaction: Mapped["InvestmentTransaction"] = relationship("InvestmentTransaction", lazy="selectin", post_update=True, foreign_keys=[linked_investment_transaction_id])
     merchant_obj: Mapped["Merchant"] = relationship("Merchant", lazy="selectin")
     tags: Mapped[list["Tag"]] = relationship("Tag", secondary=transaction_tags, back_populates="transactions", lazy="selectin")

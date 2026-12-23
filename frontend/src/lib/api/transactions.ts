@@ -58,3 +58,15 @@ export const postTransactionsTransferCounterpart = <T = ApiResponse<"/transactio
 
 /** GET /transactions/potential-transfers */
 export const getTransactionsPotentialTransfers = <T = ApiResponse<"/transactions/potential-transfers", "get">>(query = "") => api.get<T>(`/transactions/potential-transfers${query}`)
+
+/** GET /transactions/bank-match (saisie en cours : opération bancaire déjà reçue qu'elle recouvre) */
+export const getTransactionsBankMatch = <T = ApiResponse<"/transactions/bank-match", "get">>(query = "") => api.get<T>(`/transactions/bank-match${query}`)
+
+/** POST /transactions/:id/unmerge */
+export const postTransactionsUnmerge = <T = ApiResponse<"/transactions/{transaction_id}/unmerge", "post">>(id: Id) => api.post<T>(`/transactions/${id}/unmerge`)
+
+/** POST /transactions/:id/keep-both */
+export const postTransactionsKeepBoth = <T = void>(id: Id) => api.post<T>(`/transactions/${id}/keep-both`)
+
+/** POST /transactions/:id/merge-duplicate */
+export const postTransactionsMergeDuplicate = <T = ApiResponse<"/transactions/{transaction_id}/merge-duplicate", "post">>(id: Id) => api.post<T>(`/transactions/${id}/merge-duplicate`)

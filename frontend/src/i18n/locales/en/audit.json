@@ -125,5 +125,13 @@
     "ruleHint": "Automate categorization for future transactions of \"{{merchant}}\".",
     "merchantHint": "Create a canonical merchant for \"{{merchant}}\".",
     "lastAnalysis": "Last analysis: {{date}}"
+  },
+  "bankDuplicate": {
+    "bank": "Received from the bank",
+    "manual": "Your entry",
+    "same": "It's the same",
+    "keepBoth": "Keep both",
+    "merged": "Operations matched",
+    "kept": "Both operations are kept"
   }
 }

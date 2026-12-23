@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { SalaryManager } from "@/components/tools/SalaryManager"
+import { ToolsCatalogGate } from "@/components/tools/ToolsCatalogGate"
 import { BenefitsSection } from "./BenefitsSection"
 
 const VIEWS = ["salaire", "aides"] as const
@@ -34,7 +35,7 @@ export function IncomeTab() {
           </Button>
         ))}
       </div>
-      {view === "aides" ? <BenefitsSection /> : <SalaryManager />}
+      {view === "aides" ? <BenefitsSection /> : <ToolsCatalogGate><SalaryManager /></ToolsCatalogGate>}
     </div>
   )
 }

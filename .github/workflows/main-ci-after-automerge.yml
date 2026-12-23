@@ -1,0 +1,41 @@
+name: CI de main après auto-merge
+
+# L'auto-merge Dependabot fusionne avec GITHUB_TOKEN, dont les push ne déclenchent aucun workflow : `main` restait
+# sans CI et une release taguée sur ce commit était refusée. Quand la CI d'une PR Dependabot réussit, on attend sa
+# fusion puis on lance ci.yml sur `main` (`workflow_dispatch`, permis à GITHUB_TOKEN : aucun secret à créer).
+# Le passage quotidien rattrape une fusion plus tardive.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: "41 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-ci-after-automerge-${{ github.event.workflow_run.head_branch || 'schedule' }}
+
+jobs:
+  start-ci:
+    name: Lancer la CI de main si elle manque
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'dependabot/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write # lancer ci.yml
+    steps:
+      # Branche par défaut, jamais le code de la PR
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/ci/main_ci_after_automerge.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}

@@ -4,7 +4,7 @@ import { cleanup } from "@testing-library/react"
 import { toast } from "sonner"
 import { File as NodeFile } from "node:buffer"
 import { resetApiCache } from "@/lib/apiCache"
-import { i18n } from "@/i18n"
+import { i18n, LANGUAGES, loadToolsCatalog } from "@/i18n"
 import { server } from "./server"
 
 // jsdom n'implémente pas ces API, utilisées par Radix (Dialog, Select…) et Recharts
@@ -107,6 +107,11 @@ async function settleRequests() {
 }
 
 // Les tests cherchent des libellés français : la langue est réinitialisée avant chaque test (jsdom annonce « en-US »)
+beforeAll(async () => {
+  // Catalogue des Outils (chargé à la demande en production) : prêt d'avance pour que les rendus restent synchrones
+  await Promise.all(LANGUAGES.map(loadToolsCatalog))
+})
+
 beforeEach(async () => {
   await i18n.changeLanguage("fr")
 })

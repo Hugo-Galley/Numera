@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus } from "lucide-react"
+import { Landmark, Plus } from "lucide-react"
+import { appLocale } from "@/i18n/locale"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,7 +26,8 @@ function focusInitialField(event: Event) {
 export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
   const { t } = useTranslation("accountDetail")
   const { t: tc } = useTranslation("common")
-  const { availableTags, categories, editTxId, handleCreateTransaction, handleCreateTransactionBusy, handleUpdateTransaction, handleUpdateTransactionBusy, knownMerchants, resetTxForm, setTxAmount, setTxCategoryId, setTxCurrency, setTxDate, setTxIsExceptional, setTxIsRecurring, setTxMerchant, setTxOpen, setTxTagIds, setTxType, txAmount, txCategoryId, txCurrency, txDate, txIsExceptional, txIsRecurring, txMerchant, txOpen, txTagIds, txType } = ctx
+  const { availableTags, categories, editTxId, handleUnmergeTransaction, transactions, handleCreateTransaction, handleCreateTransactionBusy, handleUpdateTransaction, handleUpdateTransactionBusy, knownMerchants, resetTxForm, setTxAmount, setTxCategoryId, setTxCurrency, setTxDate, setTxIsExceptional, setTxIsRecurring, setTxMerchant, setTxOpen, setTxTagIds, setTxType, txAmount, txCategoryId, txCurrency, txDate, txIsExceptional, txIsRecurring, txMerchant, txOpen, txTagIds, txType } = ctx
+  const merged = editTxId ? transactions.find((tx) => tx.id === editTxId) : undefined
   return (
     <>
       <Dialog open={txOpen} onOpenChange={(open) => { if (!open) { setTxOpen(false); resetTxForm(); } else { setTxOpen(true); } }}>
@@ -40,6 +42,15 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
             <DialogDescription>
               {editTxId ? t("tx.dialog.editHint") : t("tx.dialog.newHint")}
             </DialogDescription>
+            {merged?.bank_merge && (
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <Landmark className="h-4 w-4 shrink-0" />
+                  {t("tx.bank.mergedInfo", { merchant: merged.bank_merge.merchant ?? "", date: merged.bank_merge.date ? new Date(merged.bank_merge.date).toLocaleDateString(appLocale()) : "" })}
+                </span>
+                <Button type="button" variant="outline" size="sm" onClick={() => void handleUnmergeTransaction()}>{t("tx.bank.separate")}</Button>
+              </div>
+            )}
           </DialogHeader>
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -14,11 +14,13 @@ export interface Backend {
   transactions: Transaction[]
   writes: { method: string; path: string; body: unknown }[]
   listCalls: number
+  /** Réponse de `GET /transactions/bank-match` (saisie déjà reçue de la banque) : aucune par défaut. */
+  bankMatch: { confidence: "sure" | "doubt" | "none"; candidate: Transaction | null }
 }
 
 /** Répond aux lectures de la page d'un compte courant et consigne les écritures sur /transactions. */
 export function serveAccount(transactions: Transaction[] = [], account = makeAccount({ id: 1, name: "Compte joint" })): Backend {
-  const backend: Backend = { account, transactions, writes: [], listCalls: 0 }
+  const backend: Backend = { account, transactions, writes: [], listCalls: 0, bankMatch: { confidence: "none", candidate: null } }
   const record = async (request: Request) => {
     const text = await request.text()
     backend.writes.push({ method: request.method, path: new URL(request.url).pathname, body: text ? JSON.parse(text) : null })
@@ -26,6 +28,11 @@ export function serveAccount(transactions: Transaction[] = [], account = makeAcc
   server.use(
     http.get(apiUrl("/accounts/:id"), () => HttpResponse.json(backend.account)),
     http.get(apiUrl("/transactions/merchants"), () => HttpResponse.json(["Carrefour"])),
+    http.get(apiUrl("/transactions/bank-match"), () => HttpResponse.json(backend.bankMatch)),
+    http.post(apiUrl("/transactions/:id/unmerge"), async ({ request }) => {
+      await record(request)
+      return HttpResponse.json({ id: 98 })
+    }),
     http.get(apiUrl("/analytics/asset-allocation/suggestions"), () => HttpResponse.json(null)),
     http.get(apiUrl("/transactions"), () => {
       backend.listCalls++

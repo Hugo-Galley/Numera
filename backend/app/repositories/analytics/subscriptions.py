@@ -8,6 +8,8 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.analytics.common import flow_day
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
 
@@ -17,6 +19,8 @@ def recurrings(db: Session, account_id: int | None, include_other: bool) -> list
         query = query.filter(RecurringTransaction.type == "Sortie")
     if account_id:
         query = query.filter(RecurringTransaction.account_id == account_id)
+    else:
+        query = query.join(Account, RecurringTransaction.account_id == Account.id).filter(own_account())
     return query.all()
 
 
@@ -44,6 +48,8 @@ def potential_subscriptions(db: Session, since: datetime, account_id: int | None
      .having(func.count(Transaction.id) >= 2)
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
+    else:
+        query = query.join(Account, Transaction.account_id == Account.id).filter(own_account())
     return query.all()
 
 
@@ -58,7 +64,7 @@ def ignore_detection(db: Session, merchant: str, amount: float) -> None:
 def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_accounts: set[int]) -> Rows:
     """Sorties de catégorie « Abonnement » par devise, hors tickets restaurant."""
     query = (
-        db.query(Account.currency, func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
+        db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
         .join(Category, Transaction.category_id == Category.id)
         .filter(
@@ -67,8 +73,9 @@ def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_a
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
             Category.name == "Abonnement",
+            own_account(),
         )
     )
     if tr_accounts:
         query = query.filter(Transaction.account_id.notin_(tr_accounts))
-    return query.group_by(Account.currency).all()
+    return query.group_by(Account.currency, "day").all()

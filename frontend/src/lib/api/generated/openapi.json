@@ -1496,6 +1496,46 @@
     "title": "ApplyCostsRequest",
     "type": "object"
    },
+   "AspspRead": {
+    "properties": {
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "logo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo"
+     },
+     "maximum_consent_validity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Maximum Consent Validity"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "country"
+    ],
+    "title": "AspspRead",
+    "type": "object"
+   },
    "AuditIssueDetails": {
     "description": "Détail d'un point d'audit. Une seule des trois listes est présente selon `issue_id`\n(servi avec `response_model_exclude_unset=True`).",
     "properties": {
@@ -1897,6 +1937,396 @@
      }
     },
     "title": "BalanceSnapshotUpdate",
+    "type": "object"
+   },
+   "BankAccountRead": {
+    "properties": {
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "iban_hint": {
+      "title": "Iban Hint",
+      "type": "string"
+     },
+     "linked_account_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linked Account Id"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "uid": {
+      "title": "Uid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uid",
+     "name",
+     "iban_hint",
+     "currency",
+     "linked_account_id"
+    ],
+    "title": "BankAccountRead",
+    "type": "object"
+   },
+   "BankAuthorizeRequest": {
+    "properties": {
+     "aspsp_name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "country": {
+      "pattern": "^[A-Z]{2}$",
+      "title": "Country",
+      "type": "string"
+     },
+     "renew_session_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Renew Session Id"
+     }
+    },
+    "required": [
+     "aspsp_name",
+     "country"
+    ],
+    "title": "BankAuthorizeRequest",
+    "type": "object"
+   },
+   "BankAuthorizeResponse": {
+    "properties": {
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "BankAuthorizeResponse",
+    "type": "object"
+   },
+   "BankLinkRead": {
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "account_uid": {
+      "title": "Account Uid",
+      "type": "string"
+     },
+     "aspsp_name": {
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "balance_gap": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Balance Gap"
+     },
+     "bank_balance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank Balance"
+     },
+     "iban_hint": {
+      "title": "Iban Hint",
+      "type": "string"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "last_imported": {
+      "title": "Last Imported",
+      "type": "integer"
+     },
+     "last_merged": {
+      "default": 0,
+      "title": "Last Merged",
+      "type": "integer"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "integer"
+     },
+     "valid_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid Until"
+     }
+    },
+    "required": [
+     "account_id",
+     "session_id",
+     "account_uid",
+     "aspsp_name",
+     "iban_hint",
+     "valid_until",
+     "last_sync_at",
+     "last_error",
+     "last_imported",
+     "bank_balance",
+     "balance_gap"
+    ],
+    "title": "BankLinkRead",
+    "type": "object"
+   },
+   "BankLinkUpdate": {
+    "properties": {
+     "account_uid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Account Uid",
+      "type": "string"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "account_uid"
+    ],
+    "title": "BankLinkUpdate",
+    "type": "object"
+   },
+   "BankMatchRead": {
+    "description": "Opération bancaire que la saisie décrite recouvre : `sure` → fusion directe, `doubt` → demander.",
+    "properties": {
+     "candidate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransactionRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "confidence": {
+      "enum": [
+       "sure",
+       "doubt",
+       "none"
+      ],
+      "title": "Confidence",
+      "type": "string"
+     }
+    },
+    "required": [
+     "confidence"
+    ],
+    "title": "BankMatchRead",
+    "type": "object"
+   },
+   "BankSessionCreate": {
+    "properties": {
+     "code": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+     },
+     "state": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "state"
+    ],
+    "title": "BankSessionCreate",
+    "type": "object"
+   },
+   "BankSessionRead": {
+    "properties": {
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/BankAccountRead"
+      },
+      "title": "Accounts",
+      "type": "array"
+     },
+     "aspsp_name": {
+      "title": "Aspsp Name",
+      "type": "string"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "active",
+       "expired",
+       "revoked",
+       "pending"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "valid_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid Until"
+     }
+    },
+    "required": [
+     "id",
+     "aspsp_name",
+     "country",
+     "valid_until",
+     "status",
+     "accounts"
+    ],
+    "title": "BankSessionRead",
+    "type": "object"
+   },
+   "BankingSettingsRead": {
+    "properties": {
+     "app_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Id"
+     },
+     "configured": {
+      "title": "Configured",
+      "type": "boolean"
+     },
+     "has_private_key": {
+      "title": "Has Private Key",
+      "type": "boolean"
+     },
+     "redirect_url": {
+      "title": "Redirect Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app_id",
+     "has_private_key",
+     "redirect_url",
+     "configured"
+    ],
+    "title": "BankingSettingsRead",
+    "type": "object"
+   },
+   "BankingSettingsUpdate": {
+    "properties": {
+     "app_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "App Id",
+      "type": "string"
+     },
+     "current_password": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Password"
+     },
+     "private_key": {
+      "anyOf": [
+       {
+        "maxLength": 10000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Private Key"
+     }
+    },
+    "required": [
+     "app_id"
+    ],
+    "title": "BankingSettingsUpdate",
     "type": "object"
    },
    "BaselineHoldingItem": {
@@ -3134,6 +3564,7 @@
    "BudgetOverview": {
     "properties": {
      "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
       "title": "Base Currency",
       "type": "string"
      },
@@ -3395,6 +3826,172 @@
      "top_expenses"
     ],
     "title": "BudgetStep",
+    "type": "object"
+   },
+   "BuyOrRentAssumptions": {
+    "description": "Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.",
+    "properties": {
+     "charges_monthly": {
+      "title": "Charges Monthly",
+      "type": "number"
+     },
+     "down_payment": {
+      "title": "Down Payment",
+      "type": "number"
+     },
+     "horizon_years": {
+      "title": "Horizon Years",
+      "type": "integer"
+     },
+     "loan_rate_pct": {
+      "title": "Loan Rate Pct",
+      "type": "number"
+     },
+     "loan_years": {
+      "title": "Loan Years",
+      "type": "integer"
+     },
+     "maintenance_pct": {
+      "title": "Maintenance Pct",
+      "type": "number"
+     },
+     "monthly_rent": {
+      "title": "Monthly Rent",
+      "type": "number"
+     },
+     "notary_pct": {
+      "title": "Notary Pct",
+      "type": "number"
+     },
+     "price": {
+      "title": "Price",
+      "type": "number"
+     },
+     "price_growth_pct": {
+      "title": "Price Growth Pct",
+      "type": "number"
+     },
+     "property_tax_yearly": {
+      "title": "Property Tax Yearly",
+      "type": "number"
+     },
+     "rent_growth_pct": {
+      "title": "Rent Growth Pct",
+      "type": "number"
+     },
+     "return_pct": {
+      "title": "Return Pct",
+      "type": "number"
+     },
+     "selling_cost_pct": {
+      "title": "Selling Cost Pct",
+      "type": "number"
+     },
+     "tax_pct": {
+      "title": "Tax Pct",
+      "type": "number"
+     }
+    },
+    "required": [
+     "price",
+     "down_payment",
+     "notary_pct",
+     "loan_rate_pct",
+     "loan_years",
+     "property_tax_yearly",
+     "charges_monthly",
+     "maintenance_pct",
+     "price_growth_pct",
+     "monthly_rent",
+     "rent_growth_pct",
+     "return_pct",
+     "tax_pct",
+     "selling_cost_pct",
+     "horizon_years"
+    ],
+    "title": "BuyOrRentAssumptions",
+    "type": "object"
+   },
+   "BuyOrRentResult": {
+    "properties": {
+     "advantage": {
+      "title": "Advantage",
+      "type": "number"
+     },
+     "assumptions": {
+      "$ref": "#/components/schemas/BuyOrRentAssumptions"
+     },
+     "break_even_years": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Break Even Years"
+     },
+     "difference": {
+      "title": "Difference",
+      "type": "number"
+     },
+     "final_buy": {
+      "title": "Final Buy",
+      "type": "number"
+     },
+     "final_rent": {
+      "title": "Final Rent",
+      "type": "number"
+     },
+     "initial_capital": {
+      "title": "Initial Capital",
+      "type": "number"
+     },
+     "loan_amount": {
+      "title": "Loan Amount",
+      "type": "number"
+     },
+     "monthly_payment": {
+      "title": "Monthly Payment",
+      "type": "number"
+     },
+     "owner_monthly_cost": {
+      "title": "Owner Monthly Cost",
+      "type": "number"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/YearPointRead"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "winner": {
+      "enum": [
+       "buy",
+       "rent",
+       "tie"
+      ],
+      "title": "Winner",
+      "type": "string"
+     }
+    },
+    "required": [
+     "assumptions",
+     "initial_capital",
+     "loan_amount",
+     "monthly_payment",
+     "owner_monthly_cost",
+     "final_buy",
+     "final_rent",
+     "difference",
+     "advantage",
+     "winner",
+     "break_even_years",
+     "points"
+    ],
+    "title": "BuyOrRentResult",
     "type": "object"
    },
    "Calendar": {
@@ -7121,6 +7718,11 @@
    },
    "ExpensesByCategory": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/CategoryExpense"
@@ -7144,6 +7746,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "total",
      "items"
     ],
@@ -9462,6 +10065,7 @@
    "KpiHistoryPoint": {
     "properties": {
      "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
       "title": "Base Currency",
       "type": "string"
      },
@@ -10664,6 +11268,11 @@
    },
    "MoneyFlowReport": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "fixed_charges": {
       "$ref": "#/components/schemas/MoneyFlowBlock"
      },
@@ -10723,6 +11332,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "income",
      "fixed_charges",
      "variable_expenses",
@@ -10913,6 +11523,11 @@
    },
    "MonthlyReport": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "burn_rate": {
       "title": "Burn Rate",
       "type": "number"
@@ -11024,6 +11639,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "income",
      "expenses",
      "real_expenses",
@@ -12676,6 +13292,11 @@
        }
       ],
       "title": "Performance Pct"
+     },
+     "performance_unreliable": {
+      "default": false,
+      "title": "Performance Unreliable",
+      "type": "boolean"
      },
      "period_days": {
       "default": 0,
@@ -15412,6 +16033,11 @@
    "Sankey": {
     "description": "Servi avec `response_model_exclude_unset=True` : `color` et `category_id` n'existent pas sur tous les nœuds.",
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "links": {
       "items": {
        "$ref": "#/components/schemas/SankeyLink"
@@ -15429,7 +16055,8 @@
     },
     "required": [
      "nodes",
-     "links"
+     "links",
+     "base_currency"
     ],
     "title": "Sankey",
     "type": "object"
@@ -17206,6 +17833,11 @@
       "title": "Balance Points",
       "type": "array"
      },
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "monthly_flows": {
       "items": {
        "$ref": "#/components/schemas/MonthlyFlow"
@@ -17228,6 +17860,7 @@
     "required": [
      "year",
      "account_id",
+     "base_currency",
      "monthly_flows",
      "balance_points",
      "salary_series"
@@ -17237,6 +17870,11 @@
    },
    "TopMerchants": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/MerchantTotal"
@@ -17256,6 +17894,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "items"
     ],
     "title": "TopMerchants",
@@ -17502,6 +18141,11 @@
       "title": "Date",
       "type": "string"
      },
+     "ignore_bank_match": {
+      "default": false,
+      "title": "Ignore Bank Match",
+      "type": "boolean"
+     },
      "is_exceptional": {
       "default": false,
       "title": "Is Exceptional",
@@ -17560,6 +18204,17 @@
        }
       ],
       "title": "Merchant Id"
+     },
+     "merge_into_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merge Into Id"
      },
      "note": {
       "anyOf": [
@@ -17637,6 +18292,18 @@
       "title": "Amount",
       "type": "number"
      },
+     "bank_merge": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank Merge"
+     },
      "benefit_id": {
       "anyOf": [
        {
@@ -17700,6 +18367,17 @@
       "format": "date-time",
       "title": "Date",
       "type": "string"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
      },
      "has_claims": {
       "default": false,
@@ -17855,6 +18533,17 @@
        }
       ],
       "title": "Original Amount"
+     },
+     "possible_duplicate_of_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Possible Duplicate Of Id"
      },
      "recurring_logo": {
       "anyOf": [
@@ -18884,6 +19573,11 @@
       "default": false,
       "title": "Savings Overridden",
       "type": "boolean"
+     },
+     "total_debts": {
+      "default": 0.0,
+      "title": "Total Debts",
+      "type": "number"
      },
      "years": {
       "title": "Years",
@@ -19979,6 +20673,29 @@
      "kind"
     ],
     "title": "WrapperSuggestion",
+    "type": "object"
+   },
+   "YearPointRead": {
+    "properties": {
+     "buy": {
+      "title": "Buy",
+      "type": "number"
+     },
+     "rent": {
+      "title": "Rent",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "year",
+     "buy",
+     "rent"
+    ],
+    "title": "YearPointRead",
     "type": "object"
    }
   },
@@ -21241,6 +21958,228 @@
      }
     ],
     "summary": "Set Budget Period Mode",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/buy-or-rent": {
+   "get": {
+    "description": "Acheter ou louer : patrimoine net comparé année par année (simulation, rien n'est enregistré).",
+    "operationId": "buy_or_rent_analytics_buy_or_rent_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "price",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000.0,
+       "exclusiveMinimum": 0,
+       "title": "Price",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "down_payment",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000000.0,
+       "minimum": 0,
+       "title": "Down Payment",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "notary_pct",
+      "required": false,
+      "schema": {
+       "default": 7.5,
+       "maximum": 20,
+       "minimum": 0,
+       "title": "Notary Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "loan_rate_pct",
+      "required": false,
+      "schema": {
+       "default": 3.5,
+       "maximum": 30,
+       "minimum": 0,
+       "title": "Loan Rate Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "loan_years",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Loan Years",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "property_tax_yearly",
+      "required": false,
+      "schema": {
+       "default": 1000.0,
+       "exclusiveMaximum": 10000000.0,
+       "minimum": 0,
+       "title": "Property Tax Yearly",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "charges_monthly",
+      "required": false,
+      "schema": {
+       "default": 100.0,
+       "exclusiveMaximum": 1000000.0,
+       "minimum": 0,
+       "title": "Charges Monthly",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "maintenance_pct",
+      "required": false,
+      "schema": {
+       "default": 1.0,
+       "maximum": 10,
+       "minimum": 0,
+       "title": "Maintenance Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "price_growth_pct",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 20,
+       "minimum": -20,
+       "title": "Price Growth Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "monthly_rent",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 1000000.0,
+       "minimum": 0,
+       "title": "Monthly Rent",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "rent_growth_pct",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 20,
+       "minimum": -20,
+       "title": "Rent Growth Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "return_pct",
+      "required": false,
+      "schema": {
+       "default": 4.0,
+       "maximum": 50,
+       "minimum": -50,
+       "title": "Return Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tax_pct",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
+      }
+     },
+     {
+      "in": "query",
+      "name": "selling_cost_pct",
+      "required": false,
+      "schema": {
+       "default": 5.0,
+       "maximum": 30,
+       "minimum": 0,
+       "title": "Selling Cost Pct",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "horizon_years",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Horizon Years",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BuyOrRentResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Buy Or Rent",
     "tags": [
      "analytics"
     ]
@@ -24487,6 +25426,462 @@
     ]
    }
   },
+  "/banking/aspsps": {
+   "get": {
+    "operationId": "list_aspsps_banking_aspsps_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "country",
+      "required": false,
+      "schema": {
+       "default": "FR",
+       "pattern": "^[A-Z]{2}$",
+       "title": "Country",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AspspRead"
+         },
+         "title": "Response List Aspsps Banking Aspsps Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Aspsps",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/authorize": {
+   "post": {
+    "operationId": "authorize_banking_authorize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankAuthorizeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankAuthorizeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Authorize",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links": {
+   "get": {
+    "operationId": "list_links_banking_links_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BankLinkRead"
+         },
+         "title": "Response List Links Banking Links Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Links",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links/{account_id}": {
+   "delete": {
+    "operationId": "unlink_account_banking_links__account_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Unlink Account",
+    "tags": [
+     "banking"
+    ]
+   },
+   "put": {
+    "operationId": "link_account_banking_links__account_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankLinkUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankLinkRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Link Account",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/links/{account_id}/sync": {
+   "post": {
+    "description": "Synchro lancée par l'utilisateur : son adresse et son navigateur sont transmis à la banque (hors quota).",
+    "operationId": "sync_now_banking_links__account_id__sync_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankLinkRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Sync Now",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/sessions": {
+   "get": {
+    "operationId": "list_sessions_banking_sessions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BankSessionRead"
+         },
+         "title": "Response List Sessions Banking Sessions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Sessions",
+    "tags": [
+     "banking"
+    ]
+   },
+   "post": {
+    "operationId": "complete_session_banking_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankSessionCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankSessionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Complete Session",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/sessions/{session_id}": {
+   "delete": {
+    "operationId": "delete_session_banking_sessions__session_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Delete Session",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
+  "/banking/settings": {
+   "get": {
+    "operationId": "get_settings_banking_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankingSettingsRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Settings",
+    "tags": [
+     "banking"
+    ]
+   },
+   "put": {
+    "operationId": "update_settings_banking_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankingSettingsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankingSettingsRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Update Settings",
+    "tags": [
+     "banking"
+    ]
+   }
+  },
   "/benefits": {
    "get": {
     "operationId": "list_benefits_benefits_get",
@@ -27416,7 +28811,7 @@
   },
   "/loans/{loan_id}/prepay-or-invest": {
    "get": {
-    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).",
+    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).\nSans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.",
     "operationId": "prepay_or_invest_loans__loan_id__prepay_or_invest_get",
     "parameters": [
      {
@@ -27499,11 +28894,17 @@
       "name": "tax_pct",
       "required": false,
       "schema": {
-       "default": 30.0,
-       "maximum": 100,
-       "minimum": 0,
-       "title": "Tax Pct",
-       "type": "number"
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
       }
      }
     ],
@@ -31494,6 +32895,92 @@
     ]
    }
   },
+  "/transactions/bank-match": {
+   "get": {
+    "description": "Saisie en cours : opération bancaire déjà reçue qu'elle recouvre, avec la confiance du rapprochement.",
+    "operationId": "bank_match_transactions_bank_match_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "title": "Account Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date",
+      "required": true,
+      "schema": {
+       "format": "date-time",
+       "title": "Date",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": true,
+      "schema": {
+       "title": "Type",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "amount",
+      "required": true,
+      "schema": {
+       "title": "Amount",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "merchant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Merchant",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankMatchRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Bank Match",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
   "/transactions/bulk": {
    "patch": {
     "operationId": "bulk_update_transactions_transactions_bulk_patch",
@@ -32201,6 +33688,47 @@
     ]
    }
   },
+  "/transactions/{transaction_id}/keep-both": {
+   "post": {
+    "description": "Doublon possible écarté : l'opération bancaire et la saisie restent séparées.",
+    "operationId": "keep_both_transactions__transaction_id__keep_both_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Keep Both",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
   "/transactions/{transaction_id}/link/{other_id}": {
    "post": {
     "operationId": "link_transactions_transactions__transaction_id__link__other_id__post",
@@ -32262,6 +33790,54 @@
      }
     ],
     "summary": "Link Transactions",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
+  "/transactions/{transaction_id}/merge-duplicate": {
+   "post": {
+    "description": "Doublon possible confirmé : la saisie absorbe l'opération bancaire ; renvoie la saisie.",
+    "operationId": "merge_duplicate_transactions__transaction_id__merge_duplicate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Merge Duplicate",
     "tags": [
      "transactions"
     ]
@@ -32517,6 +34093,54 @@
      }
     ],
     "summary": "Unlink Transaction",
+    "tags": [
+     "transactions"
+    ]
+   }
+  },
+  "/transactions/{transaction_id}/unmerge": {
+   "post": {
+    "description": "Sépare une saisie et l'opération bancaire rapprochée ; renvoie l'opération bancaire recréée.",
+    "operationId": "unmerge_transaction_transactions__transaction_id__unmerge_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Unmerge Transaction",
     "tags": [
      "transactions"
     ]

@@ -29,6 +29,9 @@ frontend/e2e/.auth/
 backend/data-demo/
 backend/data/logos/
 
+# Clé privée de développement du faux Enable Banking (créée au premier `make fake-banking`)
+backend/scripts/dev/fake_enable_banking_key.pem
+
 # Sauvegardes chiffrées
 backups/*
 !backups/.gitkeep

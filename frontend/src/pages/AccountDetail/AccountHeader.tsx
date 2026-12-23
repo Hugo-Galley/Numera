@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react"
 import { AccountLogo } from "@/components/ui/AccountLogo"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -9,12 +10,16 @@ import { TransactionDialog } from "./TransactionDialog"
 import { InvestmentTxDialog } from "./InvestmentTxDialog"
 import { SnapshotDialog } from "./SnapshotDialog"
 import { ZeroPointDialog } from "./ZeroPointDialog"
+import { SyncPopover } from "./SyncPopover"
+
+// Chargée à la demande : la synchro bancaire (et son catalogue) reste hors du chunk de la page
+const BankSyncPopover = lazy(() => import("./BankSyncPopover"))
 
 /** En-tête : fil d'Ariane, nom du compte et boutons d'action (avec leurs dialogues). */
 export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
   const { t } = useTranslation("accountDetail")
   const { t: tc } = useTranslation("common")
-  const { account, isInvestment, setImportOpen, setReconcileOpen } = ctx
+  const { account, isInvestment, loadData, setImportOpen, setReconcileOpen } = ctx
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -47,6 +52,9 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
           <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:h-11 max-sm:[&>button]:flex-1">
             {!isInvestment ? (
               <>
+              {(account.type === "courant" || account.type === "epargne") && (
+                <Suspense fallback={null}><BankSyncPopover accountId={account.id} currency={account.currency} onSynced={() => loadData({ quiet: true })} /></Suspense>
+              )}
               <Button variant="outline" className="h-11 w-full sm:h-10 sm:w-auto" onClick={() => setReconcileOpen(true)}>
                 <Scale className="h-4 w-4 mr-2" /> {t("reconcile")}
               </Button>
@@ -57,6 +65,7 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
               </>
             ) : (
               <>
+                {account.valuation_mode === "snapshot" && <SyncPopover accountId={account.id} onSynced={() => loadData({ quiet: true })} />}
                 <InvestmentTxDialog ctx={ctx} />
                 <SnapshotDialog ctx={ctx} />
                 <ZeroPointDialog ctx={ctx} />

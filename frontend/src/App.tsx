@@ -32,6 +32,7 @@ const Tax = lazy(() => import("@/pages/Tax"))
 const MonthHub = lazy(() => import("@/pages/MonthHub"))
 const Onboarding = lazy(() => import("@/pages/Onboarding"))
 const NotFound = lazy(() => import("@/pages/NotFound"))
+const BankingCallback = lazy(() => import("@/pages/BankingCallback"))
 
 export function App() {
   return (
@@ -77,6 +78,7 @@ export function App() {
               <Route path="/classement" element={<Classement />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/banking/callback" element={<BankingCallback />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

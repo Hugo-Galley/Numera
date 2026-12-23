@@ -34,6 +34,7 @@ from app.controllers.budget.transactions import router as transactions_router
 from app.controllers.budget.transfer_rules import router as transfer_rules_router
 from app.controllers.comptes.accounts import router as accounts_router
 from app.controllers.comptes.balance_snapshots import router as balance_snapshots_router
+from app.controllers.comptes.banking import router as banking_router
 from app.controllers.comptes.connections import router as connections_router
 from app.controllers.comptes.financial_events import router as financial_events_router
 from app.controllers.comptes.loans import router as loans_router
@@ -65,7 +66,9 @@ from app.services.analytics.diversity_enrichment import enrich_diversity
 from app.services.budget.benefit_generation import generate_benefit_transactions, reconcile_provisional
 from app.services.budget.recurring import generate_recurring_transactions
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
+from app.services.comptes.banking.background import run_banking_step
 from app.services.comptes.crypto_sync import sync_due_connections
+from app.services.comptes.exchange_rates import refresh_flow_rates
 from app.services.investissement import etf_composition
 from app.services.investissement.etf_profiles import refresh_held_etf_profiles
 from app.services.investissement.holdings.rebuild import rebuild_due_holdings
@@ -109,6 +112,8 @@ async def _background_cycle() -> None:
         else:
             await _run_step(db, "récurrences", generate_recurring_transactions)
             await _run_step(db, "salaires", check_and_generate_pending_salaries)
+            # Taux quotidiens des comptes en devise (flux convertis au taux de leur jour)
+            await _run_step(db, "taux de change", refresh_flow_rates)
             # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
             await _run_step(db, "aides", reconcile_provisional)
             await _run_step(db, "aides (génération)", generate_benefit_transactions)
@@ -118,6 +123,8 @@ async def _background_cycle() -> None:
             await _run_step(db, "cours", refresh_held_prices)
             # Comptes crypto synchronisés (xpub Bitcoin, Coinbase) : relevé du jour, toutes les 6 h au plus
             await _run_step(db, "synchro crypto", sync_due_connections)
+            # Comptes bancaires liés (Enable Banking) : toutes les 8 h au plus, puis alertes d'accès qui expire
+            await _run_step(db, "synchro banques", run_banking_step)
             # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
             await _run_step(db, "ISIN", resolve_isins_step)
             # Profils ETF rattachés ou créés, pays / secteurs des actions, référence de marché (le GET du scanner lit)
@@ -294,6 +301,7 @@ protected_routers = [
     investment_transactions_router,
     balance_snapshots_router,
     connections_router,
+    banking_router,
     savings_goals_router,
     categorization_rules_router,
     merchants_router,

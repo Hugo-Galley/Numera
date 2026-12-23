@@ -391,6 +391,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/buy-or-rent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buy Or Rent
+         * @description Acheter ou louer : patrimoine net comparé année par année (simulation, rien n'est enregistré).
+         */
+        get: operations["buy_or_rent_analytics_buy_or_rent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/calendar": {
         parameters: {
             query?: never;
@@ -1396,6 +1416,148 @@ export interface paths {
         patch: operations["update_balance_snapshot_balance_snapshots__snapshot_id__patch"];
         trace?: never;
     };
+    "/banking/aspsps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Aspsps */
+        get: operations["list_aspsps_banking_aspsps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authorize */
+        post: operations["authorize_banking_authorize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Links */
+        get: operations["list_links_banking_links_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/links/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link Account */
+        put: operations["link_account_banking_links__account_id__put"];
+        post?: never;
+        /** Unlink Account */
+        delete: operations["unlink_account_banking_links__account_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/links/{account_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Now
+         * @description Synchro lancée par l'utilisateur : son adresse et son navigateur sont transmis à la banque (hors quota).
+         */
+        post: operations["sync_now_banking_links__account_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["list_sessions_banking_sessions_get"];
+        put?: never;
+        /** Complete Session */
+        post: operations["complete_session_banking_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Session */
+        delete: operations["delete_session_banking_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/banking/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_banking_settings_get"];
+        /** Update Settings */
+        put: operations["update_settings_banking_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/benefits": {
         parameters: {
             query?: never;
@@ -2203,6 +2365,7 @@ export interface paths {
         /**
          * Prepay Or Invest
          * @description Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+         *     Sans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.
          */
         get: operations["prepay_or_invest_loans__loan_id__prepay_or_invest_get"];
         put?: never;
@@ -3217,6 +3380,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transactions/bank-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bank Match
+         * @description Saisie en cours : opération bancaire déjà reçue qu'elle recouvre, avec la confiance du rapprochement.
+         */
+        get: operations["bank_match_transactions_bank_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transactions/bulk": {
         parameters: {
             query?: never;
@@ -3366,6 +3549,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transactions/{transaction_id}/keep-both": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Both
+         * @description Doublon possible écarté : l'opération bancaire et la saisie restent séparées.
+         */
+        post: operations["keep_both_transactions__transaction_id__keep_both_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transactions/{transaction_id}/link/{other_id}": {
         parameters: {
             query?: never;
@@ -3377,6 +3580,26 @@ export interface paths {
         put?: never;
         /** Link Transactions */
         post: operations["link_transactions_transactions__transaction_id__link__other_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transaction_id}/merge-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge Duplicate
+         * @description Doublon possible confirmé : la saisie absorbe l'opération bancaire ; renvoie la saisie.
+         */
+        post: operations["merge_duplicate_transactions__transaction_id__merge_duplicate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3454,6 +3677,26 @@ export interface paths {
         put?: never;
         /** Unlink Transaction */
         post: operations["unlink_transaction_transactions__transaction_id__unlink_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transaction_id}/unmerge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unmerge Transaction
+         * @description Sépare une saisie et l'opération bancaire rapprochée ; renvoie l'opération bancaire recréée.
+         */
+        post: operations["unmerge_transaction_transactions__transaction_id__unmerge_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3983,6 +4226,17 @@ export interface components {
             /** Items */
             items: components["schemas"]["ApplyCostLine"][];
         };
+        /** AspspRead */
+        AspspRead: {
+            /** Country */
+            country: string;
+            /** Logo */
+            logo?: string | null;
+            /** Maximum Consent Validity */
+            maximum_consent_validity?: number | null;
+            /** Name */
+            name: string;
+        };
         /**
          * AuditIssueDetails
          * @description Détail d'un point d'audit. Une seule des trois listes est présente selon `issue_id`
@@ -4111,6 +4365,127 @@ export interface components {
             is_zero_point?: boolean | null;
             /** Note */
             note?: string | null;
+        };
+        /** BankAccountRead */
+        BankAccountRead: {
+            /** Currency */
+            currency: string;
+            /** Iban Hint */
+            iban_hint: string;
+            /** Linked Account Id */
+            linked_account_id: number | null;
+            /** Name */
+            name: string;
+            /** Uid */
+            uid: string;
+        };
+        /** BankAuthorizeRequest */
+        BankAuthorizeRequest: {
+            /** Aspsp Name */
+            aspsp_name: string;
+            /** Country */
+            country: string;
+            /** Renew Session Id */
+            renew_session_id?: number | null;
+        };
+        /** BankAuthorizeResponse */
+        BankAuthorizeResponse: {
+            /** Url */
+            url: string;
+        };
+        /** BankLinkRead */
+        BankLinkRead: {
+            /** Account Id */
+            account_id: number;
+            /** Account Uid */
+            account_uid: string;
+            /** Aspsp Name */
+            aspsp_name: string;
+            /** Balance Gap */
+            balance_gap: number | null;
+            /** Bank Balance */
+            bank_balance: number | null;
+            /** Iban Hint */
+            iban_hint: string;
+            /** Last Error */
+            last_error: string | null;
+            /** Last Imported */
+            last_imported: number;
+            /**
+             * Last Merged
+             * @default 0
+             */
+            last_merged?: number;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            /** Session Id */
+            session_id: number;
+            /** Valid Until */
+            valid_until: string | null;
+        };
+        /** BankLinkUpdate */
+        BankLinkUpdate: {
+            /** Account Uid */
+            account_uid: string;
+            /** Session Id */
+            session_id: number;
+        };
+        /**
+         * BankMatchRead
+         * @description Opération bancaire que la saisie décrite recouvre : `sure` → fusion directe, `doubt` → demander.
+         */
+        BankMatchRead: {
+            candidate?: components["schemas"]["TransactionRead"] | null;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "sure" | "doubt" | "none";
+        };
+        /** BankSessionCreate */
+        BankSessionCreate: {
+            /** Code */
+            code: string;
+            /** State */
+            state: string;
+        };
+        /** BankSessionRead */
+        BankSessionRead: {
+            /** Accounts */
+            accounts: components["schemas"]["BankAccountRead"][];
+            /** Aspsp Name */
+            aspsp_name: string;
+            /** Country */
+            country: string;
+            /** Id */
+            id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "revoked" | "pending";
+            /** Valid Until */
+            valid_until: string | null;
+        };
+        /** BankingSettingsRead */
+        BankingSettingsRead: {
+            /** App Id */
+            app_id: string | null;
+            /** Configured */
+            configured: boolean;
+            /** Has Private Key */
+            has_private_key: boolean;
+            /** Redirect Url */
+            redirect_url: string;
+        };
+        /** BankingSettingsUpdate */
+        BankingSettingsUpdate: {
+            /** App Id */
+            app_id: string;
+            /** Current Password */
+            current_password?: string | null;
+            /** Private Key */
+            private_key?: string | null;
         };
         /** BaselineHoldingItem */
         BaselineHoldingItem: {
@@ -4481,7 +4856,10 @@ export interface components {
         };
         /** BudgetOverview */
         BudgetOverview: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Burn Rate */
             burn_rate: number;
@@ -4584,6 +4962,71 @@ export interface components {
             savings_rate_excl_exceptional: number;
             /** Top Expenses */
             top_expenses: components["schemas"]["ReviewTransaction"][];
+        };
+        /**
+         * BuyOrRentAssumptions
+         * @description Hypothèses utilisées, renvoyées avec le résultat pour qu'il ne soit jamais lu sans elles.
+         */
+        BuyOrRentAssumptions: {
+            /** Charges Monthly */
+            charges_monthly: number;
+            /** Down Payment */
+            down_payment: number;
+            /** Horizon Years */
+            horizon_years: number;
+            /** Loan Rate Pct */
+            loan_rate_pct: number;
+            /** Loan Years */
+            loan_years: number;
+            /** Maintenance Pct */
+            maintenance_pct: number;
+            /** Monthly Rent */
+            monthly_rent: number;
+            /** Notary Pct */
+            notary_pct: number;
+            /** Price */
+            price: number;
+            /** Price Growth Pct */
+            price_growth_pct: number;
+            /** Property Tax Yearly */
+            property_tax_yearly: number;
+            /** Rent Growth Pct */
+            rent_growth_pct: number;
+            /** Return Pct */
+            return_pct: number;
+            /** Selling Cost Pct */
+            selling_cost_pct: number;
+            /** Tax Pct */
+            tax_pct: number;
+        };
+        /** BuyOrRentResult */
+        BuyOrRentResult: {
+            /** Advantage */
+            advantage: number;
+            assumptions: components["schemas"]["BuyOrRentAssumptions"];
+            /** Break Even Years */
+            break_even_years: number | null;
+            /** Difference */
+            difference: number;
+            /** Final Buy */
+            final_buy: number;
+            /** Final Rent */
+            final_rent: number;
+            /** Initial Capital */
+            initial_capital: number;
+            /** Loan Amount */
+            loan_amount: number;
+            /** Monthly Payment */
+            monthly_payment: number;
+            /** Owner Monthly Cost */
+            owner_monthly_cost: number;
+            /** Points */
+            points: components["schemas"]["YearPointRead"][];
+            /**
+             * Winner
+             * @enum {string}
+             */
+            winner: "buy" | "rent" | "tie";
         };
         /** Calendar */
         Calendar: {
@@ -5860,6 +6303,11 @@ export interface components {
         };
         /** ExpensesByCategory */
         ExpensesByCategory: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["CategoryExpense"][];
             /** Month */
@@ -6534,7 +6982,10 @@ export interface components {
         };
         /** KpiHistoryPoint */
         KpiHistoryPoint: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Cash Flow */
             cash_flow: number;
@@ -6923,6 +7374,11 @@ export interface components {
         };
         /** MoneyFlowReport */
         MoneyFlowReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             fixed_charges: components["schemas"]["MoneyFlowBlock"];
             /** Income */
             income: number;
@@ -7003,6 +7459,11 @@ export interface components {
         };
         /** MonthlyReport */
         MonthlyReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Burn Rate */
             burn_rate: number;
             /** Burn Rate Excl Exceptional */
@@ -7568,6 +8029,11 @@ export interface components {
             own_value_eur?: number;
             /** Performance Pct */
             performance_pct?: number | null;
+            /**
+             * Performance Unreliable
+             * @default false
+             */
+            performance_unreliable?: boolean;
             /**
              * Period Days
              * @default 0
@@ -8445,6 +8911,11 @@ export interface components {
          * @description Servi avec `response_model_exclude_unset=True` : `color` et `category_id` n'existent pas sur tous les nœuds.
          */
         Sankey: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Links */
             links: components["schemas"]["SankeyLink"][];
             /** Nodes */
@@ -9021,6 +9492,11 @@ export interface components {
             account_id: number | null;
             /** Balance Points */
             balance_points: components["schemas"]["BalancePoint"][];
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Monthly Flows */
             monthly_flows: components["schemas"]["MonthlyFlow"][];
             /** Salary Series */
@@ -9030,6 +9506,11 @@ export interface components {
         };
         /** TopMerchants */
         TopMerchants: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["MerchantTotal"][];
             /** Month */
@@ -9115,6 +9596,11 @@ export interface components {
              */
             date: string;
             /**
+             * Ignore Bank Match
+             * @default false
+             */
+            ignore_bank_match?: boolean;
+            /**
              * Is Exceptional
              * @default false
              */
@@ -9142,6 +9628,8 @@ export interface components {
             merchant: string;
             /** Merchant Id */
             merchant_id?: number | null;
+            /** Merge Into Id */
+            merge_into_id?: number | null;
             /** Note */
             note?: string | null;
             /** Original Amount */
@@ -9159,6 +9647,10 @@ export interface components {
             account_id: number;
             /** Amount */
             amount: number;
+            /** Bank Merge */
+            bank_merge?: {
+                [key: string]: unknown;
+            } | null;
             /** Benefit Id */
             benefit_id?: number | null;
             category?: components["schemas"]["CategoryRead"] | null;
@@ -9178,6 +9670,8 @@ export interface components {
              * Format: date-time
              */
             date: string;
+            /** External Ref */
+            external_ref?: string | null;
             /**
              * Has Claims
              * @default false
@@ -9241,6 +9735,8 @@ export interface components {
             note?: string | null;
             /** Original Amount */
             original_amount?: number | null;
+            /** Possible Duplicate Of Id */
+            possible_duplicate_of_id?: number | null;
             /** Recurring Logo */
             recurring_logo?: string | null;
             /** Recurring Transaction Id */
@@ -9580,6 +10076,11 @@ export interface components {
              * @default false
              */
             savings_overridden?: boolean;
+            /**
+             * Total Debts
+             * @default 0
+             */
+            total_debts?: number;
             /** Years */
             years: number;
         };
@@ -9883,6 +10384,15 @@ export interface components {
              * @enum {string}
              */
             kind: "pea" | "per" | "cto" | "assurance_vie" | "livret_a" | "livret_jeune" | "pee" | "ldds" | "lep";
+        };
+        /** YearPointRead */
+        YearPointRead: {
+            /** Buy */
+            buy: number;
+            /** Rent */
+            rent: number;
+            /** Year */
+            year: number;
         };
     };
     responses: never;
@@ -10643,6 +11153,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BudgetPeriod"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buy_or_rent_analytics_buy_or_rent_get: {
+        parameters: {
+            query: {
+                price: number;
+                down_payment: number;
+                notary_pct?: number;
+                loan_rate_pct?: number;
+                loan_years?: number;
+                property_tax_yearly?: number;
+                charges_monthly?: number;
+                maintenance_pct?: number;
+                price_growth_pct?: number;
+                monthly_rent: number;
+                rent_growth_pct?: number;
+                return_pct?: number;
+                tax_pct?: number | null;
+                selling_cost_pct?: number;
+                horizon_years?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyOrRentResult"];
                 };
             };
             /** @description Validation Error */
@@ -12369,6 +12924,320 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BalanceSnapshotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_aspsps_banking_aspsps_get: {
+        parameters: {
+            query?: {
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AspspRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    authorize_banking_authorize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAuthorizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAuthorizeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_links_banking_links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLinkRead"][];
+                };
+            };
+        };
+    };
+    link_account_banking_links__account_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankLinkUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLinkRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_account_banking_links__account_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_now_banking_links__account_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLinkRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sessions_banking_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankSessionRead"][];
+                };
+            };
+        };
+    };
+    complete_session_banking_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankSessionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_session_banking_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_banking_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankingSettingsRead"];
+                };
+            };
+        };
+    };
+    update_settings_banking_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankingSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankingSettingsRead"];
                 };
             };
             /** @description Validation Error */
@@ -14289,7 +15158,7 @@ export interface operations {
                 mode?: "reduce_duration" | "reduce_payment";
                 penalty_pct?: number;
                 annual_return_pct?: number;
-                tax_pct?: number;
+                tax_pct?: number | null;
             };
             header?: never;
             path: {
@@ -16664,6 +17533,41 @@ export interface operations {
             };
         };
     };
+    bank_match_transactions_bank_match_get: {
+        parameters: {
+            query: {
+                account_id: number;
+                date: string;
+                type: string;
+                amount: number;
+                merchant?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankMatchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bulk_update_transactions_transactions_bulk_patch: {
         parameters: {
             query?: never;
@@ -16957,6 +17861,35 @@ export interface operations {
             };
         };
     };
+    keep_both_transactions__transaction_id__keep_both_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     link_transactions_transactions__transaction_id__link__other_id__post: {
         parameters: {
             query?: {
@@ -16978,6 +17911,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_duplicate_transactions__transaction_id__merge_duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionRead"];
                 };
             };
             /** @description Validation Error */
@@ -17097,6 +18061,37 @@ export interface operations {
         };
     };
     unlink_transaction_transactions__transaction_id__unlink_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmerge_transaction_transactions__transaction_id__unmerge_post: {
         parameters: {
             query?: never;
             header?: never;

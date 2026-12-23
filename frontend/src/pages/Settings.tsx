@@ -6,6 +6,7 @@ import { Bell, Database, ShieldCheck, SlidersHorizontal } from "lucide-react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BackupCard } from "@/components/settings/BackupCard"
+import { BankingCard } from "@/components/settings/BankingCard"
 import { BudgetPeriodCard } from "@/components/settings/BudgetPeriodCard"
 import { DangerZoneCard } from "@/components/settings/DangerZoneCard"
 import { DisplayCard } from "@/components/settings/DisplayCard"
@@ -118,6 +119,7 @@ export default function Settings() {
             )}
             {value === "data" && (
               <>
+                <BankingCard />
                 <BackupCard />
                 <ExportCard />
                 <ImportHistoryCard />

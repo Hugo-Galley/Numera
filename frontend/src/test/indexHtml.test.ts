@@ -17,7 +17,7 @@ describe("index.html et Content-Security-Policy", () => {
     for (const policy of policies) {
       const imgSrc = policy.split(";").map((d) => d.trim()).find((d) => d.startsWith("img-src"))
       expect(imgSrc).toBe(
-        "img-src 'self' data: blob: https://assets.parqet.com https://assets.coincap.io https://cdn.jsdelivr.net https://www.google.com",
+        "img-src 'self' data: blob: https://assets.parqet.com https://assets.coincap.io https://cdn.jsdelivr.net https://www.google.com https://enablebanking.com",
       )
     }
   })

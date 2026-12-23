@@ -155,7 +155,19 @@
       "deleteError": "Error deleting the transaction"
     },
     "dateFrom": "Start date",
-    "dateTo": "End date"
+    "dateTo": "End date",
+    "bank": {
+      "mergedToast": "Matched with the bank operation of {{date}}",
+      "undo": "Undo",
+      "unmerged": "Operations separated",
+      "unmergeError": "Could not separate the operations",
+      "questionTitle": "Already received from the bank?",
+      "question": "The bank already sent \"{{merchant}}\" ({{amount}}, on {{date}}). Is it the same operation as your entry?",
+      "same": "It's the same",
+      "notSame": "It's not the same",
+      "mergedInfo": "Matched with the bank operation \"{{merchant}}\" of {{date}}",
+      "separate": "Separate"
+    }
   },
   "load": {
     "searchError": "Error searching",
@@ -306,7 +318,6 @@
     "echec": "Could not save this deposit."
   },
   "sync": {
-    "title": "Automatic sync",
     "description": "The account value updates on its own, about every 6 hours. Read-only access: Numera cannot move anything.",
     "bitcoin": "Bitcoin (xpub)",
     "coinbase": "Coinbase",
@@ -323,6 +334,13 @@
     "disconnected": "Sync removed",
     "lastSync": "Last sync: {{date}}",
     "never": "Not synced yet",
-    "error": "Action failed"
+    "error": "Action failed",
+    "button": "Sync",
+    "connecting": "Connecting and first sync…",
+    "status": {
+      "off": "Sync not set up",
+      "ok": "Synced automatically",
+      "error": "Last sync failed"
+    }
   }
 }

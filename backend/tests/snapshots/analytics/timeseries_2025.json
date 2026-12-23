@@ -1,6 +1,7 @@
 {
  "account_id": null,
  "balance_points": [],
+ "base_currency": "EUR",
  "monthly_flows": [
   {
    "burn_rate": 67.08,

@@ -7,7 +7,6 @@ import { toast } from "sonner"
 import type { AccountDetailView } from "./useAccountDetail"
 import { InvestmentFlowsCard } from "./InvestmentFlowsCard"
 import { SnapshotsCard } from "./SnapshotsCard"
-import { SyncCard } from "./SyncCard"
 import { patchAccountsById } from "@/lib/api/accounts"
 import { errorMessage } from "@/lib/utils"
 
@@ -64,8 +63,6 @@ export function InvestmentSection({ ctx }: { ctx: AccountDetailView }) {
               </div>
             </div>
           )}
-
-          {account.valuation_mode === "snapshot" && <SyncCard accountId={account.id} onSynced={() => loadData({ quiet: true })} />}
 
           <PortfolioSummary accountId={account.id} reloadKey={holdings} />
 

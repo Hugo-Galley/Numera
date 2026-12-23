@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import and_, case, func, or_
@@ -12,6 +12,7 @@ from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
 from app.repositories.analytics.common import ticket_restaurant_account_ids
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT
 from app.schemas.transaction_filters import TransactionFilters
 
@@ -75,6 +76,8 @@ def _join_filters(db: Session, query: Query[Any], f: TransactionFilters) -> Quer
         )
     if f.budget_scope:
         query = query.join(Account, Transaction.account_id == Account.id).filter(Account.type.in_(["courant", "epargne"]))
+        if f.account_id is None:
+            query = query.filter(own_account())  # même périmètre que les totaux du budget
         tr_accounts = ticket_restaurant_account_ids(db)
         if tr_accounts:
             query = query.filter(Transaction.account_id.notin_(tr_accounts))
@@ -172,3 +175,51 @@ def add(db: Session, tx: Transaction) -> None:
 
 def delete(db: Session, tx: Transaction) -> None:
     db.delete(tx)
+
+
+def bank_match_candidates(db: Session, account_id: int, tx_type: str, amount: float, around: datetime,
+                          bank_lines: bool) -> list[Transaction]:
+    """Lignes du compte de même type et montant (au centime) à 6 jours près, d'un côté du rapprochement saisie /
+    banque (`domain/bank_matching.py` affine au jour) : `bank_lines` → opérations bancaires pas encore fusionnées ;
+    sinon saisies sans référence bancaire, ni écartées, ni provisoires."""
+    side = (
+        and_(Transaction.external_ref.is_not(None), Transaction.bank_merge.is_(None)) if bank_lines
+        else and_(Transaction.external_ref.is_(None), Transaction.bank_match_ignored.is_(False),
+                  Transaction.is_provisional.is_(False))
+    )
+    margin = timedelta(days=6)
+    return (
+        db.query(Transaction)
+        .filter(
+            Transaction.account_id == account_id,
+            Transaction.type == tx_type,
+            Transaction.amount.between(round(amount, 2) - 0.005, round(amount, 2) + 0.005),
+            Transaction.date >= around - margin,
+            Transaction.date < around + margin,
+            side,
+        )
+        .all()
+    )
+
+
+def foreign_match_candidates(db: Session, account_id: int, tx_type: str, amount: float, around: datetime,
+                             tolerance: float) -> list[Transaction]:
+    """Saisies en devise (autre que celle du compte), sans référence bancaire ni écartées ni provisoires, dont le
+    montant converti est à `tolerance` près celui du débit, à 6 jours près (`match_foreign` affine)."""
+    margin = timedelta(days=6)
+    return (
+        db.query(Transaction)
+        .join(Account, Account.id == Transaction.account_id)
+        .filter(
+            Transaction.account_id == account_id,
+            Transaction.type == tx_type,
+            Transaction.currency != Account.currency,
+            Transaction.amount.between(amount * (1 - tolerance), amount * (1 + tolerance)),
+            Transaction.date >= around - margin,
+            Transaction.date < around + margin,
+            Transaction.external_ref.is_(None),
+            Transaction.bank_match_ignored.is_(False),
+            Transaction.is_provisional.is_(False),
+        )
+        .all()
+    )

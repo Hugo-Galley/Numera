@@ -3,6 +3,8 @@
 Doublon = (compte, date, montant, marchand, type) déjà présent en base, en nombre d'exemplaires :
 deux lignes identiques d'un même fichier sont légitimes. Le solde courant part de la dernière
 transaction du compte, puis tout le compte est recalculé si au moins une ligne est importée.
+Une ligne dans une autre devise que le compte est convertie au taux de son jour (`import_currency.py`) ; sans taux,
+elle est refusée, jamais prise au pair.
 """
 import json
 from collections import Counter
@@ -37,6 +39,7 @@ from app.repositories.comptes import balances as balances_repo
 from app.services.budget import merchants as merchant_service
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.benefit_generation import reconcile_provisional
+from app.services.budget.import_currency import Converted, account_amount, convert_rows
 from app.services.budget.import_profiles import list_profiles
 from app.services.budget.transfers import auto_link_transfers
 
@@ -57,6 +60,26 @@ def _require_account(db: Session, account_id: int) -> Account:
     return account
 
 
+ParsedLine = tuple[dict[str, str], ParsedRow | ImportRowError]
+
+
+def _parse_rows(rows: list[dict[str, str]]) -> list[ParsedLine]:
+    """Chaque ligne non vide avec sa lecture, ou le motif qui la rend inexploitable."""
+    lines: list[ParsedLine] = []
+    for row in rows:
+        if is_blank(row):
+            continue  # ligne vide ou « ;;;; » : ni importée ni comptée en erreur
+        try:
+            lines.append((row, parse_row(row)))
+        except ImportRowError as exc:
+            lines.append((row, exc))
+    return lines
+
+
+async def _convert(db: Session, account: Account, lines: list[ParsedLine]) -> Converted:
+    return await convert_rows(db, account, (parsed for _, parsed in lines if isinstance(parsed, ParsedRow)))
+
+
 @dataclass
 class _PreviewTotals:
     """Ce que l'import ajouterait : lignes lues, doublons déjà en base, montants des seules lignes nouvelles."""
@@ -65,32 +88,41 @@ class _PreviewTotals:
     total_in: float = 0.0
     total_out: float = 0.0
     dates: list[datetime] = field(default_factory=list)
-    repeated: Counter[Any] = field(default_factory=Counter)
+    repeated: Counter[str] = field(default_factory=Counter)
+
+    def refuse(self, line: dict[str, Any], reason: ImportRowError) -> dict[str, Any]:
+        self.invalid += 1
+        line["error"] = str(reason)
+        return line
 
 
-def _preview_row(row: dict[str, str], totals: _PreviewTotals, existing: Counter[Any]) -> dict[str, Any]:
+def _preview_row(row: dict[str, str], parsed: ParsedRow | ImportRowError, totals: _PreviewTotals,
+                 existing: Counter[str], account: Account | None, converted: Converted) -> dict[str, Any]:
     """Ligne d'aperçu ; met à jour les totaux. Même clé de doublon que l'import (valeurs brutes, en nombre
-    d'exemplaires), sans rien écrire."""
+    d'exemplaires) et même conversion, sans rien écrire."""
     line = {"line": int(row.get("_line") or 0), "Date": row.get("Date"), "Type": row.get("Type"),
             "Commercant": row.get("Commercant"), "Categorie": row.get("Categorie"), "Montant": row.get("Montant"),
             "error": None, "duplicate": False}
-    try:
-        parsed = parse_row(row)
-    except ImportRowError as exc:
-        totals.invalid += 1
-        line["error"] = str(exc)
-        return line
+    if isinstance(parsed, ImportRowError):
+        return totals.refuse(line, parsed)
     line["Type"] = parsed.type
     key = duplicate_key(parsed.date, parsed.amount, parsed.merchant, parsed.type)
     totals.repeated[key] += 1
+    duplicate = totals.repeated[key] <= existing[key]
+    try:
+        amount = parsed.amount if account is None or duplicate else account_amount(parsed, account, converted)
+    except ImportRowError as exc:
+        return totals.refuse(line, exc)
     totals.dates.append(parsed.date)
-    if totals.repeated[key] <= existing[key]:
+    if amount != parsed.amount:  # converti : l'aperçu montre ce qui sera enregistré, dans la devise du compte
+        line["Montant"] = f"{-amount if parsed.type == 'Sortie' else amount:.2f}"
+    if duplicate:
         totals.duplicates += 1
         line["duplicate"] = True
     elif parsed.type in ("Entree", "Interets"):
-        totals.total_in += parsed.amount
+        totals.total_in += amount
     elif parsed.type == "Sortie":
-        totals.total_out += parsed.amount
+        totals.total_out += amount
     return line
 
 
@@ -102,19 +134,22 @@ def _currency_warning(rows: list[dict[str, str]], account: Account | None) -> li
     return []
 
 
-def preview_import(db: Session, content: bytes, filename: str | None, sample_size: int,
-                   account_id: int | None = None, profile: str = "auto") -> dict[str, Any]:
-    """Aperçu sans aucune écriture. Avec `account_id`, les doublons sont comptés face aux transactions du compte."""
+async def preview_import(db: Session, read_content: Callable[[], Awaitable[bytes]], filename: str | None,
+                         sample_size: int, account_id: int | None = None, profile: str = "auto") -> dict[str, Any]:
+    """Aperçu sans rien écrire dans le compte (seuls des taux de change sont mis en cache). Avec `account_id`, les
+    doublons sont comptés face aux transactions du compte et les lignes en devise sont converties."""
     account = _require_account(db, account_id) if account_id else None
-    parsed = parse_file(content, list_profiles(), profile)
+    parsed = parse_file(await read_content(), list_profiles(), profile)
     category_names = set(repo.categories_by_name(db))
     unknown = sorted({
         name for row in parsed.rows if (name := (row.get("Categorie") or "").strip()) and name not in category_names
     })
-    rows = [r for r in parsed.rows if not is_blank(r)]
+    parsed_rows = _parse_rows(parsed.rows)
+    rows = [row for row, _ in parsed_rows]
+    converted = await _convert(db, account, parsed_rows) if account else {}
     existing = repo.existing_keys(db, account.id) if account else Counter()
     totals = _PreviewTotals()
-    lines = [_preview_row(row, totals, existing) for row in rows]
+    lines = [_preview_row(row, line, totals, existing, account, converted) for row, line in parsed_rows]
     valid = len(rows) - totals.invalid
     return {
         "filename": filename,
@@ -148,25 +183,30 @@ def _preview_warnings(rows: list[dict[str, Any]], repeated: Counter[Any]) -> lis
 
 
 @dataclass
-class _ImportRun:
+class ImportRun:
     """État d'un import en cours : compteurs, catégories connues, détection de doublons."""
     account: Account
     categories: dict[str, Category]
     mapping: dict[str, Any]
     create_missing_categories: bool
-    existing_counts: Counter[Any]
+    existing_counts: Counter[str]
     initial_balance_date: datetime | None  # Solde Initial du compte ou du fichier
     earliest_date: datetime | None  # plus ancienne transaction du compte ou déjà importée
     running_balance: float
     rules: list[Any] = field(default_factory=list)
+    converted: Converted = field(default_factory=dict)
     imported: int = 0
     skipped: int = 0
     errors: int = 0
     created_categories: int = 0
     merchant_ids: dict[str, int] = field(default_factory=dict)
-    seen_in_file: Counter[Any] = field(default_factory=Counter)
+    seen_in_file: Counter[str] = field(default_factory=Counter)
     error_samples: list[str] = field(default_factory=list)
     error_details: list[dict[str, Any]] = field(default_factory=list)
+
+    def release(self, keys: set[str]) -> None:
+        """Ligne en base déjà attribuée à une autre opération reçue : elle ne sert plus de doublon."""
+        self.existing_counts.subtract(keys)
 
     def record_error(self, line: int, reason: str) -> None:
         self.errors += 1
@@ -186,7 +226,7 @@ def _parse_mapping(category_mapping: str | None) -> dict[str, Any]:
         raise BusinessRuleError(tr("errors.category_mapping_json")) from None
 
 
-def _create_category(db: Session, run: _ImportRun, name: str) -> Category:
+def _create_category(db: Session, run: ImportRun, name: str) -> Category:
     category = Category(name=name, type="depense")
     repo.add(db, category)
     run.categories[name] = category
@@ -194,7 +234,7 @@ def _create_category(db: Session, run: _ImportRun, name: str) -> Category:
     return category
 
 
-def _resolve_category(db: Session, run: _ImportRun, csv_name: str) -> int | None:
+def _resolve_category(db: Session, run: ImportRun, csv_name: str) -> int | None:
     """Catégorie d'une ligne : correspondance manuelle (id, « CREATE » ou nom), sinon même nom,
     créé si `create_missing_categories`."""
     target = run.mapping.get(csv_name)
@@ -212,7 +252,7 @@ def _resolve_category(db: Session, run: _ImportRun, csv_name: str) -> int | None
     return category.id if category else None
 
 
-def _resolve_merchant_id(db: Session, run: _ImportRun, name: str | None) -> int | None:
+def _resolve_merchant_id(db: Session, run: ImportRun, name: str | None) -> int | None:
     """Marchand canonique d'une règle (créé au besoin, une seule fois par import)."""
     if not name:
         return None
@@ -221,7 +261,10 @@ def _resolve_merchant_id(db: Session, run: _ImportRun, name: str | None) -> int 
     return run.merchant_ids[name]
 
 
-def _import_row(db: Session, run: _ImportRun, parsed: ParsedRow, raw_date: str | None) -> None:
+def import_row(db: Session, run: ImportRun, parsed: ParsedRow, raw_date: str | None,
+               default_note: str = "Imported CSV") -> Transaction | None:
+    """Ajoute la ligne au compte (règles de catégorisation, marchand canonique, doublon, ordre du Solde Initial) ;
+    None si c'est un doublon. Partagé par l'import CSV et la synchro bancaire (`services/comptes/banking/`)."""
     category_id, tx_type, merchant_name = apply_import_rules(rules=run.rules, merchant=parsed.merchant,
                                                              note=parsed.note, tx_type=parsed.type)
     # Doublon : clé sur les valeurs brutes du fichier (avant règles), détecté avant toute création de catégorie
@@ -230,13 +273,14 @@ def _import_row(db: Session, run: _ImportRun, parsed: ParsedRow, raw_date: str |
     run.seen_in_file[key] += 1
     if run.seen_in_file[key] <= run.existing_counts[key]:
         run.skipped += 1
-        return
+        return None
+    amount = account_amount(parsed, run.account, run.converted)
     if not category_id and parsed.category_name:
         category_id = _resolve_category(db, run, parsed.category_name)
     _check_initial_balance_order(run, tx_type, parsed.date, raw_date)
 
-    run.running_balance = apply_transaction_to_balance(run.running_balance, tx_type, parsed.amount)
-    db.add(Transaction(
+    run.running_balance = apply_transaction_to_balance(run.running_balance, tx_type, amount)
+    transaction = Transaction(
         account_id=run.account.id,
         date=parsed.date,
         month_label=month_label_from_date(parsed.date),
@@ -244,19 +288,22 @@ def _import_row(db: Session, run: _ImportRun, parsed: ParsedRow, raw_date: str |
         merchant=parsed.merchant,
         original_merchant=parsed.merchant,
         original_type=parsed.type,
+        import_key=key,
         merchant_id=_resolve_merchant_id(db, run, merchant_name),
         category_id=category_id,
-        amount=parsed.amount,
-        currency=run.account.currency,
+        amount=amount,
+        currency=parsed.currency or run.account.currency,
         original_amount=parsed.amount,
         running_balance=run.running_balance,
-        note=parsed.note or "Imported CSV",
-    ))
+        note=parsed.note or default_note,
+    )
+    db.add(transaction)
     run.imported += 1
     run.earliest_date = min(run.earliest_date or parsed.date, parsed.date)
+    return transaction
 
 
-def _check_initial_balance_order(run: _ImportRun, tx_type: str, date: datetime, raw_date: str | None) -> None:
+def _check_initial_balance_order(run: ImportRun, tx_type: str, date: datetime, raw_date: str | None) -> None:
     """Le Solde Initial remet le solde à zéro à sa date : il est unique et c'est la première transaction
     du compte (même règle que `validate_solde_initial`), qu'il soit déjà en base ou dans le fichier."""
     if tx_type == "Solde Initial":
@@ -269,7 +316,7 @@ def _check_initial_balance_order(run: _ImportRun, tx_type: str, date: datetime, 
         raise ValueError(tr("import.row_before_initial", value=raw_date))
 
 
-def _log_import(db: Session, run: _ImportRun, filename: str | None, delimiter: str, raw_headers: list[str]) -> None:
+def _log_import(db: Session, run: ImportRun, filename: str | None, delimiter: str, raw_headers: list[str]) -> None:
     summary = {
         "filename": filename,
         "account_id": run.account.id,
@@ -288,12 +335,13 @@ def _log_import(db: Session, run: _ImportRun, filename: str | None, delimiter: s
     ))
 
 
-def _start_run(db: Session, account: Account, mapping: dict[str, Any], create_missing_categories: bool) -> _ImportRun:
+def start_run(db: Session, account: Account, mapping: dict[str, Any] | None = None,
+              create_missing_categories: bool = False) -> ImportRun:
     last = balances_repo.latest_transaction(db, account.id)
-    return _ImportRun(
+    return ImportRun(
         account=account,
         categories=repo.categories_by_name(db),
-        mapping=mapping,
+        mapping=mapping or {},
         create_missing_categories=create_missing_categories,
         existing_counts=repo.existing_keys(db, account.id),
         initial_balance_date=repo.initial_balance_date(db, account.id),
@@ -311,16 +359,20 @@ async def commit_import(db: Session, account_id: int, read_content: Callable[[],
     account = _require_account(db, account_id)
     mapping = _parse_mapping(category_mapping)
     parsed = parse_file(await read_content(), list_profiles(), profile)
-    rows, delimiter, raw_headers = parsed.rows, parsed.delimiter, parsed.raw_headers
+    delimiter, raw_headers = parsed.delimiter, parsed.raw_headers
+    lines = _parse_rows(parsed.rows)
+    converted = await _convert(db, account, lines)  # réseau : avant toute écriture
 
-    run = _start_run(db, account, mapping, create_missing_categories)
-    for row in rows:
-        if is_blank(row):
-            continue  # ligne vide ou « ;;;; » : ni importée ni comptée en erreur
+    run = start_run(db, account, mapping, create_missing_categories)
+    run.converted = converted
+    for row, parsed_row in lines:
         line = int(row.get("_line") or 0)
+        if isinstance(parsed_row, ImportRowError):
+            run.record_error(line, str(parsed_row))
+            continue
         try:
-            _import_row(db, run, parse_row(row), row.get("Date"))
-        except (ValueError, DomainError) as exc:  # ImportRowError (ligne invalide) ou refus métier
+            import_row(db, run, parsed_row, row.get("Date"))
+        except (ValueError, DomainError) as exc:  # ImportRowError (devise sans taux) ou refus métier
             run.record_error(line, str(exc))
 
     _log_import(db, run, filename, delimiter, raw_headers)

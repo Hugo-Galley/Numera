@@ -62,25 +62,30 @@ def monthly_rate(annual_pct: float) -> float:
     return float((1 + annual_pct / 100.0) ** (1 / 12) - 1)
 
 
-def project_wealth(start: float, monthly: float, rate: float, years: int) -> list[float]:
-    """Valeur en fin de chaque année (année 0 comprise), versement mensuel et capitalisation mensuelle."""
+def _next_month(wealth: float, monthly: float, rate: float, debts: float) -> float:
+    """Patrimoine net un mois plus tard : le rendement porte sur les actifs (net + crédits), jamais sur la dette."""
+    return wealth + (wealth + debts) * rate + monthly
+
+
+def project_wealth(start: float, monthly: float, rate: float, years: int, debts: float = 0.0) -> list[float]:
+    """Patrimoine net en fin de chaque année (année 0 comprise), versement et capitalisation mensuels ; crédits constants."""
     value = start
     values = [value]
     for _ in range(years):
         for _ in range(12):
-            value = value * (1 + rate) + monthly
+            value = _next_month(value, monthly, rate, debts)
         values.append(value)
     return values
 
 
 # --- FIRE ---
 
-def months_to_target(wealth: float, monthly: float, monthly_rate: float, target: float) -> int | None:
+def months_to_target(wealth: float, monthly: float, monthly_rate: float, target: float, debts: float = 0.0) -> int | None:
     """Mois avant que le patrimoine (euros constants) atteigne la cible, None au-delà de FIRE_MAX_YEARS."""
     if wealth >= target:
         return 0
     for month in range(1, FIRE_MAX_YEARS * 12 + 1):
-        wealth = wealth * (1 + monthly_rate) + monthly
+        wealth = _next_month(wealth, monthly, monthly_rate, debts)
         if wealth >= target:
             return month
     return None
@@ -95,15 +100,16 @@ def real_return(nominal_pct: float, inflation_pct: float) -> float:
     return ((1 + nominal_pct / 100.0) / (1 + inflation_pct / 100.0) - 1) * 100.0
 
 
-def years_to_fi(wealth: float, monthly: float, annual: float, rate: float, withdrawal_rate_pct: float) -> float | None:
+def years_to_fi(wealth: float, monthly: float, annual: float, rate: float, withdrawal_rate_pct: float,
+                debts: float = 0.0) -> float | None:
     if annual <= 0:
         return 0.0
-    months_needed = months_to_target(wealth, monthly, rate, fire_target(annual, withdrawal_rate_pct))
+    months_needed = months_to_target(wealth, monthly, rate, fire_target(annual, withdrawal_rate_pct), debts)
     return None if months_needed is None else round(months_needed / 12.0, 1)
 
 
 def fire_points(wealth: float, savings: float, rate: float, target: float, years_needed: float | None,
-                this_year: int) -> list[FirePoint]:
+                this_year: int, debts: float = 0.0) -> list[FirePoint]:
     """Courbe jusqu'à deux ans après l'indépendance (40 ans si hors d'atteinte, 80 au plus)."""
     horizon = min(math.ceil(years_needed) + 2 if years_needed is not None else 40, FIRE_MAX_YEARS)
     points = []
@@ -111,16 +117,16 @@ def fire_points(wealth: float, savings: float, rate: float, target: float, years
     for year in range(horizon + 1):
         points.append(FirePoint(year=this_year + year, wealth=round(value, 2), target=round(target, 2)))
         for _ in range(12):
-            value = value * (1 + rate) + savings
+            value = _next_month(value, savings, rate, debts)
     return points
 
 
 def fire_scenarios(wealth: float, savings: float, expenses: float, rate: float,
-                   withdrawal_rate_pct: float) -> list[FireScenario]:
+                   withdrawal_rate_pct: float, debts: float = 0.0) -> list[FireScenario]:
     """Effet d'un effort d'épargne supplémentaire ou de dépenses réduites."""
     return [
         FireScenario(label=label, monthly_savings=round(m, 2), annual_expenses=round(a, 2),
-                     years_to_fi=years_to_fi(wealth, m, a, rate, withdrawal_rate_pct))
+                     years_to_fi=years_to_fi(wealth, m, a, rate, withdrawal_rate_pct, debts))
         for label, m, a in (
             (tr("projections.fire.current"), savings, expenses),
             (tr("projections.fire.extra_savings", amount=100), savings + 100, expenses),

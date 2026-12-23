@@ -157,7 +157,7 @@ La dernière version est récupérée et les conteneurs reconstruits. Dans les d
 
 ### Sauvegardes
 
-Toutes les 24 heures, une copie chiffrée de la base est déposée dans `backups/`, et les 7 derniers jours sont conservés (réglables via `BACKUP_INTERVAL_SECONDS`, `RETENTION_DAYS` et, pour GitHub, `GITHUB_BACKUP_KEEP_DAYS` dans `.env` ; relancer `docker compose up -d` après modification).
+Toutes les 24 heures, une copie chiffrée de la base est déposée dans `backups/`, et les 7 derniers jours sont conservés (réglables via `BACKUP_INTERVAL_SECONDS`, `RETENTION_DAYS` et, pour GitHub, `GITHUB_BACKUP_KEEP_DAYS` dans `.env` ; relancer `docker compose up -d` après modification). Le fuseau horaire des conteneurs se règle au même endroit avec `TZ` (`Europe/Paris` par défaut).
 
 <details>
 <summary><strong>Sauvegarder ou restaurer à la main</strong></summary>

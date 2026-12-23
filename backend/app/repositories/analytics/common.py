@@ -2,20 +2,23 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Subquery, and_, func, literal_column, or_, select, union_all
+from sqlalchemy import ColumnElement, Label, Subquery, and_, case, func, literal_column, or_, select, union_all
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Query, Session
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql.base import ReadOnlyColumnCollection
 from sqlalchemy.sql.elements import KeyedColumnElement
 
 from app.core.logging import get_logger
 from app.domain.currency import sum_eur
+from app.domain.portfolio import INTEREST_CATEGORIES
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
+from app.repositories.comptes.balances import own_account
 
 logger = get_logger(__name__)
 
@@ -56,6 +59,23 @@ def category_lines() -> CategoryLines:
     return union_all(whole, parts).subquery("category_lines")
 
 
+def flow_day(column: InstrumentedAttribute[datetime]) -> Label[str | None]:
+    """Jour du flux (colonne `day`), à ajouter au regroupement par devise : chaque jour a son taux (`FlowRates`).
+
+    NULL sur un compte en euros, qui garde ainsi une seule ligne. La requête doit être jointe à `Account`."""
+    return case((Account.currency == "EUR", None), else_=func.date(column)).label("day")
+
+
+def interest_criterion() -> ColumnElement[bool]:
+    """Intérêts reçus : type `Interets`, ou entrée d'une catégorie d'intérêts (requête jointe à `Category`).
+
+    Une sortie de cette catégorie (agios) est une dépense, jamais des intérêts perçus."""
+    return or_(
+        Transaction.type == "Interets",
+        and_(Transaction.type == "Entree", func.coalesce(Category.name, "").in_(INTEREST_CATEGORIES)),
+    )
+
+
 def income_criterion(db: Session) -> ColumnElement[bool]:
     """Ce qui compte comme revenu en vue globale (la requête doit être jointe à `Account`).
 
@@ -90,7 +110,7 @@ def budget_versement_ids(db: Session) -> Query[Any]:
 
 
 def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dict[str, float]) -> float:
-    """Soldes initiaux saisis dans [start, end) sur les comptes actifs, en EUR.
+    """Soldes initiaux saisis dans [start, end) sur les comptes actifs à soi, en EUR.
 
     Ouvrir (ou commencer à suivre) un compte fait apparaître son solde dans le patrimoine
     sans que ce soit un gain : on le retranche des variations de patrimoine.
@@ -103,6 +123,7 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
             Transaction.date >= start,
             Transaction.date < end,
             Account.active.is_(True),
+            own_account(),
         )
         .group_by(Account.currency)
         .all()
@@ -111,7 +132,8 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
 
 
 def savings_account_ids(db: Session) -> list[int]:
-    return [acc.id for acc in db.query(Account).filter(Account.type == "epargne", Account.active.is_(True)).all()]
+    """Comptes d'épargne actifs à soi (vue globale)."""
+    return [acc_id for (acc_id,) in db.query(Account.id).filter(Account.type == "epargne", Account.active.is_(True), own_account())]
 
 
 def savings_events_by_account(db: Session, account_ids: list[int], end_date: datetime) -> dict[int, list[tuple[datetime, int, float]]]:
@@ -144,6 +166,7 @@ def savings_events_by_account(db: Session, account_ids: list[int], end_date: dat
 
 
 def ticket_restaurant_account_ids(db: Session) -> set[int]:
+    """Comptes tickets restaurant, exclus du budget. Le compte du salaire n'en est jamais un, quel que soit son nom."""
     from app.models.salary_config import SalaryConfig
     ticket_account_ids = set()
     try:
@@ -158,6 +181,8 @@ def ticket_restaurant_account_ids(db: Session) -> set[int]:
         ).all()
         for acc_id_tuple in matching_accounts:
             ticket_account_ids.add(acc_id_tuple[0])
+        if salary_config:
+            ticket_account_ids.discard(salary_config.salary_account_id)
     except SQLAlchemyError as e:
         logger.warning(f"Error getting ticket restaurant accounts: {e}")
 
@@ -170,6 +195,7 @@ def active_recurrings(db: Session, account_id: int | None, tr_accounts: set[int]
     if account_id:
         query = query.filter(or_(RecurringTransaction.account_id == account_id,
                                  RecurringTransaction.transfer_to_account_id == account_id))
-    elif tr_accounts:
-        query = query.filter(RecurringTransaction.account_id.notin_(tr_accounts))
+    else:
+        query = query.join(Account, RecurringTransaction.account_id == Account.id).filter(
+            own_account(), Account.active.is_(True), RecurringTransaction.account_id.notin_(tr_accounts))
     return query.all()

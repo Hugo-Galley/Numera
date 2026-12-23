@@ -2,6 +2,7 @@
 import { accountsHandlers } from "./accounts"
 import { analyticsHandlers } from "./analytics"
 import { authHandlers } from "./auth"
+import { bankingHandlers } from "./banking"
 import { classementHandlers } from "./classement"
 import { investmentsHandlers } from "./investments"
 import { monthReviewHandlers } from "./monthReview"
@@ -21,6 +22,7 @@ export const handlers = [
   ...analyticsHandlers,
   ...monthReviewHandlers,
   ...settingsHandlers,
+  ...bankingHandlers,
 ]
 
 export { apiUrl } from "./apiUrl"

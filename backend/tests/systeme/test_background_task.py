@@ -53,11 +53,13 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
 
     monkeypatch.setattr(main, "generate_recurring_transactions", failing)
     monkeypatch.setattr(main, "check_and_generate_pending_salaries", ok_sync("salaries"))
+    monkeypatch.setattr(main, "refresh_flow_rates", ok_async("taux"))
     monkeypatch.setattr(main, "reconcile_provisional", ok_sync("aides"))
     monkeypatch.setattr(main, "generate_benefit_transactions", ok_sync("aides-generation"))
     monkeypatch.setattr(main, "rebuild_due_holdings", ok_async("holdings"))
     monkeypatch.setattr(main, "refresh_held_prices", ok_async("prices"))
     monkeypatch.setattr(main, "sync_due_connections", ok_async("crypto"))
+    monkeypatch.setattr(main, "run_banking_step", ok_async("banques"))
     monkeypatch.setattr(main, "resolve_missing_isins", ok_async("isin"))
     monkeypatch.setattr(main, "enrich_diversity", ok_async("diversification"))
     monkeypatch.setattr(main, "refresh_held_etf_profiles", ok_async("etf"))
@@ -65,7 +67,7 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
 
     _run_one_cycle(monkeypatch)
 
-    assert ran == ["recurring", "rollback", "salaries", "aides", "aides-generation", "holdings", "prices", "crypto", "isin", "diversification", "etf", "notifications"]
+    assert ran == ["recurring", "rollback", "salaries", "taux", "aides", "aides-generation", "holdings", "prices", "crypto", "banques", "isin", "diversification", "etf", "notifications"]
 
 
 def test_etapes_hors_de_la_boucle_principale(monkeypatch):
@@ -94,7 +96,7 @@ def test_etapes_hors_de_la_boucle_principale(monkeypatch):
     for name in ("generate_recurring_transactions", "check_and_generate_pending_salaries", "reconcile_provisional",
                  "generate_benefit_transactions"):
         monkeypatch.setattr(main, name, sync_step)
-    for name in ("rebuild_due_holdings", "refresh_held_prices", "resolve_missing_isins", "enrich_diversity",
+    for name in ("refresh_flow_rates", "rebuild_due_holdings", "refresh_held_prices", "resolve_missing_isins", "enrich_diversity",
                  "refresh_held_etf_profiles", "run_notifications"):
         monkeypatch.setattr(main, name, async_step)
 

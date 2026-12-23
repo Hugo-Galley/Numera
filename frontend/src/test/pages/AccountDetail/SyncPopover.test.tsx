@@ -1,15 +1,15 @@
-/** Carte « Synchronisation automatique » : connexion d'une xpub ou d'une clé Coinbase, synchro, déconnexion. */
+/** Pop-in « Synchro » de l'en-tête : connexion d'une xpub ou d'une clé Coinbase, synchro, déconnexion. */
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
-import { SyncCard } from "@/pages/AccountDetail/SyncCard"
+import { SyncPopover } from "@/pages/AccountDetail/SyncPopover"
 
 const connected = { account_id: 9, provider: "bitcoin_xpub", hint: "zpub…tZYs", last_sync_at: "2026-12-07T10:00:00", last_error: null }
 
-describe("SyncCard", () => {
+describe("SyncPopover", () => {
   it("connecte une xpub puis lance la première synchro", async () => {
     let listing: unknown[] = []
     const bodies: unknown[] = []
@@ -24,12 +24,14 @@ describe("SyncCard", () => {
       http.post(apiUrl("/connections/9/sync"), () => { synced.push("9"); return HttpResponse.json(connected) }),
     )
     const onSynced = vi.fn()
-    renderWithProviders(<SyncCard accountId={9} onSynced={onSynced} />, { auth: true })
+    renderWithProviders(<SyncPopover accountId={9} onSynced={onSynced} />, { auth: true })
 
+    await userEvent.click(await screen.findByRole("button", { name: "Synchronisation non configurée" }))
     await userEvent.type(await screen.findByLabelText("Clé publique étendue"), "zpub123")
     await userEvent.click(screen.getByRole("button", { name: "Connecter" }))
 
     expect(await screen.findByText("zpub…tZYs")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Synchronisé automatiquement" })).toBeInTheDocument()
     expect(bodies).toEqual([{ provider: "bitcoin_xpub", credentials: { xpub: "zpub123" } }])
     expect(synced).toEqual(["9"])
     expect(onSynced).toHaveBeenCalled()
@@ -37,8 +39,9 @@ describe("SyncCard", () => {
 
   it("demande le nom et la clé privée pour Coinbase", async () => {
     server.use(http.get(apiUrl("/connections"), () => HttpResponse.json([])))
-    renderWithProviders(<SyncCard accountId={9} onSynced={() => {}} />, { auth: true })
+    renderWithProviders(<SyncPopover accountId={9} onSynced={() => {}} />, { auth: true })
 
+    await userEvent.click(await screen.findByRole("button", { name: "Synchronisation non configurée" }))
     await userEvent.click(await screen.findByRole("button", { name: "Coinbase" }))
     expect(screen.getByLabelText("Nom de la clé d'API")).toBeInTheDocument()
     expect(screen.getByLabelText("Clé privée")).toBeInTheDocument()
@@ -51,8 +54,9 @@ describe("SyncCard", () => {
       http.get(apiUrl("/connections"), () => HttpResponse.json(listing)),
       http.delete(apiUrl("/connections/9"), () => { listing = []; return new HttpResponse(null, { status: 204 }) }),
     )
-    renderWithProviders(<SyncCard accountId={9} onSynced={() => {}} />, { auth: true })
+    renderWithProviders(<SyncPopover accountId={9} onSynced={() => {}} />, { auth: true })
 
+    await userEvent.click(await screen.findByRole("button", { name: "Dernière synchro en échec" }))
     expect(await screen.findByText("Coinbase a refusé cette clé")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Déconnecter" }))
     expect(await screen.findByRole("button", { name: "Connecter" })).toBeInTheDocument()
