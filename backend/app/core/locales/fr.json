@@ -328,6 +328,7 @@
   "errors.ticker_not_in_inventory": "{ticker} n'est pas dans l'inventaire du Point Zéro",
   "errors.trade_before_zero_point": "Opération sur {ticker} antérieure au Point Zéro des positions ({cutoff}) : elle est déjà couverte par l'inventaire, modifie plutôt l'inventaire du Point Zéro",
   "errors.password_too_short": "Le mot de passe doit contenir au moins {min} caractères",
+  "errors.password_too_long": "Le mot de passe est trop long : {max} octets au maximum (un caractère accentué en compte deux ou plus)",
   "errors.reimbursed_cannot_transfer": "Une transaction qui porte des remboursements ne peut pas être un virement interne",
   "errors.invalid_investment_type": "Le type d'opération d'investissement doit être l'un de : {types}",
   "errors.reinvest_edit_or_delete": "Cet achat vient d'un dividende réinvesti : modifie ou supprime le dividende",

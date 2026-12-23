@@ -126,9 +126,11 @@ export default function Login() {
         body: JSON.stringify({ mfa_token: mfaToken, code }),
       })
       if (!response.ok) {
-        const detail = (await response.json().catch(() => null))?.detail
+        const body = (await response.json().catch(() => null))?.detail
         if (response.status === 429) throw new Error(t("tooManyAttempts"))
-        if (typeof detail === "string" && detail.startsWith("Étape de connexion")) setMfaToken(null)
+        // Le code d'erreur, jamais le texte : il est traduit
+        if (body?.code === "login_step_expired") setMfaToken(null)
+        const detail = body?.detail ?? body
         throw new Error(typeof detail === "string" && detail ? detail : t("mfa.badCode"))
       }
       login((await response.json()).access_token)
