@@ -31,7 +31,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                     <span>{format(new Date(tx.date), "dd/MM/yy")}</span>
                     {tx.ticker && <span className="font-mono text-slate-400">· {tx.ticker}</span>}
                     {tx.quantity != null && <span className="text-slate-400">· {tx.quantity} part{tx.quantity > 1 ? "s" : ""}</span>}
-                    {tx.unit_price != null && <span className="text-slate-400 amount-blur">@ {formatCurrency(tx.unit_price)}</span>}
+                    {tx.unit_price != null && <span className="text-slate-400 amount-blur">@ {formatValue(tx.unit_price, tx.price_currency || tx.currency || account.currency)}</span>}
                     {tx.reinvested && <span className="text-emerald-600">{t("investmentFlowsCard.reinvesti")}</span>}
                     {tx.reinvest_of_id && <span className="text-emerald-600">{t("investmentFlowsCard.dividendeReinvesti")}</span>}
                     {tx.currency && tx.currency !== account.currency && (
@@ -93,7 +93,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                             <span>• {tx.quantity} part{tx.quantity > 1 ? "s" : ""}</span>
                           )}
                           {tx.unit_price != null && (
-                            <span>@ {formatCurrency(tx.unit_price)}</span>
+                            <span>@ {formatValue(tx.unit_price, tx.price_currency || tx.currency || account.currency)}</span>
                           )}
                           {tx.withholding_tax ? (
                             <span>• retenue {formatValue(tx.withholding_tax, tx.currency || account.currency)}</span>

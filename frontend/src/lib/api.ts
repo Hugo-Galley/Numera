@@ -34,6 +34,8 @@ async function refreshTokenIfNeeded(): Promise<void> {
       .then(async (response) => {
         if (!response.ok) return  // session trop ancienne : le jeton expirera normalement
         const { access_token } = await response.json()
+        // Déconnexion ou nouvelle connexion entre-temps : ce jeton ne remplace plus rien
+        if (safeStorage.getItem("token") !== token) return
         safeStorage.setItem("token", access_token)
         window.dispatchEvent(new CustomEvent(TOKEN_REFRESHED_EVENT, { detail: access_token }))
       })

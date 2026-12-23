@@ -28,14 +28,20 @@ export interface Claim {
   allocations: ClaimAllocation[]
 }
 
+export interface CurrencyDue {
+  currency: string
+  amount: number
+}
+
 export interface DebtorDue {
   debtor: string
   claims: number
-  due: number
+  due: CurrencyDue[]
 }
 
+/** Restes dus : un montant par devise, jamais additionnés entre eux. */
 export interface ReimbursementSummary {
-  total_due: number
+  total_due: CurrencyDue[]
   debtors: DebtorDue[]
 }
 

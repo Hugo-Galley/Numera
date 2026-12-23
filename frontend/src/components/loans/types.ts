@@ -24,6 +24,8 @@ export interface LoanSummary {
   start_date: string
   insurance_monthly: number
   monthly_payment: number
+  /** Mensualité, assurance comprise. */
+  monthly_total: number
   remaining_principal: number
   repaid_pct: number
   end_date: string

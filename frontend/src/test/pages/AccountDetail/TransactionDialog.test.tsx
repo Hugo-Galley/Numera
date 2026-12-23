@@ -8,7 +8,9 @@ const dialog = () => screen.getByRole("dialog")
 /** Simule une largeur d'écran : `true` = bureau (≥ 640 px). */
 function setDesktop(desktop: boolean) {
   const original = window.matchMedia
-  window.matchMedia = ((query: string) => ({ ...original(query), matches: desktop && query.includes("min-width") })) as typeof window.matchMedia
+  // Objet d'origine complété, jamais copié : ses méthodes (addEventListener…) sont sur le prototype dans jsdom
+  window.matchMedia = (query: string) =>
+    Object.defineProperty(original.call(window, query), "matches", { value: desktop && query.includes("min-width") })
   return () => { window.matchMedia = original }
 }
 

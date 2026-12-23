@@ -22,12 +22,12 @@ describe("Investissements : comptes détenus pour un tiers", () => {
   })
 
   it("affiche les positions détenues pour un tiers dans un compte à soi", async () => {
-    overview([], [{ held_for: "Maman", account_id: 3, account_name: "PEA", value_eur: 1200, cost_eur: 800 }])
+    overview([], [{ held_for: "Maman", account_id: 3, account_name: "PEA", value_eur: 1200, cost_eur: 800, unrealized_eur: 411.11 }])
     renderWithProviders(<ThirdPartyAccounts />, { route: "/investments", auth: true })
 
     expect(await screen.findByText("Pour Maman")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Dans PEA/ })).toHaveAttribute("href", "/accounts/3")
-    expect(screen.getByText(/\+\s?400,00/)).toBeInTheDocument()
+    expect(screen.getByText(/\+\s?411,11/)).toBeInTheDocument()
   })
 
   it("aucun compte pour un tiers : rien n'est affiché", async () => {

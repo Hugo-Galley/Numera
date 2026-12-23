@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError
-from app.core.i18n import tr
+from app.core.i18n import format_date, tr
 from app.core.time import utcnow_naive
 from app.domain.finance import month_label_from_date, normalize_transaction_type
 from app.models.account import Account
@@ -28,7 +28,7 @@ from app.services.budget import reimbursements as remb
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.splits import check_split_compatible, set_splits
 from app.services.budget.transactions import require
-from app.services.budget.transfers import auto_link_transfers, release_partner
+from app.services.budget.transfers import auto_link_transfers, check_leg_type, release_partner
 from app.services.comptes import exchange_rates
 
 
@@ -40,6 +40,22 @@ def validate_solde_initial(db: Session, account_id: int, date: datetime, exclude
     earliest = repo.earliest_other(db, account_id, exclude_id)
     if earliest and date >= earliest.date:
         raise BusinessRuleError(tr("errors.initial_balance_first"))
+
+
+def check_after_initial_balance(db: Session, account_id: int, date: datetime, tx_id: int | None = None) -> None:
+    """Refuse une ligne que le Solde Initial écraserait : elle compterait dans le budget mais pas dans le solde.
+    Même ordre que le recalcul des soldes (date, puis id) ; `tx_id` None = ligne à créer, donc la dernière."""
+    initial = repo.other_initial_balance(db, account_id, tx_id)
+    if initial is None:
+        return
+    if date < initial.date or (date == initial.date and tx_id is not None and tx_id < initial.id):
+        raise BusinessRuleError(tr("errors.before_initial_balance", date=format_date(initial.date)))
+
+
+def _check_amount(transaction_type: str, amount: float) -> None:
+    """Montant nul réservé au Solde Initial (même règle que l'import). `amount` : devise du compte, après conversion."""
+    if amount <= 0 and transaction_type != "Solde Initial":
+        raise BusinessRuleError(tr("errors.zero_amount"))
 
 
 def _normalized_type(value: str) -> str:
@@ -62,9 +78,12 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
     transaction_type = _normalized_type(payload.type)
     if transaction_type == "Solde Initial":
         validate_solde_initial(db, payload.account_id, payload.date)
+    else:
+        check_after_initial_balance(db, payload.account_id, payload.date, tx_id=payload.merge_into_id)
 
     currency = payload.currency or account.currency
     amount = await _in_account_currency(db, account, payload.amount, currency, payload.date)
+    _check_amount(transaction_type, amount)
     if payload.merge_into_id is not None:
         return _complete_bank_line(db, payload, transaction_type, amount)
     transaction = Transaction(
@@ -132,6 +151,7 @@ def _bulk_type(payload: TransactionBulkUpdate, transactions: list[Transaction], 
     if any(tx.type == "Solde Initial" for tx in transactions):
         raise BusinessRuleError(tr("errors.initial_balance_bulk_retype"))
     for tx in transactions:
+        check_leg_type(tx, bulk_type)
         remb.check_transaction_change(db, tx, bulk_type, tx.amount)
         check_split_compatible(tx, bulk_type, tx.amount, tx.is_transfer)
     return bulk_type
@@ -155,6 +175,7 @@ def bulk_update_transactions(db: Session, payload: TransactionBulkUpdate) -> Non
             tx.is_recurring = payload.is_recurring
         if bulk_type is not None:
             tx.type = bulk_type
+            tx.is_exceptional = tx.is_exceptional and bulk_type == "Sortie"
         if payload.merchant is not None:
             tx.merchant = payload.merchant
         if payload.merchant_id is not None:
@@ -233,6 +254,9 @@ def _apply_tags(db: Session, transaction: Transaction, update_data: dict[str, An
 def _check_change(db: Session, transaction: Transaction, update_data: dict[str, Any]) -> None:
     new_type = update_data.get("type", transaction.type)
     new_amount = update_data.get("amount", transaction.amount)
+    check_leg_type(transaction, new_type)
+    if "amount" in update_data or "type" in update_data:
+        _check_amount(new_type, new_amount)
     remb.check_transaction_change(db, transaction, new_type, new_amount)
     check_split_compatible(transaction, new_type, new_amount, transaction.is_transfer)
     if transaction.splits and "category_id" in update_data and update_data["category_id"] != transaction.category_id:
@@ -252,13 +276,16 @@ async def update_transaction(db: Session, transaction_id: int, payload: Transact
     new_type = update_data.get("type", transaction.type)
     if new_type == "Solde Initial" and ("type" in update_data or "date" in update_data):
         validate_solde_initial(db, transaction.account_id, update_data.get("date", transaction.date), exclude_id=transaction.id)
+    # Date inchangée (le formulaire la renvoie toujours) : une ligne ancienne mal placée reste modifiable
+    elif new_type != "Solde Initial" and update_data.get("date", transaction.date) != transaction.date:
+        check_after_initial_balance(db, transaction.account_id, update_data["date"], tx_id=transaction.id)
 
     await _apply_amount_change(db, transaction, account, update_data)
     _apply_tags(db, transaction, update_data)
     _check_change(db, transaction, update_data)
-    # La colonne n'est pas nullable : un `null` explicite équivaut à « ne pas modifier »
-    if update_data.get("is_exceptional", True) is None:
-        update_data.pop("is_exceptional")
+    # « Exceptionnelle » : réservé aux sorties ; un `null` explicite équivaut à « ne pas modifier »
+    exceptional = update_data.pop("is_exceptional", None)
+    transaction.is_exceptional = (transaction.is_exceptional if exceptional is None else exceptional) and new_type == "Sortie"
     for field, value in update_data.items():
         setattr(transaction, field, value)
     db.flush()

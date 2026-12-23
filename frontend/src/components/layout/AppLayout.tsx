@@ -4,7 +4,6 @@ import { Outlet, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Sidebar } from "./Sidebar"
 import { Omnibox } from "./Omnibox"
-import { Toaster } from "@/components/ui/sonner"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff, FlaskConical, Search } from "lucide-react"
 import { MobileNav } from "./MobileNav"
@@ -80,7 +79,6 @@ export function AppLayout() {
         <MobileNav />
         <Omnibox />
         <DrilldownSheet />
-        <Toaster />
       </div>
     </WorkTimeProvider>
     </OnboardingProvider>

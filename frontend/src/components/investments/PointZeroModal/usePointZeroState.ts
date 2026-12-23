@@ -95,23 +95,29 @@ export function usePointZeroState(p: { open: PointZeroModalProps["open"]; onOpen
     if (!searchQuery.trim() || searchQuery.length < 2) {
       setSearchResults([])
       setShowSearchDropdown(false)
+      setIsSearching(false)
       return
     }
 
+    let cancelled = false
     const timer = setTimeout(async () => {
       setIsSearching(true)
       try {
         const results = await getMarketSearch(`?q=${encodeURIComponent(searchQuery)}`)
+        if (cancelled) return // une recherche plus récente est partie, ou le champ a été vidé
         setSearchResults(results || [])
         setShowSearchDropdown(true)
       } catch (err) {
         logger.error("Search error:", err)
       } finally {
-        setIsSearching(false)
+        if (!cancelled) setIsSearching(false)
       }
     }, 300)
 
-    return () => clearTimeout(timer)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   }, [searchQuery])
 
   const handleSelectSearchResult = async (item: MarketAsset) => {

@@ -147,7 +147,7 @@ function SimulationResult({ sim }: { sim: Simulation }) {
     <div className="grid gap-3" aria-live="polite">
       <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-3 text-sm">
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.twelveMonths")}</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.billedMonths", { count: sim.billed_months })}</dt>
           <dd className="font-black tabular-nums text-slate-900">{money(sim.current_annual_cost)}</dd>
           <dd className="text-xs text-slate-500">{t("annualSwitch.perMonth", { amount: money(sim.monthly_amount) })}</dd>
         </div>

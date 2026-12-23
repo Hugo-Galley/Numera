@@ -47,7 +47,7 @@ Créer `services/audit/rules/<nom>.py` avec `detect(ctx)`, l'ajouter à `RULES` 
 - `db.execute(text(...))` sauf nécessité de performance.
 - Logique métier dans les modèles.
 - Logger/retourner `SECRET_KEY`, hash de mot de passe, JWT.
-- Appels réseau sortants autres que ceux listés dans `ARCHITECTURE.md` (Frankfurter, Yahoo Finance, et à la demande de l'utilisateur : ntfy / Telegram, favicon Google, sauvegarde GitHub) ; toute nouvelle dépendance externe doit être discutée (principe local-first).
+- Appels réseau sortants autres que ceux listés dans `ARCHITECTURE.md` (Frankfurter, Yahoo Finance, logos de titres, et à la demande de l'utilisateur : ntfy / Telegram, favicon Google, sauvegarde GitHub) ; toute nouvelle dépendance externe doit être discutée (principe local-first).
 - Modifier la base `*.db` directement ou la committer.
 
 ## Stocker un secret ou appeler une URL choisie par l'utilisateur

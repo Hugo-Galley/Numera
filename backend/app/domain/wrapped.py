@@ -3,7 +3,6 @@ from datetime import datetime
 
 # Épargne et investissement ne sont pas des « postes de dépense » : déjà hors dépenses réelles
 NON_EXPENSE_CATEGORIES = ("Investissement", "Epargne", "Épargne")
-MONTHLY_FACTOR = {"monthly": 1.0, "weekly": 52 / 12, "quarterly": 1 / 3, "yearly": 1 / 12, "annual": 1 / 12}
 
 
 def period(year: int, last_month: int) -> tuple[datetime, datetime]:

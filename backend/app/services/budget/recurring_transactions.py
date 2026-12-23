@@ -88,9 +88,7 @@ async def trigger_generation(db: Session) -> int:
     return await generate_recurring_transactions(db)
 
 
-async def read_recurring_transactions(db: Session, skip: int, limit: int, trigger: bool) -> list[RecurringTransaction]:
-    if trigger:
-        await generate_recurring_transactions(db)
+def read_recurring_transactions(db: Session, skip: int, limit: int) -> list[RecurringTransaction]:
     return attach_security_names(db, repo.list_page(db, skip, limit))
 
 

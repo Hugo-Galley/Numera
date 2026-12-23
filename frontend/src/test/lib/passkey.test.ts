@@ -132,6 +132,17 @@ describe("loginWithPasskey", () => {
     await expect(loginWithPasskey()).rejects.toThrow("Aucune passkey enregistrée")
   })
 
+  it("demande les messages du serveur dans la langue de l'interface", async () => {
+    let language: string | null = null
+    server.use(http.post(apiUrl("/auth/passkey/login/options"), ({ request }) => {
+      language = request.headers.get("accept-language")
+      return HttpResponse.json({ detail: "Aucune passkey enregistrée" }, { status: 404 })
+    }))
+
+    await expect(loginWithPasskey()).rejects.toThrow("Aucune passkey enregistrée")
+    expect(language).toBe("fr")
+  })
+
   it("réponse d'erreur sans détail lisible : message générique", async () => {
     server.use(http.post(apiUrl("/auth/passkey/login/options"), () => new HttpResponse("oups", { status: 500 })))
 

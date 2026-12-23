@@ -12,7 +12,7 @@ const item = (year: number, total: number) => ({
   total_value_p10: total * 0.8, total_value_p90: total * 1.2, total_value_p10_real: total * 0.7, total_value_p90_real: total * 1.1,
 })
 const simulation = {
-  items: [item(1, 16000), item(2, 23000)], total_final: 23000, total_final_real: 21000, total_contributions: 12000, total_interest: 1000, total_tax_paid: 150,
+  items: [item(1, 16000), item(2, 23000)], total_final: 23000, total_final_real: 21000, total_contributions: 12000, total_paid_in: 22222, total_interest: 1000, total_tax_paid: 150,
   pessimistic_final: 18000, optimistic_final: 28000,
 }
 
@@ -44,6 +44,34 @@ describe("WealthSimulator : simulation", () => {
     expect(q.get("years")).toBe("20")
     expect(q.get("annual_return_pct")).toBe("7")
     expect(q.get("events")).toBe("[]")
+  })
+
+  it("cumul épargné : total du serveur, jamais recalculé", async () => {
+    serve()
+    view(10000)
+
+    expect(await screen.findByText(/22\s222/)).toBeInTheDocument()
+  })
+
+  it("réponses dans le désordre : la simulation des derniers paramètres reste affichée", async () => {
+    const late: (() => void)[] = []
+    server.use(
+      http.get(apiUrl("/analytics/wealth-simulation"), async ({ request }) => {
+        const capital = Number(new URL(request.url).searchParams.get("initial_capital"))
+        if (capital === 10000) await new Promise<void>((resolve) => late.push(resolve))
+        return HttpResponse.json({ ...simulation, total_final: capital === 10000 ? 11111 : 77777 })
+      }),
+    )
+    const { rerender } = view(10000)
+    await waitFor(() => expect(late).toHaveLength(1), { timeout: 3000 })
+    rerender(<WealthSimulator initialCapitalDefault={50000} />)
+    expect(await screen.findByText(/77\s777/)).toBeInTheDocument()
+
+    late[0]() // la réponse de la première demande arrive après la seconde
+    await new Promise((resolve) => setTimeout(resolve, 60))
+
+    expect(screen.getByText(/77\s777/)).toBeInTheDocument()
+    expect(screen.queryByText(/11\s111/)).not.toBeInTheDocument()
   })
 
   it("configuration active : saisie manuelle par défaut", async () => {

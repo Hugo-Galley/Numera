@@ -103,7 +103,8 @@ export default function Dashboard() {
 
   const selectedAccount = accounts.find(a => String(a.id) === selectedAccountId)
   const drilldownScope: DrilldownScope = { month, year, accountId: selectedAccountId === "all" ? null : Number(selectedAccountId) }
-  const displayCurrency = selectedAccount?.currency || "EUR"
+  // Devise annoncée par le backend : euros en vue globale, devise du compte sinon. Avant la réponse, celle du compte choisi.
+  const displayCurrency = analytics?.base_currency ?? selectedAccount?.currency ?? "EUR"
 
   return (
     <div className="space-y-5 md:space-y-10 pb-6 md:pb-10">
@@ -185,11 +186,11 @@ export default function Dashboard() {
 
         <TabsContent value="spending" className="space-y-5 md:space-y-8">
           <MerchantsTab topMerchants={topMerchants} displayCurrency={displayCurrency} drilldownScope={drilldownScope} />
-          <SubscriptionsTab subscriptions={subscriptions} displayCurrency={displayCurrency} />
+          <SubscriptionsTab subscriptions={subscriptions} />
         </TabsContent>
 
         <TabsContent value="analysis" className="space-y-5 md:space-y-8">
-          <InsightsTab insights={insights} />
+          <InsightsTab insights={insights} displayCurrency={displayCurrency} />
           <HistoryTab 
             kpiHistory={kpiHistory}
             milestones={milestones}

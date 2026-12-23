@@ -172,19 +172,46 @@ describe("Login : étape TOTP", () => {
     expect(await screen.findByText("Trop de tentatives. Réessaie dans quelques minutes.")).toBeInTheDocument()
   })
 
-  it("étape expirée (« Étape de connexion… ») : retour au formulaire mot de passe", async () => {
+  it.each(["Étape de connexion expirée, recommence", "Sign-in step expired, start again"])(
+    "étape expirée (code `login_step_expired`, message « %s ») : retour au formulaire mot de passe",
+    async (message) => {
+      server.use(
+        mfaRequired(),
+        http.post(apiUrl("/auth/totp/login"), () =>
+          HttpResponse.json({ detail: { code: "login_step_expired", detail: message, context: {} } }, { status: 401 }),
+        ),
+      )
+      const { user } = renderLogin()
+
+      await submitCredentials(user)
+      await user.type(await screen.findByLabelText("Code"), "123456")
+      await user.click(screen.getByRole("button", { name: "Valider" }))
+
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(screen.getByLabelText("Mot de passe")).toBeInTheDocument()
+    },
+  )
+
+  it("les deux étapes demandent les messages dans la langue de l'interface", async () => {
+    const languages: (string | null)[] = []
     server.use(
-      mfaRequired(),
-      http.post(apiUrl("/auth/totp/login"), () => HttpResponse.json({ detail: "Étape de connexion expirée" }, { status: 401 })),
+      http.post(apiUrl("/auth/token"), ({ request }) => {
+        languages.push(request.headers.get("accept-language"))
+        return HttpResponse.json({ mfa_required: true, mfa_token: "mfa-123" })
+      }),
+      http.post(apiUrl("/auth/totp/login"), ({ request }) => {
+        languages.push(request.headers.get("accept-language"))
+        return HttpResponse.json({ detail: "Code invalide" }, { status: 401 })
+      }),
     )
     const { user } = renderLogin()
 
     await submitCredentials(user)
-    await user.type(await screen.findByLabelText("Code"), "123456")
+    await user.type(await screen.findByLabelText("Code"), "000000")
     await user.click(screen.getByRole("button", { name: "Valider" }))
 
-    expect(await screen.findByText("Étape de connexion expirée")).toBeInTheDocument()
-    expect(screen.getByLabelText("Mot de passe")).toBeInTheDocument()
+    expect(await screen.findByText("Code invalide")).toBeInTheDocument()
+    expect(languages).toEqual(["fr", "fr"])
   })
 
   it("« Retour » revient au formulaire mot de passe", async () => {

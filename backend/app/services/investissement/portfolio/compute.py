@@ -73,14 +73,15 @@ def _xirr(cap: Capital, value: float, today_day: date_type, enabled: bool) -> tu
 
 
 def _third_party_shares(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Valeur et coût EUR des positions détenues pour chaque tiers, par nom."""
+    """Valeur, coût et plus-value latente EUR des positions détenues pour chaque tiers, par nom."""
     shares: dict[str, dict[str, Any]] = {}
     for line in lines:
         if line["held_for"] and line["held_for_value_eur"] > 0:
             share = shares.setdefault(line["held_for"], {"held_for": line["held_for"], "value_eur": 0.0, "cost_eur": 0.0})
             share["value_eur"] += line["held_for_value_eur"]
             share["cost_eur"] += line["held_for_cost_eur"]
-    return [{**s, "value_eur": round(s["value_eur"], 2), "cost_eur": round(s["cost_eur"], 2)}
+    return [{**s, "value_eur": round(s["value_eur"], 2), "cost_eur": round(s["cost_eur"], 2),
+             "unrealized_eur": round(s["value_eur"] - s["cost_eur"], 2)}
             for s in sorted(shares.values(), key=lambda s: s["held_for"])]
 
 

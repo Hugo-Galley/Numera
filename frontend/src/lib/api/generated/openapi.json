@@ -1385,6 +1385,10 @@
       "title": "Annual Saving",
       "type": "number"
      },
+     "billed_months": {
+      "title": "Billed Months",
+      "type": "integer"
+     },
      "currency": {
       "title": "Currency",
       "type": "string"
@@ -1443,6 +1447,7 @@
      "monthly_amount",
      "annual_amount",
      "remaining_amount",
+     "billed_months",
      "current_annual_cost",
      "annual_monthly_equivalent",
      "first_year_cost",
@@ -4270,6 +4275,10 @@
      "projected_balance": {
       "title": "Projected Balance",
       "type": "number"
+     },
+     "projected_change": {
+      "title": "Projected Change",
+      "type": "number"
      }
     },
     "required": [
@@ -4277,6 +4286,7 @@
      "events",
      "current_balance",
      "projected_balance",
+     "projected_change",
      "low_point",
      "low_point_date",
      "days"
@@ -5482,6 +5492,24 @@
     "title": "CtoYearRow",
     "type": "object"
    },
+   "CurrencyDue": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     }
+    },
+    "required": [
+     "currency",
+     "amount"
+    ],
+    "title": "CurrencyDue",
+    "type": "object"
+   },
    "DataAuditIssue": {
     "properties": {
      "action_label": {
@@ -5635,8 +5663,11 @@
       "type": "string"
      },
      "due": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyDue"
+      },
       "title": "Due",
-      "type": "number"
+      "type": "array"
      }
     },
     "required": [
@@ -8850,6 +8881,17 @@
       "title": "Original Amount",
       "type": "number"
      },
+     "price_currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Currency"
+     },
      "quantity": {
       "anyOf": [
        {
@@ -10308,6 +10350,10 @@
       "title": "Monthly Payment",
       "type": "number"
      },
+     "monthly_total": {
+      "title": "Monthly Total",
+      "type": "number"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -10363,6 +10409,7 @@
      "start_date",
      "insurance_monthly",
      "monthly_payment",
+     "monthly_total",
      "remaining_principal",
      "repaid_pct",
      "end_date",
@@ -15453,6 +15500,7 @@
     "type": "object"
    },
    "ReimbursementSummary": {
+    "description": "Restes dus, un montant par devise de compte : jamais additionnés entre eux (la devise la plus fréquente d'abord).",
     "properties": {
      "debtors": {
       "items": {
@@ -15462,8 +15510,11 @@
       "type": "array"
      },
      "total_due": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyDue"
+      },
       "title": "Total Due",
-      "type": "number"
+      "type": "array"
      }
     },
     "required": [
@@ -16653,6 +16704,29 @@
     "title": "ScheduleYearRead",
     "type": "object"
    },
+   "SecurityLogos": {
+    "properties": {
+     "refs": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Refs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "refs"
+    ],
+    "title": "SecurityLogos",
+    "type": "object"
+   },
    "SecurityProposal": {
     "description": "Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.",
     "properties": {
@@ -17776,6 +17850,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17785,6 +17863,7 @@
      "held_for",
      "value_eur",
      "cost_eur",
+     "unrealized_eur",
      "account_id",
      "account_name"
     ],
@@ -17802,6 +17881,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17810,7 +17893,8 @@
     "required": [
      "held_for",
      "value_eur",
-     "cost_eur"
+     "cost_eur",
+     "unrealized_eur"
     ],
     "title": "ThirdPartyShare",
     "type": "object"
@@ -19855,6 +19939,10 @@
       "title": "Total Interest",
       "type": "number"
      },
+     "total_paid_in": {
+      "title": "Total Paid In",
+      "type": "number"
+     },
      "total_tax_paid": {
       "anyOf": [
        {
@@ -19871,7 +19959,8 @@
      "items",
      "total_final",
      "total_interest",
-     "total_contributions"
+     "total_contributions",
+     "total_paid_in"
     ],
     "title": "WealthSimulationResponse",
     "type": "object"
@@ -24017,6 +24106,8 @@
       "schema": {
        "anyOf": [
         {
+         "maximum": 9223372036854775807,
+         "minimum": 1,
          "type": "integer"
         },
         {
@@ -29276,6 +29367,12 @@
        "application/json": {
         "schema": {}
        },
+       "image/jpeg": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
        "image/png": {
         "schema": {
          "format": "binary",
@@ -29283,6 +29380,12 @@
         }
        },
        "image/svg+xml": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
+       "image/webp": {
         "schema": {
          "format": "binary",
          "type": "string"
@@ -29368,6 +29471,87 @@
      }
     ],
     "summary": "Search Logos",
+    "tags": [
+     "logos"
+    ]
+   }
+  },
+  "/logos/securities": {
+   "get": {
+    "description": "Logos de titres : trois listes parallèles (chaîne vide si inconnu), cherchés une fois puis lus sur disque.",
+    "operationId": "security_logos_logos_securities_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "ticker",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Ticker",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Name",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "isin",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Isin",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SecurityLogos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Security Logos",
     "tags": [
      "logos"
     ]
@@ -30690,16 +30874,6 @@
        "minimum": 1,
        "title": "Limit",
        "type": "integer"
-      }
-     },
-     {
-      "in": "query",
-      "name": "trigger",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Trigger",
-       "type": "boolean"
       }
      }
     ],

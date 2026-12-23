@@ -12,9 +12,11 @@ from sqlalchemy.orm import Session
 from app.core.errors import InvalidOperationError
 from app.core.i18n import tr
 from app.core.time import today_local
+from app.domain.annual_switch import annual_successor
 from app.domain.currency import to_eur
-from app.domain.finance import is_lapsed
-from app.domain.wrapped import MONTHLY_FACTOR, NON_EXPENSE_CATEGORIES, hours, pct_change, period
+from app.domain.finance import excluded_months_of, is_lapsed
+from app.domain.subscriptions import recurring_costs
+from app.domain.wrapped import NON_EXPENSE_CATEGORIES, hours, pct_change, period
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import wrapped as repo
 from app.repositories.analytics.common import opening_balances_eur, ticket_restaurant_account_ids
@@ -213,14 +215,17 @@ def _subscription_changes(
     new: list[WrappedSubscription] = []
     stopped: list[WrappedSubscription] = []
     now = datetime.combine(today, datetime.min.time())
+    rules = list(recurrings.values())
+    # Passage à l'annuel prévu à l'avance : la même souscription continue, ni nouvelle ni arrêtée
+    switched = {rd.id: successor.id for rd in rules if (successor := annual_successor(rd, rules)) is not None}
     for row in repo.recurring_bounds(db, list(recurrings)):
         rd = recurrings[row.recurring_transaction_id]
         item = WrappedSubscription(
             name=rd.name,
             # Montant dans la devise de la récurrence : en euros au taux du jour, comme la page des abonnements
-            monthly_cost=round(to_eur(rd.amount, rd.currency, rates) * MONTHLY_FACTOR.get(rd.frequency, 1.0), 2),
+            monthly_cost=round(recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency, excluded_months_of(rd))[0], 2),
         )
-        if start <= row.first < end:
+        if start <= row.first < end and rd.id not in switched.values():
             new.append(item)
         closed = (
             not rd.is_active
@@ -228,7 +233,7 @@ def _subscription_changes(
             # plus prélevé depuis deux périodes, jugé à la fin de la période analysée
             or is_lapsed(rd.frequency, row.last, min(end, now))
         )
-        if closed and start <= row.last < end:
+        if closed and start <= row.last < end and rd.id not in switched:
             stopped.append(item)
     new.sort(key=lambda s: s.monthly_cost, reverse=True)
     stopped.sort(key=lambda s: s.monthly_cost, reverse=True)

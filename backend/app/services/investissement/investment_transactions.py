@@ -18,6 +18,7 @@ from app.repositories.comptes import accounts as accounts_repo
 from app.repositories.investissement import investment_transactions as repo
 from app.repositories.investissement import portfolio as portfolio_repo
 from app.schemas.investment import InvestmentTransactionCreate, InvestmentTransactionUpdate
+from app.services.budget.transfers import check_leg_type
 from app.services.comptes.exchange_rates import convert_amount
 from app.services.investissement.dividends import sync_reinvestment
 from app.services.investissement.holdings.rebuild import rebuild_holdings
@@ -252,6 +253,7 @@ async def _normalize_update(db: Session, tx: InvestmentTransaction, account: Acc
         if tx_type not in VALID_TYPES:
             raise BusinessRuleError(tr("errors.invalid_investment_type", types=", ".join(sorted(VALID_TYPES))))
         data["type"] = tx_type
+        check_leg_type(tx, tx_type)
     new_date: datetime = data.get("date", tx.date)
     _check_zero_point(db, tx.account_id, new_date)
 

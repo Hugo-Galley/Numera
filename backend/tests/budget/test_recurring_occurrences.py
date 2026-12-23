@@ -41,3 +41,14 @@ def test_quarterly_aligned_on_day_of_month():
     rt = _rule(start_date=datetime(2026, 1, 5), day_of_month=10, frequency="quarterly")
     occs = get_recurring_occurrences(rt, datetime(2026, 1, 1), datetime(2026, 12, 31))
     assert occs == [datetime(2026, 1, 10), datetime(2026, 4, 10), datetime(2026, 7, 10), datetime(2026, 10, 10)]
+
+
+def test_occurrence_on_the_end_date_is_included():
+    rt = _rule(start_date=datetime(2026, 10, 5), day_of_month=5, end_date=datetime(2026, 12, 5))
+    occs = get_recurring_occurrences(rt, datetime(2026, 10, 1), datetime(2027, 6, 1))
+    assert occs == [datetime(2026, 10, 5), datetime(2026, 11, 5), datetime(2026, 12, 5)]
+
+
+def test_end_of_the_period_stays_exclusive():
+    rt = _rule(start_date=datetime(2026, 10, 5), day_of_month=5, end_date=datetime(2026, 12, 5))
+    assert get_recurring_occurrences(rt, datetime(2026, 11, 6), datetime(2026, 12, 5)) == []
