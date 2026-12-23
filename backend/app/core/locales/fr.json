@@ -256,6 +256,7 @@
   "errors.wrapped_future_year": "Le bilan d'une année future n'est pas disponible",
   "errors.holding_ticker_locked": "Le ticker d'une position ne peut pas être modifié",
   "errors.logo_not_found": "Logo introuvable",
+  "errors.logo_lists_mismatch": "Les listes de titres doivent avoir la même longueur",
   "errors.integrity": "Données invalides ou référence inexistante",
   "errors.numeric_overflow": "Valeur numérique hors limites",
   "errors.demo_disabled": "Action désactivée sur l'instance de démonstration",

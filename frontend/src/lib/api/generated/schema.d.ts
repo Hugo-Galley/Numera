@@ -2518,6 +2518,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/logos/securities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Security Logos
+         * @description Logos de titres : trois listes parallèles (chaîne vide si inconnu), cherchés une fois puis lus sur disque.
+         */
+        get: operations["security_logos_logos_securities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/market/quote": {
         parameters: {
             query?: never;
@@ -9081,6 +9101,11 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** SecurityLogos */
+        SecurityLogos: {
+            /** Refs */
+            refs: (string | null)[];
+        };
         /**
          * SecurityProposal
          * @description Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.
@@ -15407,8 +15432,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                    "image/jpeg": string;
                     "image/png": string;
                     "image/svg+xml": string;
+                    "image/webp": string;
                 };
             };
             /** @description Validation Error */
@@ -15441,6 +15468,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogoSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    security_logos_logos_securities_get: {
+        parameters: {
+            query: {
+                ticker: string[];
+                name: string[];
+                isin: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityLogos"];
                 };
             };
             /** @description Validation Error */

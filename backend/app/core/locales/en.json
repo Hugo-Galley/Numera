@@ -256,6 +256,7 @@
   "errors.wrapped_future_year": "The recap of a future year is not available",
   "errors.holding_ticker_locked": "A position's ticker cannot be changed",
   "errors.logo_not_found": "Logo not found",
+  "errors.logo_lists_mismatch": "The security lists must have the same length",
   "errors.integrity": "Invalid data or missing reference",
   "errors.numeric_overflow": "Numeric value out of range",
   "errors.demo_disabled": "Action disabled on the demo instance",
