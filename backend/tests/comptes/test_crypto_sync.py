@@ -565,3 +565,46 @@ async def test_crypto_without_a_direct_pair_goes_through_its_usd_price(db_sessio
     connection, values = await _coinbase_value(db_session, monkeypatch, {"SOL": 1.0})
     assert connection.last_error is None
     assert values == [160.0]
+
+
+@sync
+async def test_account_currency_without_a_rate_fails_instead_of_writing_zero(db_session, prices, monkeypatch):
+    """Compte en SEK, taux SEK indisponible (hors ligne) : ni 100 USDC ni 1 SOL coté en dollars ne valent 0."""
+    prices["SOL-USD"] = 200.0
+    account = _account(db_session, name="Coinbase", currency="SEK")
+    crypto_sync.connect(db_session, account.id, "coinbase", {"key_name": "k", "private_key": _ed25519_secret()})
+    for holdings in ({"USDC": 100.0}, {"SOL": 1.0}):
+        async def balances(key_name, private_key, holdings=holdings):
+            return holdings
+
+        monkeypatch.setattr(crypto_sync.coinbase, "fetch_balances", balances)
+        await crypto_sync.sync_account(db_session, account.id)
+        assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).count() == 0
+        assert "SEK" in db_session.query(AccountConnection).one().last_error
+
+
+@sync
+async def test_prices_are_read_without_holding_the_write_lock(db_session, fresh_db, monkeypatch):
+    """Le cours suivant est demandé au réseau : une écriture concurrente doit passer (jamais « database is locked »)."""
+    from sqlalchemy import text
+
+    from app.integrations import yahoo_finance
+
+    async def chart(client, sym, params):
+        with fresh_db() as other:
+            other.execute(text("PRAGMA busy_timeout = 100"))
+            other.execute(text("UPDATE accounts SET name = name"))
+            other.commit()
+        return {"meta": {"regularMarketPrice": 10.0, "currency": "EUR"}}
+
+    monkeypatch.setattr(yahoo_finance, "fetch_chart", chart)
+    account = _account(db_session, name="Coinbase", currency="EUR")
+    crypto_sync.connect(db_session, account.id, "coinbase", {"key_name": "k", "private_key": _ed25519_secret()})
+
+    async def balances(key_name, private_key):
+        return {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
+
+    monkeypatch.setattr(crypto_sync.coinbase, "fetch_balances", balances)
+    await crypto_sync.sync_account(db_session, account.id)
+    assert db_session.query(AccountConnection).one().last_error is None
+    assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).one().current_value == 30.0

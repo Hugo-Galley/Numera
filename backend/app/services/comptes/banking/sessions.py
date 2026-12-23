@@ -128,18 +128,19 @@ def _stored_accounts(rows: list[dict[str, Any]]) -> str:
     return json.dumps(accounts)
 
 
-async def _forget_remote(db: Session, session: BankSession) -> None:
-    """Supprime la session chez Enable Banking ; un échec (déjà expirée, injoignable) n'empêche rien."""
-    if not session.session_id:
+async def _forget_remote(db: Session, remote_id: str | None) -> None:
+    """Supprime la session chez Enable Banking ; un échec (déjà expirée, injoignable) n'empêche rien. À appeler sans
+    écriture en attente : le réseau ne doit jamais retenir le verrou d'écriture de la base."""
+    if not remote_id:
         return
     try:
         async with config.open_client(db) as client:
-            await client.delete_session(session.session_id)
+            await client.delete_session(remote_id)
     except (EnableBankingError, BusinessRuleError) as exc:
-        logger.warning("Enable Banking : session %s non supprimée à distance (%s)", session.id, exc)
+        logger.warning("Enable Banking : ancienne session non supprimée à distance (%s)", exc)
 
 
-async def _move_links(db: Session, old: BankSession, new: BankSession) -> None:
+def _move_links(db: Session, old: BankSession, new: BankSession) -> None:
     matches = match_accounts(_accounts(old), _accounts(new))
     for link in repo.links_of_session(db, old.id):
         if link.account_uid in matches:
@@ -147,7 +148,6 @@ async def _move_links(db: Session, old: BankSession, new: BankSession) -> None:
         else:
             repo.delete(db, link)
     db.flush()
-    await _forget_remote(db, old)
     repo.delete(db, old)
 
 
@@ -168,10 +168,13 @@ async def complete_session(db: Session, code: str, state: str) -> BankSessionRea
     session.accounts_json = _stored_accounts(list(answer.get("accounts") or []))
     db.flush()
     old = repo.get_session(db, session.renew_session_id) if session.renew_session_id else None
+    replaced = None
     if old is not None and old.id != session.id:
-        await _move_links(db, old, session)
+        replaced = old.session_id
+        _move_links(db, old, session)
     session.renew_session_id = None
     db.commit()
+    await _forget_remote(db, replaced)
     return to_read(session, repo.links_of_session(db, session.id))
 
 
@@ -179,7 +182,7 @@ async def delete_session(db: Session, session_id: int) -> None:
     session = repo.get_session(db, session_id)
     if session is None:
         raise NotFoundError(tr("errors.banking_session_not_found"))
-    await _forget_remote(db, session)
+    await _forget_remote(db, session.session_id)
     for link in repo.links_of_session(db, session.id):
         repo.delete(db, link)
     repo.delete(db, session)

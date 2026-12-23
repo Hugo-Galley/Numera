@@ -4,6 +4,7 @@ import os
 import shutil
 import sqlite3
 import sys
+from contextlib import closing
 from datetime import datetime
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -18,6 +19,31 @@ def _remove_stale_wal_files(dest_db: str) -> None:
         if os.path.exists(stale):
             os.remove(stale)
             logging.info(f"Removed stale {stale}")
+
+
+def _keep_previous_database(dest_db: str) -> str:
+    """Copie la base remplacée sous `<dest>.pre-restore-<horodatage>` et renvoie ce chemin.
+
+    API de backup SQLite : après un arrêt brutal, les dernières écritures ne sont que dans le `-wal`. Une base
+    illisible (souvent la raison de la restauration) reste copiée telle quelle, avec son `-wal` ; cette copie brute
+    est faite d'abord, car SQLite peut effacer le `-wal` d'une base illisible en l'ouvrant.
+    """
+    saved = f"{dest_db}.pre-restore-{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    for suffix in ("", "-wal"):
+        if os.path.exists(f"{dest_db}{suffix}"):
+            shutil.copy2(f"{dest_db}{suffix}", f"{saved}{suffix}")
+    snapshot = f"{saved}.tmp"
+    try:
+        with closing(sqlite3.connect(dest_db)) as source, closing(sqlite3.connect(snapshot)) as target:
+            source.backup(target)
+    except sqlite3.DatabaseError as e:
+        logging.warning(f"Previous database is unreadable ({e}): keeping a raw copy of its files")
+        if os.path.exists(snapshot):
+            os.remove(snapshot)
+        return saved
+    _remove_stale_wal_files(saved)
+    os.replace(snapshot, saved)
+    return saved
 
 
 def _integrity_ok(path: str) -> bool:
@@ -66,9 +92,7 @@ def restore_backup(backup_file: str, dest_db: str, key: str | None) -> bool:
             return False
 
         if os.path.exists(dest_db):
-            saved = f"{dest_db}.pre-restore-{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-            shutil.copy2(dest_db, saved)
-            logging.info(f"Previous database kept as {saved}")
+            logging.info(f"Previous database kept as {_keep_previous_database(dest_db)}")
         _remove_stale_wal_files(dest_db)
         os.replace(temp_path, dest_db)
         moved = True

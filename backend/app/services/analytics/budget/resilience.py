@@ -4,8 +4,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.time import today_local
 from app.services.analytics.budget.summary import compute_budget
+from app.services.budget.budget_period import current_period
 
 RESILIENCE_WINDOW_MONTHS = 6
 
@@ -13,13 +13,12 @@ RESILIENCE_WINDOW_MONTHS = 6
 async def compute_resilience(db: Session, year: int, month: int, window: int = RESILIENCE_WINDOW_MONTHS) -> dict[str, Any]:
     """Mois d'autonomie = épargne liquide ÷ dépenses réelles mensuelles moyennes.
 
-    La moyenne porte sur les `window` derniers mois **complets** ayant des dépenses : le mois en
-    cours (incomplet, parfois sans salaire) faussait l'indice quand il servait de référence.
+    La moyenne porte sur les `window` derniers mois budgétaires **complets** ayant des dépenses : le mois en
+    cours (mois de paie compris ; incomplet, parfois sans salaire) faussait l'indice quand il servait de référence.
     """
-    today = today_local()
-    index = year * 12 + (month - 1)
-    if index >= today.year * 12 + (today.month - 1):
-        index = today.year * 12 + (today.month - 1) - 1  # dernier mois complet
+    current_year, current_month = current_period(db)
+    last_complete = current_year * 12 + (current_month - 1) - 1
+    index = min(year * 12 + (month - 1), last_complete)
 
     expenses: list[float] = []
     for offset in range(window):

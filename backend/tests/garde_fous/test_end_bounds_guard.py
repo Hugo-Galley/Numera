@@ -1,7 +1,8 @@
 """Règle 12 : `end` d'une période et `end_of_today()` sont des bornes exclusives, lues avec `<`.
 
 Une comparaison `date <= end` / `<= at` / `<= end_of_today()` inclut le premier instant de la période
-suivante (ou les saisies de demain). Les exceptions légitimes (borne **inclusive** fournie par
+suivante (ou les saisies de demain) ; `end >= date` et `date.between(…, end)` aussi, tout comme passer une borne
+exclusive (`end`, `end_date`, `end_of_today()`) au paramètre inclusif `until=` d'une requête. Les exceptions légitimes (borne **inclusive** fournie par
 l'utilisateur ou date sans heure) se déclarent dans `ALLOWED`, par fonction, avec leur motif.
 """
 import ast
@@ -13,18 +14,21 @@ LAYERS = ("repositories", "services", "domain")
 
 # Colonne ou variable de date comparée en `<=` à une borne de fin.
 INCLUSIVE_END = re.compile(r"(\bdate|date_val|\bat)\s*<=\s*(end\w*|at\b|until|end_of_today\(\))")
+# Mêmes erreurs, écrites autrement : borne à gauche, `between` (inclusif des deux côtés), ou borne exclusive
+# transmise à une requête qui lit `until` en inclusif (la requête seule paraît légitime, c'est l'appel qui est faux)
+DISGUISED_INCLUSIVE_END = (
+    re.compile(r"\b(end\w*|until|end_of_today\(\))\s*>=\s*[\w.]*\bdate\b"),
+    re.compile(r"\bdate\.between\("),
+    re.compile(r"\buntil\s*=\s*end\w*\b"),
+)
 
 # (fichier, fonction) -> motif de l'exception : une exemption ne couvre que sa fonction, jamais tout le fichier
 ALLOWED: dict[tuple[str, str], str] = {
     ("repositories/comptes/financial_events.py", "list_between"): "bornes incluses choisies par l'utilisateur (dates sans heure)",
     ("repositories/analytics/metrics.py", "average_expense"): "date de fin saisie par l'utilisateur, incluse",
-    ("repositories/analytics/investments.py", "latest_zero_point"): "relevés à une date saisie par l'utilisateur",
-    ("repositories/analytics/investments.py", "investment_operations"): "opérations jusqu'à une date saisie, incluse",
-    ("repositories/analytics/investments.py", "account_transactions"): "transactions jusqu'à une date saisie, incluse",
     ("domain/loans.py", "remaining_principal"): "échéances de prêt : dates sans heure, `at` est un jour inclus",
-    # Dette connue, à retirer avec la PR « fix(investissement) » (audit I2) qui borne les opérations futures
-    ("repositories/investissement/investment_transactions.py", "trades"): "`until` des rejeux d'investissement",
-    ("repositories/investissement/portfolio.py", "latest_snapshot_until"): "`until` des relevés d'investissement",
+    ("repositories/investissement/investment_transactions.py", "trades"): "`until` = date de l'inventaire, incluse (estimation des PRU)",
+    ("repositories/investissement/portfolio.py", "latest_snapshot_until"): "relevé à ± 7 jours du Point Zéro, dernier jour inclus",
 }
 
 
@@ -32,7 +36,8 @@ def inclusive_end_comparisons(text: str) -> list[str]:
     return [
         f"{number}: {line.strip()}"
         for number, line in enumerate(text.splitlines(), 1)
-        if INCLUSIVE_END.search(line) and not re.search(r"<=\s*\w+\s*<", line)
+        if (INCLUSIVE_END.search(line) and not re.search(r"<=\s*\w+\s*<", line))
+        or any(pattern.search(line) for pattern in DISGUISED_INCLUSIVE_END)
     ]
 
 
@@ -42,6 +47,16 @@ def test_detects_an_inclusive_end_bound():
     assert inclusive_end_comparisons("[v for d, v in items if date_val <= end]")
     assert not inclusive_end_comparisons("q.filter(Transaction.date < end)")
     assert not inclusive_end_comparisons("if start <= row.first < end:")
+
+
+def test_detects_a_disguised_inclusive_end_bound():
+    assert inclusive_end_comparisons("q.filter(end_date >= Transaction.date)")
+    assert inclusive_end_comparisons("q.filter(Transaction.date.between(start, end))")
+    assert inclusive_end_comparisons("repo.investment_operations(db, account.id, until=end_date, since=start_date)")
+    assert inclusive_end_comparisons("repo.trades(db, account_id, until=end_of_today())")
+    assert not inclusive_end_comparisons("repo.investment_operations(db, account.id, before=end_date)")
+    assert not inclusive_end_comparisons("tx_repo.trades(db, account_id, until=cutoff)")
+    assert not inclusive_end_comparisons("is_current_period = end >= end_of_today()")
 
 
 def test_an_exception_covers_its_function_only():

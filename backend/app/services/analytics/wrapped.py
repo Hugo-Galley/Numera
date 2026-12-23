@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import InvalidOperationError
 from app.core.i18n import tr
 from app.core.time import today_local
-from app.domain.currency import sum_eur, to_eur
+from app.domain.currency import to_eur
 from app.domain.finance import is_lapsed
 from app.domain.wrapped import MONTHLY_FACTOR, NON_EXPENSE_CATEGORIES, hours, pct_change, period
 from app.integrations.currency import get_exchange_rates
@@ -32,6 +32,7 @@ from app.services.analytics.budget import compute_budget
 from app.services.analytics.metrics import compute_expenses_by_category, compute_top_merchants
 from app.services.budget.budget_period import civil_months
 from app.services.budget.work_time import load_work_time
+from app.services.comptes.exchange_rates import flow_rates
 
 
 async def compute_wrapped(db: Session, year: int) -> WrappedReport:
@@ -53,7 +54,7 @@ async def _build_wrapped(year: int, db: Session) -> WrappedReport:
     totals, months = await _totals(db, year, last_month, rates)
     active_months = [m for m in months if m.income > 0 or m.real_expenses > 0]
     previous = await _previous_year(db, year, last_month, rates, totals, active_months, available_years)
-    new_subs, stopped_subs = _subscription_changes(db, year, last_month, today)
+    new_subs, stopped_subs = _subscription_changes(db, year, last_month, today, rates)
     return WrappedReport(
         year=year,
         available_years=available_years,
@@ -66,7 +67,7 @@ async def _build_wrapped(year: int, db: Session) -> WrappedReport:
         thriftiest_month=min(active_months, key=lambda m: m.real_expenses) if len(active_months) > 1 else None,
         top_categories=await _top_categories(db, year, last_month, hourly_rate),
         top_merchants=await _top_merchants(db, year, last_month, hourly_rate),
-        biggest_expense=_biggest_expense(db, year, last_month, rates, hourly_rate),
+        biggest_expense=await _biggest_expense(db, year, last_month, hourly_rate),
         hourly_rate=hourly_rate,
         real_expenses_work_hours=hours(totals.real_expenses, hourly_rate),
         net_worth_change_pct=(
@@ -117,13 +118,14 @@ async def _totals(db: Session, year: int, last_month: int, rates: dict[str, floa
     real_expenses = sum(m.real_expenses for m in months)
     saved = income - real_expenses
     savings_rate = max(min(saved / income * 100.0, 100.0), -100.0) if income > 0 else 0.0
-    dividends = sum_eur(repo.dividend_rows(db, start, end), rates)
+    fx = await flow_rates(db, start, end)
+    dividends = fx.total(repo.dividend_rows(db, start, end))
 
     tr_accounts = ticket_restaurant_account_ids(db)
     subscription_ids = [rd.id for rd in repo.subscription_recurrings(db)]
     subscriptions_cost = 0.0
     if subscription_ids:
-        subscriptions_cost = sum_eur(repo.subscription_expense_rows(db, start, end, tr_accounts, subscription_ids), rates)
+        subscriptions_cost = fx.total(repo.subscription_expense_rows(db, start, end, tr_accounts, subscription_ids))
 
     totals = WrappedTotals(
         income=round(income, 2),
@@ -177,14 +179,15 @@ async def _top_merchants(db: Session, year: int, last_month: int, hourly_rate: f
     return [WrappedMerchant(merchant=name, total=round(total, 2), work_hours=hours(total, hourly_rate)) for name, total in ranked]
 
 
-def _biggest_expense(
-    db: Session, year: int, last_month: int, rates: dict[str, float], hourly_rate: float | None
+async def _biggest_expense(
+    db: Session, year: int, last_month: int, hourly_rate: float | None
 ) -> WrappedExpense | None:
     start, end = period(year, last_month)
+    fx = await flow_rates(db, start, end)
     best = None
     for row in repo.biggest_expense_candidates(db, start, end, ticket_restaurant_account_ids(db)):
         tx = row.Transaction
-        amount_eur = to_eur(tx.amount - (tx.reimbursement_offset or 0.0), row.currency, rates)
+        amount_eur = fx.convert(tx.amount - (tx.reimbursement_offset or 0.0), row.currency, tx.date.date())
         if best is None or amount_eur > best[0]:
             best = (amount_eur, tx, row.category_name)
     if best is None or best[0] <= 0:
@@ -200,7 +203,7 @@ def _biggest_expense(
 
 
 def _subscription_changes(
-    db: Session, year: int, last_month: int, today: date
+    db: Session, year: int, last_month: int, today: date, rates: dict[str, float]
 ) -> tuple[list[WrappedSubscription], list[WrappedSubscription]]:
     """Nouveaux : première échéance réelle dans l'année. Arrêtés : dernière échéance dans l'année, récurrence close."""
     start, end = period(year, last_month)
@@ -213,7 +216,9 @@ def _subscription_changes(
     for row in repo.recurring_bounds(db, list(recurrings)):
         rd = recurrings[row.recurring_transaction_id]
         item = WrappedSubscription(
-            name=rd.name, monthly_cost=round(float(rd.amount) * MONTHLY_FACTOR.get(rd.frequency, 1.0), 2)
+            name=rd.name,
+            # Montant dans la devise de la récurrence : en euros au taux du jour, comme la page des abonnements
+            monthly_cost=round(to_eur(rd.amount, rd.currency, rates) * MONTHLY_FACTOR.get(rd.frequency, 1.0), 2),
         )
         if start <= row.first < end:
             new.append(item)

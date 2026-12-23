@@ -42,10 +42,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Le run du push sur main peut ne pas être listé tout de suite après le tag : on l'attend.
+          # Run du push, ou `workflow_dispatch` après un auto-merge Dependabot (main-ci-after-automerge.yml).
+          # Il peut ne pas être listé tout de suite après le tag : on l'attend.
           run_id=""
           for _ in $(seq 1 12); do
-            run_id=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --json databaseId --jq '.[0].databaseId // empty')
+            run_id=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --json databaseId,event \
+              --jq 'map(select(.event == "push" or .event == "workflow_dispatch")) | .[0].databaseId // empty')
             [ -n "$run_id" ] && break
             sleep 10
           done

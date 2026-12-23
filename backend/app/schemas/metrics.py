@@ -1,5 +1,7 @@
 """Réponses de `/analytics/{tags,expenses-by-category,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from app.schemas.common import VIEW_CURRENCY
 
 
 class TagSpending(BaseModel):
@@ -59,6 +61,7 @@ class MonthComparison(BaseModel):
 class ExpensesByCategory(BaseModel):
     month: int
     year: int
+    base_currency: str = Field(description=VIEW_CURRENCY)
     total: float
     items: list[CategoryExpense]
 
@@ -71,6 +74,7 @@ class MerchantTotal(BaseModel):
 class TopMerchants(BaseModel):
     month: int
     year: int
+    base_currency: str = Field(description=VIEW_CURRENCY)
     items: list[MerchantTotal]
 
 
@@ -86,7 +90,7 @@ class KpiHistoryPoint(BaseModel):
     month: int
     year: int
     label: str
-    base_currency: str
+    base_currency: str = Field(description=VIEW_CURRENCY)
     revenus: float
     interets: float
     depenses: float
@@ -119,6 +123,7 @@ class SalaryPoint(BaseModel):
 class Timeseries(BaseModel):
     year: int
     account_id: int | None
+    base_currency: str = Field(description=VIEW_CURRENCY)
     monthly_flows: list[MonthlyFlow]
     balance_points: list[BalancePoint]
     salary_series: list[SalaryPoint]

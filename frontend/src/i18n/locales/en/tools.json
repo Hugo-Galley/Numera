@@ -291,6 +291,7 @@
     "expensesPerYear": "{{amount}} of spending per year",
     "mealDeduction": "Voucher deduction ({{count}} × {{amount}})",
     "mealCredited": "Vouchers credited ({{count}} × {{amount}})",
+    "startDebts": "Your outstanding loans are already deducted: <b>{{amount}}</b>. The return only applies to what you own.",
     "startWealth": "What all your accounts are worth today (checking, savings and investments): <b>{{amount}}</b>.",
     "savingsNote": "Transfers to your savings or investments are not expenses (the money stays yours), so they are not deducted.",
     "avgLastMonths": "Average over the last {{count}} months.",

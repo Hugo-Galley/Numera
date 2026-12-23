@@ -4,6 +4,7 @@ services:
       context: ../backend
     container_name: suivi-budget-backend
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - APP_ENV=dev
       - DATABASE_URL=sqlite:////app/data/suivi_budget.db
       - SECRET_KEY=${SECRET_KEY}
@@ -27,6 +28,7 @@ services:
       context: ../mcp-server
     container_name: suivi-budget-mcp
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - MCP_API_URL=http://backend:8001
     ports:
       - "127.0.0.1:8100:8100"
@@ -38,6 +40,7 @@ services:
       context: ../backend
     container_name: suivi-budget-backup
     environment:
+      - TZ=${TZ:-Europe/Paris}
       - DB_PATH=/app/data/suivi_budget.db
       - BACKUP_DIR=/app/backups
       - BACKUP_KEY=${BACKUP_KEY}
