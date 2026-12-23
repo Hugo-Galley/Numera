@@ -192,6 +192,28 @@ describe("Login : étape TOTP", () => {
     },
   )
 
+  it("les deux étapes demandent les messages dans la langue de l'interface", async () => {
+    const languages: (string | null)[] = []
+    server.use(
+      http.post(apiUrl("/auth/token"), ({ request }) => {
+        languages.push(request.headers.get("accept-language"))
+        return HttpResponse.json({ mfa_required: true, mfa_token: "mfa-123" })
+      }),
+      http.post(apiUrl("/auth/totp/login"), ({ request }) => {
+        languages.push(request.headers.get("accept-language"))
+        return HttpResponse.json({ detail: "Code invalide" }, { status: 401 })
+      }),
+    )
+    const { user } = renderLogin()
+
+    await submitCredentials(user)
+    await user.type(await screen.findByLabelText("Code"), "000000")
+    await user.click(screen.getByRole("button", { name: "Valider" }))
+
+    expect(await screen.findByText("Code invalide")).toBeInTheDocument()
+    expect(languages).toEqual(["fr", "fr"])
+  })
+
   it("« Retour » revient au formulaire mot de passe", async () => {
     server.use(mfaRequired())
     const { user } = renderLogin()

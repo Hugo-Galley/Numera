@@ -72,7 +72,7 @@ export async function loginWithPasskey(): Promise<string> {
   const post = async (path: string, body?: unknown) => {
     const response = await fetch(`${API_BASE}/auth/passkey/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Accept-Language": i18n.language },
       body: body ? JSON.stringify(body) : undefined,
     })
     const data = await response.json().catch(() => ({}))
