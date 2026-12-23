@@ -239,6 +239,8 @@ if [ "$configure" -eq 1 ]; then
     while true; do
         password="$(ask_secret "Mot de passe : ")"
         if [ "${#password}" -lt 8 ]; then echo "8 caractères minimum."; continue; fi
+        # Limite de bcrypt : au-delà, le calcul du hash échoue
+        if [ "$(printf '%s' "$password" | wc -c)" -gt 72 ]; then echo "72 octets maximum (un caractère accentué en compte deux ou plus)."; continue; fi
         confirm="$(ask_secret "Confirmation : ")"
         [ "$password" = "$confirm" ] && break
         echo "Les deux saisies ne correspondent pas, on recommence."

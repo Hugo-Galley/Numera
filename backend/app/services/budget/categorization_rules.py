@@ -66,6 +66,7 @@ def _apply_rule(db: Session, tx: Transaction, rule: CategorizationRule) -> tuple
             pass  # une dépense découpée garde son type (comme une saisie manuelle, il faut d'abord annuler le découpage)
         else:
             tx.type = rule.transaction_type
+            tx.is_exceptional = tx.is_exceptional and tx.type == "Sortie"
             changed = balance_changed = True
     # Règle 7 : le libellé bancaire `merchant` n'est jamais modifié, la règle rattache le marchand canonique
     if rule.merchant_name:

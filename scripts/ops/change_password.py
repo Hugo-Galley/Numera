@@ -2,6 +2,9 @@ import bcrypt
 import sys
 import os
 
+# Limite de bcrypt, la même que MAX_PASSWORD_BYTES dans backend/app/core/security.py
+MAX_PASSWORD_BYTES = 72
+
 def generate_hash(password):
     return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
@@ -12,6 +15,10 @@ if __name__ == "__main__":
     
     new_password = sys.argv[1]
     is_raw = "--raw" in sys.argv
+
+    if len(new_password.encode('utf-8')) > MAX_PASSWORD_BYTES:
+        print(f"Mot de passe trop long : {MAX_PASSWORD_BYTES} octets au maximum (un caractère accentué en compte deux ou plus).", file=sys.stderr)
+        sys.exit(1)
     
     new_hash = generate_hash(new_password)
     

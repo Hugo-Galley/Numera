@@ -6,7 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import Reimbursements from "@/pages/Reimbursements"
-import type { Claim } from "@/types/reimbursements"
+import type { Claim, ReimbursementSummary } from "@/types/reimbursements"
 
 const claim = (overrides: Partial<Claim> = {}): Claim => ({
   id: 1, debtor: "Denis", expected_amount: 40, received: 10, remaining: 30, note: null, created_at: "2026-06-11T00:00:00", currency: "EUR",
@@ -15,10 +15,16 @@ const claim = (overrides: Partial<Claim> = {}): Claim => ({
 const denis = claim()
 const sophie = claim({ id: 2, debtor: "Sophie", expected_amount: 25, received: 0, remaining: 25 })
 
+const eur = (amount: number) => [{ currency: "EUR", amount }]
+const twoDebtors: ReimbursementSummary = {
+  total_due: eur(55),
+  debtors: [{ debtor: "Denis", claims: 1, due: eur(30) }, { debtor: "Sophie", claims: 1, due: eur(25) }],
+}
+
 type Write = { method: string; path: string; body: unknown }
 
 /** Créances en mémoire : le filtre (statut, débiteur) est appliqué comme le ferait le serveur ; les requêtes de liste sont consignées. */
-function serve({ open = [denis, sophie], settled = [] as Claim[] } = {}) {
+function serve({ open = [denis, sophie], settled = [] as Claim[], summary = twoDebtors } = {}) {
   const writes: Write[] = []
   const lists: string[] = []
   let current = open
@@ -30,7 +36,7 @@ function serve({ open = [denis, sophie], settled = [] as Claim[] } = {}) {
       const debtor = url.searchParams.get("debtor")
       return HttpResponse.json(debtor ? base.filter((c) => c.debtor === debtor) : base)
     }),
-    http.get(apiUrl("/reimbursements/summary"), () => HttpResponse.json({ total_due: 55, debtors: [{ debtor: "Denis", claims: 1, due: 30 }, { debtor: "Sophie", claims: 1, due: 25 }] })),
+    http.get(apiUrl("/reimbursements/summary"), () => HttpResponse.json(summary)),
     http.get(apiUrl("/accounts"), () => HttpResponse.json([makeAccount({ id: 3, name: "Compte joint" })])),
     http.patch(apiUrl("/reimbursements/claims/:id"), async ({ request, params }) => { writes.push({ method: "PATCH", path: `/reimbursements/claims/${params.id}`, body: await request.json() }); return HttpResponse.json({}) }),
     http.delete(apiUrl("/reimbursements/claims/:id"), ({ params }) => { writes.push({ method: "DELETE", path: `/reimbursements/claims/${params.id}`, body: null }); current = current.filter((c) => String(c.id) !== params.id); return new HttpResponse(null, { status: 204 }) }),
@@ -56,6 +62,23 @@ describe("page Remboursements", () => {
     expect(screen.getByText("10,00 € reçu sur 40,00 €")).toBeInTheDocument()
   })
 
+  it("créances en deux devises : un montant par devise, jamais une somme en euros", async () => {
+    const dues = [{ currency: "EUR", amount: 100 }, { currency: "USD", amount: 108 }]
+    serve({
+      open: [claim({ received: 5, currency: "USD" })],
+      summary: { total_due: dues, debtors: [{ debtor: "Paul", claims: 2, due: dues }] },
+    })
+    const { user } = view()
+    await ready()
+
+    expect(screen.getByText("100,00 € + 108,00 $US")).toBeInTheDocument()
+    expect(screen.getByText("100,00 € + 108,00 $US · 2 créances")).toBeInTheDocument()
+    expect(screen.queryByText(/208/)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Modifier le montant attendu" }))
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Déjà reçu : 5,00 $US")
+  })
+
   it("aucune créance à recevoir : message d'invitation ; onglet « Soldées » vide : autre message", async () => {
     const { lists } = serve({ open: [], settled: [] })
     const { user } = view()
@@ -74,7 +97,7 @@ describe("page Remboursements", () => {
         calls += 1
         return calls === 1 ? HttpResponse.json({ detail: "KO" }, { status: 500 }) : HttpResponse.json([denis])
       }),
-      http.get(apiUrl("/reimbursements/summary"), () => HttpResponse.json({ total_due: 0, debtors: [] })),
+      http.get(apiUrl("/reimbursements/summary"), () => HttpResponse.json({ total_due: [], debtors: [] })),
       http.get(apiUrl("/accounts"), () => HttpResponse.json([])),
     )
     const { user } = view()

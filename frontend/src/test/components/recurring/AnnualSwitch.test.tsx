@@ -9,7 +9,7 @@ import { server } from "@/test/support/server"
 
 const simulation = (overrides: Record<string, unknown> = {}) => ({
   recurring_id: 7, name: "Spotify", currency: "EUR", monthly_amount: 12.99, annual_amount: 129.99,
-  remaining_amount: 0, current_annual_cost: 155.88, annual_monthly_equivalent: 10.83, first_year_cost: 129.99,
+  remaining_amount: 0, billed_months: 12, current_annual_cost: 155.88, annual_monthly_equivalent: 10.83, first_year_cost: 129.99,
   annual_saving: 25.89, first_year_saving: 25.89, saving_pct: 16.6, free_months: 2, verdict: "worth_it",
   ...overrides,
 })
@@ -58,6 +58,13 @@ describe("AnnualSwitchButton", () => {
     expect(await screen.findByText("Rentable dès la première année")).toBeInTheDocument()
     expect(screen.getByText(/25,89/)).toBeInTheDocument()
     expect(queries[queries.length - 1]).toContain("annual_amount=129.99")
+  })
+
+  it("compare au nombre de mensualités prélevées, hors mois exclus", async () => {
+    serve(simulation({ billed_months: 10, current_annual_cost: 100, annual_saving: -10, first_year_saving: -10, saving_pct: -10, free_months: -1, verdict: "not_worth_it" }))
+    await openAndType("110")
+
+    expect(await screen.findByText("10 mensualités")).toBeInTheDocument()
   })
 
   it("signale une perte quand l'annuel coûte plus cher", async () => {

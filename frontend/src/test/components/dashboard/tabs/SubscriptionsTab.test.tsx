@@ -15,7 +15,7 @@ const sub = (name: string, monthly_cost: number, status: string) => ({
 describe("SubscriptionsTab", () => {
   it("affiche total_monthly du backend plutôt que la somme des lignes", () => {
     const data = partial<SubscriptionsData>({ subscriptions: [sub("Netflix", 10, "active"), sub("Spotify", 5, "potential")], total_monthly: 12.34, total_annual: 148.08, price_changes: [] })
-    render(<MemoryRouter><SubscriptionsTab subscriptions={data} displayCurrency="EUR" /></MemoryRouter>)
+    render(<MemoryRouter><SubscriptionsTab subscriptions={data} /></MemoryRouter>)
     expect(screen.getByText(/12,34/)).toBeInTheDocument()
     expect(screen.queryByText(/15,00/)).not.toBeInTheDocument()
   })

@@ -23,6 +23,7 @@ const makeLoan = (overrides: Partial<LoanSummary> = {}): LoanSummary => ({
   start_date: "2024-02-05",
   insurance_monthly: 25.5,
   monthly_payment: 1012.5,
+  monthly_total: 1044.44, // total du serveur, volontairement différent de la somme : le client ne le recalcule pas
   remaining_principal: 190000,
   repaid_pct: 5,
   end_date: "2049-01-05",
@@ -78,6 +79,12 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe("LoanView", () => {
+  it("mensualité assurance comprise : total du serveur", async () => {
+    setup()
+
+    expect(await screen.findByText(/1\s044,44/)).toBeInTheDocument()
+  })
+
   it("échéancier : la ligne d'une année affiche les sous-totaux du serveur, ses échéances au clic", async () => {
     const { user } = setup()
 

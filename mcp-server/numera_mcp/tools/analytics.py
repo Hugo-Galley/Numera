@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from numera_mcp.api_client import api, handle_response
-from numera_mcp.budget_period import current_budget_month
+from numera_mcp.budget_period import current_budget_month, month_params
 from numera_mcp.formatting import as_data_tool, serialize
 
 
@@ -46,20 +46,12 @@ def get_expenses_by_category(
     """Répartition des dépenses par catégorie.
 
     Args:
-        month: Mois (1-12, optionnel)
-        year: Année (optionnel)
+        month: Mois (1-12, défaut : mois budgétaire en cours)
+        year: Année (défaut : année du mois en cours)
         account_id: Filtrer par compte (optionnel)
     """
     try:
-        params: dict[str, Any] = {}
-        if month is not None:
-            params["month"] = month
-        if year is not None:
-            params["year"] = year
-        if account_id is not None:
-            params["account_id"] = account_id
-
-        resp = api.get("/analytics/expenses-by-category", params=params)
+        resp = api.get("/analytics/expenses-by-category", params=month_params(month, year, account_id))
         error = handle_response(resp)
         if error:
             return error
@@ -78,21 +70,13 @@ def get_top_merchants(
     """Top marchands par montant dépensé.
 
     Args:
-        month: Mois (1-12, optionnel)
-        year: Année (optionnel)
+        month: Mois (1-12, défaut : mois budgétaire en cours)
+        year: Année (défaut : année du mois en cours)
         account_id: Filtrer par compte (optionnel)
         limit: Nombre de marchands (défaut 10)
     """
     try:
-        params: dict[str, Any] = {"limit": min(limit, 50)}
-        if month is not None:
-            params["month"] = month
-        if year is not None:
-            params["year"] = year
-        if account_id is not None:
-            params["account_id"] = account_id
-
-        resp = api.get("/analytics/top-merchants", params=params)
+        resp = api.get("/analytics/top-merchants", params={"limit": min(limit, 50), **month_params(month, year, account_id)})
         error = handle_response(resp)
         if error:
             return error

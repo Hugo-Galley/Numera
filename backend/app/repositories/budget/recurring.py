@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -29,6 +30,35 @@ def get_account(db: Session, account_id: int) -> Account | None:
 
 def get_rule(db: Session, rule_id: int) -> RecurringTransaction | None:
     return db.query(RecurringTransaction).filter(RecurringTransaction.id == rule_id).first()
+
+
+def rule_values(rule: RecurringTransaction) -> dict[str, Any]:
+    """Valeurs de toutes les colonnes de la règle."""
+    return {column.key: getattr(rule, column.key) for column in RecurringTransaction.__mapper__.column_attrs}
+
+
+def lock_rule(db: Session, rule_id: int) -> bool:
+    """Prend le verrou d'écriture sur la règle (mise à jour neutre), rendu au commit. False si elle n'existe plus."""
+    return db.query(RecurringTransaction).filter(RecurringTransaction.id == rule_id).update(
+        {RecurringTransaction.is_active: RecurringTransaction.is_active}, synchronize_session=False) == 1
+
+
+def lock_transfer_due(db: Session, sortie_id: int) -> bool:
+    """Prend le verrou d'écriture sur une sortie en transit, rendu au commit. False si son crédit n'est plus à créer
+    (déjà crédité, relié ou délié entre-temps)."""
+    return db.query(Transaction).filter(
+        Transaction.id == sortie_id,
+        Transaction.transfer_credit_due.isnot(None),
+        Transaction.is_transfer.is_(False),
+        Transaction.is_transfer_ignored.is_(False),
+        Transaction.linked_transaction_id.is_(None),
+        Transaction.linked_investment_transaction_id.is_(None),
+    ).update({Transaction.transfer_credit_due: Transaction.transfer_credit_due}, synchronize_session=False) == 1
+
+
+def yearly_rules(db: Session, account_id: int) -> list[RecurringTransaction]:
+    return db.query(RecurringTransaction).filter(
+        RecurringTransaction.account_id == account_id, RecurringTransaction.frequency == "yearly").all()
 
 
 def list_page(db: Session, skip: int, limit: int) -> list[RecurringTransaction]:

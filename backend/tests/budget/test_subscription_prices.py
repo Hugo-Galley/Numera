@@ -111,3 +111,11 @@ def test_price_change_reaches_subscriptions_and_action_center(client, db_session
     client.post("/analytics/actions/dismiss", json={"id": change["id"]})
     actions = client.get("/analytics/actions").json()["actions"]
     assert all(a["id"] != change["id"] for a in actions)
+
+
+def test_third_party_account_is_left_out_of_the_global_view(db_session):
+    acc = _account(db_session)
+    acc.held_for = "Papa"
+    _series(db_session, acc, "NETFLIX.COM", [13.49, 13.49, 13.49, 15.99])
+    assert detect_price_changes(db_session, now=NOW) == []
+    assert len(detect_price_changes(db_session, account_id=acc.id, now=NOW)) == 1  # sa propre vue reste complète

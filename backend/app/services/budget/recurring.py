@@ -3,20 +3,15 @@
 Les récurrences gérées par la configuration salaire sont exclues : `services/salary_generation.py`
 s'en charge seul (une double génération créait des centaines de salaires en double).
 """
-import math
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
-from typing import Any
+from datetime import datetime
 
-import httpx
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
-from app.core.time import now_local, today_local
+from app.core.time import now_local
 from app.domain.finance import get_recurring_occurrences, month_label_from_date
-from app.domain.recurring import investment_leg_type, transfer_credit_date
-from app.integrations import yahoo_finance
+from app.domain.recurring import generation_start, transfer_credit_date
 from app.integrations.currency import CurrencyConversionError
 from app.models.account import Account
 from app.models.investment_transaction import InvestmentTransaction
@@ -24,101 +19,11 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.repositories.budget import recurring as repo
 from app.services.budget.balances import recalculate_running_balances
+from app.services.budget.recurring_plan import PlannedOccurrence, SecurityLeg, plan_occurrence, transfer_credit
 from app.services.budget.transfers import auto_link_transfers, create_counterpart
-from app.services.comptes.exchange_rates import convert_amount
 from app.services.investissement.holdings.rebuild import rebuild_holdings
-from app.services.investissement.market import quotes as market_quotes
 
 logger = get_logger(__name__)
-
-
-async def _market_price(db: Session, ticker: str, day: date) -> tuple[float, str | None] | None:
-    """Cours d'un titre pour l'échéance `day` : clôture historique du jour (échéance passée, y compris
-    rattrapée après coup), sinon cotation en direct. None si aucun cours exploitable."""
-    try:
-        if day < today_local():
-            hist = await market_quotes.get_price_on(db, ticker, day)
-            if hist and hist["price"] and float(hist["price"]) > 0:
-                return round(float(hist["price"]), 4), hist.get("currency")
-        quotes = await market_quotes.get_market_quotes([ticker], db=db)
-        q_data = quotes.get(ticker, {})
-        if q_data.get("price") and float(q_data["price"]) > 0:
-            return round(float(q_data["price"]), 4), q_data.get("currency")
-    except (httpx.HTTPError, yahoo_finance.YahooUnavailable, SQLAlchemyError, ValueError, TypeError, KeyError) as e:
-        logger.warning(f"Could not fetch a price for recurring buy of {ticker} on {day}: {e}")
-    return None
-
-
-async def _size_trade(
-    db: Session, rd: RecurringTransaction, account_currency: str, amount: float, currency: str, occ: datetime
-) -> tuple[float | None, float | None, str | None, float | None]:
-    """Quantité, prix unitaire, devise du prix et montant réellement investi d'un achat récurrent de `amount`.
-
-    Quantité et prix fixés dans la règle : repris tels quels. Sinon le prix vient du cours de clôture
-    à la date de l'échéance (devise de cotation) et la quantité = montant ÷ prix. Avec `whole_shares`,
-    la quantité est arrondie à l'entier inférieur : le montant investi (4e valeur, devise du compte)
-    devient parts × cours, le reliquat reste en espèces chez le courtier (si le montant ne couvre pas une
-    part entière, la quantité reste fractionnaire). Ce montant vaut None quand
-    la règle n'impose pas de parts entières (ou si la taille de l'achat est inconnue).
-    """
-    unit_price = rd.unit_price
-    quantity = rd.quantity
-    price_currency = currency if unit_price else None  # prix fixé dans la règle : devise de la règle
-    invested: float | None = None
-
-    if rd.ticker and (not quantity or quantity <= 0 or not unit_price):
-        market = await _market_price(db, rd.ticker.upper().strip(), occ.date())
-        if market:
-            unit_price, quoted_currency = market
-            price_currency = quoted_currency or account_currency
-
-    if (not quantity or quantity <= 0) and unit_price and unit_price > 0:
-        try:
-            price_in_account = await convert_amount(
-                unit_price, price_currency or account_currency, account_currency, date=occ.date(), db=db
-            )
-            whole = math.floor(amount / price_in_account + 1e-9)
-            if rd.whole_shares and whole >= 1:
-                quantity = float(whole)
-                invested = round(quantity * price_in_account, 2)
-            else:
-                # Montant inférieur au prix d'une part : on garde la quantité fractionnaire plutôt qu'un achat nul
-                quantity = round(amount / price_in_account, 6)
-        except CurrencyConversionError as exc:
-            logger.warning(f"Recurring tx {rd.id}: cannot size the trade ({exc})")
-    elif quantity and (not unit_price or unit_price <= 0) and amount > 0:
-        unit_price = round(amount / quantity, 4)
-        price_currency = account_currency
-    return quantity, unit_price, price_currency, invested
-
-
-async def _transfer_credit(
-    db: Session, rd: RecurringTransaction, account: Account, dest: Account, amount: float, currency: str, when: datetime
-) -> tuple[float | None, dict[str, Any] | None]:
-    """Montant (devise de `dest`, None si identique) et achat de titres de la jambe créditrice d'un
-    virement récurrent arrivant le `when`. Lève CurrencyConversionError sans taux disponible."""
-    transfer_amount = None
-    if dest.currency != account.currency:
-        transfer_amount = await convert_amount(amount, account.currency, dest.currency, date=when.date(), db=db)
-
-    trade = None
-    if rd.ticker and dest.type == "investissement":
-        leg_amount = transfer_amount if transfer_amount is not None else amount
-        qty, price, price_cur, invested = await _size_trade(db, rd, dest.currency, leg_amount, currency, when)
-        if invested is not None:
-            transfer_amount = invested  # parts entières : seul le coût des parts arrive en versement
-        trade = {
-            "ticker": rd.ticker.upper().strip(),
-            "isin": rd.isin.upper().strip() if rd.isin else None,
-            "quantity": qty,
-            "unit_price": price,
-            "price_currency": price_cur,
-            "asset_class": rd.asset_class,
-            "sector": rd.sector,
-            "geographic_zone": rd.geographic_zone,
-            "etf_profile_id": rd.etf_profile_id,
-        }
-    return transfer_amount, trade
 
 
 async def _commit_unit(db: Session, unit: "_Generation") -> None:
@@ -131,6 +36,30 @@ async def _commit_unit(db: Session, unit: "_Generation") -> None:
     db.commit()
 
 
+async def _credit_transfer(db: Session, sortie: Transaction, rd: RecurringTransaction, account: Account, dest: Account,
+                           when: datetime) -> bool:
+    """Crée la contrepartie d'une sortie en transit. False sans taux, ou si une autre génération s'en est chargée."""
+    amount = sortie.amount
+    try:
+        transfer_amount, trade = await transfer_credit(db, rd, account, dest, amount, rd.currency, when)
+    except CurrencyConversionError as exc:
+        logger.warning(f"Deferring credit of recurring transfer {rd.id} ({when.date()}): {exc}")
+        return False
+    still_due = repo.lock_transfer_due(db, sortie.id)
+    if still_due:
+        db.refresh(sortie)
+    if not still_due or sortie.amount != amount:
+        db.commit()  # rend le verrou
+        return False
+    await create_counterpart(
+        db, sortie, dest, date=when, amount=transfer_amount,
+        origin="recurring", recurring_transaction_id=rd.id, trade=trade,
+    )
+    sortie.transfer_credit_due = None
+    await _commit_unit(db, _Generation(accounts={dest.id}, holding_accounts={dest.id} if trade else set()))
+    return True
+
+
 async def _credit_pending_transfers(db: Session, now: datetime) -> int:
     """Crédite les virements récurrents à arrivée différée dont la date d'arrivée est passée.
 
@@ -138,12 +67,12 @@ async def _credit_pending_transfers(db: Session, now: datetime) -> int:
     Si elle a été liée entre-temps (contrepartie importée puis rapprochée) ou que sa règle n'a plus de
     destination, l'échéance est simplement levée : jamais deux crédits pour une sortie.
     """
-    credited = 0
     due = repo.transfers_due(db, now)
     # Règles et comptes du lot chargés en deux requêtes (jamais trois lectures par sortie)
     rules = repo.rules_by_ids(db, {s.recurring_transaction_id for s in due if s.recurring_transaction_id})
     accounts = repo.accounts_by_ids(
         db, {s.account_id for s in due} | {rd.transfer_to_account_id for rd in rules.values() if rd.transfer_to_account_id})
+    to_credit = []
     for sortie in due:
         when = sortie.transfer_credit_due
         rd = rules.get(sortie.recurring_transaction_id) if sortie.recurring_transaction_id else None
@@ -151,23 +80,21 @@ async def _credit_pending_transfers(db: Session, now: datetime) -> int:
         account = accounts.get(sortie.account_id)
         already_linked = sortie.is_transfer or sortie.linked_transaction_id or sortie.linked_investment_transaction_id
         if not dest or not account or rd is None or when is None or already_linked or sortie.is_transfer_ignored:
-            sortie.transfer_credit_due = None  # écrit au prochain flush, groupé
-            continue
+            sortie.transfer_credit_due = None
+        else:
+            to_credit.append((sortie, rd, account, dest, when))
+    if len(to_credit) < len(due):
+        db.commit()  # échéances levées, en une écriture groupée, avant tout appel réseau
+    credited = 0
+    for item in to_credit:
+        sortie_id = item[0].id
         try:
-            transfer_amount, trade = await _transfer_credit(db, rd, account, dest, sortie.amount, rd.currency, when)
-        except CurrencyConversionError as exc:
-            logger.warning(f"Deferring credit of recurring transfer {rd.id} ({when.date()}): {exc}")
-            continue
-        await create_counterpart(
-            db, sortie, dest, date=when, amount=transfer_amount,
-            origin="recurring", recurring_transaction_id=rd.id, trade=trade,
-        )
-        sortie.transfer_credit_due = None
-        unit = _Generation(accounts={dest.id}, holding_accounts={dest.id} if trade else set())
-        await _commit_unit(db, unit)
-        credited += 1
-    db.flush()  # échéances levées, en une écriture groupée
+            credited += await _credit_transfer(db, *item)
+        except Exception:
+            db.rollback()
+            logger.exception("Credit of transfer %s: rolled back", sortie_id)
     return credited
+
 
 @dataclass
 class _Generation:
@@ -177,18 +104,16 @@ class _Generation:
     holding_accounts: set[int] = field(default_factory=set)
 
 
-async def _generate_security_occurrence(db: Session, rd: RecurringTransaction, account: Account, occ: datetime,
-                                        amount: float, original_amount: float, inv_type: str, run: _Generation) -> None:
-    quantity, unit_price, price_currency, invested = await _size_trade(db, rd, account.currency, amount, rd.currency, occ)
-    tx_amount, tx_original = amount, original_amount
-    if invested is not None:
+def _write_security_occurrence(db: Session, rd: RecurringTransaction, plan: PlannedOccurrence, leg: SecurityLeg, run: _Generation) -> None:
+    tx_amount, tx_original = plan.amount, rd.amount
+    if leg.invested is not None:
         # Parts entières : le montant suit le coût des parts (original_amount au prorata)
-        tx_original = round(original_amount * invested / amount, 2) if amount else invested
-        tx_amount = invested
+        tx_original = round(rd.amount * leg.invested / plan.amount, 2) if plan.amount else leg.invested
+        tx_amount = leg.invested
     db.add(InvestmentTransaction(
         account_id=rd.account_id,
-        date=occ,
-        type=inv_type,
+        date=plan.when,
+        type=leg.type,
         amount=tx_amount,
         currency=rd.currency,
         original_amount=tx_original,
@@ -198,9 +123,9 @@ async def _generate_security_occurrence(db: Session, rd: RecurringTransaction, a
         geographic_zone=rd.geographic_zone,
         ticker=rd.ticker.upper().strip() if rd.ticker else None,
         isin=rd.isin.upper().strip() if rd.isin else None,
-        quantity=quantity,
-        unit_price=unit_price,
-        price_currency=price_currency,
+        quantity=leg.quantity,
+        unit_price=leg.unit_price,
+        price_currency=leg.price_currency,
         etf_profile_id=rd.etf_profile_id,
         recurring_transaction_id=rd.id,
     ))
@@ -208,76 +133,42 @@ async def _generate_security_occurrence(db: Session, rd: RecurringTransaction, a
         run.holding_accounts.add(rd.account_id)
 
 
-async def _generate_cash_occurrence(db: Session, rd: RecurringTransaction, account: Account, occ: datetime,
-                                    amount: float, run: _Generation) -> bool:
-    """Échéance en espèces (et sa contrepartie de virement). False si le crédit ne peut pas être converti."""
+async def _write_cash_occurrence(db: Session, rd: RecurringTransaction, plan: PlannedOccurrence, run: _Generation) -> None:
+    """Échéance en espèces, et sa contrepartie de virement."""
     dest = repo.get_account(db, rd.transfer_to_account_id) if rd.transfer_to_account_id else None
-    credit = None
-    if dest and not rd.transfer_credit_day:
-        try:
-            credit = await _transfer_credit(db, rd, account, dest, amount, rd.currency, occ)
-        except CurrencyConversionError as exc:
-            logger.warning(f"Skipping recurring transfer {rd.id} at {occ.date()}: {exc}")
-            return False
-
     new_tx = Transaction(
         account_id=rd.account_id,
-        date=occ,
-        month_label=month_label_from_date(occ),
+        date=plan.when,
+        month_label=month_label_from_date(plan.when),
         type=rd.type,
         merchant=rd.name,
         category_id=rd.category_id,
-        amount=amount,
+        amount=plan.amount,
         currency=rd.currency,
         original_amount=rd.amount,
         running_balance=0.0,
         note=rd.note or rd.name,
         is_recurring=True,
         recurring_transaction_id=rd.id,
-        transfer_credit_due=transfer_credit_date(occ, rd.transfer_credit_day) if dest and rd.transfer_credit_day else None,
+        transfer_credit_due=transfer_credit_date(plan.when, rd.transfer_credit_day) if dest and rd.transfer_credit_day else None,
     )
     db.add(new_tx)
     # Crédit différé : la contrepartie est créée par _credit_pending_transfers au jour d'arrivée
-    if credit is not None and dest is not None:
-        transfer_amount, trade = credit
+    if plan.credit is not None and dest is not None:
+        transfer_amount, trade = plan.credit
         db.flush()
         await create_counterpart(
-            db, new_tx, dest, date=occ, amount=transfer_amount,
+            db, new_tx, dest, date=plan.when, amount=transfer_amount,
             origin="recurring", recurring_transaction_id=rd.id, trade=trade,
         )
         run.accounts.add(dest.id)
         if trade:
             run.holding_accounts.add(dest.id)
-    return True
-
-
-async def _generate_occurrence(db: Session, rd: RecurringTransaction, account: Account, occ: datetime,
-                               run: _Generation) -> bool:
-    """Crée l'opération d'une échéance. False = s'arrêter là (pas de taux) et réessayer plus tard."""
-    amount = rd.amount
-    if rd.currency != account.currency:
-        try:
-            amount = await convert_amount(amount=rd.amount, from_currency=rd.currency, to_currency=account.currency,
-                                          date=occ.date(), db=db)
-        except CurrencyConversionError as exc:
-            # Pas de taux : on ne génère rien (et on garde last_generated_date) pour réessayer plus tard
-            logger.warning(f"Skipping recurring tx {rd.id} at {occ.date()}: {exc}")
-            return False
-
-    is_inv, inv_type = investment_leg_type(rd.type, account.type, bool(rd.ticker), bool(rd.transfer_to_account_id))
-    if is_inv and inv_type in ("versement", "retrait", "dividende"):
-        await _generate_security_occurrence(db, rd, account, occ, amount, rd.amount, inv_type, run)
-    elif not await _generate_cash_occurrence(db, rd, account, occ, amount, run):
-        return False
-    run.generated += 1
-    run.accounts.add(rd.account_id)
-    rd.last_generated_date = occ
-    return True
 
 
 async def _generate_rule(db: Session, rd: RecurringTransaction, now: datetime, run: _Generation) -> None:
-    # Fenêtre : depuis la dernière génération (exclue) ou le début de la règle
-    start_search = rd.last_generated_date + timedelta(seconds=1) if rd.last_generated_date else rd.start_date
+    """Prépare les échéances dues (réseau), puis prend le verrou et les écrit. L'appelant valide et rend le verrou."""
+    start_search = generation_start(rd.start_date, rd.last_generated_date)
     if start_search >= now:
         return
     occurrences = get_recurring_occurrences(rd, start_search, now)
@@ -288,21 +179,43 @@ async def _generate_rule(db: Session, rd: RecurringTransaction, now: datetime, r
         if occurrences:
             rd.last_generated_date = occurrences[-1]
         return
+    read = repo.rule_values(rd)
+    plans: list[PlannedOccurrence] = []
     for occ in occurrences:
-        if not await _generate_occurrence(db, rd, account, occ, run):
-            break
+        plan = await plan_occurrence(db, rd, account, occ)
+        if plan is None:
+            break  # pas de taux : last_generated_date reste avant cette échéance, réessayée plus tard
+        plans.append(plan)
+    if not plans:
+        return
+
+    # Tâche de fond et saisie en même temps : la seconde génération attend ici, puis relit ce que la première a validé
+    if not repo.lock_rule(db, rd.id):
+        return
+    db.refresh(rd)
+    if repo.rule_values(rd) != read:
+        logger.info(f"Recurring tx {rd.id} changed during its generation, left to the next pass")
+        return
+    for plan in plans:
+        if plan.security is not None:
+            _write_security_occurrence(db, rd, plan, plan.security, run)
+        else:
+            await _write_cash_occurrence(db, rd, plan, run)
+        run.generated += 1
+        run.accounts.add(rd.account_id)
+        rd.last_generated_date = plan.when
 
 
 async def generate_recurring_transactions(db: Session) -> int:
     """Génère les opérations dues de toutes les récurrences actives ; renvoie le nombre créé.
 
     Une règle (ou un crédit différé) est une unité de travail : positions et soldes recalculés, puis un commit.
-    Une erreur annule cette unité seule, les autres règles sont générées."""
+    Une erreur annule cette unité seule, les autres règles sont générées. Deux générations simultanées ne créent
+    qu'une opération par échéance (`repo.lock_rule`)."""
     now = now_local()
     run = _Generation()
-    for rd in repo.generatable_rules(db):
+    for rule_id, rd in [(rule.id, rule) for rule in repo.generatable_rules(db)]:
         unit = _Generation()
-        rule_id = rd.id
         try:
             await _generate_rule(db, rd, now, unit)
             await _commit_unit(db, unit)

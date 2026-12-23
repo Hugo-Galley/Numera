@@ -12,6 +12,7 @@ from app.repositories.comptes import accounts as account_repo
 from app.schemas.transaction import TransferCounterpartCreate, TransferCounterpartRead
 from app.services.budget import reimbursements as remb
 from app.services.budget.balances import recalculate_running_balances
+from app.services.budget.transaction_writes import check_after_initial_balance
 from app.services.budget.transactions import require
 from app.services.budget.transfers import create_counterpart, link_pair, unlink_pair
 
@@ -29,11 +30,12 @@ async def create_transfer_counterpart(db: Session, transaction_id: int, payload:
     if dest.id == tx.account_id:
         raise BusinessRuleError(tr("errors.destination_other_account"))
 
+    if dest.type != "investissement":
+        check_after_initial_balance(db, dest.id, payload.date or tx.date)
     leg, kind = await create_counterpart(db, tx, dest, date=payload.date, amount=payload.amount)
-    db.commit()
     if kind == "regular":
         recalculate_running_balances(db, dest.id)
-        db.commit()
+    db.commit()  # un seul commit, après le recalcul
     return TransferCounterpartRead(id=leg.id, type=kind)
 
 

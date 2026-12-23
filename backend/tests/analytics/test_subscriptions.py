@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.models.account import Account
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.services.analytics import subscriptions
 from tests.clock import FROZEN_NOW
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")
@@ -70,6 +71,32 @@ def test_subscriptions_analytics(client: TestClient, db_session: Session):
 
     # Totals : seules les récurrences confirmées comptent (Spotify détecté est listé, pas compté)
     assert data["total_monthly"] == 15.99
+
+
+@pytest.mark.parametrize("scoped", [True, False])
+def test_detected_subscription_cost_is_in_euros(client: TestClient, db_session: Session, monkeypatch, scoped):
+    """`monthly_cost` et `annual_cost` sont en euros pour toutes les lignes, abonnements détectés compris."""
+    async def rates(_base: str = "EUR"):
+        return {"EUR": 1.0, "USD": 1.25}
+
+    monkeypatch.setattr(subscriptions, "get_exchange_rates", rates)
+    account = Account(name="Compte US", type="courant", currency="USD", active=True)
+    db_session.add(account)
+    db_session.commit()
+    for i in range(2):
+        db_session.add(Transaction(
+            account_id=account.id, date=FROZEN_NOW - timedelta(days=30 * (i + 1)), month_label="Test", type="Sortie",
+            merchant="Hulu", amount=10.0, original_amount=10.0, currency="USD", running_balance=100,
+        ))
+    db_session.commit()
+
+    params = {"account_id": account.id} if scoped else {}
+    [hulu] = client.get("/analytics/subscriptions", params=params).json()["subscriptions"]
+
+    assert hulu["status"] == "potential"
+    assert hulu["amount"] == 10.0  # montant prélevé, dans la devise du compte : sert à retrouver les opérations
+    assert hulu["monthly_cost"] == 8.0
+    assert hulu["annual_cost"] == 96.0
 
 
 def test_ignore_subscription(client: TestClient, db_session: Session):

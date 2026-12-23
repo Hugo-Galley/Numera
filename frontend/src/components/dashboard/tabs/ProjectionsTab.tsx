@@ -45,6 +45,7 @@ interface ProjectionsTabProps {
 }
 
 export function ProjectionsTab({ projection, displayCurrency, allAccounts = false }: ProjectionsTabProps) {
+  const change = projection?.projected_change || 0
   const { t } = useTranslation("dashboard")
   const isMobile = useIsMobile()
   // Point bas le jour même : le solde ne fait que monter, une « prévision » datée d'aujourd'hui n'a pas de sens
@@ -63,10 +64,10 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
               {formatCurrency(projection?.projected_balance || 0, displayCurrency)}
             </CardTitle>
             <div className="flex items-center gap-1.5 mt-1">
-               <TrendingUp className={`h-3.5 w-3.5 ${((projection?.projected_balance || 0) >= (projection?.current_balance || 0)) ? 'text-emerald-500' : 'text-rose-500'}`} />
-               <span className={`text-xs font-bold ${((projection?.projected_balance || 0) >= (projection?.current_balance || 0)) ? 'text-emerald-600' : 'text-rose-600'}`}>
-                 {((projection?.projected_balance || 0) - (projection?.current_balance || 0) > 0 ? "+" : "")}
-                 {formatCurrency((projection?.projected_balance || 0) - (projection?.current_balance || 0), displayCurrency)}
+               <TrendingUp className={`h-3.5 w-3.5 ${change >= 0 ? 'text-emerald-500' : 'text-rose-500'}`} />
+               <span className={`text-xs font-bold ${change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                 {change > 0 ? "+" : ""}
+                 {formatCurrency(change, displayCurrency)}
                </span>
             </div>
           </CardContent>
@@ -132,7 +133,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                 tickLine={false} 
                 tick={{ fontSize: isMobile ? 11 : 12, fill: CHART_COLORS.axis }} 
                 width={isMobile ? 52 : 60}
-                tickFormatter={(v) => formatCompactCurrency(v)}
+                tickFormatter={(v) => formatCompactCurrency(v, displayCurrency)}
               />
               <Tooltip itemSorter={keepSeriesOrder} 
                 contentStyle={TOOLTIP_STYLE} 
@@ -191,10 +192,10 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                   )}{" "}
                   <Trans t={t} i18nKey="projections.lowPointIs" values={{ value: formatCurrency(projection?.low_point || 0, displayCurrency) }} components={{ amount: <span className="font-bold text-slate-900 amount-blur" /> }} />
                 </p>
-                {(projection?.projected_balance || 0) > (projection?.current_balance || 0) && (
+                {change > 0 && (
                   <div className="p-4 bg-white rounded-xl border border-blue-100 shadow-xs">
                      <p className="text-xs font-bold text-blue-800 uppercase mb-2">{t("projections.adviceLabel")}</p>
-                     <p className="text-sm text-slate-700"><Trans t={t} i18nKey="projections.advice" values={{ value: formatCurrency((projection?.projected_balance || 0) - (projection?.current_balance || 0), displayCurrency) }} components={{ amount: <span className="font-bold amount-blur" /> }} /></p>
+                     <p className="text-sm text-slate-700"><Trans t={t} i18nKey="projections.advice" values={{ value: formatCurrency(change, displayCurrency) }} components={{ amount: <span className="font-bold amount-blur" /> }} /></p>
                   </div>
                 )}
               </CardContent>

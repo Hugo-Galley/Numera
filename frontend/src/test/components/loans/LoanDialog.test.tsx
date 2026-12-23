@@ -22,7 +22,7 @@ const makeLoan = (overrides: Partial<LoanSummary> = {}): LoanSummary => ({
   duration_months: 300,
   start_date: "2024-02-05",
   insurance_monthly: 25.5,
-  monthly_payment: 1012.5,
+  monthly_payment: 1012.5, monthly_total: 1012.5,
   remaining_principal: 190000,
   repaid_pct: 5,
   end_date: "2049-01-05",

@@ -256,6 +256,7 @@
   "errors.wrapped_future_year": "El resumen de un año futuro no está disponible",
   "errors.holding_ticker_locked": "No se puede modificar el ticker de una posición",
   "errors.logo_not_found": "Logo no encontrado",
+  "errors.logo_lists_mismatch": "Las listas de títulos deben tener la misma longitud",
   "errors.integrity": "Datos no válidos o referencia inexistente",
   "errors.numeric_overflow": "Valor numérico fuera de rango",
   "errors.demo_disabled": "Acción desactivada en la instancia de demostración",
@@ -277,6 +278,8 @@
   "errors.passkey_not_found": "Passkey no encontrada",
   "errors.holding_zero_nothing_to_add": "Posición nula: nada que añadir",
   "errors.provision_not_found": "Provisión no encontrada",
+  "errors.annual_switch_after_end": "El primer pago anual debe ser como muy tarde en la fecha de fin de la suscripción",
+  "errors.annual_switch_already_planned": "Ya hay un paso a pago anual previsto: modifica o elimina el pago recurrente anual",
   "errors.annual_switch_needs_monthly": "Solo una suscripción mensual puede pasar a pago anual",
   "errors.recurring_not_found": "Transacción periódica no encontrada",
   "errors.early_repayment_not_found": "Amortización anticipada no encontrada",
@@ -328,6 +331,7 @@
   "errors.ticker_not_in_inventory": "{ticker} no está en el inventario del Punto Cero",
   "errors.trade_before_zero_point": "Operación sobre {ticker} anterior al Punto Cero de las posiciones ({cutoff}): ya está cubierta por el inventario, modifica mejor el inventario del Punto Cero",
   "errors.password_too_short": "La contraseña debe tener al menos {min} caracteres",
+  "errors.password_too_long": "La contraseña es demasiado larga: {max} bytes como máximo (un carácter acentuado cuenta como dos o más)",
   "errors.reimbursed_cannot_transfer": "Una transacción con reembolsos no puede ser una transferencia interna",
   "errors.invalid_investment_type": "El tipo de operación de inversión debe ser uno de: {types}",
   "errors.reinvest_edit_or_delete": "Esta compra procede de un dividendo reinvertido: modifica o elimina el dividendo",
@@ -432,5 +436,9 @@
   "notifications.banking_expiring_title": "Acceso bancario a punto de caducar",
   "notifications.banking_expiring_body": "El acceso a {bank} caduca el {date}: renueva la conexión para que las transacciones sigan llegando.",
   "notifications.banking_expired_title": "Acceso bancario caducado",
-  "notifications.banking_expired_body": "El acceso a {bank} ha caducado: las transacciones ya no llegan. Renueva la conexión en Ajustes."
+  "notifications.banking_expired_body": "El acceso a {bank} ha caducado: las transacciones ya no llegan. Renueva la conexión en Ajustes.",
+  "errors.transfer_leg_retype": "Esta línea es una transferencia interna: desvincúlala antes de cambiar su tipo",
+  "errors.before_initial_balance": "Fecha anterior al Saldo Inicial de la cuenta ({date}): la operación no contaría en el saldo",
+  "errors.zero_amount": "El importe debe ser superior a 0 (solo un Saldo Inicial puede ser cero)",
+  "validation.null_not_allowed": "campo obligatorio: no se admite null"
 }

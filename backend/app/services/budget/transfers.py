@@ -95,6 +95,15 @@ def _check_pair(sortie: Transaction, other: Leg, kind: str) -> None:
         raise BusinessRuleError(tr("errors.transfer_two_accounts"))
 
 
+def check_leg_type(leg: Leg, new_type: str) -> None:
+    """Une jambe de virement garde son type : retypée, elle laisserait un couple Entree/Entree ou Sortie/retrait."""
+    linked = leg.is_transfer or leg.linked_transaction_id is not None
+    if isinstance(leg, Transaction):
+        linked = linked or leg.linked_investment_transaction_id is not None
+    if linked and new_type != leg.type:
+        raise BusinessRuleError(tr("errors.transfer_leg_retype"))
+
+
 def link_pair(db: Session, sortie: Transaction, other: Leg, kind: str, origin: str, rule_id: int | None = None) -> None:
     """Relie `sortie` à `other` (Transaction si kind="regular", InvestmentTransaction si "investment")."""
     if kind not in ("regular", "investment"):

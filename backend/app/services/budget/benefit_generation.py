@@ -3,14 +3,14 @@
 Chaque mois, le jour de versement atteint, une `Entree` au montant attendu est créée sur le compte de
 réception (`is_provisional`), sauf si le versement réel est déjà arrivé. Quand l'import apporte une entrée
 dont le libellé contient le motif de l'aide, elle prend la place de l'entrée provisoire (montant réel,
-soldes recalculés) : aucun doublon de revenu. Idempotent ; seul le mois en cours est généré.
+soldes recalculés) : aucun doublon de revenu. Idempotent, y compris pour deux générations simultanées ; seul le mois en cours est généré.
 """
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
-from app.core.time import utcnow_naive
+from app.core.time import today_local
 from app.domain import benefits as calc
 from app.models.benefit import Benefit
 from app.models.transaction import Transaction
@@ -35,9 +35,10 @@ def _already_covered(db: Session, benefit: Benefit, expected: date) -> bool:
 
 def generate_benefit_transactions(db: Session, today: date | None = None) -> int:
     """Crée l'entrée provisoire du mois pour chaque aide à générer. Renvoie le nombre créé."""
-    today = today or utcnow_naive().date()
+    today = today or today_local()
     touched: set[int] = set()
     created = 0
+    locked = False
     for benefit in repo.list_active(db):
         if not benefit.auto_generate or benefit.account_id is None:
             continue
@@ -45,6 +46,12 @@ def generate_benefit_transactions(db: Session, today: date | None = None) -> int
         if today < expected or (benefit.start_date is not None and benefit.start_date > expected):
             continue
         if _already_covered(db, benefit, expected):
+            continue
+        # Deux générations en même temps : la seconde attend ici, puis relit ce que la première a validé
+        still_due = repo.lock_for_generation(db, benefit.id)
+        locked = True
+        db.refresh(benefit)
+        if not still_due or _already_covered(db, benefit, expected):
             continue
         when = datetime.combine(expected, time.min)
         db.add(Transaction(
@@ -60,7 +67,9 @@ def generate_benefit_transactions(db: Session, today: date | None = None) -> int
         db.flush()
         for account_id in touched:
             recalculate_running_balances(db, account_id)
-        db.commit()
+    if locked:
+        db.commit()  # rend aussi le verrou quand rien n'était à créer
+    if created:
         logger.info(f"Aides : {created} entrée(s) provisoire(s) générée(s)")
     return created
 

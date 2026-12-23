@@ -175,3 +175,14 @@ def test_csv_import_replaces_provisional_entry(client, db_session):
     [only] = db_session.query(Transaction).filter(Transaction.account_id == acc.id).all()
     assert (only.amount, only.is_provisional, only.merchant) == (243.12, False, "VIR CAF DE PARIS")
     assert only.running_balance == 243.12
+
+
+def test_payment_day_follows_the_local_date(db_session, frozen_clock, monkeypatch):
+    """Le 5 à 0 h 30 à Paris, il est encore le 4 en UTC : l'aide du 5 est due."""
+    from app.services.budget import benefit_generation
+
+    _benefit(db_session, _courant(db_session))
+    frozen_clock.move_to(datetime(2026, 11, 4, 23, 30))
+    monkeypatch.setattr(benefit_generation, "today_local", lambda: date(2026, 11, 5), raising=False)
+
+    assert generate_benefit_transactions(db_session) == 1
