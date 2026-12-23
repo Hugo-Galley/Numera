@@ -42,6 +42,7 @@ from app.services.budget.benefit_generation import reconcile_provisional
 from app.services.budget.import_currency import Converted, account_amount, convert_rows
 from app.services.budget.import_profiles import list_profiles
 from app.services.budget.transfers import auto_link_transfers
+from app.services.comptes.activity import record_activity
 
 logger = get_logger(__name__)
 
@@ -378,8 +379,8 @@ async def commit_import(db: Session, account_id: int, read_content: Callable[[],
     _log_import(db, run, filename, delimiter, raw_headers)
     db.flush()  # autoflush désactivé : les lignes doivent être en base pour que le recalcul les voie
     if run.imported > 0:
-        logger.info(f"Recalculating running balances for account_id={account_id}")
         recalculate_running_balances(db, account_id)
+        record_activity(account)
     db.commit()  # un seul commit, après le recalcul : jamais de lignes enregistrées avec un solde faux
     if run.imported > 0:
         reconcile_provisional(db)  # un vrai versement d'aide remplace son entrée provisoire

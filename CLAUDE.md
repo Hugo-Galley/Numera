@@ -109,7 +109,7 @@ python scripts/ops/change_password.py <mot-de-passe>
 5. Un seul `is_zero_point = True` par compte investissement, garanti en base par l'index unique partiel `uq_balance_snapshots_zero_point` (`clear_zero_points` écrit avant le nouveau point zéro).
 6. Salaire (`services/budget/salary_generation.py`, montant `domain/salary.py::salary_amount`) : **une seule** transaction `Entree` « Salaire » = `net_salary − (nb jours TT × ticket_employee_share)`, rattachée à la récurrence salaire, convertie au taux de la date de paie si le compte n'est pas en euros (`original_amount` et `currency` gardent les euros). Les tickets restaurant sont informatifs, aucune transaction TR n'est créée. Génération idempotente (`SalaryMonth.is_generated`).
 7. Normalisation marchands : `merchant_id` relie à un marchand canonique sans modifier le libellé bancaire `merchant`.
-8. Vérification de compte : `last_verified_at` mis à jour par validation explicite.
+8. Vérification de compte : `last_verified_at` mis à jour par validation explicite (« Rien n'a bougé », rapprochement sans écart, solde lu à la source : banque, crypto), jamais par une saisie. Une saisie ou un import avance `last_activity_at`, lu par le rappel du tableau de bord. Seul module qui écrit ces dates : `services/comptes/activity.py`.
 9. `normalize_transaction_type()` mappe `"type"` → `"Solde Initial"` volontairement (export Numbers).
 10. Revue de fin de mois (`/month-review`) : clôturer = **marquer**, jamais verrouiller ; `transactions.is_exceptional` (réservé aux `Sortie`, effacé si la ligne change de type) reste dans les totaux officiels et les soldes, seules les lectures « hors exceptionnel » (rapport mensuel, revue) l'isolent.
 

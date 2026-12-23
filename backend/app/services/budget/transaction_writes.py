@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import format_date, tr
-from app.core.time import utcnow_naive
 from app.domain.finance import month_label_from_date, normalize_transaction_type
 from app.models.account import Account
 from app.models.transaction import Transaction
@@ -30,6 +29,7 @@ from app.services.budget.splits import check_split_compatible, set_splits
 from app.services.budget.transactions import require
 from app.services.budget.transfers import auto_link_transfers, check_leg_type, release_partner
 from app.services.comptes import exchange_rates
+from app.services.comptes.activity import record_activity
 
 
 def validate_solde_initial(db: Session, account_id: int, date: datetime, exclude_id: int | None = None) -> None:
@@ -108,7 +108,7 @@ async def create_transaction(db: Session, payload: TransactionCreate) -> Transac
     if payload.tag_ids:
         transaction.tags = repo.tags_by_ids(db, payload.tag_ids)
     db.add(transaction)
-    account.last_verified_at = utcnow_naive()
+    record_activity(account)
     db.flush()  # autoflush désactivé : la ligne doit être en base pour que le recalcul la voie
 
     recalculate_running_balances(db, payload.account_id)  # flush ; un seul commit, après le recalcul

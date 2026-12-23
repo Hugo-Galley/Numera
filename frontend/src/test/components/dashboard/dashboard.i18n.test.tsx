@@ -61,7 +61,7 @@ describe("tableau de bord en anglais", () => {
   })
 
   it("bannière de vérification : pluriel", async () => {
-    const stale = (id: number) => ({ id, name: `Compte ${id}`, type: "courant", last_verified_at: "2020-01-01", active: true })
+    const stale = (id: number) => ({ id, name: `Compte ${id}`, type: "courant", last_activity_at: "2020-01-01", active: true })
     renderWithProviders(<AccountVerificationBanner accounts={[stale(1)]} onAccountVerified={() => {}} />)
     expect(screen.getByText("1 account to update")).toBeInTheDocument()
   })
@@ -74,7 +74,7 @@ describe("tableau de bord en anglais", () => {
 
 describe("tableau de bord en français", () => {
   it("garde les mêmes écrans, avec accord au pluriel", () => {
-    const stale = (id: number) => ({ id, name: `Compte ${id}`, type: "courant", last_verified_at: "2020-01-01", active: true })
+    const stale = (id: number) => ({ id, name: `Compte ${id}`, type: "courant", last_activity_at: "2020-01-01", active: true })
     renderWithProviders(<AccountVerificationBanner accounts={[stale(1), stale(2)]} onAccountVerified={() => {}} />)
     expect(screen.getByText("2 comptes à mettre à jour")).toBeInTheDocument()
     expect(formatWorkDuration(20, 7)).toBe("2,9 j")

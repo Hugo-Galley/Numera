@@ -2,7 +2,6 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError
 from app.core.i18n import tr
-from app.core.time import utcnow_naive
 from app.models.account import Account
 from app.repositories.comptes import accounts as repo
 from app.schemas.account import (
@@ -14,6 +13,7 @@ from app.schemas.account import (
     ReconcileTransaction,
 )
 from app.services.comptes import reconciliation
+from app.services.comptes.activity import mark_verified
 from app.services.comptes.reconciliation import Hint
 from app.services.comptes.wealth import account_values
 
@@ -91,7 +91,7 @@ async def update_account(db: Session, account_id: int, payload: AccountUpdate) -
 
 async def verify_account(db: Session, account_id: int) -> Account:
     account = _require(db, account_id)
-    account.last_verified_at = utcnow_naive()
+    mark_verified(account)
     db.commit()
     db.refresh(account)
     return (await _with_balances(db, [account]))[0]
@@ -106,7 +106,7 @@ def reconcile_account(db: Session, account_id: int, payload: ReconcileRequest) -
     currency = account.currency or "EUR"
     result = reconciliation.reconcile(db, account_id, payload.date, payload.bank_balance, currency)
     if result.matches:
-        account.last_verified_at = utcnow_naive()
+        mark_verified(account)
         db.commit()
     return ReconcileResult(
         account_id=account_id,

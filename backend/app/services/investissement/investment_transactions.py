@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, ConflictError, NotFoundError
 from app.core.i18n import format_datetime, tr
-from app.core.time import end_of_today, utcnow_naive
+from app.core.time import end_of_today
 from app.domain.dividends import match_dividend_ticker
 from app.domain.holdings import SELL_TYPES, is_trade
 from app.models.account import Account
@@ -19,6 +19,7 @@ from app.repositories.investissement import investment_transactions as repo
 from app.repositories.investissement import portfolio as portfolio_repo
 from app.schemas.investment import InvestmentTransactionCreate, InvestmentTransactionUpdate
 from app.services.budget.transfers import check_leg_type
+from app.services.comptes.activity import record_activity
 from app.services.comptes.exchange_rates import convert_amount
 from app.services.investissement.dividends import sync_reinvestment
 from app.services.investissement.holdings.rebuild import rebuild_holdings
@@ -217,7 +218,7 @@ async def create_transaction(db: Session, payload: InvestmentTransactionCreate) 
     )
     _derive_unit_price(tx)
     repo.add(db, tx)
-    account.last_verified_at = utcnow_naive()
+    record_activity(account)
     db.flush()
     return await _finish(db, tx, sync_dividend=tx_type == "dividende")
 

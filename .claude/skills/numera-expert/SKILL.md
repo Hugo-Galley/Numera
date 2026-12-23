@@ -118,7 +118,7 @@ Agrège : audit d'intégrité (`/analytics/audit`, issues avec `id` stable : `un
 
 ## Vérification et rapprochement de compte
 
-`accounts.last_verified_at` est mis à jour par `POST /accounts/{id}/verify` (« Rien n'a bougé » de `AccountVerificationBanner`) ou par `POST /accounts/{id}/reconcile` quand le solde saisi par l'utilisateur égale (± 0,01) le `running_balance` de fin de journée. Sinon le rapprochement (`services/comptes/reconciliation.py`, lecture seule, 60 jours avant la date) propose des pistes : doublon (même libellé, sens et montant à ≤ 3 j), ligne dont le montant égale l'écart, ligne dont l'inversion de sens comble l'écart, sinon transaction manquante. Rien n'est corrigé automatiquement.
+`accounts.last_verified_at` est mis à jour par `POST /accounts/{id}/verify` (« Rien n'a bougé » de `AccountVerificationBanner`) ou par `POST /accounts/{id}/reconcile` quand le solde saisi par l'utilisateur égale (± 0,01) le `running_balance` de fin de journée. Sinon le rapprochement (`services/comptes/reconciliation.py`, lecture seule, 60 jours avant la date) propose des pistes : doublon (même libellé, sens et montant à ≤ 3 j), ligne dont le montant égale l'écart, ligne dont l'inversion de sens comble l'écart, sinon transaction manquante. Rien n'est corrigé automatiquement. Une synchro dont le solde égale celui de la banque, ou un relevé crypto lu à la source, vérifie aussi. Une saisie, un relevé ou un import n'avance que `last_activity_at` (rappel du bandeau après 15 jours) ; écritures dans `services/comptes/activity.py` seulement.
 
 ## Hausses de prix des abonnements
 

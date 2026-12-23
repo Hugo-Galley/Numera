@@ -546,3 +546,21 @@ def test_import_key_migration_freezes_keys_and_excludes_the_initial_overdraft(tm
     assert found == {1: (duplicate_key(day, 42.5, "CB AMAZON", "Sortie"), 0),
                      2: (duplicate_key(day, 42.5, "CB CARREFOUR 05/01", "Sortie"), 0), 3: (None, 0),
                      4: (duplicate_key(day, 42.5, "Solde Initial", "Sortie"), 1)}
+
+
+def test_last_activity_migration_starts_from_the_verification_date(tmp_path):
+    url = f"sqlite:///{tmp_path / 'activity.db'}"
+    assert _alembic(url, "upgrade", "c4e7a2d9f1b6").returncode == 0
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO accounts (id, name, type, currency, active, is_main, created_at, last_verified_at) "
+                          "VALUES (1, 'C', 'courant', 'EUR', 1, 0, '2025-01-01', '2026-03-04 05:06:07')"))
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert tuple(conn.execute(text("SELECT last_verified_at, last_activity_at FROM accounts")).one()) == ("2026-03-04 05:06:07",) * 2
+    engine.dispose()
+    assert _alembic(url, "downgrade", "c4e7a2d9f1b6").returncode == 0

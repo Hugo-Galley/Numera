@@ -22,6 +22,7 @@ from app.models.account_connection import AccountConnection
 from app.models.balance_snapshot import BalanceSnapshot
 from app.repositories.comptes import balance_snapshots as snapshot_repo
 from app.repositories.comptes import connections as repo
+from app.services.comptes.activity import mark_verified
 from app.services.comptes.balance_snapshots import VALUED_ACCOUNT_TYPES
 from app.services.investissement.market.quotes import get_market_quotes, persist_fetched_prices
 
@@ -177,7 +178,7 @@ def _write_snapshot(db: Session, account: Account, value: float) -> None:
         snapshot_repo.add(db, BalanceSnapshot(account_id=account.id, date=now, current_value=value, note=SYNC_NOTE))
     else:
         snapshot.date, snapshot.current_value = now, value
-    account.last_verified_at = now
+    mark_verified(account, now)
 
 
 async def sync_account(db: Session, account_id: int) -> AccountConnection:
