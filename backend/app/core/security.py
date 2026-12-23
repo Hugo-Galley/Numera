@@ -7,6 +7,9 @@ import jwt
 from app.core.config import settings
 from app.core.time import utcnow_aware
 
+# bcrypt ne lit que 72 octets et refuse un mot de passe plus long (même limite dans scripts/ops/change_password.py)
+MAX_PASSWORD_BYTES = 72
+
 
 def create_access_token(
     subject: str | Any, expires_delta: timedelta | None = None, auth_time: int | None = None
@@ -28,6 +31,10 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         )
     except ValueError:  # hash mal formé (bcrypt lève ValueError) : mot de passe refusé
         return False
+
+
+def is_password_too_long(password: str) -> bool:
+    return len(password.encode("utf-8")) > MAX_PASSWORD_BYTES
 
 
 def get_password_hash(password: str) -> str:

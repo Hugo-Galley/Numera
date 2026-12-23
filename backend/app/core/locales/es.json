@@ -328,6 +328,7 @@
   "errors.ticker_not_in_inventory": "{ticker} no está en el inventario del Punto Cero",
   "errors.trade_before_zero_point": "Operación sobre {ticker} anterior al Punto Cero de las posiciones ({cutoff}): ya está cubierta por el inventario, modifica mejor el inventario del Punto Cero",
   "errors.password_too_short": "La contraseña debe tener al menos {min} caracteres",
+  "errors.password_too_long": "La contraseña es demasiado larga: {max} bytes como máximo (un carácter acentuado cuenta como dos o más)",
   "errors.reimbursed_cannot_transfer": "Una transacción con reembolsos no puede ser una transferencia interna",
   "errors.invalid_investment_type": "El tipo de operación de inversión debe ser uno de: {types}",
   "errors.reinvest_edit_or_delete": "Esta compra procede de un dividendo reinvertido: modifica o elimina el dividendo",

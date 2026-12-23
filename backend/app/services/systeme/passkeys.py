@@ -19,7 +19,7 @@ from webauthn import (
     verify_registration_response,
 )
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
-from webauthn.helpers.exceptions import InvalidAuthenticationResponse, InvalidRegistrationResponse
+from webauthn.helpers.exceptions import WebAuthnException
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria,
     PublicKeyCredentialDescriptor,
@@ -47,6 +47,9 @@ logger = get_logger(__name__)
 SETTING_KEY = "webauthn_credentials"
 CHALLENGE_TTL_SECONDS = 300
 RP_NAME = "Numera"
+# Réponse refusée ou mal formée : la bibliothèque a une exception par défaut de structure, et laisse passer
+# la ValueError d'un base64 illisible
+MALFORMED_OR_REFUSED = (WebAuthnException, ValueError)
 # Challenges déjà présentés : refusés jusqu'à leur expiration (un état signé ne sert qu'une fois)
 used_challenges = UsedOnce(CHALLENGE_TTL_SECONDS)
 
@@ -165,7 +168,7 @@ def register_verify(db: Session, body: RegisterVerifyBody, request: RequestInfo)
             expected_origin=origin,
             require_user_verification=True,
         )
-    except InvalidRegistrationResponse as exc:
+    except MALFORMED_OR_REFUSED as exc:
         logger.warning("Passkey registration refused: %s", exc)
         raise InvalidOperationError(tr("errors.passkey_register_refused")) from exc
 
@@ -225,7 +228,7 @@ def login_verify(db: Session, body: LoginVerifyBody, request: RequestInfo) -> di
             credential_current_sign_count=stored["sign_count"],
             require_user_verification=True,
         )
-    except InvalidAuthenticationResponse as exc:
+    except MALFORMED_OR_REFUSED as exc:
         login_rate_limiter.record_failure(key)
         record_global_failure(db)
         logger.warning("Passkey login refused: %s", exc)

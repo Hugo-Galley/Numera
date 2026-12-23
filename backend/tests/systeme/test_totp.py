@@ -89,6 +89,32 @@ def test_mfa_token_invalidated_by_password_change(client, db_session):
     assert resp.status_code == 401
 
 
+def test_unusable_login_step_carries_a_code_whatever_the_language(client, db_session):
+    """L'écran de connexion revient au mot de passe d'après ce code, jamais d'après le texte traduit."""
+    secret, _ = _enable(client)
+    mfa_token = _login(client).json()["mfa_token"]
+    set_setting(db_session, "auth_valid_after", str(int(time.time()) + 1))
+    messages = set()
+    for language in ("fr", "en", "es"):
+        for token in (mfa_token, "illisible"):
+            resp = client.post(
+                "/auth/totp/login",
+                json={"mfa_token": token, "code": totp.code_for(secret)},
+                headers={"Accept-Language": language},
+            )
+            assert resp.status_code == 401
+            assert resp.json()["detail"]["code"] == "login_step_expired"
+            messages.add(resp.json()["detail"]["detail"])
+    assert len(messages) == 3
+
+
+def test_wrong_code_does_not_carry_the_expired_step_code(client):
+    _enable(client)
+    resp = client.post("/auth/totp/login", json={"mfa_token": _login(client).json()["mfa_token"], "code": "12345"})
+    assert resp.status_code == 401
+    assert isinstance(resp.json()["detail"], str)
+
+
 def test_recovery_code_is_single_use(client):
     _, codes = _enable(client)
     mfa_token = _login(client).json()["mfa_token"]
