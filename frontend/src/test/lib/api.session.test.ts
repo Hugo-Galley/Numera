@@ -148,6 +148,45 @@ describe("session : renouvellement du jeton", () => {
     expect(requests.map((r) => r.headers.get("authorization"))).toEqual([`Bearer ${oldToken}`])
   })
 
+  /** Renouvellement laissé en suspens : la réponse n'arrive qu'à l'appel de `release`. */
+  function slowRefresh() {
+    let release!: () => void
+    const started = new Promise<void>((resolveStarted) => {
+      const answer = new Promise<void>((resolve) => (release = resolve))
+      server.use(
+        http.post(apiUrl("/auth/refresh"), async () => {
+          resolveStarted()
+          await answer
+          return HttpResponse.json({ access_token: makeToken({ sub: "renouvele" }), token_type: "bearer" })
+        }),
+      )
+    })
+    return { started, release: () => release() }
+  }
+
+  it.each([
+    ["déconnexion", null],
+    ["reconnexion", makeToken({ sub: "autre-session" })],
+  ])("%s pendant un renouvellement : la réponse tardive ne réécrit pas le jeton", async (_cas, current) => {
+    safeStorage.setItem("token", makeToken({ expInMinutes: 5 }))
+    const requests = recordRequests()
+    const { started, release } = slowRefresh()
+    const refreshed = vi.fn()
+    window.addEventListener(TOKEN_REFRESHED_EVENT, refreshed)
+
+    const call = api.get("/accounts")
+    await started
+    if (current) safeStorage.setItem("token", current)
+    else safeStorage.removeItem("token")
+    release()
+    await call
+    window.removeEventListener(TOKEN_REFRESHED_EVENT, refreshed)
+
+    expect(safeStorage.getItem("token")).toBe(current)
+    expect(refreshed).not.toHaveBeenCalled()
+    expect(requests.map((r) => r.headers.get("authorization"))).toEqual([current ? `Bearer ${current}` : null])
+  })
+
   it("routes /auth/* : jamais de renouvellement (pas de boucle sur /auth/refresh)", async () => {
     safeStorage.setItem("token", makeToken({ expInMinutes: 10 }))
     const { calls } = refreshEndpoint()

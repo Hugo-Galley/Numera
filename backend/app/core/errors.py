@@ -61,8 +61,8 @@ class AuthenticationError(DomainError):
 
     status_code = 401
 
-    def __init__(self, detail: str, www_authenticate: bool = False):
-        super().__init__(detail)
+    def __init__(self, detail: str, www_authenticate: bool = False, code: str | None = None):
+        super().__init__(detail, code)
         if www_authenticate:
             self.headers = {"WWW-Authenticate": "Bearer"}
 

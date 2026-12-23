@@ -1,5 +1,7 @@
 """Chemins de `services/systeme/admin.py` restés sans test : profil, remise à zéro, délai de sauvegarde."""
+import ast
 import subprocess
+from pathlib import Path
 
 from sqlalchemy.orm import sessionmaker
 
@@ -18,6 +20,35 @@ def test_password_too_short_is_refused_and_hash_unchanged(client, db_session):
 
     assert r.status_code == 422
     assert not get_setting(db_session, "admin_password_hash")
+
+
+def test_password_over_72_bytes_is_refused_with_a_clear_message(client, db_session):
+    """bcrypt ne lit que 72 octets et lève au-delà : 422 et non 500 (« é » compte pour deux octets)."""
+    for password in ("a" * 73, "é" * 37):
+        r = client.put("/admin/profile", json={"password": password, "current_password": "admin"})
+
+        assert r.status_code == 422
+        assert "72 octets" in r.json()["detail"]
+    assert not get_setting(db_session, "admin_password_hash")
+
+
+def test_password_of_exactly_72_bytes_is_accepted(client, db_session):
+    r = client.put("/admin/profile", json={"password": "é" * 36, "current_password": "admin"})
+
+    assert r.status_code == 200
+    assert security.verify_password("é" * 36, get_setting(db_session, "admin_password_hash"))
+
+
+def test_command_line_script_shares_the_password_limit():
+    """`change_password.py` tourne sans le backend : sa limite est recopiée, elle doit rester la même."""
+    script = Path(__file__).resolve().parents[3] / "scripts" / "ops" / "change_password.py"
+    constants = {
+        target.id: ast.literal_eval(node.value)
+        for node in ast.parse(script.read_text(encoding="utf-8")).body if isinstance(node, ast.Assign)
+        for target in node.targets if isinstance(target, ast.Name)
+    }
+
+    assert constants.get("MAX_PASSWORD_BYTES") == security.MAX_PASSWORD_BYTES
 
 
 def test_new_password_is_stored_hashed(client, db_session):

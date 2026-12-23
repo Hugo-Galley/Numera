@@ -5,10 +5,13 @@ import json
 import os
 
 import cbor2
+import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from app.core.config import settings
+from app.core.login_rate_limit import GLOBAL_KEY, global_failure_limiter
+from app.models.login_event import LoginEvent
 
 ORIGIN = "http://localhost:5173"
 RP_ID = "localhost"
@@ -183,3 +186,45 @@ def test_login_challenge_cannot_be_replayed(client):
         json={"state": opts["state"], "credential": authenticator.assertion(opts["options"])},
     )
     assert replay.status_code == 400
+
+
+def _malformed_credentials() -> dict[str, dict]:
+    valid_response = {"clientDataJSON": "e30", "authenticatorData": "AA", "signature": "AA"}
+    base = {"id": b64(CRED_ID), "rawId": b64(CRED_ID), "type": "public-key"}
+    return {
+        "sans_reponse": base,
+        "type_inconnu": {**base, "type": "autre", "response": valid_response},
+        "user_handle_illisible": {**base, "response": {**valid_response, "userHandle": "a"}},
+    }
+
+
+@pytest.mark.parametrize("case", ["sans_reponse", "type_inconnu", "user_handle_illisible"])
+def test_malformed_login_credential_is_a_counted_failure(client, db_session, case):
+    """Un corps mal formé sur la route publique est un échec de connexion ordinaire : 401, compté et journalisé."""
+    assert _register(client, SoftAuthenticator()).status_code == 200
+    global_failure_limiter.clear()
+    headers = {"Origin": ORIGIN}
+    credential = _malformed_credentials()[case]
+    for _ in range(settings.LOGIN_MAX_ATTEMPTS):
+        state = client.post("/auth/passkey/login/options", headers=headers).json()["state"]
+        resp = client.post("/auth/passkey/login/verify", headers=headers, json={"state": state, "credential": credential})
+        assert resp.status_code == 401
+    events = db_session.query(LoginEvent).filter_by(method="passkey", success=False).all()
+    assert len(events) == settings.LOGIN_MAX_ATTEMPTS
+    assert len(global_failure_limiter._attempts[GLOBAL_KEY]) == settings.LOGIN_MAX_ATTEMPTS
+
+    state = client.post("/auth/passkey/login/options", headers=headers).json()["state"]
+    blocked = client.post("/auth/passkey/login/verify", headers=headers, json={"state": state, "credential": credential})
+    assert blocked.status_code == 429
+
+
+def test_malformed_registration_is_refused_without_saving(client):
+    headers = {"Origin": ORIGIN}
+    opts = client.post("/auth/passkey/register/options", headers=headers, json={"current_password": "admin"}).json()
+    resp = client.post(
+        "/auth/passkey/register/verify",
+        headers=headers,
+        json={"state": opts["state"], "credential": {"id": "x"}, "current_password": "admin"},
+    )
+    assert resp.status_code == 400
+    assert client.get("/auth/passkey").json() == []
