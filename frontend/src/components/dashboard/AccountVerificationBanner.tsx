@@ -13,7 +13,7 @@ interface Account {
   id: number
   name: string
   type: string
-  last_verified_at: string
+  last_activity_at: string
   active: boolean
   currency?: string
 }
@@ -33,7 +33,7 @@ export function AccountVerificationBanner({
   const [reconciling, setReconciling] = useState<Account | null>(null)
 
   const now = new Date()
-  // null = jamais vérifié (date absente ou illisible) : affiché tel quel, pas « il y a 20 000 jours »
+  // null = aucune activité connue (date absente ou illisible) : affiché tel quel, pas « il y a 20 000 jours »
   const daysDiff = (dateStr: string | null | undefined): number | null => {
     const d = dateStr ? new Date(dateStr) : null
     if (!d || Number.isNaN(d.getTime())) return null
@@ -42,7 +42,7 @@ export function AccountVerificationBanner({
   }
 
   const unverifiedAccounts = accounts.filter(
-    a => a.active && (daysDiff(a.last_verified_at) ?? Infinity) >= 15
+    a => a.active && (daysDiff(a.last_activity_at) ?? Infinity) >= 15
   )
 
   if (unverifiedAccounts.length === 0) return null
@@ -86,7 +86,7 @@ export function AccountVerificationBanner({
               <div>
                 <button type="button" onClick={() => navigate(`/accounts/${acc.id}`)} className="font-medium text-amber-900 hover:underline text-left">{acc.name}</button>
                 <p className="text-xs text-amber-700 opacity-80">
-                  {daysDiff(acc.last_verified_at) === null ? t("verification.never") : t("verification.lastUpdate", { count: daysDiff(acc.last_verified_at) ?? 0 })}
+                  {daysDiff(acc.last_activity_at) === null ? t("verification.never") : t("verification.lastUpdate", { count: daysDiff(acc.last_activity_at) ?? 0 })}
                 </p>
               </div>
               

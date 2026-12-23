@@ -145,7 +145,7 @@
     "accountsToUpdate_one": "{{count}} compte à mettre à jour",
     "accountsToUpdate_other": "{{count}} comptes à mettre à jour",
     "intro": "Tu n'as pas mis à jour ces comptes depuis plus de 15 jours. Vérifie s'il y a de nouvelles transactions ou valide leur solde.",
-    "never": "Jamais vérifié",
+    "never": "Aucune activité",
     "lastUpdate_one": "Dernière maj: il y a {{count}} jour",
     "lastUpdate_other": "Dernière maj: il y a {{count}} jours",
     "snapshot": "Faire un snapshot",

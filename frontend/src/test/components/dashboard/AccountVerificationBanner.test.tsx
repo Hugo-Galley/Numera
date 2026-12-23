@@ -14,7 +14,7 @@ const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOStr
 
 type Props = React.ComponentProps<typeof AccountVerificationBanner>
 const account = (over: Partial<Props["accounts"][number]> & { id: number; name: string }): Props["accounts"][number] =>
-  ({ type: "courant", last_verified_at: daysAgo(20), active: true, ...over })
+  ({ type: "courant", last_activity_at: daysAgo(20), active: true, ...over })
 
 function setup(accounts: Props["accounts"]) {
   vi.useFakeTimers({ toFake: ["Date"] })
@@ -35,7 +35,7 @@ afterEach(() => vi.useRealTimers())
 
 describe("AccountVerificationBanner", () => {
   it("rien à signaler : aucun bandeau (comptes récents ou inactifs)", () => {
-    setup([account({ id: 1, name: "Récent", last_verified_at: daysAgo(14) }), account({ id: 2, name: "Clos", active: false })])
+    setup([account({ id: 1, name: "Récent", last_activity_at: daysAgo(14) }), account({ id: 2, name: "Clos", active: false })])
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
@@ -43,9 +43,9 @@ describe("AccountVerificationBanner", () => {
   it("replié : compte et noms des comptes périmés (≥ 15 jours ou jamais vérifiés)", () => {
     setup([
       account({ id: 1, name: "Courant" }),
-      account({ id: 2, name: "Livret", last_verified_at: "" }),
-      account({ id: 3, name: "Frais", last_verified_at: daysAgo(15) }),
-      account({ id: 4, name: "Récent", last_verified_at: daysAgo(3) }),
+      account({ id: 2, name: "Livret", last_activity_at: "" }),
+      account({ id: 3, name: "Frais", last_activity_at: daysAgo(15) }),
+      account({ id: 4, name: "Récent", last_activity_at: daysAgo(3) }),
     ])
 
     const toggle = screen.getByRole("button", { expanded: false })
@@ -56,13 +56,13 @@ describe("AccountVerificationBanner", () => {
 
   it("déplié : ancienneté (singulier, pluriel, jamais) et lien vers le compte", async () => {
     const { user } = setup([
-      account({ id: 1, name: "Courant", last_verified_at: daysAgo(20) }),
-      account({ id: 2, name: "Livret", last_verified_at: "pas une date" }),
+      account({ id: 1, name: "Courant", last_activity_at: daysAgo(20) }),
+      account({ id: 2, name: "Livret", last_activity_at: "pas une date" }),
     ])
 
     await user.click(screen.getByRole("button", { expanded: false }))
     expect(screen.getByText("Dernière maj: il y a 20 jours")).toBeInTheDocument()
-    expect(screen.getByText("Jamais vérifié")).toBeInTheDocument()
+    expect(screen.getByText("Aucune activité")).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Courant" }))
     expect(screen.getByLabelText("adresse")).toHaveTextContent("/accounts/1")

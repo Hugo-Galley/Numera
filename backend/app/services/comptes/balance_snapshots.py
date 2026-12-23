@@ -8,6 +8,7 @@ from app.models.balance_snapshot import BalanceSnapshot
 from app.repositories.comptes import balance_snapshots as repo
 from app.repositories.comptes import balances
 from app.schemas.investment import BalanceSnapshotCreate, BalanceSnapshotUpdate, SetZeroPointRequest
+from app.services.comptes.activity import record_activity
 
 VALUED_ACCOUNT_TYPES = ("investissement", "assurance_vie")
 
@@ -44,7 +45,7 @@ def create_balance_snapshot(db: Session, payload: BalanceSnapshotCreate) -> Bala
         is_zero_point=payload.is_zero_point,
     )
     repo.add(db, snapshot)
-    account.last_verified_at = utcnow_naive()
+    record_activity(account)
     db.commit()
     db.refresh(snapshot)
     return snapshot

@@ -36,12 +36,15 @@ def test_set_zero_point_keeps_a_single_zero_point(db_session):
     assert zero_points[0].current_value == 100.0  # repris du dernier relevé
 
 
-def test_snapshot_marks_account_verified(db_session):
+def test_snapshot_records_activity_without_verifying(db_session):
     account = _account(db_session, "assurance_vie")
+    verified, account.last_activity_at = account.last_verified_at, datetime(2020, 1, 1)
+    db_session.commit()
     snapshot_service.create_balance_snapshot(
         db_session, BalanceSnapshotCreate(account_id=account.id, date=datetime(2026, 10, 1), current_value=10.0))
     db_session.refresh(account)
-    assert account.last_verified_at is not None
+    assert account.last_verified_at == verified
+    assert account.last_activity_at > datetime(2020, 1, 1)
 
 
 def test_event_on_unknown_account_is_not_found(db_session):

@@ -48,7 +48,11 @@ class Account(Base):
 
     is_main: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
 
+    # Solde validé explicitement (« Rien n'a bougé », rapprochement sans écart, solde lu à la source) : revue de mois
     last_verified_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)
+    # Dernière saisie, import ou validation : rappel du bandeau du tableau de bord (`services/comptes/activity.py`)
+    last_activity_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow_naive, server_default="1970-01-01 00:00:00", nullable=False)
 
     # Date de l'inventaire « Point Zéro » des positions : les opérations sur titres antérieures
     # sont couvertes par l'inventaire et ignorées par `rebuild_holdings`.

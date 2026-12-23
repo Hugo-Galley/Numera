@@ -3919,6 +3919,11 @@ export interface components {
              */
             is_main?: boolean;
             /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
+            /**
              * Last Verified At
              * Format: date-time
              */

@@ -145,7 +145,7 @@
     "accountsToUpdate_one": "{{count}} cuenta por actualizar",
     "accountsToUpdate_other": "{{count}} cuentas por actualizar",
     "intro": "Hace más de 15 días que no actualizas estas cuentas. Comprueba si hay transacciones nuevas o valida su saldo.",
-    "never": "Nunca verificada",
+    "never": "Sin actividad",
     "lastUpdate_one": "Última actualización: hace {{count}} día",
     "lastUpdate_other": "Última actualización: hace {{count}} días",
     "snapshot": "Registrar el saldo",

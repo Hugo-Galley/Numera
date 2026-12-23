@@ -412,6 +412,11 @@
       "title": "Is Main",
       "type": "boolean"
      },
+     "last_activity_at": {
+      "format": "date-time",
+      "title": "Last Activity At",
+      "type": "string"
+     },
      "last_verified_at": {
       "format": "date-time",
       "title": "Last Verified At",
@@ -505,7 +510,8 @@
      "currency",
      "active",
      "created_at",
-     "last_verified_at"
+     "last_verified_at",
+     "last_activity_at"
     ],
     "title": "AccountRead",
     "type": "object"

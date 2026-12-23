@@ -145,7 +145,7 @@
     "accountsToUpdate_one": "{{count}} account to update",
     "accountsToUpdate_other": "{{count}} accounts to update",
     "intro": "It's been more than 15 days since you updated these accounts. Check for new transactions or confirm their balance.",
-    "never": "Never verified",
+    "never": "No activity yet",
     "lastUpdate_one": "Last updated {{count}} day ago",
     "lastUpdate_other": "Last updated {{count}} days ago",
     "snapshot": "Take a snapshot",

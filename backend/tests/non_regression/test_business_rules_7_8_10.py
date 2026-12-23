@@ -48,11 +48,8 @@ def test_renaming_or_deleting_a_merchant_keeps_the_bank_label(client, account, f
         assert (row.merchant, row.merchant_id) == ("CB CARREFOUR 12", None)
 
 
-def test_editing_or_deleting_never_marks_an_account_as_verified(client, account, db_session, fresh_db):
-    """Corriger ou supprimer n'est pas vérifier. (Une saisie, elle, remet à zéro le rappel du bandeau de vérification.)"""
+def test_ordinary_writes_never_mark_an_account_as_verified(client, account, fresh_db):
     tx_id = _add(client, account, 2, "Sortie", 10, "CAFE")
-    db_session.query(Account).filter_by(id=account).update({"last_verified_at": datetime(2026, 1, 1)})
-    db_session.commit()
     _ok(client.patch(f"/transactions/{tx_id}", json={"amount": 12}))
     _ok(client.patch(f"/accounts/{account}", json={"name": "Courant 2"}))
     _ok(client.delete(f"/transactions/{tx_id}"))

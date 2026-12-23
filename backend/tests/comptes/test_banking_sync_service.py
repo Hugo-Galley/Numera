@@ -193,8 +193,10 @@ async def test_balance_gap_is_bank_minus_numera(db_session, fake_bank):
         {"balance_type": "CLAV", "balance_amount": {"amount": "999.00", "currency": "EUR"}},
         {"balance_type": "ITBD", "balance_amount": {"amount": "240.00", "currency": "EUR"}},
     ]
+    account.last_activity_at = FROZEN_NOW - timedelta(days=30)
     link = await sync_service.sync_link(db_session, account.id)
     assert (link.bank_balance, link.balance_gap) == (240.0, -10.0)
+    assert db_session.get(type(account), account.id).last_activity_at == FROZEN_NOW - timedelta(days=30)  # rien d'importé
     assert db_session.get(type(account), account.id).last_verified_at == FROZEN_NOW - timedelta(days=30)
 
 

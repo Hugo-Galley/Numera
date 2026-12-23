@@ -39,6 +39,7 @@ from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.benefit_generation import reconcile_provisional
 from app.services.budget.imports import ImportRun, import_row, start_run
 from app.services.budget.transfers import auto_link_transfers
+from app.services.comptes.activity import mark_verified, record_activity
 from app.services.comptes.banking import config
 from app.services.comptes.banking.links import to_read
 from app.services.comptes.exchange_rates import convert_amount
@@ -170,7 +171,7 @@ def _record_balance(db: Session, link: BankLink, account: Account, bank: float |
     last = balances_repo.latest_transaction(db, account.id, before=end_of_today())
     gap = round(bank - (last.running_balance if last else 0.0), 2)
     if abs(gap) <= BALANCE_TOLERANCE:
-        account.last_verified_at = now
+        mark_verified(account, now)
     else:
         link.balance_gap = gap
 
@@ -207,6 +208,7 @@ async def _synchronize(db: Session, link: BankLink, session: BankSession, accoun
     imported += added.imported
     db.flush()  # autoflush désactivé : le recalcul doit voir les lignes ajoutées
     if imported or added.merged:
+        record_activity(account)
         recalculate_running_balances(db, account.id)
     _record_balance(db, link, account, bank, now)
     link.last_imported, link.last_merged, link.synced_until, link.last_error = imported, added.merged, now, None

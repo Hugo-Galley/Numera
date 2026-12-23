@@ -71,7 +71,8 @@ class AccountRead(AccountBase):
     currency: str
     active: bool
     created_at: datetime
-    last_verified_at: datetime
+    last_verified_at: datetime  # solde validé explicitement
+    last_activity_at: datetime  # dernière saisie, import ou validation
     balance: float = 0.0
     third_party_balance: float = 0.0  # part du solde détenue pour des tiers, hors patrimoine
 

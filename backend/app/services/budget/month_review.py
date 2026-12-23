@@ -19,6 +19,7 @@ from app.repositories.comptes import balances
 from app.schemas.month_review import CloseRequest, ClosureRead
 from app.services.analytics.budget import compute_budget, compute_budget_alerts
 from app.services.budget.budget_period import period_bounds
+from app.services.comptes.activity import mark_verified
 from app.services.comptes.exchange_rates import flow_rates
 from app.services.comptes.wealth import INVESTMENT_TYPES, account_values
 
@@ -246,7 +247,7 @@ async def confirm_unchanged_accounts(db: Session, year: int, month: int) -> dict
     now = utcnow_naive()
     for acc in accounts:
         if groups[acc.id][0] == "unchanged":
-            acc.last_verified_at = now
+            mark_verified(acc, now)
     db.commit()
     review, _ = await _build_review(db, year, month)
     return review
