@@ -30,6 +30,7 @@ describeApiCases("settings", settings, [
   { fn: "postAuthTotpDisable", args: [BODY], method: "POST", path: "/auth/totp/disable", body: BODY },
   { fn: "postAuthTotpRecoveryCodes", args: [BODY], method: "POST", path: "/auth/totp/recovery-codes", body: BODY },
   { fn: "getLogosSearch", args: ["?a=1"], method: "GET", path: "/logos/search", query: "?a=1" },
+  { fn: "getLogosSecurities", args: ["?a=1"], method: "GET", path: "/logos/securities", query: "?a=1" },
   { fn: "postLogosFromDomain", args: [BODY], method: "POST", path: "/logos/from-domain", body: BODY },
   { fn: "downloadExportTransactionsCsv", args: ["?from=2026-01-01"], method: "GET", path: "/export/transactions.csv", query: "?from=2026-01-01" },
 ])

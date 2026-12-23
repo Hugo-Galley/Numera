@@ -108,6 +108,7 @@
  "GET /loans/{loan_id}/schedule/years",
  "GET /logos/img/{ref}",
  "GET /logos/search",
+ "GET /logos/securities",
  "GET /market/quote",
  "GET /market/search",
  "GET /market/validate",
