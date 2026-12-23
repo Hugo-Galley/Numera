@@ -4782,7 +4782,10 @@ export interface components {
              * @default true
              */
             create_missing_categories?: boolean;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
@@ -4818,7 +4821,10 @@ export interface components {
         Body_preview_import_import_preview_post: {
             /** Account Id */
             account_id?: number | null;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
