@@ -1,8 +1,7 @@
 """Outils MCP analytics : projections, historique des KPI, flux d'argent et patrimoine."""
 
-from typing import Any
-
 from numera_mcp.api_client import api, handle_response
+from numera_mcp.budget_period import month_params
 from numera_mcp.formatting import as_data_tool, serialize
 
 
@@ -27,10 +26,10 @@ def get_cashflow_projection(months: int = 3) -> str:
     """Projection de trésorerie sur les prochains mois.
 
     Args:
-        months: Nombre de mois de projection (défaut 3)
+        months: Nombre de mois de projection (1 à 12, défaut 3)
     """
     try:
-        resp = api.get("/analytics/cashflow-projection", params={"months": months})
+        resp = api.get("/analytics/cashflow-projection", params={"days": round(max(1, min(months, 12)) * 365 / 12)})
         error = handle_response(resp)
         if error:
             return error
@@ -117,20 +116,12 @@ def get_money_flow(
     """Flux d'argent détaillé : d'où vient l'argent et où il va.
 
     Args:
-        month: Mois (1-12, optionnel)
-        year: Année (optionnel)
+        month: Mois (1-12, défaut : mois budgétaire en cours)
+        year: Année (défaut : année du mois en cours)
         account_id: Filtrer par compte (optionnel)
     """
     try:
-        params: dict[str, Any] = {}
-        if month is not None:
-            params["month"] = month
-        if year is not None:
-            params["year"] = year
-        if account_id is not None:
-            params["account_id"] = account_id
-
-        resp = api.get("/analytics/money-flow", params=params)
+        resp = api.get("/analytics/money-flow", params=month_params(month, year, account_id))
         error = handle_response(resp)
         if error:
             return error

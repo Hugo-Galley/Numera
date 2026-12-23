@@ -74,6 +74,7 @@ class InvestmentMovement(BaseModel):
     isin: str | None = None
     quantity: float | None = None
     unit_price: float | None = None
+    price_currency: str | None = None  # devise de `unit_price`
     reference_price: float | None = None
     fees: float | None = None
     withholding_tax: float | None = None

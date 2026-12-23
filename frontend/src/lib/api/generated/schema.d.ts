@@ -5128,6 +5128,8 @@ export interface components {
             points: components["schemas"]["ProjectionPoint"][];
             /** Projected Balance */
             projected_balance: number;
+            /** Projected Change */
+            projected_change: number;
         };
         /** CategorizationRuleCreate */
         CategorizationRuleCreate: {
@@ -6665,6 +6667,8 @@ export interface components {
             note: string | null;
             /** Original Amount */
             original_amount: number;
+            /** Price Currency */
+            price_currency?: string | null;
             /** Quantity */
             quantity?: number | null;
             /** Reference Price */
@@ -7078,6 +7082,8 @@ export interface components {
             logo: string | null;
             /** Monthly Payment */
             monthly_payment: number;
+            /** Monthly Total */
+            monthly_total: number;
             /** Name */
             name: string;
             /** Prepayments */
@@ -9477,6 +9483,8 @@ export interface components {
             cost_eur: number;
             /** Held For */
             held_for: string;
+            /** Unrealized Eur */
+            unrealized_eur: number;
             /** Value Eur */
             value_eur: number;
         };
@@ -9489,6 +9497,8 @@ export interface components {
             cost_eur: number;
             /** Held For */
             held_for: string;
+            /** Unrealized Eur */
+            unrealized_eur: number;
             /** Value Eur */
             value_eur: number;
         };
@@ -10164,6 +10174,8 @@ export interface components {
             total_final_real?: number | null;
             /** Total Interest */
             total_interest: number;
+            /** Total Paid In */
+            total_paid_in: number;
             /** Total Tax Paid */
             total_tax_paid?: number | null;
         };

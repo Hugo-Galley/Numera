@@ -40,6 +40,7 @@ async def compute_cashflow_projection(db: Session, days: int = 30, account_id: i
         events=events,
         current_balance=round(current_bal, 2),
         projected_balance=round(simulated_bal, 2),
+        projected_change=round(simulated_bal - current_bal, 2),
         low_point=round(low_point, 2),
         low_point_date=low_point_date,
         days=days

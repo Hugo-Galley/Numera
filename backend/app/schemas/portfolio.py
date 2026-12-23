@@ -73,6 +73,7 @@ class ThirdPartyShare(BaseModel):
     held_for: str
     value_eur: float
     cost_eur: float
+    unrealized_eur: float  # valeur − coût
 
 
 class ThirdPartyHolding(ThirdPartyShare):

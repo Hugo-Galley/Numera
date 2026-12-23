@@ -71,14 +71,16 @@ async def _top_categories(db: Session, month: int, year: int, prev_month: int, p
         key=lambda x: x["total"],
         reverse=True,
     )
+    items = [(item, prev_cat_totals.get(item["category"]["id"], 0.0)) for item in sorted_items[:8]]
     return [{
         "id": item["category"]["id"],
         "name": item["category"]["name"],
         "total": item["total"],
         "icon": item["category"]["icon"],
         "color": item["category"]["color"],
-        "prev_total": round(prev_cat_totals.get(item["category"]["id"], 0.0), 2),
-    } for item in sorted_items[:8]]
+        "prev_total": round(prev_total, 2),
+        "diff": round(item["total"] - prev_total, 2),
+    } for item, prev_total in items]
 
 
 def _comparison(current: dict[str, Any], prev: dict[str, Any], current_savings: float, prev_savings: float) -> MonthlyComparison:

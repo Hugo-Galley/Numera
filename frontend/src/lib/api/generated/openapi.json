@@ -4270,6 +4270,10 @@
      "projected_balance": {
       "title": "Projected Balance",
       "type": "number"
+     },
+     "projected_change": {
+      "title": "Projected Change",
+      "type": "number"
      }
     },
     "required": [
@@ -4277,6 +4281,7 @@
      "events",
      "current_balance",
      "projected_balance",
+     "projected_change",
      "low_point",
      "low_point_date",
      "days"
@@ -8850,6 +8855,17 @@
       "title": "Original Amount",
       "type": "number"
      },
+     "price_currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Currency"
+     },
      "quantity": {
       "anyOf": [
        {
@@ -10308,6 +10324,10 @@
       "title": "Monthly Payment",
       "type": "number"
      },
+     "monthly_total": {
+      "title": "Monthly Total",
+      "type": "number"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -10363,6 +10383,7 @@
      "start_date",
      "insurance_monthly",
      "monthly_payment",
+     "monthly_total",
      "remaining_principal",
      "repaid_pct",
      "end_date",
@@ -17776,6 +17797,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17785,6 +17810,7 @@
      "held_for",
      "value_eur",
      "cost_eur",
+     "unrealized_eur",
      "account_id",
      "account_name"
     ],
@@ -17802,6 +17828,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17810,7 +17840,8 @@
     "required": [
      "held_for",
      "value_eur",
-     "cost_eur"
+     "cost_eur",
+     "unrealized_eur"
     ],
     "title": "ThirdPartyShare",
     "type": "object"
@@ -19855,6 +19886,10 @@
       "title": "Total Interest",
       "type": "number"
      },
+     "total_paid_in": {
+      "title": "Total Paid In",
+      "type": "number"
+     },
      "total_tax_paid": {
       "anyOf": [
        {
@@ -19871,7 +19906,8 @@
      "items",
      "total_final",
      "total_interest",
-     "total_contributions"
+     "total_contributions",
+     "total_paid_in"
     ],
     "title": "WealthSimulationResponse",
     "type": "object"
