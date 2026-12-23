@@ -432,5 +432,9 @@
   "notifications.banking_expiring_title": "Acceso bancario a punto de caducar",
   "notifications.banking_expiring_body": "El acceso a {bank} caduca el {date}: renueva la conexión para que las transacciones sigan llegando.",
   "notifications.banking_expired_title": "Acceso bancario caducado",
-  "notifications.banking_expired_body": "El acceso a {bank} ha caducado: las transacciones ya no llegan. Renueva la conexión en Ajustes."
+  "notifications.banking_expired_body": "El acceso a {bank} ha caducado: las transacciones ya no llegan. Renueva la conexión en Ajustes.",
+  "errors.transfer_leg_retype": "Esta línea es una transferencia interna: desvincúlala antes de cambiar su tipo",
+  "errors.before_initial_balance": "Fecha anterior al Saldo Inicial de la cuenta ({date}): la operación no contaría en el saldo",
+  "errors.zero_amount": "El importe debe ser superior a 0 (solo un Saldo Inicial puede ser cero)",
+  "validation.null_not_allowed": "campo obligatorio: no se admite null"
 }

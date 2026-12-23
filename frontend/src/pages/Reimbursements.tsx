@@ -17,11 +17,15 @@ import { formatCurrency, parsePositiveAmount } from "@/lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { Claim, ReimbursementSummary } from "@/types/reimbursements"
+import type { Claim, CurrencyDue, ReimbursementSummary } from "@/types/reimbursements"
 import type { AccountLite } from "@/types/transfers"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { getAccounts } from "@/lib/api/accounts"
 import { deleteReimbursementsClaimsById, getReimbursementsClaims, getReimbursementsSummary, patchReimbursementsClaimsById } from "@/lib/api/reimbursements"
+
+/** « 100,00 € + 108,00 $US » : un montant par devise. */
+const formatDues = (dues: CurrencyDue[] | undefined) =>
+  dues?.length ? dues.map((d) => formatCurrency(d.amount, d.currency)).join(" + ") : formatCurrency(0)
 
 export default function Reimbursements() {
   const { t } = useTranslation("reimbursements")
@@ -115,7 +119,7 @@ export default function Reimbursements() {
         <Card className="col-span-2 border-slate-100 shadow-xs lg:col-span-1">
           <CardContent className="p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("reimbursements.onMeDoit")}</p>
-            <p className="mt-1 text-2xl font-black text-emerald-600 amount-blur">{formatCurrency(summary?.total_due ?? 0)}</p>
+            <p className="mt-1 text-2xl font-black text-emerald-600 amount-blur">{formatDues(summary?.total_due)}</p>
           </CardContent>
         </Card>
         {summary?.debtors.map((d) => (
@@ -131,7 +135,7 @@ export default function Reimbursements() {
           >
             <p className="wrap-break-word font-bold text-slate-900 md:truncate">{d.debtor}</p>
             <p className="text-sm text-slate-500">
-              {i18n.t("misc.debtorClaims", { ns: "reimbursements", amount: formatCurrency(d.due), count: d.claims })}
+              {i18n.t("misc.debtorClaims", { ns: "reimbursements", amount: formatDues(d.due), count: d.claims })}
             </p>
           </button>
         ))}
@@ -213,7 +217,7 @@ export default function Reimbursements() {
           <DialogHeader>
             <DialogTitle>Montant attendu de {editingClaim?.debtor}</DialogTitle>
             <DialogDescription>
-              Déjà reçu : {formatCurrency(editingClaim?.received ?? 0)}. Le montant attendu ne peut pas être inférieur.
+              Déjà reçu : {formatCurrency(editingClaim?.received ?? 0, editingClaim?.currency)}. Le montant attendu ne peut pas être inférieur.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

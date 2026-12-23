@@ -53,14 +53,21 @@ class ClaimRead(BaseModel):
     allocations: list[AllocationRead]
 
 
+class CurrencyDue(BaseModel):
+    currency: str
+    amount: float
+
+
 class DebtorDue(BaseModel):
     debtor: str
     claims: int
-    due: float
+    due: list[CurrencyDue]
 
 
 class ReimbursementSummary(BaseModel):
-    total_due: float
+    """Restes dus, un montant par devise de compte : jamais additionnés entre eux (la devise la plus fréquente d'abord)."""
+
+    total_due: list[CurrencyDue]
     debtors: list[DebtorDue]
 
 

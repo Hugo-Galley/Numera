@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field, computed_field
 
 from app.core.time import NaiveUTCDatetime, end_of_today
-from app.schemas.types import Amount, AmountOrZero, BoundedNaiveUTCDatetime, Quantity
+from app.schemas.types import Amount, AmountOrZero, BoundedNaiveUTCDatetime, Quantity, not_null
 
 
 class InvestmentTransactionBase(BaseModel):
@@ -72,6 +72,8 @@ class InvestmentTransactionUpdate(BaseModel):
     is_transfer_ignored: bool | None = None
     linked_transaction_id: int | None = None
     kept_as_cash: bool | None = None
+
+    _required = not_null("date", "type", "amount", "currency", "reinvested", "is_transfer", "is_transfer_ignored", "kept_as_cash")
 
 
 class SecurityProposal(BaseModel):

@@ -432,5 +432,9 @@
   "notifications.banking_expiring_title": "Accès bancaire bientôt expiré",
   "notifications.banking_expiring_body": "L'accès à {bank} expire le {date} : renouvelle la connexion pour que les transactions continuent d'arriver.",
   "notifications.banking_expired_title": "Accès bancaire expiré",
-  "notifications.banking_expired_body": "L'accès à {bank} a expiré : les transactions n'arrivent plus. Renouvelle la connexion dans les Paramètres."
+  "notifications.banking_expired_body": "L'accès à {bank} a expiré : les transactions n'arrivent plus. Renouvelle la connexion dans les Paramètres.",
+  "errors.transfer_leg_retype": "Cette ligne est un virement interne : délie-la avant de changer son type",
+  "errors.before_initial_balance": "Date antérieure au Solde Initial du compte ({date}) : l'opération ne compterait pas dans le solde",
+  "errors.zero_amount": "Le montant doit être supérieur à 0 (seul un Solde Initial peut être nul)",
+  "validation.null_not_allowed": "champ obligatoire : null refusé"
 }

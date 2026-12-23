@@ -125,19 +125,42 @@ def test_transfer_rules_name_the_accounts(api_routes, revue):
 def test_reimbursement_claims_forward_filters_and_show_remaining_total(api_routes, revue):
     api_routes.routes["/reimbursements/claims"] = [
         {"id": 1, "expense": {"date": "2026-06-01T00:00:00", "label": "Resto"}, "debtor": "Léa",
-         "expected_amount": 30.0, "received": 10.0, "remaining": 20.0},
+         "expected_amount": 30.0, "received": 10.0, "remaining": 20.0, "currency": "EUR"},
         {"id": 2, "expense": {"date": "2026-06-03T00:00:00", "label": "Ciné"}, "debtor": "Léa",
-         "expected_amount": 12.0, "received": 0.0, "remaining": 12.0},
+         "expected_amount": 12.0, "received": 0.0, "remaining": 12.0, "currency": "USD"},
+    ]
+    api_routes.routes["/reimbursements/summary"] = {
+        "total_due": [{"currency": "EUR", "amount": 90.0}, {"currency": "USD", "amount": 12.0}],
+        "debtors": [
+            {"debtor": "Paul", "claims": 1, "due": [{"currency": "EUR", "amount": 70.0}]},
+            {"debtor": "Léa", "claims": 2, "due": [{"currency": "EUR", "amount": 20.0}, {"currency": "USD", "amount": 12.0}]},
+        ],
+    }
+
+    text = revue.list_reimbursement_claims(debtor=" léa")
+
+    assert api_routes.seen[0] == ("/reimbursements/claims", {"status": "open", "debtor": " léa"})
+    # Totaux du backend, un par devise : 20 € et 12 $ ne font jamais 32
+    assert text.startswith("💸 2 créance(s), 20.0 EUR + 12.0 USD restant dû")
+    assert "USD" in text.splitlines()[-1]
+    assert revue.list_reimbursement_claims().startswith("💸 2 créance(s), 90.0 EUR + 12.0 USD restant dû")
+
+
+def test_settled_claims_have_no_remaining_total(api_routes, revue):
+    api_routes.routes["/reimbursements/claims"] = [
+        {"id": 1, "expense": {"date": "2026-06-01T00:00:00", "label": "Resto"}, "debtor": "Léa",
+         "expected_amount": 30.0, "received": 30.0, "remaining": 0.0, "currency": "EUR"},
     ]
 
-    text = revue.list_reimbursement_claims(debtor="Léa")
+    text = revue.list_reimbursement_claims(status="settled")
 
-    assert api_routes.seen == [("/reimbursements/claims", {"status": "open", "debtor": "Léa"})]
-    assert text.startswith("💸 2 créance(s), 32.0 restant dû")
+    assert text.startswith("💸 1 créance(s) :")
+    assert [path for path, _ in api_routes.seen] == ["/reimbursements/claims"]
 
 
 def test_empty_lists_have_a_sentence(api_routes, revue, comptes):
-    api_routes.routes.update({"/reimbursements/claims": [], "/loans": [], "/financial-events": []})
+    api_routes.routes.update({"/reimbursements/claims": [], "/reimbursements/summary": {"total_due": [], "debtors": []},
+                              "/loans": [], "/financial-events": []})
 
     assert revue.list_reimbursement_claims().endswith("Aucune créance.")
     assert comptes.list_loans() == "Aucun crédit enregistré."

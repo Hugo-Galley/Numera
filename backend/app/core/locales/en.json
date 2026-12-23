@@ -432,5 +432,9 @@
   "notifications.banking_expiring_title": "Bank access expiring soon",
   "notifications.banking_expiring_body": "Access to {bank} expires on {date}: renew the connection so transactions keep coming in.",
   "notifications.banking_expired_title": "Bank access expired",
-  "notifications.banking_expired_body": "Access to {bank} has expired: transactions no longer arrive. Renew the connection in Settings."
+  "notifications.banking_expired_body": "Access to {bank} has expired: transactions no longer arrive. Renew the connection in Settings.",
+  "errors.transfer_leg_retype": "This row is an internal transfer: unlink it before changing its type",
+  "errors.before_initial_balance": "Date earlier than the account's Solde Initial ({date}): the transaction would not count in the balance",
+  "errors.zero_amount": "The amount must be greater than 0 (only a Solde Initial can be zero)",
+  "validation.null_not_allowed": "required field: null is not allowed"
 }
