@@ -172,6 +172,10 @@ async def test_initial_overdraft_is_neither_an_expense_nor_an_income(client, db_
     for scope in ({}, {"account_id": account.id}):
         budget = client.get("/analytics/budget", params={"month": opening.month, "year": opening.year, **scope}).json()
         assert (budget["depenses_totales"], budget["depenses_reelles"], budget["revenus_totaux"]) == (0, 0, 0)
+    # Relier un compte à découvert n'est pas une perte : le découvert de départ est retranché, comme un Solde Initial
+    report = client.get("/analytics/monthly-report", params={"month": opening.month, "year": opening.year}).json()
+    wrapped = client.get("/analytics/wrapped", params={"year": opening.year}).json()["totals"]
+    assert (report["net_worth_change"], wrapped["net_worth_change"]) == (0, 0)
 
 
 # --- Saisie en devise ---

@@ -17,6 +17,7 @@ from app.repositories.analytics.common import (
     flow_day,
     income_criterion,
     interest_criterion,
+    own_investment_amount,
 )
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
@@ -53,10 +54,10 @@ def income_by_currency(db: Session, start: datetime | None, end: datetime, tr_ac
 
 
 def dividends_by_currency(db: Session, start: datetime | None, end: datetime) -> Rows:
-    """Dividendes des comptes titres : des revenus, et des intérêts perçus."""
+    """Dividendes des comptes titres : des revenus, et des intérêts perçus (ma part d'une position partagée)."""
     query = db.query(
         Account.currency, flow_day(InvestmentTransaction.date),
-        func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total")
+        func.coalesce(func.sum(own_investment_amount()), 0.0).label("total")
     ).join(Account, InvestmentTransaction.account_id == Account.id).filter(InvestmentTransaction.type == "dividende", own_account())
     return _window(query, InvestmentTransaction.date, start, end).group_by(Account.currency, "day").all()
 

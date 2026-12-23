@@ -15,6 +15,8 @@ from app.domain.portfolio import INTEREST_CATEGORIES
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
+from app.models.investment_transaction import InvestmentTransaction
+from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
@@ -66,6 +68,30 @@ def flow_day(column: InstrumentedAttribute[datetime]) -> Label[str | None]:
     return case((Account.currency == "EUR", None), else_=func.date(column)).label("day")
 
 
+def own_investment_amount() -> ColumnElement[float]:
+    """Montant à soi d'une opération d'investissement, pour un total personnel (vue globale).
+
+    Un dividende d'une position partagée avec un tiers compte au prorata de mes parts : même règle que
+    `domain/dividends.py::dividend_share`, écrite en SQL. Les autres types, et un titre absent des positions, sont entiers."""
+    share = (
+        select(case(
+            (or_(PortfolioHolding.held_for_quantity.is_(None), PortfolioHolding.quantity <= 0), 0.0),
+            (PortfolioHolding.held_for_quantity >= PortfolioHolding.quantity, 0.0),
+            else_=1.0 - PortfolioHolding.held_for_quantity / PortfolioHolding.quantity,
+        ))
+        .where(
+            InvestmentTransaction.type == "dividende",
+            PortfolioHolding.account_id == InvestmentTransaction.account_id,
+            func.upper(PortfolioHolding.ticker) == func.upper(InvestmentTransaction.ticker),
+            func.coalesce(PortfolioHolding.held_for, "") != "",
+        )
+        .limit(1)
+        .correlate(InvestmentTransaction)
+        .scalar_subquery()
+    )
+    return InvestmentTransaction.amount * func.coalesce(share, 1.0)
+
+
 def interest_criterion() -> ColumnElement[bool]:
     """Intérêts reçus : type `Interets`, ou entrée d'une catégorie d'intérêts (requête jointe à `Category`).
 
@@ -113,13 +139,19 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
     """Soldes initiaux saisis dans [start, end) sur les comptes actifs à soi, en EUR.
 
     Ouvrir (ou commencer à suivre) un compte fait apparaître son solde dans le patrimoine
-    sans que ce soit un gain : on le retranche des variations de patrimoine.
+    sans que ce soit un gain : on le retranche des variations de patrimoine. Le découvert de départ d'un compte
+    relié à une banque (sortie « Solde Initial », `services/comptes/banking/sync.py`) y compte en négatif.
     """
+    overdraft = and_(
+        Transaction.type == "Sortie", Transaction.original_merchant == "Solde Initial",
+        Transaction.is_transfer.is_(True), Transaction.linked_transaction_id.is_(None),
+    )
+    amount = case((overdraft, -Transaction.amount), else_=Transaction.amount)
     rows = (
-        db.query(Account.currency, func.coalesce(func.sum(Transaction.amount), 0.0))
+        db.query(Account.currency, func.coalesce(func.sum(amount), 0.0))
         .join(Account, Transaction.account_id == Account.id)
         .filter(
-            Transaction.type == "Solde Initial",
+            or_(Transaction.type == "Solde Initial", overdraft),
             Transaction.date >= start,
             Transaction.date < end,
             Account.active.is_(True),

@@ -24,6 +24,7 @@ from app.repositories.analytics.common import (
     flow_day,
     income_criterion,
     interest_criterion,
+    own_investment_amount,
 )
 from app.repositories.budget.transactions import with_search
 from app.repositories.comptes.balances import own_account
@@ -194,9 +195,10 @@ def kpi_transaction_rows(db: Session, label: ColumnElement[Any], start: datetime
 
 def kpi_investment_rows(db: Session, label: ColumnElement[Any], start: datetime, end: datetime, account_id: int | None) -> Rows:
     """(mois, devise, type, total) des dividendes et versements (vue globale : versements du budget ; vue compte : retraits en plus)."""
+    amount = InvestmentTransaction.amount if account_id else own_investment_amount()
     query: Query[Any] = db.query(
         label, Account.currency, flow_day(InvestmentTransaction.date), InvestmentTransaction.type,
-        func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total")
+        func.coalesce(func.sum(amount), 0.0).label("total")
     ).join(Account, InvestmentTransaction.account_id == Account.id).filter(
         InvestmentTransaction.date >= start,
         InvestmentTransaction.date < end,
@@ -282,9 +284,10 @@ def month_expense_rows(db: Session, start: datetime, end: datetime, account_id: 
 
 
 def month_investment_rows(db: Session, start: datetime, end: datetime, type_: str, account_id: int | None) -> Rows:
+    amount = InvestmentTransaction.amount if account_id else own_investment_amount()
     query = db.query(
         Account.currency, flow_day(InvestmentTransaction.date),
-        func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total")
+        func.coalesce(func.sum(amount), 0.0).label("total")
     ).join(Account, InvestmentTransaction.account_id == Account.id).filter(
         InvestmentTransaction.date >= start, InvestmentTransaction.date < end, InvestmentTransaction.type == type_
     )

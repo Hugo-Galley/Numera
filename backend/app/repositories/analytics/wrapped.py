@@ -11,7 +11,7 @@ from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
-from app.repositories.analytics.common import NET_AMOUNT, flow_day
+from app.repositories.analytics.common import NET_AMOUNT, flow_day, own_investment_amount
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
@@ -55,7 +55,7 @@ def subscription_recurrings(db: Session) -> list[RecurringTransaction]:
 def dividend_rows(db: Session, start: datetime, end: datetime) -> Rows:
     return (
         db.query(Account.currency, flow_day(InvestmentTransaction.date),
-                 func.coalesce(func.sum(InvestmentTransaction.amount), 0.0).label("total"))
+                 func.coalesce(func.sum(own_investment_amount()), 0.0).label("total"))
         .join(Account, InvestmentTransaction.account_id == Account.id)
         .filter(
             InvestmentTransaction.type == "dividende",
