@@ -4270,6 +4270,10 @@
      "projected_balance": {
       "title": "Projected Balance",
       "type": "number"
+     },
+     "projected_change": {
+      "title": "Projected Change",
+      "type": "number"
      }
     },
     "required": [
@@ -4277,6 +4281,7 @@
      "events",
      "current_balance",
      "projected_balance",
+     "projected_change",
      "low_point",
      "low_point_date",
      "days"
@@ -8850,6 +8855,17 @@
       "title": "Original Amount",
       "type": "number"
      },
+     "price_currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Currency"
+     },
      "quantity": {
       "anyOf": [
        {
@@ -10308,6 +10324,10 @@
       "title": "Monthly Payment",
       "type": "number"
      },
+     "monthly_total": {
+      "title": "Monthly Total",
+      "type": "number"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -10363,6 +10383,7 @@
      "start_date",
      "insurance_monthly",
      "monthly_payment",
+     "monthly_total",
      "remaining_principal",
      "repaid_pct",
      "end_date",
@@ -16653,6 +16674,29 @@
     "title": "ScheduleYearRead",
     "type": "object"
    },
+   "SecurityLogos": {
+    "properties": {
+     "refs": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Refs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "refs"
+    ],
+    "title": "SecurityLogos",
+    "type": "object"
+   },
    "SecurityProposal": {
     "description": "Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.",
     "properties": {
@@ -17776,6 +17820,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17785,6 +17833,7 @@
      "held_for",
      "value_eur",
      "cost_eur",
+     "unrealized_eur",
      "account_id",
      "account_name"
     ],
@@ -17802,6 +17851,10 @@
       "title": "Held For",
       "type": "string"
      },
+     "unrealized_eur": {
+      "title": "Unrealized Eur",
+      "type": "number"
+     },
      "value_eur": {
       "title": "Value Eur",
       "type": "number"
@@ -17810,7 +17863,8 @@
     "required": [
      "held_for",
      "value_eur",
-     "cost_eur"
+     "cost_eur",
+     "unrealized_eur"
     ],
     "title": "ThirdPartyShare",
     "type": "object"
@@ -19855,6 +19909,10 @@
       "title": "Total Interest",
       "type": "number"
      },
+     "total_paid_in": {
+      "title": "Total Paid In",
+      "type": "number"
+     },
      "total_tax_paid": {
       "anyOf": [
        {
@@ -19871,7 +19929,8 @@
      "items",
      "total_final",
      "total_interest",
-     "total_contributions"
+     "total_contributions",
+     "total_paid_in"
     ],
     "title": "WealthSimulationResponse",
     "type": "object"
@@ -29276,6 +29335,12 @@
        "application/json": {
         "schema": {}
        },
+       "image/jpeg": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
        "image/png": {
         "schema": {
          "format": "binary",
@@ -29283,6 +29348,12 @@
         }
        },
        "image/svg+xml": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
+       "image/webp": {
         "schema": {
          "format": "binary",
          "type": "string"
@@ -29368,6 +29439,87 @@
      }
     ],
     "summary": "Search Logos",
+    "tags": [
+     "logos"
+    ]
+   }
+  },
+  "/logos/securities": {
+   "get": {
+    "description": "Logos de titres : trois listes parallèles (chaîne vide si inconnu), cherchés une fois puis lus sur disque.",
+    "operationId": "security_logos_logos_securities_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "ticker",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Ticker",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Name",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "isin",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 200,
+        "type": "string"
+       },
+       "maxItems": 20,
+       "title": "Isin",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SecurityLogos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Security Logos",
     "tags": [
      "logos"
     ]

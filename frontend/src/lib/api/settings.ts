@@ -77,6 +77,9 @@ export const postAuthTotpRecoveryCodes = <T = ApiResponse<"/auth/totp/recovery-c
 /** GET /logos/search */
 export const getLogosSearch = <T = ApiResponse<"/logos/search", "get">>(query = "") => api.get<T>(`/logos/search${query}`)
 
+/** GET /logos/securities (listes parallèles `ticker`, `name`, `isin`) */
+export const getLogosSecurities = <T = ApiResponse<"/logos/securities", "get">>(query = "") => api.get<T>(`/logos/securities${query}`)
+
 /** POST /logos/from-domain */
 export const postLogosFromDomain = <T = ApiResponse<"/logos/from-domain", "post">>(body?: ApiBody<"/logos/from-domain", "post">) => api.post<T>(`/logos/from-domain`, body)
 

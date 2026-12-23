@@ -40,7 +40,7 @@ export function SimulatorKpis({ ctx }: { ctx: WealthSimulatorCtx }) {
           </div>
           <div className="flex flex-col">
             <span className="text-2xl font-black text-slate-700 amount-blur">
-              {formatCurrency((params.initial_capital || 0) + (data?.total_contributions || 0))}
+              {formatCurrency(data?.total_paid_in || 0)}
             </span>
             <span className="text-[11px] text-slate-400 mt-1 leading-normal">
               {t("simulatorKpis.dont")} <span className="amount-blur font-semibold text-slate-655">{formatCurrency(params.initial_capital)}</span> {t("simulatorKpis.deDepart")}

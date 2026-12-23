@@ -11,7 +11,7 @@ import type { CalendarCtx } from "./useCalendar"
 /** Dialogue du détail d'un jour. */
 export function DayDetailDialog({ ctx }: { ctx: CalendarCtx }) {
   const { t } = useTranslation("recurring")
-  const { getBalanceForDay, handleValidate, isDayDetailOpen, isPrivacyMode, selectedDay, selectedDayEvents, setIsDayDetailOpen, validating } = ctx
+  const { balanceCurrency, getBalanceForDay, handleValidate, isDayDetailOpen, isPrivacyMode, selectedDay, selectedDayEvents, setIsDayDetailOpen, validating } = ctx
   return (
     <>
       <Dialog open={isDayDetailOpen} onOpenChange={setIsDayDetailOpen}>
@@ -96,7 +96,7 @@ export function DayDetailDialog({ ctx }: { ctx: CalendarCtx }) {
                   "font-bold",
                   (getBalanceForDay(new Date(selectedDay).getDate()) || 0) < 0 ? "text-red-600" : "text-slate-900"
                 )}>
-                  {isPrivacyMode ? "***" : formatCurrency(getBalanceForDay(new Date(selectedDay).getDate()) || 0, "EUR")}
+                  {isPrivacyMode ? "***" : formatCurrency(getBalanceForDay(new Date(selectedDay).getDate()) || 0, balanceCurrency)}
                 </span>
               </div>
             )}

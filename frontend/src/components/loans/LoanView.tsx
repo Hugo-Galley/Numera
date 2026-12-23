@@ -192,7 +192,7 @@ export function LoanView({ accountId }: { accountId: number }) {
         <Stat label={t("loanView.capitalRestantDu")} value={formatCurrency(loan.remaining_principal)} hint={i18n.t("loanView.principalOf", { ns: "loans", amount: formatCurrency(loan.principal) })} />
         <Stat
           label={t("loanView.mensualite")}
-          value={formatCurrency(loan.monthly_payment + loan.insurance_monthly)}
+          value={formatCurrency(loan.monthly_total)}
           hint={loan.insurance_monthly ? t("loanView.includesInsurance", { amount: formatCurrency(loan.insurance_monthly) }) : t("loanView.excludesInsurance")}
         />
         <Stat label={t("loanView.finDuCredit")} value={formatDateFr(loan.end_date)} />

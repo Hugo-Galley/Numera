@@ -12,7 +12,7 @@ def test_investment_account_detail_exposes_security_fields(client, db_session):
     db_session.commit()
     buy = InvestmentTransaction(
         account_id=pea.id, date=DAY, type="achat", amount=1005.0, original_amount=1005.0, currency="EUR",
-        ticker="CW8", isin="LU1681043599", quantity=10.0, unit_price=100.0, fees=5.0,
+        ticker="CW8", isin="LU1681043599", quantity=10.0, unit_price=100.0, price_currency="USD", fees=5.0,
     )
     div = InvestmentTransaction(
         account_id=pea.id, date=DAY, type="dividende", amount=50.0, original_amount=50.0, currency="EUR",
@@ -33,6 +33,7 @@ def test_investment_account_detail_exposes_security_fields(client, db_session):
     assert rows[buy_id]["isin"] == "LU1681043599"
     assert rows[buy_id]["quantity"] == 10.0
     assert rows[buy_id]["unit_price"] == 100.0
+    assert rows[buy_id]["price_currency"] == "USD"
     assert rows[buy_id]["fees"] == 5.0
     assert rows[div_id]["withholding_tax"] == 7.5
     assert rows[div_id]["reinvested"] is True

@@ -2518,6 +2518,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/logos/securities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Security Logos
+         * @description Logos de titres : trois listes parallèles (chaîne vide si inconnu), cherchés une fois puis lus sur disque.
+         */
+        get: operations["security_logos_logos_securities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/market/quote": {
         parameters: {
             query?: never;
@@ -5128,6 +5148,8 @@ export interface components {
             points: components["schemas"]["ProjectionPoint"][];
             /** Projected Balance */
             projected_balance: number;
+            /** Projected Change */
+            projected_change: number;
         };
         /** CategorizationRuleCreate */
         CategorizationRuleCreate: {
@@ -6665,6 +6687,8 @@ export interface components {
             note: string | null;
             /** Original Amount */
             original_amount: number;
+            /** Price Currency */
+            price_currency?: string | null;
             /** Quantity */
             quantity?: number | null;
             /** Reference Price */
@@ -7078,6 +7102,8 @@ export interface components {
             logo: string | null;
             /** Monthly Payment */
             monthly_payment: number;
+            /** Monthly Total */
+            monthly_total: number;
             /** Name */
             name: string;
             /** Prepayments */
@@ -9081,6 +9107,11 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** SecurityLogos */
+        SecurityLogos: {
+            /** Refs */
+            refs: (string | null)[];
+        };
         /**
          * SecurityProposal
          * @description Taille proposée pour relier un versement à un titre ; champs vides sans cours connu à sa date.
@@ -9477,6 +9508,8 @@ export interface components {
             cost_eur: number;
             /** Held For */
             held_for: string;
+            /** Unrealized Eur */
+            unrealized_eur: number;
             /** Value Eur */
             value_eur: number;
         };
@@ -9489,6 +9522,8 @@ export interface components {
             cost_eur: number;
             /** Held For */
             held_for: string;
+            /** Unrealized Eur */
+            unrealized_eur: number;
             /** Value Eur */
             value_eur: number;
         };
@@ -10164,6 +10199,8 @@ export interface components {
             total_final_real?: number | null;
             /** Total Interest */
             total_interest: number;
+            /** Total Paid In */
+            total_paid_in: number;
             /** Total Tax Paid */
             total_tax_paid?: number | null;
         };
@@ -15407,8 +15444,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                    "image/jpeg": string;
                     "image/png": string;
                     "image/svg+xml": string;
+                    "image/webp": string;
                 };
             };
             /** @description Validation Error */
@@ -15441,6 +15480,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogoSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    security_logos_logos_securities_get: {
+        parameters: {
+            query: {
+                ticker: string[];
+                name: string[];
+                isin: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityLogos"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { AppLayout } from "@/components/layout/AppLayout"
+import { Toaster } from "@/components/ui/sonner"
 import { UIProvider } from "@/providers/UIProvider"
 import { AuthProvider } from "@/providers/AuthProvider"
 import { ConfirmProvider } from "@/providers/ConfirmProvider"
@@ -85,6 +86,8 @@ export function App() {
           </Suspense>
         </BrowserRouter>
         </LanguageBoundary>
+        {/* Ici et non dans AppLayout : l'écran de connexion affiche aussi des messages */}
+        <Toaster />
         </ConfirmProvider>
       </AuthProvider>
     </UIProvider>

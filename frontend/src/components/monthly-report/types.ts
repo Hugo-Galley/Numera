@@ -27,6 +27,8 @@ export interface ReportCategory {
   name: string
   total: number
   prev_total: number
+  /** Écart avec le mois précédent. */
+  diff: number
   icon?: string
   color?: string
 }
