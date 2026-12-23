@@ -2365,6 +2365,7 @@ export interface paths {
         /**
          * Prepay Or Invest
          * @description Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).
+         *     Sans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.
          */
         get: operations["prepay_or_invest_loans__loan_id__prepay_or_invest_get"];
         put?: never;
@@ -4781,7 +4782,10 @@ export interface components {
              * @default true
              */
             create_missing_categories?: boolean;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
@@ -4817,7 +4821,10 @@ export interface components {
         Body_preview_import_import_preview_post: {
             /** Account Id */
             account_id?: number | null;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
@@ -4855,7 +4862,10 @@ export interface components {
         };
         /** BudgetOverview */
         BudgetOverview: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Burn Rate */
             burn_rate: number;
@@ -6299,6 +6309,11 @@ export interface components {
         };
         /** ExpensesByCategory */
         ExpensesByCategory: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["CategoryExpense"][];
             /** Month */
@@ -6973,7 +6988,10 @@ export interface components {
         };
         /** KpiHistoryPoint */
         KpiHistoryPoint: {
-            /** Base Currency */
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
             base_currency: string;
             /** Cash Flow */
             cash_flow: number;
@@ -7362,6 +7380,11 @@ export interface components {
         };
         /** MoneyFlowReport */
         MoneyFlowReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             fixed_charges: components["schemas"]["MoneyFlowBlock"];
             /** Income */
             income: number;
@@ -7442,6 +7465,11 @@ export interface components {
         };
         /** MonthlyReport */
         MonthlyReport: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Burn Rate */
             burn_rate: number;
             /** Burn Rate Excl Exceptional */
@@ -8007,6 +8035,11 @@ export interface components {
             own_value_eur?: number;
             /** Performance Pct */
             performance_pct?: number | null;
+            /**
+             * Performance Unreliable
+             * @default false
+             */
+            performance_unreliable?: boolean;
             /**
              * Period Days
              * @default 0
@@ -8884,6 +8917,11 @@ export interface components {
          * @description Servi avec `response_model_exclude_unset=True` : `color` et `category_id` n'existent pas sur tous les nœuds.
          */
         Sankey: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Links */
             links: components["schemas"]["SankeyLink"][];
             /** Nodes */
@@ -9460,6 +9498,11 @@ export interface components {
             account_id: number | null;
             /** Balance Points */
             balance_points: components["schemas"]["BalancePoint"][];
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Monthly Flows */
             monthly_flows: components["schemas"]["MonthlyFlow"][];
             /** Salary Series */
@@ -9469,6 +9512,11 @@ export interface components {
         };
         /** TopMerchants */
         TopMerchants: {
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
             /** Items */
             items: components["schemas"]["MerchantTotal"][];
             /** Month */
@@ -10034,6 +10082,11 @@ export interface components {
              * @default false
              */
             savings_overridden?: boolean;
+            /**
+             * Total Debts
+             * @default 0
+             */
+            total_debts?: number;
             /** Years */
             years: number;
         };
@@ -11134,7 +11187,7 @@ export interface operations {
                 monthly_rent: number;
                 rent_growth_pct?: number;
                 return_pct?: number;
-                tax_pct?: number;
+                tax_pct?: number | null;
                 selling_cost_pct?: number;
                 horizon_years?: number;
             };
@@ -15111,7 +15164,7 @@ export interface operations {
                 mode?: "reduce_duration" | "reduce_payment";
                 penalty_pct?: number;
                 annual_return_pct?: number;
-                tax_pct?: number;
+                tax_pct?: number | null;
             };
             header?: never;
             path: {

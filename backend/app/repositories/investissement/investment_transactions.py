@@ -13,9 +13,12 @@ from app.models.transaction import Transaction
 from app.repositories.comptes.balances import own_account
 
 
-def for_account(db: Session, account_id: int) -> list[InvestmentTransaction]:
-    """Opérations d'un compte, dans l'ordre de la base."""
-    return db.query(InvestmentTransaction).filter(InvestmentTransaction.account_id == account_id).all()
+def for_account(db: Session, account_id: int, before: datetime | None = None) -> list[InvestmentTransaction]:
+    """Opérations d'un compte, dans l'ordre de la base ; `before` : borne haute exclusive (règle 12)."""
+    query = db.query(InvestmentTransaction).filter(InvestmentTransaction.account_id == account_id)
+    if before is not None:
+        query = query.filter(InvestmentTransaction.date < before)
+    return query.all()
 
 
 def trades(
@@ -70,9 +73,10 @@ def buys(db: Session, account_id: int) -> list[InvestmentTransaction]:
     )
 
 
-def dividends(db: Session, account_id: int | None = None) -> list[InvestmentTransaction]:
-    """Dividendes d'un compte, ou de tous les comptes à soi (un compte détenu pour un tiers ne se lit que seul)."""
-    query = db.query(InvestmentTransaction).filter(InvestmentTransaction.type == DIVIDEND_TYPE)
+def dividends(db: Session, account_id: int | None, before: datetime) -> list[InvestmentTransaction]:
+    """Dividendes datés avant `before` (exclu) d'un compte, ou de tous les comptes à soi (un compte détenu pour un
+    tiers ne se lit que seul)."""
+    query = db.query(InvestmentTransaction).filter(InvestmentTransaction.type == DIVIDEND_TYPE, InvestmentTransaction.date < before)
     if account_id is not None:
         query = query.filter(InvestmentTransaction.account_id == account_id)
     else:

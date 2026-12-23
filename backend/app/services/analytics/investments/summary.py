@@ -4,7 +4,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.time import now_local
+from app.core.time import end_of_today
 from app.domain.currency import to_eur
 from app.domain.portfolio import uses_positions
 from app.integrations.currency import get_exchange_rates
@@ -25,7 +25,7 @@ async def compute_investments(db: Session, month: int | None = None, year: int |
     accounts = repo.investment_accounts(db, account_id if scoped else None)
     rates = await get_exchange_rates("EUR")
     start_date = None
-    end_date = now_local()
+    end_date = end_of_today()
     if month and year:
         # Fenêtre du mois budgétaire (mois de paie en mode « salaire »), comme les autres KPI mensuels
         start_date, end_date = period_bounds(db, year, month)
@@ -89,7 +89,7 @@ async def _positions_item(db: Session, account: Account, totals: dict[str, Any])
         "xirr_pct": p["xirr_pct"],
         "unrealized_eur": p["unrealized_eur"],
         "realized_eur": p["realized_eur"],
-        "dividends_eur": p["dividends_eur"],
+        "dividends_eur": round(p["_own_dividends_eur"], 2),
     }
 
 

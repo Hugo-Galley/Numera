@@ -29,12 +29,17 @@ test("compte titres (PEA) : positions valorisées, filtre par type et recherche"
 })
 
 test("Point Zéro : le panneau liste les positions déclarées et se ferme sans rien modifier", async ({ page }) => {
+  // Le nombre de parts du jeu de démo dépend de la date du jour : la référence est la réponse que lit le panneau
+  // (chargée dès la fiche du compte, puis servie par le cache du client).
+  const holdings = page.waitForResponse((r) => /\/holdings\?account_id=\d+$/.test(r.url()) && r.ok())
   await openAccount(page, "PEA")
   await page.getByRole("button", { name: "Point Zéro / état des lieux" }).click()
+  const [first]: Array<{ quantity: number }> = await (await holdings).json()
+  expect(first.quantity).toBeGreaterThan(0)
   const dialog = page.getByRole("dialog", { name: /Point Zéro/ })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText(/Valeur totale estimée/)).toBeVisible()
-  await expect(dialog.getByRole("spinbutton").first()).toHaveValue("16")
+  await expect(dialog.getByRole("spinbutton").first()).toHaveValue(String(first.quantity))
   await dialog.getByRole("button", { name: "Annuler" }).click()
   await expect(dialog).toBeHidden()
 })

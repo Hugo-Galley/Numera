@@ -11,6 +11,7 @@ from app.integrations.currency import get_exchange_rates
 from app.models.savings_goal import SavingsGoal as SavingsGoalModel
 from app.repositories.budget import savings_goals as repo
 from app.schemas.savings_goal import SavingsGoalCreate, SavingsGoalProgress, SavingsGoalUpdate
+from app.services.comptes.wealth import account_values
 
 
 def _require(db: Session, goal_id: int) -> SavingsGoalModel:
@@ -20,8 +21,23 @@ def _require(db: Session, goal_id: int) -> SavingsGoalModel:
     return goal
 
 
-def _goal_progress(db: Session, goal: SavingsGoalModel, rates: dict[str, float], today: date) -> SavingsGoalProgress:
-    current_amount = signed_total_eur(repo.goal_rows(db, goal), rates)
+def _follows_account(goal: SavingsGoalModel) -> bool:
+    """Objectif lié à un compte entier (ni mot-clé ni catégorie) : il suit la valeur du compte."""
+    return goal.account_id is not None and not goal.keyword and goal.category_id is None
+
+
+async def _account_values_eur(db: Session, goals: list[SavingsGoalModel]) -> dict[int, float]:
+    """Valeur EUR des comptes suivis en entier, source unique du patrimoine : solde, relevé ou positions."""
+    accounts = repo.accounts_by_id(db, {goal.account_id for goal in goals if goal.account_id is not None and _follows_account(goal)})
+    return {account_id: value.value_eur for account_id, value in (await account_values(db, accounts)).items()}
+
+
+def _goal_progress(db: Session, goal: SavingsGoalModel, rates: dict[str, float], values: dict[int, float],
+                   today: date) -> SavingsGoalProgress:
+    if goal.account_id in values and _follows_account(goal):
+        current_amount = values[goal.account_id]
+    else:
+        current_amount = signed_total_eur(repo.goal_rows(db, goal), rates)
     days_remaining, monthly_required, status = goal_status(current_amount, goal.target_amount, goal.deadline, today)
     return SavingsGoalProgress(
         id=goal.id,
@@ -44,7 +60,9 @@ def _goal_progress(db: Session, goal: SavingsGoalModel, rates: dict[str, float],
 async def list_goals(db: Session) -> list[SavingsGoalProgress]:
     rates = await get_exchange_rates("EUR")
     today = today_local()
-    return [_goal_progress(db, goal, rates, today) for goal in repo.list_all(db)]
+    goals = repo.list_all(db)
+    values = await _account_values_eur(db, goals)
+    return [_goal_progress(db, goal, rates, values, today) for goal in goals]
 
 
 def create_goal(db: Session, goal_in: SavingsGoalCreate) -> SavingsGoalModel:

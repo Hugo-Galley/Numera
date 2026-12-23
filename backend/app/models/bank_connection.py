@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.time import utcnow_naive
@@ -53,3 +53,15 @@ class BankLink(Base):
     bank_balance: Mapped[float | None] = mapped_column(Float, nullable=True)
     balance_gap: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)
+
+
+class DeletedBankOperation(Base):
+    """Référence d'une opération de la synchro bancaire que l'utilisateur a supprimée : elle ne revient plus."""
+
+    __tablename__ = "deleted_bank_operations"
+    __table_args__ = (UniqueConstraint("account_id", "external_ref", name="uq_deleted_bank_operations_ref"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False)
+    external_ref: Mapped[str] = mapped_column(String(128), nullable=False)
+    deleted_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, nullable=False)

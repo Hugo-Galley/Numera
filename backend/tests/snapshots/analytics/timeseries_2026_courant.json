@@ -2857,6 +2857,7 @@
    "running_balance": 3874.65
   }
  ],
+ "base_currency": "EUR",
  "monthly_flows": [
   {
    "burn_rate": 62.39,

@@ -8,6 +8,7 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.dismissed_insight import DismissedInsight
 from app.models.transaction import Transaction
+from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
 
@@ -21,8 +22,9 @@ def month_expenses(db: Session, start: datetime, end: datetime, account_id: int 
     )
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
-    elif tr_accounts:
-        query = query.filter(Transaction.account_id.notin_(tr_accounts))
+    else:
+        # Même périmètre que les dépenses du budget
+        query = query.filter(Account.type.in_(["courant", "epargne"]), own_account(), Transaction.account_id.notin_(tr_accounts))
     return query.all()
 
 
@@ -43,18 +45,22 @@ def add_dismissed(db: Session, key: str) -> None:
     db.add(DismissedInsight(title=key))
 
 
-def previous_expense_amounts(db: Session, merchants: set[str], start: datetime, end: datetime) -> dict[str, list[float]]:
-    """Montants des sorties (hors virements) par marchand en minuscules, sur [start, end[."""
+def previous_expense_amounts(db: Session, merchants: set[str], start: datetime, end: datetime,
+                             account_id: int | None) -> dict[str, list[float]]:
+    """Montants des sorties (hors virements) par marchand en minuscules, sur [start, end[ : du compte, ou de mes comptes."""
     if not merchants:
         return {}
-    rows = db.query(func.lower(Transaction.merchant), Transaction.amount).filter(
+    query = db.query(func.lower(Transaction.merchant), Transaction.amount).join(
+        Account, Transaction.account_id == Account.id
+    ).filter(
         Transaction.date >= start,
         Transaction.date < end,
         Transaction.type == "Sortie",
         Transaction.is_transfer == False,
         func.lower(Transaction.merchant).in_(merchants),
-    ).all()
+    )
+    query = query.filter(Transaction.account_id == account_id) if account_id else query.filter(own_account())
     amounts: dict[str, list[float]] = {}
-    for merchant, amount in rows:
+    for merchant, amount in query.all():
         amounts.setdefault(merchant, []).append(float(amount))
     return amounts

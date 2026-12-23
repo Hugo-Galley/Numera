@@ -55,3 +55,8 @@ def rules_for(year: int) -> TaxRules:
         return RULES_BY_YEAR[year]
     nearest = min(RULES_BY_YEAR, key=lambda known: abs(known - year))
     return RULES_BY_YEAR[nearest]
+
+
+def default_gains_tax_pct(year: int) -> float:
+    """Impôt par défaut des simulateurs sur une plus-value, en % : le PFU de l'année."""
+    return round(rules_for(year).pfu_rate_gains * 100, 2)

@@ -40,7 +40,8 @@ amount = "Montant"            # montant signé (négatif = dépense), OU bien :
 # credit = "Crédit"
 category = "Catégorie"        # facultatif
 note = "Commentaire"          # facultatif
-currency = "Devise"           # facultatif : sert à avertir si la devise du fichier n'est pas celle du compte
+currency = "Devise"           # facultatif : une ligne dans une autre devise que le compte est convertie
+fee = "Frais"                 # facultatif : frais prélevés en plus du montant, importés en ligne « Frais <banque> »
 
 # Facultatif : n'importer que les lignes dont la colonne vaut l'une de ces valeurs (opérations terminées…).
 [filter]
@@ -54,7 +55,8 @@ fait que dire où sont les colonnes.
 
 ## Ce qu'un profil ne fait pas
 
-- Pas de conversion de devise : un relevé dans une autre devise que le compte est signalé, pas converti.
-- Pas de frais séparés, de soldes ni de types d'opération propres à la banque.
+- Pas de taux de change : Numera convertit au taux du jour de l'opération, et refuse une ligne dont la devise n'a pas
+  de taux.
+- Pas de soldes ni de types d'opération propres à la banque.
 - Pas d'opérations sur titres : pour un courtier, seuls les mouvements d'espèces d'un export de type relevé
   conviennent ; les ordres de bourse passent par la saisie des opérations d'investissement.

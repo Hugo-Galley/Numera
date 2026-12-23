@@ -3349,6 +3349,7 @@
      },
      "file": {
       "contentMediaType": "application/octet-stream",
+      "format": "binary",
       "title": "File",
       "type": "string"
      },
@@ -3439,6 +3440,7 @@
      },
      "file": {
       "contentMediaType": "application/octet-stream",
+      "format": "binary",
       "title": "File",
       "type": "string"
      },
@@ -3564,6 +3566,7 @@
    "BudgetOverview": {
     "properties": {
      "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
       "title": "Base Currency",
       "type": "string"
      },
@@ -7717,6 +7720,11 @@
    },
    "ExpensesByCategory": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/CategoryExpense"
@@ -7740,6 +7748,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "total",
      "items"
     ],
@@ -10058,6 +10067,7 @@
    "KpiHistoryPoint": {
     "properties": {
      "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
       "title": "Base Currency",
       "type": "string"
      },
@@ -11260,6 +11270,11 @@
    },
    "MoneyFlowReport": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "fixed_charges": {
       "$ref": "#/components/schemas/MoneyFlowBlock"
      },
@@ -11319,6 +11334,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "income",
      "fixed_charges",
      "variable_expenses",
@@ -11509,6 +11525,11 @@
    },
    "MonthlyReport": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "burn_rate": {
       "title": "Burn Rate",
       "type": "number"
@@ -11620,6 +11641,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "income",
      "expenses",
      "real_expenses",
@@ -13272,6 +13294,11 @@
        }
       ],
       "title": "Performance Pct"
+     },
+     "performance_unreliable": {
+      "default": false,
+      "title": "Performance Unreliable",
+      "type": "boolean"
      },
      "period_days": {
       "default": 0,
@@ -16008,6 +16035,11 @@
    "Sankey": {
     "description": "Servi avec `response_model_exclude_unset=True` : `color` et `category_id` n'existent pas sur tous les nœuds.",
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "links": {
       "items": {
        "$ref": "#/components/schemas/SankeyLink"
@@ -16025,7 +16057,8 @@
     },
     "required": [
      "nodes",
-     "links"
+     "links",
+     "base_currency"
     ],
     "title": "Sankey",
     "type": "object"
@@ -17802,6 +17835,11 @@
       "title": "Balance Points",
       "type": "array"
      },
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "monthly_flows": {
       "items": {
        "$ref": "#/components/schemas/MonthlyFlow"
@@ -17824,6 +17862,7 @@
     "required": [
      "year",
      "account_id",
+     "base_currency",
      "monthly_flows",
      "balance_points",
      "salary_series"
@@ -17833,6 +17872,11 @@
    },
    "TopMerchants": {
     "properties": {
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/MerchantTotal"
@@ -17852,6 +17896,7 @@
     "required": [
      "month",
      "year",
+     "base_currency",
      "items"
     ],
     "title": "TopMerchants",
@@ -19530,6 +19575,11 @@
       "default": false,
       "title": "Savings Overridden",
       "type": "boolean"
+     },
+     "total_debts": {
+      "default": 0.0,
+      "title": "Total Debts",
+      "type": "number"
      },
      "years": {
       "title": "Years",
@@ -22066,11 +22116,17 @@
       "name": "tax_pct",
       "required": false,
       "schema": {
-       "default": 30.0,
-       "maximum": 100,
-       "minimum": 0,
-       "title": "Tax Pct",
-       "type": "number"
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
       }
      },
      {
@@ -28757,7 +28813,7 @@
   },
   "/loans/{loan_id}/prepay-or-invest": {
    "get": {
-    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).",
+    "description": "Rembourser par anticipation ou investir la même somme : patrimoine net comparé (simulation, rien n'est enregistré).\nSans `tax_pct`, l'impôt sur la plus-value est le PFU de l'année.",
     "operationId": "prepay_or_invest_loans__loan_id__prepay_or_invest_get",
     "parameters": [
      {
@@ -28840,11 +28896,17 @@
       "name": "tax_pct",
       "required": false,
       "schema": {
-       "default": 30.0,
-       "maximum": 100,
-       "minimum": 0,
-       "title": "Tax Pct",
-       "type": "number"
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tax Pct"
       }
      }
     ],
