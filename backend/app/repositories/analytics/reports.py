@@ -9,7 +9,14 @@ from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
 from app.repositories.analytics.budget import INVESTMENT_CATEGORIES
-from app.repositories.analytics.common import NET_AMOUNT, budget_versement_ids, category_lines, flow_day, income_criterion
+from app.repositories.analytics.common import (
+    NET_AMOUNT,
+    budget_versement_ids,
+    category_lines,
+    flow_day,
+    income_criterion,
+    own_investment_amount,
+)
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
@@ -91,7 +98,8 @@ def sankey_income_rows(db: Session, start: datetime, end: datetime, account_id: 
 
 
 def dividend_rows(db: Session, start: datetime, end: datetime, account_id: int | None) -> Rows:
-    query = db.query(Account.currency, flow_day(InvestmentTransaction.date), func.sum(InvestmentTransaction.amount).label("total")).join(
+    amount = InvestmentTransaction.amount if account_id else own_investment_amount()
+    query = db.query(Account.currency, flow_day(InvestmentTransaction.date), func.sum(amount).label("total")).join(
         Account, InvestmentTransaction.account_id == Account.id
     ).filter(
         InvestmentTransaction.type == "dividende",
@@ -99,7 +107,8 @@ def dividend_rows(db: Session, start: datetime, end: datetime, account_id: int |
         InvestmentTransaction.date < end
     )
     query = query.filter(InvestmentTransaction.account_id == account_id) if account_id else query.filter(own_account())
-    return query.group_by(Account.currency, "day").all()
+    rows: Rows = query.group_by(Account.currency, "day").all()
+    return rows
 
 
 # --- Projection de trésorerie ---

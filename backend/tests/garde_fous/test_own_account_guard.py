@@ -23,6 +23,7 @@ SCOPED_PARAMETERS = {"account_id", "account_ids", "recurring_id", "recurring_ids
 ALLOWED: dict[tuple[str, str], str] = {
     ("analytics/budget.py", "_net_by_currency"): "base de requête : chaque fonction appelante filtre (vérifié ici)",
     ("analytics/common.py", "income_criterion"): "critère SQL : la requête appelante filtre",
+    ("analytics/common.py", "own_investment_amount"): "expression SQL : la requête appelante filtre",
     ("analytics/common.py", "category_lines"): "sous-requête jointe sur `transaction_id` : la requête appelante filtre",
     ("analytics/common.py", "budget_versement_ids"): "sous-requête d'ids : la requête appelante filtre",
     ("analytics/common.py", "ticket_restaurant_account_ids"): "liste d'exclusion : un compte de plus n'ajoute rien",
