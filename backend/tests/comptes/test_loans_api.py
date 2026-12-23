@@ -47,6 +47,11 @@ def test_create_loan_creates_credit_account(client, db_session):
     assert loan["total_interest"] > 0
 
 
+def test_summary_gives_the_payment_with_insurance(client):
+    loan = _create(client)
+    assert loan["monthly_total"] == pytest.approx(loan["monthly_payment"] + 20, abs=0.001)
+
+
 def test_credit_type_cannot_be_created_through_accounts(client, fresh_db):
     assert client.post("/accounts", json={"name": "X", "type": "credit", "currency": "EUR"}).status_code == 422
     with fresh_db() as s:

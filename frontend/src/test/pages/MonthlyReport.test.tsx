@@ -12,7 +12,7 @@ import type { BudgetLine, MonthlyReportData } from "@/components/monthly-report/
 const flow = (amount: number) => ({ amount, percentage: 10, diff_prev_month: 0, diff_prev_month_pct: 0 })
 const report = (overrides: Partial<MonthlyReportData> = {}): MonthlyReportData => ({
   month: 6, year: 2026, income: 3000, real_expenses: 1800, savings_rate: 20, net_worth_change: 450,
-  top_categories: [{ id: 3, name: "Courses", total: 400, prev_total: 350 }],
+  top_categories: [{ id: 3, name: "Courses", total: 400, prev_total: 350, diff: 44.44 }],
   comparison: { income_diff: 100, income_diff_pct: 3, expenses_diff: -80, expenses_diff_pct: -4 },
   insights: [{ type: "anomaly", title: "Dépense inhabituelle", description: "Garage : 900 €", severity: "high" }, { type: "positive", title: "Bravo", description: "x", severity: "low" }],
   exceptional_expenses: 0, real_expenses_excl_exceptional: 1800, savings_rate_excl_exceptional: 20, set_aside: 512.34,
@@ -57,6 +57,13 @@ describe("Bilan du mois", () => {
     expect(screen.getByText("Dépenses réelles")).toBeInTheDocument()
     expect(screen.getAllByText("Mis de côté").length).toBeGreaterThan(0)
     expect(requested).toEqual(["2026-6"])
+  })
+
+  it("poste de dépense : écart avec le mois précédent donné par le serveur", async () => {
+    serve()
+    view()
+
+    expect(await screen.findByText(/\+44,44/)).toBeInTheDocument()
   })
 
   it("le mois budgétaire du serveur prime sur le mois civil", async () => {

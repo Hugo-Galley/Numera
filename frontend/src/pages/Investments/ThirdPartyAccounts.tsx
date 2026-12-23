@@ -95,8 +95,8 @@ export function ThirdPartyAccounts() {
               </div>
               <div>
                 <p className="text-xs text-slate-500">{t("thirdParty.unrealized")}</p>
-                <p className={`font-semibold tabular-nums ${share.value_eur >= share.cost_eur ? "text-emerald-600" : "text-rose-600"}`}>
-                  {signed(share.value_eur - share.cost_eur)}
+                <p className={`font-semibold tabular-nums ${share.unrealized_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {signed(share.unrealized_eur)}
                 </p>
               </div>
             </div>

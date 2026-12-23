@@ -109,6 +109,7 @@ async def _account_movements(db: Session, account: Account, baseline_date: datet
             "isin": tx.isin,
             "quantity": tx.quantity,
             "unit_price": tx.unit_price,
+            "price_currency": tx.price_currency,
             "reference_price": tx.reference_price,
             "fees": tx.fees,
             "withholding_tax": tx.withholding_tax,

@@ -105,7 +105,7 @@ export function SpendingSection({ data, month, year }: { data: MonthlyReportData
                           />
                         </div>
                         <span className="shrink-0 whitespace-nowrap text-right md:w-28">
-                          <Delta diff={c.total - c.prev_total} />
+                          <Delta diff={c.diff} />
                         </span>
                       </div>
                     </div>

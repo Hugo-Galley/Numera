@@ -114,6 +114,7 @@ export function useSimulatorState(p: { initialCapitalDefault: number }) {
 
   // Main data fetcher
   useEffect(() => {
+    let cancelled = false
     const fetchData = async () => {
       setLoading(true)
       try {
@@ -145,16 +146,19 @@ export function useSimulatorState(p: { initialCapitalDefault: number }) {
         })
 
         const res = await getAnalyticsWealthSimulation(`?${queryParams.toString()}`)
-        setData(res)
+        if (!cancelled) setData(res)
       } catch {
-        toast.error(i18n.t("useSimulatorState.erreurLorsDeLaSimulation", { ns: "tools" }))
+        if (!cancelled) toast.error(i18n.t("useSimulatorState.erreurLorsDeLaSimulation", { ns: "tools" }))
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
     const timeoutId = setTimeout(fetchData, 400)
-    return () => clearTimeout(timeoutId)
+    return () => {
+      cancelled = true // une réponse en retard sur les paramètres est ignorée
+      clearTimeout(timeoutId)
+    }
   }, [params, events, useAllocation, assetClasses, totalAlloc, computedReturn, computedVolatility])
 
   return { params, setParams, events, setEvents, newEvent, setNewEvent, useAllocation, setUseAllocation, assetClasses, setAssetClasses, editingAsset, setEditingAsset, data, setData, loading, setLoading, showInflationAdjusted, setShowInflationAdjusted, showMonteCarlo, setShowMonteCarlo, totalAlloc, computedReturn, computedVolatility }

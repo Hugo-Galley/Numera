@@ -75,6 +75,7 @@ def _summary(loan: Loan, today: date | None = None) -> LoanSummary:
         repaid_pct=round((1 - remaining / loan.principal) * 100, 2) if loan.principal else 0.0,
         end_date=rows[-1].date if rows else loan.start_date, total_interest=total_interest,
         total_insurance=total_insurance, total_cost=round(total_interest + total_insurance, 2),
+        monthly_total=round(current_payment + loan.insurance_monthly, 2),
         prepayments=[PrepaymentRead.model_validate(p) for p in loan.prepayments],
     )
 

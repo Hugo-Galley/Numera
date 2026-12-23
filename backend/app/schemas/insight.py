@@ -92,6 +92,7 @@ class CashflowProjection(BaseModel):
     events: list[ProjectionEvent]
     current_balance: float
     projected_balance: float
+    projected_change: float  # solde projeté − solde actuel
     low_point: float
     low_point_date: str | None
     days: int
@@ -188,6 +189,7 @@ class WealthSimulationResponse(BaseModel):
     total_final: float
     total_interest: float
     total_contributions: float
+    total_paid_in: float  # capital de départ + versements
     total_final_real: float | None = None
     total_tax_paid: float | None = None
     pessimistic_final: float | None = None

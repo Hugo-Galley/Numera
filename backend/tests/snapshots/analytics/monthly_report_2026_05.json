@@ -173,6 +173,7 @@
  "top_categories": [
   {
    "color": "#a16207",
+   "diff": 0.0,
    "icon": "Home",
    "id": 13,
    "name": "Logement",
@@ -181,6 +182,7 @@
   },
   {
    "color": "#f97316",
+   "diff": 166.53,
    "icon": "Utensils",
    "id": 3,
    "name": "Nourriture",
@@ -189,6 +191,7 @@
   },
   {
    "color": "#ec4899",
+   "diff": 54.63,
    "icon": "Beer",
    "id": 4,
    "name": "Sortie",
@@ -197,6 +200,7 @@
   },
   {
    "color": "#3b82f6",
+   "diff": -37.37,
    "icon": "Train",
    "id": 16,
    "name": "Transport",
@@ -205,6 +209,7 @@
   },
   {
    "color": "#d946ef",
+   "diff": 66.23,
    "icon": "Shirt",
    "id": 18,
    "name": "Shopping",
@@ -213,6 +218,7 @@
   },
   {
    "color": "#94a3b8",
+   "diff": 90.0,
    "icon": null,
    "id": null,
    "name": "Sans catégorie",
@@ -221,6 +227,7 @@
   },
   {
    "color": "#eab308",
+   "diff": 0.0,
    "icon": "Zap",
    "id": 14,
    "name": "Énergie",
@@ -229,6 +236,7 @@
   },
   {
    "color": "#6366f1",
+   "diff": 0.0,
    "icon": "Tv",
    "id": 1,
    "name": "Abonnement",

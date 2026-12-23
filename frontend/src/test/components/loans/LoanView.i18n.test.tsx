@@ -12,7 +12,7 @@ import type { LoanSummary } from "@/components/loans/types"
 const loan: LoanSummary = {
   id: 8, account_id: 12, name: "Prêt appartement", institution: "BRED", logo: null, color: null, kind: "immobilier",
   principal: 200000, annual_rate_pct: 3.6, duration_months: 300, start_date: "2024-02-05", insurance_monthly: 25.5,
-  monthly_payment: 1012.5, remaining_principal: 190000, repaid_pct: 5, end_date: "2049-01-05", total_interest: 103750,
+  monthly_payment: 1012.5, monthly_total: 1012.5, remaining_principal: 190000, repaid_pct: 5, end_date: "2049-01-05", total_interest: 103750,
   total_insurance: 7650, total_cost: 111400, prepayments: [],
 }
 
