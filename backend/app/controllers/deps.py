@@ -9,6 +9,7 @@ from app.core.i18n import tr
 from app.core.mcp_tokens import is_mcp_token
 from app.db.session import get_db as get_db  # noqa: PLC0414 - ré-export explicite (mypy no_implicit_reexport) : les controllers l'importent d'ici
 from app.db.system_settings import get_setting
+from app.services.comptes import alpha_connections
 from app.services.systeme.mcp_access import authenticate_mcp_token
 
 reusable_oauth2 = OAuth2PasswordBearer(
@@ -85,3 +86,8 @@ def require_interactive_session(token: str | None = Depends(optional_oauth2)) ->
             status_code=status.HTTP_403_FORBIDDEN,
             detail=tr("auth.web_only"),
         )
+
+
+def require_alpha_connections(db: Session = Depends(get_db)) -> None:
+    """Routes qui connectent ou synchronisent (banque, Bitcoin, Coinbase) : refusées tant que l'alpha est désactivée."""
+    alpha_connections.require_enabled(db)

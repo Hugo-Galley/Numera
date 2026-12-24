@@ -1,6 +1,21 @@
 {
   "error": "Operación imposible",
   "loadError": "No se pudo cargar la conexión bancaria",
+  "alpha": {
+    "title": "Conexiones automáticas",
+    "intro": "Actualiza tus cuentas sin introducir nada: banco (Enable Banking), monedero Bitcoin y Coinbase.",
+    "warning": "Versión alfa, aún menos acabada que una beta: puede no funcionar y afectar a tus datos.",
+    "info": "Qué significa «alfa»",
+    "riskFail": "Una conexión puede fallar, detenerse sola o tener que rehacerse.",
+    "riskData": "Puede haber operaciones que falten, se dupliquen o sean erróneas, y alterar tus saldos y estadísticas.",
+    "riskBackup": "Haz una copia de seguridad antes de activarlas y revisa tus cuentas después de cada sincronización.",
+    "off": "Al desactivarlas, las conexiones existentes quedan en pausa: no se borra nada.",
+    "where": "Bitcoin y Coinbase se conectan desde la página de la cuenta, con el botón «Sincro».",
+    "confirmTitle": "¿Activar una versión alfa?",
+    "confirmLabel": "Activar de todos modos",
+    "enabled": "Conexiones automáticas activadas",
+    "disabled": "Conexiones automáticas desactivadas"
+  },
   "settings": {
     "title": "Conexión bancaria (Enable Banking)",
     "intro": "Importa automáticamente los movimientos de tus cuentas corrientes y de ahorro. Gratis para tus propias cuentas, acceso de solo lectura, a renovar cada 180 días (norma europea PSD2).",

@@ -321,7 +321,6 @@
     "tax": "Tax on gains (%)",
     "noLoan": "No loan recorded: add a loan in Accounts to use this simulator.",
     "error": "Unable to compute the comparison",
-    "errorNothing": "No principal left to prepay on that date.",
     "winnerInvest": "Investing wins by {{amount}}",
     "winnerPrepay": "Prepaying wins by {{amount}}",
     "winnerTie": "Both options are equivalent",
