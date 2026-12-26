@@ -1,7 +1,8 @@
 /** Pop-in « Synchro » de l'en-tête : connexion d'une xpub ou d'une clé Coinbase, synchro, déconnexion. */
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
+import { toast } from "sonner"
 import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
@@ -60,5 +61,21 @@ describe("SyncPopover", () => {
     expect(await screen.findByText("Coinbase a refusé cette clé")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Déconnecter" }))
     expect(await screen.findByRole("button", { name: "Connecter" })).toBeInTheDocument()
+  })
+
+  it("une synchro en échec n'est pas annoncée comme réussie", async () => {
+    const failed = { ...connected, last_error: "Service injoignable" }
+    server.use(
+      http.get(apiUrl("/connections"), () => HttpResponse.json([failed])),
+      http.post(apiUrl("/connections/9/sync"), () => HttpResponse.json(failed)),
+    )
+    const success = vi.spyOn(toast, "success")
+    const error = vi.spyOn(toast, "error")
+    renderWithProviders(<SyncPopover accountId={9} onSynced={() => {}} />, { auth: true })
+
+    await userEvent.click(await screen.findByRole("button", { name: "Dernière synchro en échec" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Synchroniser" }))
+    await waitFor(() => expect(error).toHaveBeenCalledWith("Service injoignable"))
+    expect(success).not.toHaveBeenCalled()
   })
 })

@@ -41,16 +41,22 @@ export function SyncPopover({ accountId, onSynced }: { accountId: number; onSync
     load().catch(() => setConnection(null))
   }, [load])
 
+  /** L'API répond 200 même si le fournisseur a échoué : la raison est dans `last_error`. */
+  const sync = async () => {
+    const { last_error } = await postConnectionsSync<Connection>(accountId)
+    if (last_error) throw new Error(last_error)
+  }
+
   const run = async (action: () => Promise<unknown>, success: string) => {
     setBusy(true)
     try {
       await action()
       toast.success(success)
-      await load()
       onSynced()
     } catch (err) {
       toast.error(errorMessage(err, t("sync.error")))
     } finally {
+      await load().catch(() => undefined)  // l'état affiché suit aussi un échec
       setBusy(false)
     }
   }
@@ -58,7 +64,7 @@ export function SyncPopover({ accountId, onSynced }: { accountId: number; onSync
   const connect = () => run(async () => {
     await putConnectionsById(accountId, { provider, credentials: fields })
     setFields({})
-    await postConnectionsSync(accountId)
+    await sync()
   }, t("sync.connected"))
 
   const set = (key: string, value: string) => setFields((f) => ({ ...f, [key]: value }))
@@ -84,7 +90,7 @@ export function SyncPopover({ accountId, onSynced }: { accountId: number; onSync
               {connection.last_error && <p className="text-xs font-medium text-amber-700">{connection.last_error}</p>}
             </div>
             <div className="flex gap-2">
-              <Button size="sm" className="flex-1" disabled={busy} onClick={() => run(() => postConnectionsSync(accountId), t("sync.synced"))}>
+              <Button size="sm" className="flex-1" disabled={busy} onClick={() => run(sync, t("sync.synced"))}>
                 <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />{t("sync.syncNow")}
               </Button>
               <Button variant="ghost" size="sm" disabled={busy} className="text-rose-600" onClick={() => run(() => deleteConnectionsById(accountId), t("sync.disconnected"))}>

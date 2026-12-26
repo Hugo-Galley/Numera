@@ -3,12 +3,14 @@ import asyncio
 import functools
 from datetime import timedelta
 
+import httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 
 from app.core.errors import BusinessRuleError
+from app.core.i18n import tr
 from app.core.time import utcnow_naive
 from app.integrations import bitcoin_chain, coinbase
 from app.models.account import Account
@@ -227,13 +229,14 @@ async def test_failed_sync_keeps_previous_value_and_records_error(db_session, pr
     crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
 
     async def broken(xpub, fetch, state=None, gap_limit=20):
-        raise RuntimeError("explorateur indisponible")
+        raise httpx.ConnectError(f"https://mempool.space/api/address/{FIRST_RECEIVE}")
 
     monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", broken)
     await crypto_sync.sync_account(db_session, account.id)
     assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).count() == 0
     connection = db_session.query(AccountConnection).filter_by(account_id=account.id).one()
-    assert "indisponible" in connection.last_error
+    assert connection.last_error == tr("errors.connection_unreachable")  # clair, sans l'adresse Bitcoin interrogée
+    assert connection.last_sync_at is None  # une tentative ratée n'est pas une synchro
 
 
 @sync
@@ -613,3 +616,130 @@ async def test_prices_are_read_without_holding_the_write_lock(db_session, fresh_
     await crypto_sync.sync_account(db_session, account.id)
     assert db_session.query(AccountConnection).one().last_error is None
     assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).one().current_value == 30.0
+
+
+# --- Coinbase : fonds en staking ---
+
+def _coinbase_api(monkeypatch, accounts, positions):
+    """Faux api.coinbase.com : comptes « brokerage » et détail du portefeuille de la clé."""
+    paths: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        if request.url.path == coinbase.PERMISSIONS_PATH:
+            return httpx.Response(200, json={"can_view": True, "portfolio_uuid": "p-1"})
+        if request.url.path == coinbase.ACCOUNTS_PATH:
+            return httpx.Response(200, json={"accounts": accounts, "has_next": False, "cursor": ""})
+        assert request.url.path == f"{coinbase.PORTFOLIOS_PATH}/p-1"
+        return httpx.Response(200, json={"breakdown": {"spot_positions": positions}})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(coinbase.httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    return paths
+
+
+def _wallet(currency, available, hold="0"):
+    return {"currency": currency, "available_balance": {"value": available, "currency": currency},
+            "hold": {"value": hold, "currency": currency}}
+
+
+@sync
+async def test_coinbase_counts_staked_funds_missing_from_the_accounts(monkeypatch):
+    _coinbase_api(monkeypatch, [_wallet("BTC", "0.003"), _wallet("ETH", "0"), _wallet("EUR", "5", hold="2")], [
+        {"asset": "BTC", "total_balance_crypto": 0.003, "is_cash": False, "account_type": "ACCOUNT_TYPE_WALLET"},
+        {"asset": "ETH", "total_balance_crypto": 0.2, "is_cash": False, "account_type": "ACCOUNT_TYPE_STAKED_FUNDS"},
+        {"asset": "EUR", "total_balance_crypto": 99.0, "is_cash": True, "account_type": "ACCOUNT_TYPE_FIAT"},
+    ])
+    assert await coinbase.fetch_balances("k", _ed25519_secret()) == {"BTC": 0.003, "ETH": 0.2, "EUR": 7.0}
+
+
+@sync
+async def test_coinbase_adds_wallet_and_staked_positions_without_counting_twice(monkeypatch):
+    _coinbase_api(monkeypatch, [_wallet("ETH", "0.5")], [
+        {"asset": "ETH", "total_balance_crypto": 0.5, "is_cash": False, "account_type": "ACCOUNT_TYPE_WALLET"},
+        {"asset": "ETH2", "total_balance_crypto": 0.25, "is_cash": False, "account_type": "ACCOUNT_TYPE_STAKED_FUNDS"},
+    ])
+    assert await coinbase.fetch_balances("k", _ed25519_secret()) == {"ETH": 0.75}
+
+
+# --- Bitcoin : première adresse jamais utilisée ---
+
+@sync
+async def test_xpub_whose_first_address_is_unused_is_still_found():
+    second = bitcoin_chain.derive_address(XPUB, "p2wpkh", chain=0, index=1)
+    fetch, _ = _stats({second: 7_000})
+    result = await bitcoin_chain.scan_xpub(XPUB, fetch, gap_limit=3)
+    assert result.satoshis == 7_000
+    assert result.state == bitcoin_chain.ScanState(["p2wpkh"], {"p2wpkh": [1, -1]})
+
+
+# --- Échecs : message, reprise, passages simultanés ---
+
+@pytest.mark.usefixtures("alpha_connections_on")
+@sync
+async def test_failed_sync_is_retried_at_the_next_cycle_and_keeps_the_last_success_date(db_session, prices, monkeypatch, frozen_clock):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+    outcomes = iter([_result(1_000_000), httpx.ReadTimeout("délai"), _result(2_000_000)])
+
+    async def scan(xpub, fetch, state=None, gap_limit=20):
+        outcome = next(outcomes)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", scan)
+    connection = await crypto_sync.sync_account(db_session, account.id)
+    first_success = connection.last_sync_at
+    frozen_clock.tick(timedelta(hours=7))
+    await crypto_sync.sync_due_connections(db_session)
+    db_session.refresh(connection)
+    assert connection.last_error is not None
+    assert connection.last_sync_at == first_success
+    frozen_clock.tick(timedelta(hours=1))
+    await crypto_sync.sync_due_connections(db_session)
+    db_session.refresh(connection)
+    assert connection.last_error is None
+    assert connection.last_sync_at > first_success
+
+
+@sync
+async def test_unreadable_credentials_ask_to_reconnect(db_session, prices):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+    db_session.query(AccountConnection).one().secret = "enc:v1:illisible"  # SECRET_KEY changée
+    db_session.commit()
+    connection = await crypto_sync.sync_account(db_session, account.id)
+    assert connection.last_error == tr("errors.connection_credentials_unreadable")
+
+
+@pytest.mark.parametrize(("status", "key"), [(401, "errors.connection_key_rejected"), (403, "errors.connection_key_rejected"),
+                                             (429, "errors.connection_unreachable"), (503, "errors.connection_unreachable")])
+@sync
+async def test_coinbase_http_errors_are_explained(db_session, prices, monkeypatch, status, key):
+    account = _account(db_session, name="Coinbase", currency="EUR")
+    crypto_sync.connect(db_session, account.id, "coinbase", {"key_name": "k", "private_key": _ed25519_secret()})
+
+    async def refused(key_name, private_key):
+        request = httpx.Request("GET", "https://api.coinbase.com/x")
+        raise httpx.HTTPStatusError("refus", request=request, response=httpx.Response(status, request=request))
+
+    monkeypatch.setattr(crypto_sync.coinbase, "fetch_balances", refused)
+    connection = await crypto_sync.sync_account(db_session, account.id)
+    assert connection.last_error == tr(key)
+
+
+@sync
+async def test_two_syncs_of_the_same_account_never_overlap(db_session, prices, monkeypatch):
+    account = _account(db_session)
+    crypto_sync.connect(db_session, account.id, "bitcoin_xpub", {"xpub": ZPUB})
+
+    async def scan(xpub, fetch, state=None, gap_limit=20):
+        with pytest.raises(BusinessRuleError):  # clic sur « Synchroniser » pendant la tâche de fond
+            await crypto_sync.sync_account(db_session, account.id)
+        return _result(1_000_000)
+
+    monkeypatch.setattr(crypto_sync.bitcoin_chain, "scan_xpub", scan)
+    connection = await crypto_sync.sync_account(db_session, account.id)
+    assert connection.last_error is None
+    assert db_session.query(BalanceSnapshot).filter_by(account_id=account.id).count() == 1
