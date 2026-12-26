@@ -265,4 +265,17 @@ describe("useSalaryData", () => {
     await act(() => result.current.handleReset())
     expect(await screen.findByText("Déjà versé")).toBeInTheDocument()
   })
+
+  it("refreshKey change (réponse à une question sur le salaire) : le mois est relu", async () => {
+    serve({ summary: summary({ from_bank: true, received_amount: null }) })
+    const { result, rerender } = renderHook(({ refreshKey }) => useSalaryData(refreshKey), { wrapper, initialProps: { refreshKey: 0 } })
+    await ready(result)
+    expect(result.current.summary?.received_amount).toBeNull()
+
+    server.use(http.get(apiUrl("/salary/summary/:y/:m"), () => HttpResponse.json(summary({ from_bank: true, received_amount: 2492 }))))
+    resetApiCache()
+    rerender({ refreshKey: 1 })
+
+    await waitFor(() => expect(result.current.summary?.received_amount).toBe(2492))
+  })
 })

@@ -4,7 +4,7 @@ import { appLocale, dateLocale } from "@/i18n/locale"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { CheckCircle2, Pencil, Sparkles, Trash2, XCircle } from "lucide-react"
+import { CheckCircle2, Landmark, Pencil, Sparkles, Trash2, XCircle } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -17,7 +17,8 @@ import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 /** Onglet liste : toutes les récurrences (cartes mobile, tableau bureau). */
 export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { accounts, handleDelete, handleOpenEdit, loadData, loading, recurringTxs, toggleActive } = ctx
+  const { accounts, expected, handleDelete, handleOpenEdit, loadData, loading, recurringTxs, toggleActive } = ctx
+  const tracked = new Set(expected?.tracked_recurring_ids)
   return (
     <>
       <TabsContent value="recurring" className="space-y-6">
@@ -68,6 +69,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         <span className="text-slate-400">
                           {i18n.t("misc.lastGenerated", { ns: "recurring", date: tx.last_generated_date ? format(new Date(tx.last_generated_date), "dd MMM yyyy", { locale: dateLocale() }) : i18n.t("misc.none", { ns: "recurring" }) })}
                         </span>
+                        {tracked.has(tx.id) && <TrackedBadge />}
                         {tx.excluded_months && tx.excluded_months.length > 0 && (
                           <Badge variant="outline" className="text-[11px] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50">
                             {i18n.t("misc.excludedMonths", { ns: "recurring", count: tx.excluded_months.length })}
@@ -171,6 +173,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                   </span>
                                 </>
                               ) : null}
+                              {tracked.has(tx.id) && <TrackedBadge />}
                             </div>
                           </div>
                         </div>
@@ -239,5 +242,16 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
         </Card>
       </TabsContent>
     </>
+  )
+}
+
+/** Compte relié à une banque : la récurrence est reconnue dans les opérations reçues, jamais générée. */
+function TrackedBadge() {
+  const { t } = useTranslation("recurring")
+  return (
+    <Badge variant="outline" className="h-5 gap-1 whitespace-nowrap border-blue-200 bg-blue-50 px-1.5 text-[11px] font-medium text-blue-700">
+      <Landmark className="h-3 w-3" />
+      {t("expected.tracked")}
+    </Badge>
   )
 }

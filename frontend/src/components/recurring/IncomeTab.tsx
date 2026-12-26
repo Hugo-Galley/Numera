@@ -9,7 +9,7 @@ import { BenefitsSection } from "./BenefitsSection"
 const VIEWS = ["salaire", "aides"] as const
 
 // Onglet « Salaire » des Échéances : salaire ou aides perçues (?vue=aides, lien du Centre d'Actions)
-export function IncomeTab() {
+export function IncomeTab({ refreshKey }: { refreshKey?: number }) {
   const { t } = useTranslation("recurring")
   const [searchParams, setSearchParams] = useSearchParams()
   const view = searchParams.get("vue") === "aides" ? "aides" : "salaire"
@@ -35,7 +35,7 @@ export function IncomeTab() {
           </Button>
         ))}
       </div>
-      {view === "aides" ? <BenefitsSection /> : <ToolsCatalogGate><SalaryManager /></ToolsCatalogGate>}
+      {view === "aides" ? <BenefitsSection /> : <ToolsCatalogGate><SalaryManager refreshKey={refreshKey} /></ToolsCatalogGate>}
     </div>
   )
 }

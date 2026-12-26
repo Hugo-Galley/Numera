@@ -13,7 +13,7 @@ import { postTransactions } from "@/lib/api/transactions"
 import { logger } from "@/lib/logger"
 
 /** Mois affiché, chargement des événements et soldes, sélection d'un jour et validation d'une échéance. */
-export function useCalendarData() {
+export function useCalendarData(refreshKey = 0) {
   const { isPrivacyMode } = useUI()
   const [date, setDate] = useState(new Date())
   const [data, setData] = useState<CalendarData | null>(null)
@@ -65,7 +65,7 @@ export function useCalendarData() {
     return () => {
       cancelled = true
     }
-  }, [month, year, selectedAccountId, reloadToken])
+  }, [month, year, selectedAccountId, reloadToken, refreshKey])
 
   const nextMonth = () => setDate(new Date(year, month, 1))
   const prevMonth = () => setDate(new Date(year, month - 2, 1))
