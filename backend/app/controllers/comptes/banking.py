@@ -27,7 +27,7 @@ def get_settings(db: Session = Depends(get_db)) -> BankingSettingsRead:
 
 @router.put("/settings", response_model=BankingSettingsRead)
 def update_settings(payload: BankingSettingsUpdate, db: Session = Depends(get_db)) -> BankingSettingsRead:
-    return config.update_settings(db, payload)
+    return run_async(config.update_settings(db, payload))
 
 
 @router.get("/aspsps", response_model=list[AspspRead])

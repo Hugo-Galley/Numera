@@ -419,6 +419,8 @@
   "errors.connection_unpriced": "Pas de cours pour {currency} : valeur non mise à jour",
   "errors.banking_not_configured": "Connexion bancaire non configurée : renseigne l'identifiant d'application Enable Banking, sa clé privée et l'adresse publique de Numera",
   "errors.banking_invalid_key": "Clé privée illisible : colle la clé RSA au format PEM fournie par Enable Banking",
+  "errors.banking_credentials_refused": "Enable Banking refuse cette clé privée pour cet identifiant d'application : vérifie qu'ils viennent bien de la même application",
+  "errors.banking_redirect_refused": "Adresse de retour refusée : déclare {url} dans ton application Enable Banking",
   "errors.banking_unavailable": "Enable Banking ne répond pas : réessaie dans quelques minutes",
   "errors.banking_unknown_bank": "Banque inconnue chez Enable Banking",
   "errors.banking_state_unknown": "Retour de la banque inattendu ou déjà traité : relance la connexion",
