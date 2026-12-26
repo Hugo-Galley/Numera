@@ -1,15 +1,13 @@
-import i18n from "i18next"
 import { Trans, useTranslation } from "react-i18next"
-import { appLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useState } from "react"
-import { Bot, Check, Copy, KeyRound, Trash2, TriangleAlert } from "lucide-react"
+import { Bot, Check, Copy, KeyRound, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 import { useAuth } from "@/providers/AuthProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Dialog,
@@ -19,16 +17,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { AgentEditsCard } from "@/components/settings/AgentEditsCard"
+import { McpTokenList, type McpToken } from "@/components/settings/McpTokenList"
 import { deleteAdminMcpTokensById, getAdminMcpTokens, postAdminMcpTokens, putAdminProfile } from "@/lib/api/settings"
-
-interface McpToken {
-  id: number
-  name: string
-  token_prefix: string
-  created_at: string
-  last_used_at: string | null
-  expires_at?: string | null
-}
 
 interface McpTokenCreated extends McpToken {
   token: string
@@ -39,22 +30,13 @@ type McpClient = "claude-code" | "claude-desktop"
 // Durées proposées à la création (jours) ; « never » : sans échéance, à choisir explicitement
 const LIFETIMES = ["30", "90", "365", "never"] as const
 type Lifetime = (typeof LIFETIMES)[number]
+// Un token qui peut modifier expire toujours vite (même plafond que l'API)
+const WRITE_LIFETIMES: readonly Lifetime[] = ["30", "90"]
 
 const CLIENTS: { id: McpClient; label: string }[] = [
   { id: "claude-code", label: "Claude Code" },
   { id: "claude-desktop", label: "Claude Desktop" },
 ]
-
-const formatDateTime = (value: string | null) =>
-  value
-    ? new Date(`${value}Z`).toLocaleString(appLocale(), { dateStyle: "short", timeStyle: "short" })
-    : i18n.t("misc.neverCap", { ns: "settings" })
-
-function expiryLabel(expiresAt: string | null | undefined): string {
-  if (!expiresAt) return i18n.t("misc.tokenNoExpiry", { ns: "settings" })
-  if (new Date(`${expiresAt}Z`).getTime() <= Date.now()) return i18n.t("misc.tokenExpired", { ns: "settings" })
-  return i18n.t("misc.tokenExpiresOn", { ns: "settings", date: formatDateTime(expiresAt) })
-}
 
 function CopyBlock({ value, label }: { value: string; label: string }) {
   const { t } = useTranslation("settings")
@@ -77,7 +59,7 @@ function CopyBlock({ value, label }: { value: string; label: string }) {
   )
 }
 
-/** Accès en lecture seule de Claude (Code / Desktop) au serveur MCP, par tokens générés ici et révocables. */
+/** Accès de Claude (Code / Desktop) au serveur MCP, par tokens révocables : en lecture, ou en modification si la case est cochée. */
 export function McpAccessCard() {
   const { t } = useTranslation("settings")
   const { profile, refreshProfile } = useAuth()
@@ -86,6 +68,7 @@ export function McpAccessCard() {
   const [name, setName] = useState("Claude Code")
   const [password, setPassword] = useState("")
   const [lifetime, setLifetime] = useState<Lifetime>("90")
+  const [canWrite, setCanWrite] = useState(false)
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState<McpTokenCreated | null>(null)
   const [toRevoke, setToRevoke] = useState<McpToken | null>(null)
@@ -122,6 +105,11 @@ export function McpAccessCard() {
     }
   }
 
+  const toggleWrite = (value: boolean) => {
+    setCanWrite(value)
+    if (value && !WRITE_LIFETIMES.includes(lifetime)) setLifetime("90")
+  }
+
   const createToken = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !password) return
@@ -131,7 +119,9 @@ export function McpAccessCard() {
         name: name.trim(),
         current_password: password,
         expires_in_days: lifetime === "never" ? null : Number(lifetime),
+        ...(canWrite && { can_write: true }),
       })
+      setCanWrite(false)
       setCreated(token)
       setPassword("")
       setClient(name.toLowerCase().includes("desktop") ? "claude-desktop" : "claude-code")
@@ -178,6 +168,7 @@ export function McpAccessCard() {
     : ""
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -228,12 +219,19 @@ export function McpAccessCard() {
             className="h-11 w-full rounded-md border border-slate-200 bg-white px-2 text-base sm:h-10 sm:text-sm"
             aria-label={t("misc.tokenLifetime")}
           >
-            {LIFETIMES.map((value) => (
+            {(canWrite ? WRITE_LIFETIMES : LIFETIMES).map((value) => (
               <option key={value} value={value}>
                 {value === "never" ? t("misc.tokenLifetimeNever") : t("misc.tokenLifetimeDays", { count: Number(value) })}
               </option>
             ))}
           </select>
+          <div className="flex items-start gap-3 rounded-md border border-slate-200 p-3">
+            <Checkbox id="mcp-can-write" className="mt-0.5" checked={canWrite} onCheckedChange={(value) => toggleWrite(value === true)} />
+            <div className="space-y-1">
+              <Label htmlFor="mcp-can-write" className="text-sm">{t("agentEdits.allow")}</Label>
+              <p className="text-xs text-slate-500">{t("agentEdits.allowHint")}</p>
+            </div>
+          </div>
         </form>
 
         {created && (
@@ -290,39 +288,7 @@ export function McpAccessCard() {
           </div>
         )}
 
-        <div className="border-t pt-4 space-y-2">
-          <Label className="text-sm font-semibold">{t("mcpAccessCard.tokensActifs")}</Label>
-          {tokens === null ? (
-            <Skeleton className="h-12 w-full" />
-          ) : tokens.length === 0 ? (
-            <p className="text-sm text-slate-500 py-2">{t("mcpAccessCard.aucunTokenGenerezEnUn")}</p>
-          ) : (
-            <ul className="divide-y rounded-md border">
-              {tokens.map((token) => (
-                <li key={token.id} className="flex items-center justify-between gap-3 p-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{token.name}</p>
-                    <p className="text-xs text-slate-500">
-                      <code>{token.token_prefix}…</code> · {t("misc.createdOn", { date: formatDateTime(token.created_at) })}
-                      <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{t("misc.lastUsed", { date: formatDateTime(token.last_used_at) })}</span>
-                      <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{expiryLabel(token.expires_at)}</span>
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-10 w-10 shrink-0 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                    onClick={() => setToRevoke(token)}
-                    aria-label={t("misc.revokeAria", { name: token.name })}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <McpTokenList tokens={tokens} onRevoke={setToRevoke} />
       </CardContent>
 
       <Dialog open={toRevoke !== null} onOpenChange={(open) => !open && setToRevoke(null)}>
@@ -340,5 +306,7 @@ export function McpAccessCard() {
         </DialogContent>
       </Dialog>
     </Card>
+    <AgentEditsCard hasWritableToken={tokens?.some((token) => token.can_write) ?? false} />
+    </>
   )
 }

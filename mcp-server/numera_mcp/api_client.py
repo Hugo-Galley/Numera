@@ -1,4 +1,6 @@
-"""Client HTTP en lecture seule de l'API Numera et gestion de ses erreurs."""
+"""Client HTTP de l'API Numera et gestion de ses erreurs."""
+from typing import Any
+
 import httpx
 
 from numera_mcp.auth import current_token
@@ -6,7 +8,7 @@ from numera_mcp.config import API_BASE_URL, API_TOKEN, HTTP_TRANSPORTS, TRANSPOR
 
 
 class APIClient:
-    """Client HTTP en lecture seule (GET) de l'API, authentifié par le token MCP (celui du client en HTTP, MCP_API_TOKEN en stdio)."""
+    """Client HTTP de l'API : lecture par `get`, modifications journalisées par `write`. Authentifié par le token MCP (celui du client en HTTP, MCP_API_TOKEN en stdio)."""
 
     def __init__(self, base_url: str, static_token: str | None):
         self.base_url = base_url.rstrip("/")
@@ -33,6 +35,18 @@ class APIClient:
 
     def get(self, path: str, params: dict | None = None) -> httpx.Response:
         return self._request("GET", path, params=params)
+
+    def write(self, method: str, path: str, body: dict[str, Any], dry_run: bool) -> httpx.Response:
+        """Modification sous `/agent-edits/` ; l'API la refuse (403) à un token sans droit d'écriture."""
+        return self._request(method, path, json=body, params={"dry_run": str(dry_run).lower()})
+
+    def can_write(self) -> bool:
+        """Droit d'écriture du token courant (transport stdio : le middleware HTTP n'est pas là pour le lire)."""
+        try:
+            resp = self.get("/auth/whoami")
+            return resp.status_code == 200 and resp.json().get("can_write") is True
+        except (ConnectionError, PermissionError, httpx.HTTPError):
+            return False
 
     def close(self):
         self._client.close()

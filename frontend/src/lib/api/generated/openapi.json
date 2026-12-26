@@ -996,6 +996,970 @@
     "title": "AdminProfileUpdate",
     "type": "object"
    },
+   "AgentAliasCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "maxLength": 200,
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label"
+    ],
+    "title": "AgentAliasCreate",
+    "type": "object"
+   },
+   "AgentCategoryCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_limit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Annual Limit"
+     },
+     "archived": {
+      "default": false,
+      "title": "Archived",
+      "type": "boolean"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "monthly_limit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Limit"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ],
+    "title": "AgentCategoryCreate",
+    "type": "object"
+   },
+   "AgentCategoryUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_limit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Annual Limit"
+     },
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "monthly_limit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Limit"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type"
+     }
+    },
+    "title": "AgentCategoryUpdate",
+    "type": "object"
+   },
+   "AgentEditDetail": {
+    "properties": {
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/RowChangeRead"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "restored_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Restored Rows"
+     },
+     "skipped_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Skipped Rows"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "token_name": {
+      "title": "Token Name",
+      "type": "string"
+     },
+     "touched_transactions": {
+      "title": "Touched Transactions",
+      "type": "integer"
+     },
+     "undone_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Undone At"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "token_name",
+     "summary",
+     "touched_transactions",
+     "changes"
+    ],
+    "title": "AgentEditDetail",
+    "type": "object"
+   },
+   "AgentEditPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AgentEditRead"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "AgentEditPage",
+    "type": "object"
+   },
+   "AgentEditRead": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "restored_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Restored Rows"
+     },
+     "skipped_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Skipped Rows"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "token_name": {
+      "title": "Token Name",
+      "type": "string"
+     },
+     "touched_transactions": {
+      "title": "Touched Transactions",
+      "type": "integer"
+     },
+     "undone_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Undone At"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "token_name",
+     "summary",
+     "touched_transactions"
+    ],
+    "title": "AgentEditRead",
+    "type": "object"
+   },
+   "AgentEditResult": {
+    "properties": {
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/RowChangeRead"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "dry_run": {
+      "title": "Dry Run",
+      "type": "boolean"
+     },
+     "id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "touched_rows": {
+      "title": "Touched Rows",
+      "type": "integer"
+     },
+     "touched_transactions": {
+      "title": "Touched Transactions",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "dry_run",
+     "summary",
+     "touched_transactions",
+     "touched_rows",
+     "changes"
+    ],
+    "title": "AgentEditResult",
+    "type": "object"
+   },
+   "AgentEditUndo": {
+    "properties": {
+     "ids": {
+      "items": {
+       "maximum": 9.223372036854776e+18,
+       "minimum": 1.0,
+       "type": "integer"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "ids"
+    ],
+    "title": "AgentEditUndo",
+    "type": "object"
+   },
+   "AgentEditUndoResult": {
+    "properties": {
+     "restored": {
+      "title": "Restored",
+      "type": "integer"
+     },
+     "skipped": {
+      "items": {
+       "$ref": "#/components/schemas/SkippedRow"
+      },
+      "title": "Skipped",
+      "type": "array"
+     }
+    },
+    "required": [
+     "restored",
+     "skipped"
+    ],
+    "title": "AgentEditUndoResult",
+    "type": "object"
+   },
+   "AgentMerchantCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "aliases": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": [],
+      "title": "Aliases"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "name": {
+      "maxLength": 120,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "AgentMerchantCreate",
+    "type": "object"
+   },
+   "AgentMerchantUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "title": "AgentMerchantUpdate",
+    "type": "object"
+   },
+   "AgentRuleCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "Entree",
+         "Sortie"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
+     "merchant_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Name"
+     },
+     "pattern": {
+      "maxLength": 200,
+      "title": "Pattern",
+      "type": "string"
+     },
+     "priority": {
+      "default": 0,
+      "title": "Priority",
+      "type": "integer"
+     },
+     "transaction_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transaction Type"
+     }
+    },
+    "required": [
+     "pattern"
+    ],
+    "title": "AgentRuleCreate",
+    "type": "object"
+   },
+   "AgentRuleUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "Entree",
+         "Sortie"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
+     "merchant_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Name"
+     },
+     "pattern": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pattern"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "transaction_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transaction Type"
+     }
+    },
+    "title": "AgentRuleUpdate",
+    "type": "object"
+   },
+   "AgentTagCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "anyOf": [
+       {
+        "pattern": "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "name": {
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "AgentTagCreate",
+    "type": "object"
+   },
+   "AgentTagUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "pattern": "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 50,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "title": "AgentTagUpdate",
+    "type": "object"
+   },
+   "AgentTransactionUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "maxLength": 3,
+        "minLength": 3,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "is_exceptional": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Exceptional"
+     },
+     "merchant_id": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Id"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "tag_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 9.223372036854776e+18,
+         "minimum": 1.0,
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tag Ids"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type"
+     }
+    },
+    "title": "AgentTransactionUpdate",
+    "type": "object"
+   },
+   "AgentTransactionsUpdate": {
+    "additionalProperties": false,
+    "description": "Lot : jamais de type, montant ni date (ils changent les soldes).",
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "ids": {
+      "items": {
+       "maximum": 9.223372036854776e+18,
+       "minimum": 1.0,
+       "type": "integer"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Ids",
+      "type": "array"
+     },
+     "merchant_id": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Id"
+     },
+     "tag_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 9.223372036854776e+18,
+         "minimum": 1.0,
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tag Ids"
+     }
+    },
+    "required": [
+     "ids"
+    ],
+    "title": "AgentTransactionsUpdate",
+    "type": "object"
+   },
    "AllocationAccount": {
     "properties": {
      "account_id": {
@@ -8103,6 +9067,25 @@
     "title": "ExpensesByCategory",
     "type": "object"
    },
+   "FieldChange": {
+    "properties": {
+     "after": {
+      "title": "After"
+     },
+     "before": {
+      "title": "Before"
+     },
+     "field": {
+      "title": "Field",
+      "type": "string"
+     }
+    },
+    "required": [
+     "field"
+    ],
+    "title": "FieldChange",
+    "type": "object"
+   },
    "FinancialEventCreate": {
     "properties": {
      "account_id": {
@@ -11141,6 +12124,11 @@
    },
    "McpTokenCreate": {
     "properties": {
+     "can_write": {
+      "default": false,
+      "title": "Can Write",
+      "type": "boolean"
+     },
      "current_password": {
       "anyOf": [
        {
@@ -11181,6 +12169,11 @@
    },
    "McpTokenCreated": {
     "properties": {
+     "can_write": {
+      "default": false,
+      "title": "Can Write",
+      "type": "boolean"
+     },
      "created_at": {
       "format": "date-time",
       "title": "Created At",
@@ -11239,6 +12232,11 @@
    },
    "McpTokenRead": {
     "properties": {
+     "can_write": {
+      "default": false,
+      "title": "Can Write",
+      "type": "boolean"
+     },
      "created_at": {
       "format": "date-time",
       "title": "Created At",
@@ -16085,6 +17083,71 @@
     "title": "ReviewTransaction",
     "type": "object"
    },
+   "RowChangeRead": {
+    "properties": {
+     "created": {
+      "title": "Created",
+      "type": "boolean"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "entity": {
+      "title": "Entity",
+      "type": "string"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/FieldChange"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "row_id": {
+      "title": "Row Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entity",
+     "row_id",
+     "created",
+     "fields"
+    ],
+    "title": "RowChangeRead",
+    "type": "object"
+   },
    "SalaryConfigCreate": {
     "properties": {
      "net_salary": {
@@ -17339,6 +18402,35 @@
      "max_penalty"
     ],
     "title": "SimulationResult",
+    "type": "object"
+   },
+   "SkippedRow": {
+    "properties": {
+     "entity": {
+      "title": "Entity",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entity",
+     "reason"
+    ],
+    "title": "SkippedRow",
     "type": "object"
    },
    "SnapshotRef": {
@@ -21566,6 +22658,161 @@
     ]
    }
   },
+  "/admin/agent-edits": {
+   "get": {
+    "description": "Journal, de la modification la plus récente à la plus ancienne.",
+    "operationId": "list_agent_edits_admin_agent_edits_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Agent Edits",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/admin/agent-edits/undo": {
+   "post": {
+    "operationId": "undo_agent_edits_admin_agent_edits_undo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentEditUndo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditUndoResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Undo Agent Edits",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/admin/agent-edits/{edit_id}": {
+   "get": {
+    "operationId": "get_agent_edit_admin_agent_edits__edit_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "edit_id",
+      "required": true,
+      "schema": {
+       "title": "Edit Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Get Agent Edit",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/admin/backup/run": {
    "post": {
     "description": "Lance `scripts/backup.py` (sauvegarde chiffrée + envoi GitHub si configuré) et attend la fin.",
@@ -21929,6 +23176,770 @@
     "summary": "Reset Database",
     "tags": [
      "admin"
+    ]
+   }
+  },
+  "/agent-edits/categories": {
+   "post": {
+    "operationId": "create_category_agent_edits_categories_post",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentCategoryCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Create Category",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/categories/{category_id}": {
+   "patch": {
+    "operationId": "edit_category_agent_edits_categories__category_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "title": "Category Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentCategoryUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Category",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/categorization-rules": {
+   "post": {
+    "operationId": "create_rule_agent_edits_categorization_rules_post",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentRuleCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Create Rule",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/categorization-rules/apply": {
+   "post": {
+    "operationId": "apply_rules_agent_edits_categorization_rules_apply_post",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Apply Rules",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/categorization-rules/{rule_id}": {
+   "patch": {
+    "operationId": "edit_rule_agent_edits_categorization_rules__rule_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rule_id",
+      "required": true,
+      "schema": {
+       "title": "Rule Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentRuleUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Rule",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/merchants": {
+   "post": {
+    "operationId": "create_merchant_agent_edits_merchants_post",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentMerchantCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Create Merchant",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/merchants/{merchant_id}": {
+   "patch": {
+    "operationId": "edit_merchant_agent_edits_merchants__merchant_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "merchant_id",
+      "required": true,
+      "schema": {
+       "title": "Merchant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentMerchantUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Merchant",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/merchants/{merchant_id}/aliases": {
+   "post": {
+    "operationId": "add_alias_agent_edits_merchants__merchant_id__aliases_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "merchant_id",
+      "required": true,
+      "schema": {
+       "title": "Merchant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentAliasCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Add Alias",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/tags": {
+   "post": {
+    "operationId": "create_tag_agent_edits_tags_post",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentTagCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Create Tag",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/tags/{tag_id}": {
+   "patch": {
+    "operationId": "edit_tag_agent_edits_tags__tag_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tag_id",
+      "required": true,
+      "schema": {
+       "title": "Tag Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentTagUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Tag",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/transactions": {
+   "patch": {
+    "operationId": "edit_transactions_agent_edits_transactions_patch",
+    "parameters": [
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentTransactionsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Transactions",
+    "tags": [
+     "agent-edits"
+    ]
+   }
+  },
+  "/agent-edits/transactions/{transaction_id}": {
+   "patch": {
+    "operationId": "edit_transaction_agent_edits_transactions__transaction_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Simule : rend l'effet complet sans rien écrire",
+      "in": "query",
+      "name": "dry_run",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Simule : rend l'effet complet sans rien écrire",
+       "title": "Dry Run",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentTransactionUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentEditResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Edit Transaction",
+    "tags": [
+     "agent-edits"
     ]
    }
   },
@@ -25647,7 +27658,14 @@
        "application/json": {
         "schema": {
          "additionalProperties": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "boolean"
+           }
+          ]
          },
          "title": "Response Whoami Auth Whoami Get",
          "type": "object"

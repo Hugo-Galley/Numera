@@ -9,6 +9,7 @@ from app.core.i18n import tr
 from app.core.mcp_tokens import is_mcp_token
 from app.db.session import get_db as get_db  # noqa: PLC0414 - ré-export explicite (mypy no_implicit_reexport) : les controllers l'importent d'ici
 from app.db.system_settings import get_setting
+from app.schemas.agent_edits import AgentIdentity
 from app.services.comptes import alpha_connections
 from app.services.systeme.mcp_access import authenticate_mcp_token
 
@@ -23,6 +24,8 @@ MCP_ALLOWED_METHODS = {"GET", "HEAD"}
 # Préfixes refusés aux tokens MCP même en lecture : un export CSV complet n'a rien à faire dans le
 # contexte d'un agent (et l'interface est seule à s'en servir).
 MCP_FORBIDDEN_PREFIXES = ("/export/",)
+# Seules écritures ouvertes à un token MCP, et seulement s'il a été créé avec le droit de modifier
+MCP_WRITE_PREFIX = "/agent-edits/"
 
 
 def get_current_user(
@@ -36,16 +39,18 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     current_admin: str = get_setting(db, "admin_username", settings.ADMIN_USERNAME)
-    # Token MCP généré depuis l'interface (agents IA) : lecture seule, hors /admin
+    # Token MCP généré depuis l'interface (agents IA) : lecture, plus /agent-edits si le token le permet, hors /admin
     if is_mcp_token(token):
-        if not authenticate_mcp_token(db, token):
+        record = authenticate_mcp_token(db, token)
+        if record is None:
             raise credentials_exception
-        if request.method not in MCP_ALLOWED_METHODS:
+        path = request.url.path
+        if request.method not in MCP_ALLOWED_METHODS and not (record.can_write and path.startswith(MCP_WRITE_PREFIX)):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=tr("auth.mcp_read_only"),
             )
-        if request.url.path.startswith(MCP_FORBIDDEN_PREFIXES):
+        if path.startswith(MCP_FORBIDDEN_PREFIXES):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=tr("auth.web_only"))
         return current_admin
 
@@ -91,3 +96,11 @@ def require_interactive_session(token: str | None = Depends(optional_oauth2)) ->
 def require_alpha_connections(db: Session = Depends(get_db)) -> None:
     """Routes qui connectent ou synchronisent (banque, Bitcoin, Coinbase) : refusées tant que l'alpha est désactivée."""
     alpha_connections.require_enabled(db)
+
+
+def get_writing_agent(db: Session = Depends(get_db), token: str | None = Depends(optional_oauth2)) -> AgentIdentity:
+    """Agent à l'origine d'une modification : token MCP avec droit d'écriture, jamais une session de l'interface."""
+    record = authenticate_mcp_token(db, token) if token else None
+    if record is None or not record.can_write:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=tr("auth.agent_only"))
+    return AgentIdentity(token_id=record.id, name=record.name)

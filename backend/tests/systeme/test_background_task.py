@@ -65,11 +65,12 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
     monkeypatch.setattr(main, "resolve_missing_isins", ok_async("isin"))
     monkeypatch.setattr(main, "enrich_diversity", ok_async("diversification"))
     monkeypatch.setattr(main, "refresh_held_etf_profiles", ok_async("etf"))
+    monkeypatch.setattr(main, "purge_old_edits", ok_sync("journal"))
     monkeypatch.setattr(main, "run_notifications", ok_async("notifications"))
 
     _run_one_cycle(monkeypatch)
 
-    assert ran == ["recurring", "rollback", "salaries", "taux", "aides", "aides-generation", "holdings", "prices", "crypto", "banques", "reconnues", "confirmées", "isin", "diversification", "etf", "notifications"]
+    assert ran == ["recurring", "rollback", "salaries", "taux", "aides", "aides-generation", "holdings", "prices", "crypto", "banques", "reconnues", "confirmées", "isin", "diversification", "etf", "journal", "notifications"]
 
 
 def test_etapes_hors_de_la_boucle_principale(monkeypatch):

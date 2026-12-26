@@ -96,6 +96,27 @@ describe("McpAccessCard : tokens", () => {
     expect(screen.getByRole("button", { name: /Générer un token/ })).toBeEnabled()
   })
 
+  it("ne donne le droit de modifier que si la case est cochée, 90 jours au plus", async () => {
+    const { user, writes } = setup([existing, { ...existing, id: 4, name: "Rangement", can_write: true }])
+    await screen.findByText("Rangement", { selector: "p" })
+    expect(screen.getAllByText("Lecture et modification")).toHaveLength(1)
+    expect(screen.getAllByText("Lecture")).toHaveLength(1)
+
+    await user.selectOptions(screen.getByLabelText("Durée de validité"), "365")
+    const allow = screen.getByRole("checkbox", { name: "Autoriser Claude à modifier mes données" })
+    expect(allow).not.toBeChecked()
+    await user.click(allow)
+    expect(screen.getByLabelText("Durée de validité")).toHaveValue("90")
+    expect(screen.queryByRole("option", { name: /365/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: /[Ss]ans échéance/ })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText("Mot de passe actuel"), "admin")
+    await user.click(screen.getByRole("button", { name: /Générer un token/ }))
+    await waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0].body).toEqual({ name: "Claude Code", current_password: "admin", expires_in_days: 90, can_write: true })
+    await waitFor(() => expect(allow).not.toBeChecked()) // le prochain token repart en lecture seule
+  })
+
   it("ne révoque qu'après confirmation", async () => {
     const { user, writes } = setup()
 

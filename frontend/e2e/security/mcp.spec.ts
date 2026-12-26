@@ -37,3 +37,32 @@ test("jetons MCP : création, affichage unique, lecture seule, révocation", asy
   await expect(page.getByText("Aucun token")).toBeVisible()
   expect((await request.get(`${API}/accounts`, { headers })).status()).toBe(401)
 })
+
+test("jeton MCP autorisé à modifier : correction journalisée puis annulée depuis l'interface", async ({ page, request }) => {
+  const name = "E2E MCP rangement"
+  await openSecurity(page)
+  await page.getByLabel("Nouveau token").fill(name)
+  await page.getByPlaceholder("Mot de passe actuel (requis)").fill(CREDENTIALS.password)
+  await page.getByRole("checkbox", { name: "Autoriser Claude à modifier mes données" }).click()
+  await page.getByRole("button", { name: "Générer un token" }).click()
+  const token = (await page.locator("pre").filter({ hasText: /^[A-Za-z0-9_-]{20,}$/ }).innerText()).trim()
+  await expect(page.getByText("Lecture et modification")).toBeVisible()
+
+  const agent = { Authorization: `Bearer ${token}` }
+  const created = await request.post(`${API}/agent-edits/categories`, { headers: agent, data: { name: "E2E Animaux", type: "depense" } })
+  expect(created.status()).toBe(200)
+  // Le droit s'arrête à /agent-edits : les routes de l'interface restent fermées
+  expect((await request.post(`${API}/categories`, { headers: agent, data: { name: "Autre", type: "depense" } })).status()).toBe(403)
+
+  await page.reload()
+  await page.getByRole("checkbox", { name: "Sélectionner Catégorie « E2E Animaux » créée" }).click()
+  await page.getByRole("button", { name: "Annuler la sélection" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Annuler les modifications" }).click()
+  await expect(page.getByText("Annulée", { exact: true })).toBeVisible()
+  const categories = await request.get(`${API}/categories`, { headers: { Authorization: `Bearer ${await apiToken(request)}` } })
+  expect(JSON.stringify(await categories.json())).not.toContain("E2E Animaux")
+
+  await page.getByRole("button", { name: `Révoquer ${name}` }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Révoquer" }).click()
+  await expect(page.getByText("Aucun token")).toBeVisible()
+})

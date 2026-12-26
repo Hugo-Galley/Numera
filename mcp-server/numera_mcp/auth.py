@@ -16,6 +16,8 @@ import httpx
 MCP_TOKEN_PREFIX = "nmr_"
 # Token MCP de la requête en cours, lu par les outils pour appeler l'API en son nom
 current_token: ContextVar[str | None] = ContextVar("mcp_current_token", default=None)
+# Droit d'écriture de ce token (None hors requête HTTP) : décide des outils visibles, l'API reste la barrière
+current_can_write: ContextVar[bool | None] = ContextVar("mcp_current_can_write", default=None)
 # Durée pendant laquelle une validation positive est réutilisée (évite un aller-retour par message MCP)
 VALIDATION_CACHE_SECONDS = 30
 UNAUTHORIZED_BODY = json.dumps(
@@ -39,24 +41,26 @@ class BackendTokenAuthMiddleware:
         self.app = app
         self._whoami_url = f"{api_base_url.rstrip('/')}/auth/whoami"
         self._cache_seconds = cache_seconds
-        self._valid_until: dict[str, float] = {}
+        self._validated: dict[str, tuple[float, bool]] = {}  # empreinte -> (échéance, droit d'écriture)
 
-    async def _is_valid(self, token: str) -> bool:
+    async def _validate(self, token: str) -> bool | None:
+        """Droit d'écriture du token (True ou False), ou None si le backend le refuse."""
         key = hashlib.sha256(token.encode("utf-8")).hexdigest()
         now = time.monotonic()
-        if self._valid_until.get(key, 0) > now:
-            return True
+        until, can_write = self._validated.get(key, (0.0, False))
+        if until > now:
+            return can_write
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.get(self._whoami_url, headers={"Authorization": f"Bearer {token}"})
         except httpx.HTTPError:
-            return False
-        valid = response.status_code == 200 and response.json().get("auth") == "mcp_token"
-        if valid:
-            self._valid_until[key] = now + self._cache_seconds
-        else:
-            self._valid_until.pop(key, None)
-        return valid
+            return None
+        if response.status_code != 200 or response.json().get("auth") != "mcp_token":
+            self._validated.pop(key, None)
+            return None
+        can_write = response.json().get("can_write") is True
+        self._validated[key] = (now + self._cache_seconds, can_write)
+        return can_write
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":  # lifespan : laissé au serveur
@@ -64,11 +68,14 @@ class BackendTokenAuthMiddleware:
             return
 
         token = bearer_token(dict(scope.get("headers") or []))
-        if token and await self._is_valid(token):
+        can_write = await self._validate(token) if token else None
+        if token and can_write is not None:
             reset = current_token.set(token)
+            reset_write = current_can_write.set(can_write)
             try:
                 await self.app(scope, receive, send)
             finally:
+                current_can_write.reset(reset_write)
                 current_token.reset(reset)
             return
 
