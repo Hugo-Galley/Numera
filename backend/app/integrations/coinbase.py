@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 API_HOST = "api.coinbase.com"
 ACCOUNTS_PATH = "/api/v3/brokerage/accounts"
 PERMISSIONS_PATH = "/api/v3/brokerage/key_permissions"
+PORTFOLIOS_PATH = "/api/v3/brokerage/portfolios"
 HTTP_TIMEOUT_S = 15.0
 JWT_TTL_S = 120
 
@@ -62,20 +63,47 @@ async def fetch_permissions(key_name: str, private_key: str) -> dict[str, Any]:
         return await _get(http_client, key_name, private_key, PERMISSIONS_PATH)
 
 
-async def fetch_balances(key_name: str, private_key: str) -> dict[str, float]:
-    """Quantité détenue par devise (disponible + bloquée), toutes pages confondues."""
+async def _wallet_balances(http_client: httpx.AsyncClient, key_name: str, private_key: str) -> dict[str, float]:
+    """Disponible + bloqué par devise, toutes pages confondues ; les fonds en staking n'y figurent pas."""
     balances: dict[str, float] = {}
     cursor = ""
+    while True:
+        params = {"limit": "250", **({"cursor": cursor} if cursor else {})}
+        data = await _get(http_client, key_name, private_key, ACCOUNTS_PATH, params)
+        for account in data.get("accounts", []):
+            currency = _asset(account.get("currency"))
+            amount = sum(float((account.get(field) or {}).get("value", 0) or 0)
+                         for field in ("available_balance", "hold"))
+            if currency:
+                balances[currency] = balances.get(currency, 0.0) + amount
+        cursor = str(data.get("cursor") or "")
+        if not data.get("has_next") or not cursor:
+            return balances
+
+
+async def _portfolio_balances(http_client: httpx.AsyncClient, key_name: str, private_key: str) -> dict[str, float]:
+    """Quantité totale par crypto du portefeuille de la clé, fonds en staking compris (`ACCOUNT_TYPE_STAKED_FUNDS`)."""
+    portfolio = (await _get(http_client, key_name, private_key, PERMISSIONS_PATH))["portfolio_uuid"]
+    data = await _get(http_client, key_name, private_key, f"{PORTFOLIOS_PATH}/{portfolio}")
+    balances: dict[str, float] = {}
+    for position in data["breakdown"].get("spot_positions") or []:
+        asset = _asset(position.get("asset"))
+        if asset and not position.get("is_cash"):
+            balances[asset] = balances.get(asset, 0.0) + float(position.get("total_balance_crypto") or 0)
+    return balances
+
+
+def _asset(code: object) -> str:
+    """Code de l'actif ; `ETH2` est l'ancien nom de l'ETH en staking chez Coinbase."""
+    asset = str(code or "").upper()
+    return "ETH" if asset == "ETH2" else asset
+
+
+async def fetch_balances(key_name: str, private_key: str) -> dict[str, float]:
+    """Quantité détenue par devise, staking compris.
+
+    Les deux lectures se recouvrent : la plus grande quantité par devise est retenue, jamais leur somme."""
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_S) as http_client:
-        while True:
-            params = {"limit": "250", **({"cursor": cursor} if cursor else {})}
-            data = await _get(http_client, key_name, private_key, ACCOUNTS_PATH, params)
-            for account in data.get("accounts", []):
-                currency = str(account.get("currency", "")).upper()
-                amount = sum(float((account.get(field) or {}).get("value", 0) or 0)
-                             for field in ("available_balance", "hold"))
-                if currency:
-                    balances[currency] = balances.get(currency, 0.0) + amount
-            cursor = str(data.get("cursor") or "")
-            if not data.get("has_next") or not cursor:
-                return balances
+        wallets = await _wallet_balances(http_client, key_name, private_key)
+        portfolio = await _portfolio_balances(http_client, key_name, private_key)
+    return {asset: max(wallets.get(asset, 0.0), portfolio.get(asset, 0.0)) for asset in {**wallets, **portfolio}}

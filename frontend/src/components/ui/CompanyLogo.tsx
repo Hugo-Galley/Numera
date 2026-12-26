@@ -37,7 +37,7 @@ function getInitials(name?: string, ticker?: string): string {
 interface CompanyLogoProps {
   ticker?: string
   name?: string
-  isin?: string
+  isin?: string | null
   /** Logo choisi manuellement : prioritaire sur le logo du titre, cherché par le backend. */
   logo?: string | null
   className?: string

@@ -41,6 +41,14 @@ describe("CompanyLogo", () => {
     expect(calls).toEqual([{ tickers: ["AAPL"], names: ["Apple"], isins: ["US0378331005"] }])
   })
 
+  it("crypto sans ISIN (null renvoyé par l'API) : le logo s'affiche, la page ne plante pas", async () => {
+    const calls = securityLogos(() => "co:btc")
+    render(<CompanyLogo ticker="BTC-USD" name="Bitcoin USD" isin={null} />)
+
+    expect(await screen.findByRole("img", { name: "Bitcoin USD" })).toHaveAttribute("src", `${API_BASE}/logos/img/co:btc`)
+    expect(calls).toEqual([{ tickers: ["BTC-USD"], names: ["Bitcoin USD"], isins: [""] }])
+  })
+
   it("plusieurs titres à l'écran : une seule requête, chaque titre une seule fois", async () => {
     const calls = securityLogos((ticker) => `co:${ticker}`)
     render(

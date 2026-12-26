@@ -64,7 +64,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
               </CardHeader>
               <CardContent>
                 <CardTitle className={`text-2xl font-bold ${((investmentData?.totals?.gain_eur || 0) >= 0) ? "text-emerald-600" : "text-rose-600"} amount-blur`}>
-                  {((investmentData?.totals?.gain_eur || 0) >= 0) ? "+" : ""}{formatValue(investmentData?.totals?.gain_eur || 0, "EUR")}
+                  {((investmentData?.totals?.gain_eur || 0) >= 0) ? "+" : ""}{formatCurrency(investmentData?.totals?.gain_eur || 0)}
                 </CardTitle>
                 <p className="text-xs text-slate-400 mt-2">{t("kpi.capitalChange")}</p>
               </CardContent>
@@ -79,7 +79,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
               </CardHeader>
               <CardContent>
                 <CardTitle className="text-2xl font-bold text-slate-900">
-                  {formatValue(investmentData?.totals?.net_invested || 0, "EUR")}
+                  {formatCurrency(investmentData?.totals?.net_invested || 0)}
                 </CardTitle>
                 <p className="text-xs text-slate-400 mt-2">{t("kpi.depositsMinusWithdrawals")}</p>
               </CardContent>
@@ -91,7 +91,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
               </CardHeader>
               <CardContent>
                 <CardTitle className={`text-2xl font-bold ${(investmentData?.totals?.gain_eur || 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                  {formatValue(investmentData?.totals?.gain_eur || 0, "EUR")}
+                  {formatCurrency(investmentData?.totals?.gain_eur || 0)}
                 </CardTitle>
                 <p className="text-xs text-slate-400 mt-2">{t("kpi.gainHint")}</p>
               </CardContent>
