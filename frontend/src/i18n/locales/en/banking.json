@@ -1,6 +1,21 @@
 {
   "error": "Operation failed",
   "loadError": "Couldn't load the bank connection",
+  "alpha": {
+    "title": "Automatic connections",
+    "intro": "Updates your accounts without manual entry: bank (Enable Banking), Bitcoin wallet and Coinbase.",
+    "warning": "Alpha version, even less finished than a beta: it may not work and may affect your data.",
+    "info": "What “alpha” means",
+    "riskFail": "A connection can fail, stop on its own or need to be set up again.",
+    "riskData": "Transactions can be missing, duplicated or wrong, and skew your balances and statistics.",
+    "riskBackup": "Make a backup before turning it on, and check your accounts after each sync.",
+    "off": "Turning it off pauses existing connections: nothing is deleted.",
+    "where": "Bitcoin and Coinbase are connected from the account page, with the “Sync” button.",
+    "confirmTitle": "Turn on an alpha version?",
+    "confirmLabel": "Turn on anyway",
+    "enabled": "Automatic connections turned on",
+    "disabled": "Automatic connections turned off"
+  },
   "settings": {
     "title": "Bank connection (Enable Banking)",
     "intro": "Imports the transactions of your current and savings accounts automatically. Free for your own accounts, read-only access, to be renewed every 180 days (EU PSD2 rule).",

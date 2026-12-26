@@ -321,7 +321,6 @@
     "tax": "Impuesto sobre la plusvalía (%)",
     "noLoan": "No hay préstamos registrados: añade uno en Cuentas para usar este simulador.",
     "error": "No se puede calcular la comparación",
-    "errorNothing": "No queda capital por amortizar en esa fecha.",
     "winnerInvest": "Invertir gana por {{amount}}",
     "winnerPrepay": "Amortizar gana por {{amount}}",
     "winnerTie": "Ambas opciones son equivalentes",

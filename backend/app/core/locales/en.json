@@ -410,6 +410,7 @@
   "security.global_lockout.body": "Too many failed sign-in attempts within an hour, from all addresses. Password sign-in is suspended for {minutes} min; passkeys still work. Check the sign-in log in Settings → Security.",
   "validation.url_not_public": "Address refused: the server must be public (no local, private or internal service address)",
   "errors.holding_held_for_quantity_too_high": "The third party's share exceeds the position ({quantity} units).",
+  "errors.alpha_connections_disabled": "Automatic connections are off: turn them on in Settings → Data (alpha version)",
   "errors.connection_account_type": "Only an investment or life-insurance account can be synced",
   "errors.connection_not_found": "No sync on this account",
   "errors.connection_invalid_xpub": "Invalid extended public key: paste the xpub, ypub or zpub of your Bitcoin account (never a private key)",

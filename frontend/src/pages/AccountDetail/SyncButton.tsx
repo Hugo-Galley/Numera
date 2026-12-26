@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react"
 import { Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { AlphaBadge } from "@/components/banking/AlphaBadge"
 import type { SyncTone } from "@/components/banking/status"
 
 const DOT: Record<SyncTone, string> = { off: "bg-slate-300", ok: "bg-emerald-500", warn: "bg-amber-500", bad: "bg-rose-500" }
@@ -24,6 +25,7 @@ export function SyncTriggerButton({ tone, status, text, ...props }: { tone: Sync
 export function SyncHeading({ tone, status, description }: { tone: SyncTone; status: string; description: string }) {
   return (
     <div>
+      <AlphaBadge className="mb-2" />
       <p className="flex items-center gap-2 text-sm font-semibold text-slate-900"><SyncDot tone={tone} />{status}</p>
       <p className="text-xs text-slate-500">{description}</p>
     </div>

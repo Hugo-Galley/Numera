@@ -321,7 +321,6 @@
     "tax": "Impôt sur la plus-value (%)",
     "noLoan": "Aucun prêt enregistré : ajoute un crédit dans Comptes pour utiliser ce simulateur.",
     "error": "Impossible de calculer la comparaison",
-    "errorNothing": "Aucun capital à rembourser à cette date.",
     "winnerInvest": "Investir l'emporte de {{amount}}",
     "winnerPrepay": "Rembourser l'emporte de {{amount}}",
     "winnerTie": "Les deux options sont équivalentes",

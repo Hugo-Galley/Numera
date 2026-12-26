@@ -41,6 +41,12 @@ export const postAccountsVerify = <T = ApiResponse<"/accounts/{account_id}/verif
 /** GET /connections */
 export const getConnections = <T = ApiResponse<"/connections", "get">>() => api.get<T>(`/connections`)
 
+/** GET /connections/settings */
+export const getConnectionsSettings = <T = ApiResponse<"/connections/settings", "get">>() => api.get<T>(`/connections/settings`)
+
+/** PUT /connections/settings */
+export const putConnectionsSettings = <T = ApiResponse<"/connections/settings", "put">>(body: ApiBody<"/connections/settings", "put">) => api.put<T>(`/connections/settings`, body)
+
 /** PUT /connections/:id */
 export const putConnectionsById = <T = ApiResponse<"/connections/{account_id}", "put">>(id: Id, body: ApiBody<"/connections/{account_id}", "put">) => api.put<T>(`/connections/${id}`, body)
 

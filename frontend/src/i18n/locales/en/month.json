@@ -57,7 +57,6 @@
   },
   "monthReviewPopup": {
     "toutSembleEnOrdreIl": "Everything looks fine: all that's left is to check the budget and close the month.",
-    "pasCeMoisCi": "Not this month",
     "plusTard": "Later",
     "faireLaRevue": "Start the review",
     "label": "Month-end close reminder",
@@ -191,7 +190,6 @@
     "shareUnspent": "share of income not spent",
     "lastValidation": "Last confirmed: {{date}}",
     "closedOn": "Closed on {{date}}",
-    "unresolved": "{{count}} item(s) left to handle; you can still close the month, they will be noted.",
-    "closeAnyway": "{{count}} item(s) left to handle; you can still close the month, they will be noted."
+    "unresolved": "{{count}} item(s) left to handle; you can still close the month, they will be noted."
   }
 }
