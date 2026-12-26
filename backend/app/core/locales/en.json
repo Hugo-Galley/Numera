@@ -419,6 +419,8 @@
   "errors.connection_unpriced": "No price for {currency}: value not updated",
   "errors.banking_not_configured": "Bank connection not configured: enter the Enable Banking application ID, its private key and Numera's public address",
   "errors.banking_invalid_key": "Unreadable private key: paste the PEM RSA key provided by Enable Banking",
+  "errors.banking_credentials_refused": "Enable Banking refuses this private key for this application ID: check that both come from the same application",
+  "errors.banking_redirect_refused": "Return URL refused: declare {url} in your Enable Banking application",
   "errors.banking_unavailable": "Enable Banking is not responding: try again in a few minutes",
   "errors.banking_unknown_bank": "Bank unknown to Enable Banking",
   "errors.banking_state_unknown": "Unexpected or already processed bank return: start the connection again",

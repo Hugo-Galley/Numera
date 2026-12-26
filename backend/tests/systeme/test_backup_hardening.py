@@ -90,5 +90,5 @@ def test_manual_backup_times_out_without_backup_container(client, monkeypatch, t
     monkeypatch.setenv("BACKUP_TRIGGER_MODE", "signal")
     monkeypatch.setattr(admin, "BACKUP_POLL_SECONDS", 0.01)
     monkeypatch.setattr(admin, "BACKUP_TIMEOUT_SECONDS", 0.05)
-    assert client.post("/admin/backup/run").status_code == 504
+    assert client.post("/admin/backup/run").status_code == 424
     assert not list(backup_scheduler.request_dir(tmp_path).glob("*.request"))  # demande retirée

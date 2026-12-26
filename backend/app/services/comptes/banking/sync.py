@@ -220,6 +220,8 @@ def _record_failure(link: BankLink, session: BankSession, exc: EnableBankingErro
         session.status, key = "expired", "errors.banking_session_expired"
     elif exc.code == "REVOKED_SESSION":
         session.status, key = "revoked", "errors.banking_session_revoked"
+    elif exc.credentials_refused:
+        key = "errors.banking_credentials_refused"
     elif exc.code == "ASPSP_RATE_LIMIT_EXCEEDED" or exc.status == 429:
         key = "errors.banking_rate_limited"
     elif exc.code in OUTAGE_CODES or exc.status >= 500:
