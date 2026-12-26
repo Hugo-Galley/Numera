@@ -1,5 +1,5 @@
 """Abonnements et charges fixes : récurrences, abonnements détectés, hausses de prix, total mensuel."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -25,12 +25,12 @@ from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.schemas.insight import (
     CostTotals,
     ResteAVivreResponse,
-    SubscriptionIgnore,
     SubscriptionInsight,
     SubscriptionPriceChange,
     SubscriptionsResponse,
 )
 from app.services.budget.budget_period import period_bounds
+from app.services.budget.subscription_detection import detect_subscriptions
 from app.services.budget.subscription_prices import detect_price_changes
 from app.services.comptes.exchange_rates import flow_rates
 
@@ -43,7 +43,7 @@ async def compute_subscriptions(db: Session, account_id: int | None = None, incl
     rules = repo.recurrings(db, account_id, include_other)
     planned = planned_annual_ids(rules, today_local())
     subscriptions = [_recurring_insight(db, rd, rates, rd.id in planned) for rd in rules]
-    subscriptions += _potential_insights(db, account_id, subscriptions, rates)
+    subscriptions += _potential_insights(db, account_id, rates)
     for s in subscriptions:
         s.in_kind_total = counted_in_kind_total(
             s.kind, s.status, s.counts_in_total, s.is_recurring_entity,
@@ -125,26 +125,24 @@ def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, A
     )
 
 
-def _potential_insights(db: Session, account_id: int | None, known: list[SubscriptionInsight],
-                        rates: dict[str, Any]) -> list[SubscriptionInsight]:
-    """Abonnements probables : même marchand et même montant répétés sur 90 jours, hors récurrences connues."""
+def _potential_insights(db: Session, account_id: int | None, rates: dict[str, Any]) -> list[SubscriptionInsight]:
+    """Dépenses récurrentes repérées, pas encore confirmées : les mêmes que les questions du Centre d'Actions."""
     found: list[SubscriptionInsight] = []
-    for p in repo.potential_subscriptions(db, now_local() - timedelta(days=90), account_id):
-        if any(s.name.lower() == p.merchant.lower() for s in known + found):
-            continue
-        monthly_cost = to_eur(float(p.amount), p.currency, rates)
+    for d in detect_subscriptions(db, account_id):
+        monthly_cost, annual_cost = recurring_costs(to_eur(d.amount, d.currency, rates), d.frequency)
         found.append(SubscriptionInsight(
-            name=p.merchant,
-            category_name=p.category_name or "Abonnement",
-            amount=float(p.amount),
-            frequency="monthly (detected)",
+            name=d.name,
+            category_name=d.category_name or "Abonnement",
+            amount=d.amount,
+            frequency=d.frequency,
             monthly_cost=round(monthly_cost, 2),
-            annual_cost=round(monthly_cost * 12, 2),
-            last_occurrence=p.last_date.isoformat(),
+            annual_cost=round(annual_cost, 2),
+            last_occurrence=datetime.combine(d.last_date, time.min).isoformat(),
             next_occurrence=None,
             is_recurring_entity=False,
             status="potential",
-            is_essential=effective_essential(None, p.category_name)[0],
+            is_essential=effective_essential(None, d.category_name)[0],
+            detected=d,
         ))
     return found
 
@@ -163,13 +161,6 @@ def price_change_read(change: PriceChange) -> SubscriptionPriceChange:
         annual_impact=change.annual_impact,
         changed_on=change.changed_on.isoformat(),
     )
-
-
-def ignore_subscription_detection(db: Session, data: SubscriptionIgnore) -> dict[str, Any]:
-    """Exclut de la détection toutes les transactions de ce marchand à ce montant."""
-    repo.ignore_detection(db, data.merchant, data.amount)
-    db.commit()
-    return {"status": "ok"}
 
 
 async def get_subscription_total_for_period(month: int, year: int, db: Session) -> float:

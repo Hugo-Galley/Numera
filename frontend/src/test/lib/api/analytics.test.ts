@@ -25,7 +25,6 @@ describeApiCases("analytics", analytics, [
   { fn: "getAnalyticsResteAVivre", args: [], method: "GET", path: "/analytics/reste-a-vivre" },
   { fn: "getAnalyticsSubscriptions", args: [Q], method: "GET", path: "/analytics/subscriptions", query: Q },
   { fn: "postAnalyticsInsightsDismiss", args: [BODY], method: "POST", path: "/analytics/insights/dismiss", body: BODY },
-  { fn: "postAnalyticsSubscriptionsIgnore", args: [BODY], method: "POST", path: "/analytics/subscriptions/ignore", body: BODY },
   { fn: "getAnalyticsTags", args: [Q], method: "GET", path: "/analytics/tags", query: Q },
   { fn: "getAnalyticsTimeseries", args: [Q], method: "GET", path: "/analytics/timeseries", query: Q },
   { fn: "getAnalyticsWealthForecast", args: [Q], method: "GET", path: "/analytics/wealth-forecast", query: Q },

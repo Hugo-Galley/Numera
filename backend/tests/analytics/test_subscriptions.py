@@ -125,12 +125,11 @@ def test_ignore_subscription(client: TestClient, db_session: Session):
     response = client.get("/analytics/subscriptions")
     assert any(s["name"] == "Disney+" for s in response.json()["subscriptions"])
 
-    # Ignore it
-    ignore_response = client.post("/analytics/subscriptions/ignore", json={
-        "merchant": "Disney+",
-        "amount": 8.99
-    })
-    assert ignore_response.status_code == 200
+    # Même détection, même réponse que le Centre d'Actions
+    [disney] = [s for s in response.json()["subscriptions"] if s["name"] == "Disney+"]
+    assert (disney["status"], disney["frequency"], disney["detected"]["occurrences"]) == ("potential", "monthly", 2)
+    answer = {"account_id": disney["detected"]["account_id"], "key": disney["detected"]["key"], "answer": "no"}
+    assert client.post("/recurring-transactions/detected/answer", json=answer).status_code == 200
 
     # Verify it's gone
     response = client.get("/analytics/subscriptions")
@@ -252,3 +251,20 @@ def test_reste_a_vivre_route(client: TestClient, db_session: Session):
         "reste_a_vivre_essentiel": 2440.0,
         "reste_a_vivre_total": 2420.0,
     }
+
+
+def test_detected_yearly_cost_is_spread_over_the_year_and_never_counted(client: TestClient, db_session: Session):
+    account = Account(name="Checking", type="courant", currency="EUR", active=True)
+    db_session.add(account)
+    db_session.commit()
+    for days_ago in (30, 395):
+        db_session.add(Transaction(
+            account_id=account.id, date=FROZEN_NOW - timedelta(days=days_ago), month_label="Test", type="Sortie",
+            merchant="Domaine perso", amount=24.0, original_amount=24.0, currency="EUR", running_balance=0))
+    db_session.commit()
+
+    data = client.get("/analytics/subscriptions").json()
+
+    [domain] = data["subscriptions"]
+    assert (domain["status"], domain["frequency"], domain["monthly_cost"], domain["annual_cost"]) == ("potential", "yearly", 2.0, 24.0)
+    assert data["total_monthly"] == data["totals_by_kind"]["subscriptions"]["monthly"] == 0

@@ -23,6 +23,9 @@ export const getRecurringTransactionsExpected = <T = ApiResponse<"/recurring-tra
 /** POST /recurring-transactions/:id/expected/answer */
 export const postRecurringTransactionsExpectedAnswer = <T = ApiResponse<"/recurring-transactions/{recurring_tx_id}/expected/answer", "post">>(id: Id, body: ApiBody<"/recurring-transactions/{recurring_tx_id}/expected/answer", "post">) => api.post<T>(`/recurring-transactions/${id}/expected/answer`, body)
 
+/** POST /recurring-transactions/detected/answer */
+export const postRecurringTransactionsDetectedAnswer = <T = ApiResponse<"/recurring-transactions/detected/answer", "post">>(body: ApiBody<"/recurring-transactions/detected/answer", "post">) => api.post<T>(`/recurring-transactions/detected/answer`, body)
+
 /** DELETE /recurring-transactions/expected/:id (`transactionId` : opération de la banque à détacher) */
 export const deleteRecurringTransactionsExpectedById = <T = ApiResponse<"/recurring-transactions/expected/{transaction_id}", "delete">>(transactionId: Id) => api.delete<T>(`/recurring-transactions/expected/${transactionId}`)
 

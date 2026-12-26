@@ -23,6 +23,7 @@ export function useActionCenterData() {
   const [normMerchant, setNormMerchant] = useState<{ merchant: string; variants?: string[] } | null>(null)
   const [bankDuplicate, setBankDuplicate] = useState<ActionItem | null>(null)
   const [expectedRecurring, setExpectedRecurring] = useState<ActionItem | null>(null)
+  const [detectedSubscription, setDetectedSubscription] = useState<ActionItem | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadingIssueId, setLoadingIssueId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -78,6 +79,11 @@ export function useActionCenterData() {
 
     if (action.action_type === "modal_expected_recurring") {
       setExpectedRecurring(action)
+      return
+    }
+
+    if (action.action_type === "modal_detected_subscription") {
+      setDetectedSubscription(action)
       return
     }
 
@@ -205,5 +211,5 @@ export function useActionCenterData() {
   useEffect(() => {
     if (!view) loadActions()
   }, [view])
-  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleMerchant, setRuleMerchant, normMerchant, setNormMerchant, bankDuplicate, setBankDuplicate, resolveBankDuplicate, expectedRecurring, setExpectedRecurring, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
+  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleMerchant, setRuleMerchant, normMerchant, setNormMerchant, bankDuplicate, setBankDuplicate, resolveBankDuplicate, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
 }

@@ -47,6 +47,7 @@ ALLOWED: dict[tuple[str, str], str] = {
     ("main.py", "démo"): "nom d'étape de la tâche de fond (journaux)",
     ("main.py", "récurrences"): "nom d'étape de la tâche de fond (journaux)",
     ("main.py", "récurrences reconnues"): "nom d'étape de la tâche de fond (journaux)",
+    ("main.py", "récurrences non reliées"): "nom d'étape de la tâche de fond (journaux)",
     ("domain/expected.py", "pour"): "mot vide ignoré dans le nom d'une récurrence",
     ("main.py", "aides (génération)"): "nom d'étape de la tâche de fond (journaux)",
 }

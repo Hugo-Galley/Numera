@@ -5743,6 +5743,129 @@
     "title": "DebtorDue",
     "type": "object"
    },
+   "DetectedAnswer": {
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "answer": {
+      "enum": [
+       "subscription",
+       "recurring",
+       "no"
+      ],
+      "title": "Answer",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "account_id",
+     "key",
+     "answer"
+    ],
+    "title": "DetectedAnswer",
+    "type": "object"
+   },
+   "DetectedAnswerRead": {
+    "properties": {
+     "recurring_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recurring Id"
+     }
+    },
+    "required": [
+     "recurring_id"
+    ],
+    "title": "DetectedAnswerRead",
+    "type": "object"
+   },
+   "DetectedSubscription": {
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "account_name": {
+      "title": "Account Name",
+      "type": "string"
+     },
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "amount_varies": {
+      "title": "Amount Varies",
+      "type": "boolean"
+     },
+     "category_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Name"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "frequency": {
+      "enum": [
+       "monthly",
+       "quarterly",
+       "yearly"
+      ],
+      "title": "Frequency",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "last_date": {
+      "format": "date",
+      "title": "Last Date",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "occurrences": {
+      "title": "Occurrences",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "account_id",
+     "account_name",
+     "name",
+     "amount",
+     "currency",
+     "amount_varies",
+     "frequency",
+     "occurrences",
+     "last_date"
+    ],
+    "title": "DetectedSubscription",
+    "type": "object"
+   },
    "DisableBody": {
     "properties": {
      "code": {
@@ -17472,24 +17595,6 @@
     "title": "StockPickingBenchmark",
     "type": "object"
    },
-   "SubscriptionIgnore": {
-    "properties": {
-     "amount": {
-      "title": "Amount",
-      "type": "number"
-     },
-     "merchant": {
-      "title": "Merchant",
-      "type": "string"
-     }
-    },
-    "required": [
-     "merchant",
-     "amount"
-    ],
-    "title": "SubscriptionIgnore",
-    "type": "object"
-   },
    "SubscriptionInsight": {
     "properties": {
      "amount": {
@@ -17508,6 +17613,16 @@
       "default": true,
       "title": "Counts In Total",
       "type": "boolean"
+     },
+     "detected": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DetectedSubscription"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "flow_type": {
       "default": "Sortie",
@@ -24297,53 +24412,6 @@
      }
     ],
     "summary": "Get Subscriptions Analytics",
-    "tags": [
-     "analytics"
-    ]
-   }
-  },
-  "/analytics/subscriptions/ignore": {
-   "post": {
-    "description": "Exclut de la détection toutes les transactions de ce marchand à ce montant.",
-    "operationId": "ignore_subscription_detection_analytics_subscriptions_ignore_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/SubscriptionIgnore"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/StatusResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Ignore Subscription Detection",
     "tags": [
      "analytics"
     ]
@@ -31347,6 +31415,53 @@
      }
     ],
     "summary": "Create Recurring Transaction",
+    "tags": [
+     "recurring-transactions"
+    ]
+   }
+  },
+  "/recurring-transactions/detected/answer": {
+   "post": {
+    "description": "Dépense récurrente repérée : abonnement, autre récurrence, ou « non » (plus jamais demandé).",
+    "operationId": "answer_detected_recurring_transactions_detected_answer_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DetectedAnswer"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DetectedAnswerRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Answer Detected",
     "tags": [
      "recurring-transactions"
     ]

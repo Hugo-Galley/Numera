@@ -9,8 +9,7 @@
     "monthly": "Mensuelle",
     "quarterly": "Trimestrielle",
     "yearly": "Annuelle",
-    "annual": "Annuelle",
-    "monthlyDetected": "Mensuelle (détectée)"
+    "annual": "Annuelle"
   },
   "errors": {
     "loadFailed": "Impossible de charger ces données.",

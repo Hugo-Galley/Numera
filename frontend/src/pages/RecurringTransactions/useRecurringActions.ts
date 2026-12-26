@@ -1,25 +1,25 @@
 import i18n from "i18next"
 import { dateLocale } from "@/i18n/locale"
 import { format } from "date-fns"
-import { errorMessage, formatCurrency } from "@/lib/utils"
+import { errorMessage } from "@/lib/utils"
 import { toNaiveLocal } from "@/lib/dates"
 import { toast } from "sonner"
 import { useEffect, useEffectEvent } from "react"
 import { useSubmit } from "@/hooks/useSubmit"
-import { Category, Account, RecurringFrequency, RecurringTransaction, RecurringType, Subscription } from "./types"
+import { Category, Account, RecurringFrequency, RecurringTransaction, RecurringType } from "./types"
 import { emptyForm, formFrom, type RecurringForm } from "./formModel"
 import type { useRecurringState } from "./useRecurringState"
 import type { useRecurringForm } from "./useRecurringForm"
 import { getAccounts } from "@/lib/api/accounts"
-import { getAnalyticsAssetAllocationSuggestions, getAnalyticsSubscriptions, postAnalyticsSubscriptionsIgnore } from "@/lib/api/analytics"
+import { getAnalyticsAssetAllocationSuggestions, getAnalyticsSubscriptions } from "@/lib/api/analytics"
 import { getCategories } from "@/lib/api/classement"
 import { resetApiCache } from "@/lib/apiCache"
 import { deleteRecurringTransactionsById, getRecurringTransactions, patchRecurringTransactionsById, postRecurringTransactions, postRecurringTransactionsTrigger } from "@/lib/api/recurring"
 import { logger } from "@/lib/logger"
 
-/** Chargement et actions : création, modification, suppression, déclenchement, validation des détections. */
+/** Chargement et actions : création, modification, suppression, déclenchement. */
 export function useRecurringActions(p: ReturnType<typeof useRecurringState> & ReturnType<typeof useRecurringForm> & { loadExpected: () => Promise<void> }) {
-  const { confirm, loadExpected, setRecurringTxs, accounts, setAccounts, categories, setCategories, setSubsData, setSuggestions, setLoading, setLoadFailed, setIsFormOpen, editingTx, setEditingTx, setIsManualQuantityOpen, formData, setFormData, formView, missingFields, setShowErrors } = p
+  const { confirm, loadExpected, setRecurringTxs, accounts, setAccounts, setCategories, setSubsData, setSuggestions, setLoading, setLoadFailed, setIsFormOpen, editingTx, setEditingTx, setIsManualQuantityOpen, formData, setFormData, formView, missingFields, setShowErrors } = p
 
   const loadData = async () => {
     setLoading(true)
@@ -153,34 +153,6 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
     }
   }
 
-  const handleOpenValidate = (potential: Subscription, isInvest: boolean = false) => {
-    const form = emptyForm(accounts, isInvest ? "investments" : "subscriptions")
-    const securities = isInvest ? accounts.find(a => a.type === "investissement") : undefined
-    openForm({
-      ...form,
-      ...(securities && { account_id: securities.id.toString(), currency: securities.currency, type: "versement" }),
-      name: potential.name,
-      amount: potential.amount.toString(),
-      category_id: categories.find(c => c.name === potential.category_name)?.id.toString() || "none",
-      note: isInvest ? "Validé comme investissement" : "Validé depuis détection automatique",
-    }, null)
-  }
-
-  const handleIgnoreDetection = async (potential: Subscription) => {
-    if (!(await confirm(i18n.t("misc.ignoreConfirm", { ns: "recurring", name: potential.name, amount: formatCurrency(potential.amount) }), { title: i18n.t("misc.ignoreTitle", { ns: "recurring" }), confirmLabel: i18n.t("misc.ignoreLabel", { ns: "recurring" }), destructive: false }))) return
-    try {
-      await postAnalyticsSubscriptionsIgnore({
-        merchant: potential.name,
-        amount: potential.amount
-      })
-      toast.success(i18n.t("useRecurringActions.suggestionIgnoree", { ns: "recurring" }))
-      loadData()
-    } catch (error) {
-      logger.error("Error ignoring detection:", error)
-      toast.error(i18n.t("useRecurringActions.erreurLorsDeLOperation", { ns: "recurring" }))
-    }
-  }
-
   const safeFormat = (dateStr: string | null | undefined, formatStr: string) => {
     if (!dateStr) return "-"
     try {
@@ -191,5 +163,5 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       return "-"
     }
   }
-  return { loadData, retryLoad, handleOpenCreate, handleOpenEdit, handleSubmit, handleSubmitBusy, handleDelete, handleTrigger, handleTriggerBusy, toggleActive, handleOpenValidate, handleIgnoreDetection, safeFormat }
+  return { loadData, retryLoad, handleOpenCreate, handleOpenEdit, handleSubmit, handleSubmitBusy, handleDelete, handleTrigger, handleTriggerBusy, toggleActive, safeFormat }
 }

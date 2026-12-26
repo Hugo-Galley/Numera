@@ -2,6 +2,7 @@ import i18n from "i18next"
 import { RefreshCw, ShieldCheck, ShoppingBag, Target, Zap } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { toInputValue } from "@/lib/dates"
+import type { DetectedSubscription } from "@/components/recurring/detected"
 import type { ExpectedOperation } from "@/components/recurring/expected"
 
 export interface Category {
@@ -32,7 +33,7 @@ export interface Account {
  * Le contrat OpenAPI type `metadata` et `samples` en dictionnaires libres (`dict[str, Any]`) : leur forme dépend de la
  * règle d'audit qui les produit. Types locaux minimaux, donc, avec les seules clés lues par le Centre d'Actions.
  */
-export interface ActionMetadata extends Partial<ExpectedOperation> {
+export interface ActionMetadata extends Partial<ExpectedOperation>, Partial<DetectedSubscription> {
   issue_id?: string
   merchant?: string
   suggested_category_id?: number
@@ -47,6 +48,11 @@ export interface ActionMetadata extends Partial<ExpectedOperation> {
 /** `modal_expected_recurring` : les métadonnées sont une question complète. */
 export function isExpectedOperation(metadata: ActionMetadata | undefined): metadata is ExpectedOperation {
   return metadata?.recurring_id !== undefined && metadata.transaction_id !== undefined
+}
+
+/** `modal_detected_subscription` : les métadonnées sont la dépense récurrente repérée. */
+export function isDetectedSubscription(metadata: ActionMetadata | undefined): metadata is DetectedSubscription {
+  return metadata?.key !== undefined && metadata.account_id !== undefined
 }
 
 export interface ActionSample {
@@ -67,7 +73,7 @@ export interface ActionItem {
   description: string
   action_label?: string | null
   action_url?: string | null
-  action_type: "link" | "modal_categorize" | "modal_rule" | "modal_snapshot" | "modal_merchant" | "modal_bank_duplicate" | "modal_expected_recurring"
+  action_type: "link" | "modal_categorize" | "modal_rule" | "modal_snapshot" | "modal_merchant" | "modal_bank_duplicate" | "modal_expected_recurring" | "modal_detected_subscription"
   metadata?: ActionMetadata
   samples: ActionSample[]
 }

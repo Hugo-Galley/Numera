@@ -61,6 +61,7 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
     monkeypatch.setattr(main, "sync_due_connections", ok_async("crypto"))
     monkeypatch.setattr(main, "run_banking_step", ok_async("banques"))
     monkeypatch.setattr(main, "match_expected", ok_async("reconnues"))
+    monkeypatch.setattr(main, "attach_confirmed", ok_async("confirmées"))
     monkeypatch.setattr(main, "resolve_missing_isins", ok_async("isin"))
     monkeypatch.setattr(main, "enrich_diversity", ok_async("diversification"))
     monkeypatch.setattr(main, "refresh_held_etf_profiles", ok_async("etf"))
@@ -68,7 +69,7 @@ def test_etape_en_echec_ne_saute_pas_les_suivantes(monkeypatch):
 
     _run_one_cycle(monkeypatch)
 
-    assert ran == ["recurring", "rollback", "salaries", "taux", "aides", "aides-generation", "holdings", "prices", "crypto", "banques", "reconnues", "isin", "diversification", "etf", "notifications"]
+    assert ran == ["recurring", "rollback", "salaries", "taux", "aides", "aides-generation", "holdings", "prices", "crypto", "banques", "reconnues", "confirmées", "isin", "diversification", "etf", "notifications"]
 
 
 def test_etapes_hors_de_la_boucle_principale(monkeypatch):

@@ -219,6 +219,30 @@
    "type": "subscription"
   },
   {
+   "action_label": "Répondre",
+   "action_type": "modal_detected_subscription",
+   "action_url": null,
+   "description": "Repéré sur Compte courant. Ta réponse sera retenue pour les prochains paiements.",
+   "id": "subscription-question-1-6efcb1830dd1",
+   "metadata": {
+    "account_id": 1,
+    "account_name": "Compte courant",
+    "amount": 15.99,
+    "amount_varies": false,
+    "category_name": "Instantané loisirs",
+    "currency": "EUR",
+    "frequency": "monthly",
+    "key": "1-6efcb1830dd1",
+    "last_date": "2026-06-10",
+    "name": "STREAMFLIX",
+    "occurrences": 6
+   },
+   "samples": [],
+   "severity": "low",
+   "title": "STREAMFLIX, 15,99 € tous les mois : c'est un abonnement ?",
+   "type": "subscription"
+  },
+  {
    "action_label": "Affecter",
    "action_type": "link",
    "action_url": "/reimbursements",
@@ -322,8 +346,8 @@
  "summary": {
   "checked_at": "2026-06-15T10:00:00",
   "high_priority": 5,
-  "low_priority": 4,
+  "low_priority": 5,
   "medium_priority": 6,
-  "total_actions": 15
+  "total_actions": 16
  }
 }

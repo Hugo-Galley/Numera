@@ -245,12 +245,6 @@
     "verse": "Versé",
     "detectionsIntelligentes": "Détections intelligentes",
     "abonnementsPotentielsTrouvesDansVotre": "Abonnements potentiels trouvés dans ton historique.",
-    "investissementsReguliersDetectes": "Investissements réguliers détectés.",
-    "recurrenceDetectee": "Récurrence détectée",
-    "valider": "Valider ?",
-    "ignorer": "Ignorer",
-    "invest": "Invest.",
-    "confirmer": "Confirmer",
     "repartitionMensuelle": "Répartition mensuelle",
     "partDeChaqueAbonnement": "Part de chaque abonnement",
     "partDeChaquePlan": "Part de chaque plan",
@@ -269,16 +263,11 @@
     "transactionRecurrenteSupprimee": "Transaction récurrente supprimée",
     "erreurLorsDeLaSuppression": "Erreur lors de la suppression",
     "erreurLorsDeLaGeneration": "Erreur lors de la génération",
-    "erreurLorsDeLaModification": "Erreur lors de la modification",
-    "suggestionIgnoree": "Suggestion ignorée",
-    "erreurLorsDeLOperation": "Erreur lors de l'opération"
+    "erreurLorsDeLaModification": "Erreur lors de la modification"
   },
   "misc": {
     "generated_one": "{{count}} transaction générée",
     "generated_other": "{{count}} transactions générées",
-    "ignoreConfirm": "Ne plus suggérer \"{{name}}\" ({{amount}}) comme abonnement ?",
-    "ignoreTitle": "Ignorer la suggestion",
-    "ignoreLabel": "Ne plus suggérer",
     "shares_one": "{{count}} part",
     "shares_other": "{{count}} parts",
     "atPrice": " @ {{price}}€",
@@ -429,5 +418,19 @@
     "actionFailed": "Ta réponse n'a pas pu être enregistrée",
     "loadFailed": "Impossible de lire ce que ta banque a reçu",
     "tracked": "Suivie par ta banque"
+  },
+  "detected": {
+    "hint": "Ta réponse sera retenue pour les prochains paiements.",
+    "seen_one": "{{count}} paiement repéré, le dernier le {{date}}",
+    "seen_other": "{{count}} paiements repérés, le dernier le {{date}}",
+    "about": "environ {{amount}}",
+    "yes": "Oui",
+    "recurring": "Récurrent, mais pas un abonnement",
+    "no": "Non",
+    "yesDone": "Abonnement ajouté à tes échéances",
+    "recurringDone": "Ajouté à tes autres récurrences",
+    "noDone": "C'est noté : plus jamais demandé",
+    "actionFailed": "Ta réponse n'a pas pu être enregistrée",
+    "question": "C'est un abonnement ?"
   }
 }

@@ -53,7 +53,8 @@ def price_change_id(change: PriceChange) -> str:
     return f"subscription-price-{change.account_id}-{change.key}-{change.changed_on.isoformat()}"
 
 
-def _cadence(dates: list[datetime]) -> tuple[int, str] | None:
+def cadence(dates: Sequence[date]) -> tuple[int, str] | None:
+    """(échéances par an, fréquence) d'après l'écart médian entre deux dates, sinon None."""
     gaps = [(b - a).days for a, b in pairwise(dates)]
     if not gaps:
         return None
@@ -77,10 +78,10 @@ def series_change(rows: Sequence[Any], now: datetime) -> SeriesChange | None:  #
     """Hausse récente d'une série triée par date (lignes avec `date` et `amount`), sinon None."""
     if len(rows) < 2:
         return None
-    cadence = _cadence([r.date for r in rows])
-    if cadence is None:
+    rhythm = cadence([r.date for r in rows])
+    if rhythm is None:
         return None
-    per_year, frequency = cadence
+    per_year, frequency = rhythm
     last = rows[-1]
     # Dernier prélèvement récent : une série arrêtée n'est plus un abonnement en cours
     if (now - last.date).days > 1.5 * 365 / per_year:

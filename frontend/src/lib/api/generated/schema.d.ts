@@ -938,26 +938,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/analytics/subscriptions/ignore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ignore Subscription Detection
-         * @description Exclut de la détection toutes les transactions de ce marchand à ce montant.
-         */
-        post: operations["ignore_subscription_detection_analytics_subscriptions_ignore_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/analytics/tags": {
         parameters: {
             query?: never;
@@ -2950,6 +2930,26 @@ export interface paths {
         put?: never;
         /** Create Recurring Transaction */
         post: operations["create_recurring_transaction_recurring_transactions__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-transactions/detected/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Detected
+         * @description Dépense récurrente repérée : abonnement, autre récurrence, ou « non » (plus jamais demandé).
+         */
+        post: operations["answer_detected_recurring_transactions_detected_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5690,6 +5690,54 @@ export interface components {
             debtor: string;
             /** Due */
             due: components["schemas"]["CurrencyDue"][];
+        };
+        /** DetectedAnswer */
+        DetectedAnswer: {
+            /** Account Id */
+            account_id: number;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "subscription" | "recurring" | "no";
+            /** Key */
+            key: string;
+        };
+        /** DetectedAnswerRead */
+        DetectedAnswerRead: {
+            /** Recurring Id */
+            recurring_id: number | null;
+        };
+        /** DetectedSubscription */
+        DetectedSubscription: {
+            /** Account Id */
+            account_id: number;
+            /** Account Name */
+            account_name: string;
+            /** Amount */
+            amount: number;
+            /** Amount Varies */
+            amount_varies: boolean;
+            /** Category Name */
+            category_name?: string | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "monthly" | "quarterly" | "yearly";
+            /** Key */
+            key: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /** Name */
+            name: string;
+            /** Occurrences */
+            occurrences: number;
         };
         /** DisableBody */
         DisableBody: {
@@ -9450,13 +9498,6 @@ export interface components {
              */
             warnings?: string[];
         };
-        /** SubscriptionIgnore */
-        SubscriptionIgnore: {
-            /** Amount */
-            amount: number;
-            /** Merchant */
-            merchant: string;
-        };
         /** SubscriptionInsight */
         SubscriptionInsight: {
             /** Amount */
@@ -9470,6 +9511,7 @@ export interface components {
              * @default true
              */
             counts_in_total?: boolean;
+            detected?: components["schemas"]["DetectedSubscription"] | null;
             /**
              * Flow Type
              * @default Sortie
@@ -12314,39 +12356,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubscriptionsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ignore_subscription_detection_analytics_subscriptions_ignore_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubscriptionIgnore"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StatusResponse"];
                 };
             };
             /** @description Validation Error */
@@ -16680,6 +16689,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringTransactionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_detected_recurring_transactions_detected_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetectedAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetectedAnswerRead"];
                 };
             };
             /** @description Validation Error */

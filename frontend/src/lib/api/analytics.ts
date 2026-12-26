@@ -59,9 +59,6 @@ export const getAnalyticsSubscriptions = <T = ApiResponse<"/analytics/subscripti
 /** POST /analytics/insights/dismiss */
 export const postAnalyticsInsightsDismiss = <T = ApiResponse<"/analytics/insights/dismiss", "post">>(body?: ApiBody<"/analytics/insights/dismiss", "post">) => api.post<T>(`/analytics/insights/dismiss`, body)
 
-/** POST /analytics/subscriptions/ignore */
-export const postAnalyticsSubscriptionsIgnore = <T = ApiResponse<"/analytics/subscriptions/ignore", "post">>(body?: ApiBody<"/analytics/subscriptions/ignore", "post">) => api.post<T>(`/analytics/subscriptions/ignore`, body)
-
 /** GET /analytics/tags */
 export const getAnalyticsTags = <T = ApiResponse<"/analytics/tags", "get">>(query = "") => api.get<T>(`/analytics/tags${query}`)
 

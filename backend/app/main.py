@@ -64,7 +64,7 @@ from app.integrations.currency import CurrencyConversionError
 from app.integrations.etf_providers.base import Provider
 from app.services.analytics.diversity_enrichment import enrich_diversity
 from app.services.budget.benefit_generation import generate_benefit_transactions, reconcile_provisional
-from app.services.budget.expected import match_expected
+from app.services.budget.expected import attach_confirmed, match_expected
 from app.services.budget.recurring import generate_recurring_transactions
 from app.services.budget.salary_generation import check_and_generate_pending_salaries
 from app.services.comptes.banking.background import run_banking_step
@@ -127,6 +127,7 @@ async def _background_cycle() -> None:
             # Comptes bancaires liés (Enable Banking) : toutes les 8 h au plus, puis alertes d'accès qui expire
             await _run_step(db, "synchro banques", run_banking_step)
             await _run_step(db, "récurrences reconnues", match_expected)
+            await _run_step(db, "récurrences non reliées", attach_confirmed)
             # ISIN manquants des positions (sources locales, puis catalogues des émetteurs)
             await _run_step(db, "ISIN", resolve_isins_step)
             # Profils ETF rattachés ou créés, pays / secteurs des actions, référence de marché (le GET du scanner lit)

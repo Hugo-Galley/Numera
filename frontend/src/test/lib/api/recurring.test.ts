@@ -10,6 +10,7 @@ describeApiCases("recurring", recurring, [
   { fn: "getRecurringTransactionsAnnualSwitch", args: [7, "?annual_amount=120"], method: "GET", path: "/recurring-transactions/7/annual-switch", query: "?annual_amount=120" },
   { fn: "postRecurringTransactionsAnnualSwitch", args: [7, BODY], method: "POST", path: "/recurring-transactions/7/annual-switch", body: BODY },
   { fn: "getRecurringTransactionsExpected", method: "GET", path: "/recurring-transactions/expected" },
+  { fn: "postRecurringTransactionsDetectedAnswer", args: [BODY], method: "POST", path: "/recurring-transactions/detected/answer", body: BODY },
   { fn: "postRecurringTransactionsExpectedAnswer", args: [7, BODY], method: "POST", path: "/recurring-transactions/7/expected/answer", body: BODY },
   { fn: "deleteRecurringTransactionsExpectedById", args: [42], method: "DELETE", path: "/recurring-transactions/expected/42" },
   { fn: "getSalaryConfig", method: "GET", path: "/salary/config" },
