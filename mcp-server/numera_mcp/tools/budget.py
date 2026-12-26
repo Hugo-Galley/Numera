@@ -192,6 +192,22 @@ def list_recurring_transactions() -> str:
         return f"❌ Erreur : {e}"
 
 
+def get_expected_recurrences() -> str:
+    """Récurrences suivies par la banque (comptes reliés) : questions en attente d'une réponse de l'utilisateur,
+    échéances qui ne sont pas arrivées, opérations reconnues ces 30 derniers jours."""
+    try:
+        resp = api.get("/recurring-transactions/expected")
+        error = handle_response(resp)
+        if error:
+            return error
+        data = resp.json()
+        sections = [("❓ À confirmer", data["questions"]), ("⏳ Non reçues", data["missing"]),
+                    ("✅ Reconnues", data["recognized"])]
+        return "\n\n".join(f"{title} ({len(rows)}) :\n\n{format_table(rows)}" for title, rows in sections)
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 def list_tags() -> str:
     """Liste tous les tags disponibles."""
     try:
@@ -212,6 +228,7 @@ TOOLS = [
     search_transactions,
     list_merchants,
     list_recurring_transactions,
+    get_expected_recurrences,
     list_tags,
 ]
 

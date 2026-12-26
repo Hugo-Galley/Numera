@@ -50,6 +50,10 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
   d'office. Confirmé, le montant débité remplace le montant converti (`original_amount` et `currency` sont gardés).
   Sens inverse (saisie après la synchro) : `GET /transactions/bank-match`, voir `ARCHITECTURE.md`. Toute fusion se
   défait (`POST /transactions/{id}/unmerge`) ; la saisie séparée n'est plus jamais proposée.
+- **Récurrences** : sur un compte relié, elles ne sont plus générées (salaire et aides compris), même si l'accès a
+  expiré. `services/budget/expected.py` les reconnaît dans les opérations reçues, de 5 jours avant à 7 jours après
+  l'échéance, à 10 % près (20 % pour le salaire) ; première fois ou doute → question. Délier le compte relance la
+  génération aux prochaines échéances, sans rattrapage.
 - Même pipeline que l'import CSV (règles de catégorisation, marchand canonique), un seul commit après
   `recalculate_running_balances`.
 - Après chaque synchro, le solde bancaire est comparé au solde courant Numera : égal à 0,01 près → compte marqué

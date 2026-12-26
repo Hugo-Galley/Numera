@@ -100,3 +100,7 @@ Toutes pointent vers `/recurring?tab=salary&vue=aides`. Logique : `services/budg
 ### Pièges à éviter
 - **Doubles appels** : Ne pas rafraîchir la liste complète (`loadActions`) trop souvent ; privilégier le rafraîchissement ciblé si possible.
 - **IDs stables** : L'ID de l'action doit être déterministe (ex: `suggest-rule-{merchant}`) pour permettre au frontend de garder l'état local si nécessaire.
+
+### Actions « récurrences attendues » (`type: audit`)
+- `recurring-question-{récurrence}-{transaction}` (`services/audit/rules/expected_recurrences.py`) : opération de la banque à confirmer. `action_type: modal_expected_recurring`, `metadata` : la question complète (schéma `ExpectedOperation`).
+- `recurring-missing-{récurrence}-{échéance}` : rien reçu 7 jours après l'échéance ; l'écarter la retire aussi de la page Échéances.

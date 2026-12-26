@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.time import end_of_today, now_local
 from app.domain.currency import convert
+from app.domain.expected import in_window
 from app.domain.finance import get_recurring_occurrences, month_label_from_date
 from app.domain.metrics import daily_balances
 from app.domain.recurring import transfer_credit_date
@@ -15,6 +16,7 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.repositories.analytics import metrics as repo
 from app.repositories.analytics.common import active_recurrings, ticket_restaurant_account_ids
 from app.repositories.comptes import balances
+from app.services.budget.tracked import tracked_rules
 
 
 async def compute_calendar(db: Session, month: int, year: int, account_id: int | None = None) -> dict[str, Any]:
@@ -58,6 +60,7 @@ def _projected_events(db: Session, start: datetime, end: datetime, account_id: i
     for tx in real_inv_txs:
         if getattr(tx, "recurring_transaction_id", None) is not None:
             realized.add((tx.recurring_transaction_id, tx.date.date()))
+    tracked = {rule.id for rule in tracked_rules(db)}
     events = []
     by_id = {a.id: a for a in accounts}
     counted = {a.id for a in accounts if a.active and a.held_for is None and a.id not in tr_accounts}
@@ -72,7 +75,9 @@ def _projected_events(db: Session, start: datetime, end: datetime, account_id: i
                 proj_date = transfer_credit_date(occ, rd.transfer_credit_day)
                 if proj_date >= end:
                     continue
-            if (rd.id, proj_date.date()) in realized:
+            # Suivie par la banque : l'opération reçue tombe rarement le jour même de l'échéance
+            if (rd.id, proj_date.date()) in realized or (rd.id in tracked and any(
+                    rule_id == rd.id and in_window(day, proj_date.date()) for rule_id, day in realized)):
                 continue
             if incoming:
                 dest = by_id[account_id]

@@ -278,3 +278,34 @@ def test_reading_does_not_grow_with_the_number_of_operations(client, db_session,
         _rule(db_session, bank, f"Abonnement {n}x", 300.0 + n)
     _, many = measure_queries(lambda: _expected(client))
     assert many <= few + 1
+
+
+# --- Prévisions et calendrier ---
+
+def _projected(client, account):
+    events = client.get(f"/analytics/cashflow-projection?days=20&account_id={account.id}").json()["events"]
+    return [(e["name"], e["date"][:10], e["amount"]) for e in events if e["type"] == "recurring"]
+
+
+def test_projection_drops_an_occurrence_already_paid_early(client, db_session, bank):
+    rule = _rule(db_session, bank, due=2)
+    assert _projected(client, bank) == [("Matmut", _day(2).date().isoformat(), 35.0)]
+    _op(db_session, bank, day=-1, recurring_transaction_id=rule.id)
+    assert _projected(client, bank) == []
+
+
+def test_projection_keeps_a_late_occurrence_for_a_week(client, db_session, bank):
+    _rule(db_session, bank, due=-3)
+    _rule(db_session, bank, "Ancienne", due=-9)
+    assert _projected(client, bank) == [("Matmut", _day(1).date().isoformat(), 35.0)]
+
+
+def test_projection_uses_the_expected_salary_and_its_date(client, db_session, bank, salary):
+    assert _projected(client, bank) == [("Salaire", _day(1).date().isoformat(), 1442.8)]
+
+
+def test_calendar_does_not_repeat_an_occurrence_paid_another_day(client, db_session, bank):
+    rule = _rule(db_session, bank, due=-3)
+    _op(db_session, bank, day=-1, recurring_transaction_id=rule.id)
+    events = client.get(f"/analytics/calendar?year={TODAY.year}&month={TODAY.month}&account_id={bank.id}").json()["events"]
+    assert [e["is_projected"] for e in events] == [False]
