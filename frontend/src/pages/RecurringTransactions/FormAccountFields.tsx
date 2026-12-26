@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { FieldError } from "./FieldError"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
-/** Formulaire : montant, catégorie, virement et fréquence. */
-export function FormAmountFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
+/** Formulaire : compte, catégorie, opération d'un compte titres et compte de destination. */
+export function FormAccountFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { accounts, categories, formData, selectedAccount, setFormData, transferToInvestment } = ctx
+  const { categories, formData, formView, setFormData } = ctx
+  const isInvestment = formData.kind === "investments"
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -22,13 +24,14 @@ export function FormAmountFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {accounts.map((acc) => (
+              {formView.accountOptions.map((acc) => (
                 <SelectItem key={acc.id} value={acc.id.toString()}>
                   {acc.name} ({acc.currency})
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          <FieldError ctx={ctx} field="account" />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="category">{t("formAmountFields.categorie")}</Label>
@@ -51,35 +54,52 @@ export function FormAmountFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
         </div>
       </div>
 
-      {formData.type === "Sortie" && selectedAccount?.type !== "investissement" && (
+      {formView.onSecurities && (
         <div className="grid gap-2">
-          <Label htmlFor="transfer-to">{t("formAmountFields.virementVersUnCompteOptionnel")}</Label>
+          <Label htmlFor="operation">{t("formAmountFields.operation")}</Label>
+          <Select value={formView.type} onValueChange={(v) => setFormData({ ...formData, type: v })}>
+            <SelectTrigger id="operation">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="versement">{t("formMainFields.versement")}</SelectItem>
+              <SelectItem value="retrait">{t("formMainFields.retrait")}</SelectItem>
+              <SelectItem value="dividende">{t("formMainFields.dividende")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {formView.showDestination && (
+        <div className="grid gap-2">
+          <Label htmlFor="transfer-to">{isInvestment ? t("formAmountFields.compteDeDestination") : t("formAmountFields.virementVersUnCompteOptionnel")}</Label>
           <Select
-            value={formData.transfer_to_account_id}
+            value={formView.destination ? formData.transfer_to_account_id : "none"}
             onValueChange={(v) => setFormData({ ...formData, transfer_to_account_id: v })}
           >
             <SelectTrigger id="transfer-to">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">{t("formAmountFields.nonCEstUneDepense")}</SelectItem>
-              {accounts
-                .filter((acc) => acc.id.toString() !== formData.account_id)
-                .map((acc) => (
+              <SelectItem value="none">{isInvestment ? t("formAmountFields.horsDeMesComptes") : t("formAmountFields.nonCEstUneDepense")}</SelectItem>
+              {formView.destinations.map((acc) => (
                   <SelectItem key={acc.id} value={acc.id.toString()}>
                     {acc.name} ({acc.currency})
                   </SelectItem>
                 ))}
             </SelectContent>
           </Select>
-          {formData.transfer_to_account_id !== "none" && (
+          {isInvestment && !formView.destination && (
+            <p className="text-xs text-slate-500">{t("formAmountFields.destinationHint")}</p>
+          )}
+          {formView.destination && (
             <p className="text-xs text-slate-500">
-              {transferToInvestment
+              {formView.transferToInvestment
                 ? t("formAmountFields.chaqueEcheanceCreeLaSortie")
                 : t("formAmountFields.chaqueEcheanceCreeLaSortie2")}
             </p>
           )}
-          {formData.transfer_to_account_id !== "none" && (
+          {formView.destination && (
             <div className="grid gap-2 pt-1">
               <Label htmlFor="transfer_credit_day">{t("formAmountFields.arriveeSurLeCompteDestination")}</Label>
               <Input
@@ -100,37 +120,6 @@ export function FormAmountFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
           )}
         </div>
       )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="frequency">{t("formAmountFields.frequence")}</Label>
-          <Select
-            value={formData.frequency}
-            onValueChange={(v) => setFormData({ ...formData, frequency: v })}
-          >
-            <SelectTrigger id="frequency">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="weekly">{t("formAmountFields.hebdomadaire")}</SelectItem>
-              <SelectItem value="monthly">{t("formAmountFields.mensuelle")}</SelectItem>
-              <SelectItem value="quarterly">{t("formAmountFields.trimestrielle")}</SelectItem>
-              <SelectItem value="yearly">{t("formAmountFields.annuelle")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="day_of_month">{t("formAmountFields.jourDuMois")}</Label>
-          <Input
-            id="day_of_month"
-            type="number" inputMode="decimal"
-            min="1"
-            max="31"
-            value={formData.day_of_month}
-            onChange={(e) => setFormData({ ...formData, day_of_month: e.target.value })}
-          />
-        </div>
-      </div>
     </>
   )
 }

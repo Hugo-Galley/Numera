@@ -55,6 +55,9 @@ export type RecurringTransaction = {
   whole_shares?: boolean
   etf_profile_id?: number | null
   logo?: string | null
+  /** Type choisi ; vide = `auto_kind`, déduit par le backend. */
+  kind?: "subscriptions" | "investments" | "other" | null
+  auto_kind?: "subscriptions" | "investments" | "other"
   category?: Category
 }
 

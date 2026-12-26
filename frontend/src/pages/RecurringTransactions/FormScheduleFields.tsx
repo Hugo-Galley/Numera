@@ -1,98 +1,55 @@
-import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { dateLocale } from "@/i18n/locale"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import { CalendarIcon, ChevronDown } from "lucide-react"
+import { CalendarIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
-import { MONTHS } from "./types"
+import { FieldError } from "./FieldError"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
-/** Formulaire : jour et mois exclus, date de début, génération automatique et note. */
+/** Formulaire : fréquence, jour, date de début et génération automatique. */
 export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { formData, isIrregularSubmenuOpen, setFormData, setIsIrregularSubmenuOpen } = ctx
+  const { formData, setFormData } = ctx
   return (
     <>
-      {formData.frequency === "monthly" && (
-        <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
-          <button
-            type="button"
-            onClick={() => setIsIrregularSubmenuOpen(!isIrregularSubmenuOpen)}
-            className="flex items-center justify-between w-full text-left text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="frequency">{t("formAmountFields.frequence")}</Label>
+          <Select
+            value={formData.frequency}
+            onValueChange={(v) => setFormData({ ...formData, frequency: v })}
           >
-            <div className="flex items-center gap-2">
-              <span className="p-1 rounded bg-slate-200/70 text-slate-600">
-                <CalendarIcon className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <span>{t("formScheduleFields.moisIrreguliersExclusions")}</span>
-                {formData.excluded_months.length > 0 ? (
-                  <span className="ml-2 text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
-                    {i18n.t("misc.excludedList", { ns: "recurring", count: formData.excluded_months.length, months: formData.excluded_months.map(m => MONTHS.find(mon => mon.value === m)?.label).join(", ") })}
-                  </span>
-                ) : (
-                  <span className="ml-2 text-[11px] text-slate-400 font-normal">{t("formScheduleFields.optionnel")}</span>
-                )}
-              </div>
-            </div>
-            <ChevronDown className={cn("h-4 w-4 text-slate-400 transition-transform duration-200", isIrregularSubmenuOpen && "rotate-180")} />
-          </button>
-
-          {isIrregularSubmenuOpen && (
-            <div className="pt-2 border-t border-slate-200/60 space-y-2">
-              <p className="text-[11px] text-slate-500">
-                {t("formScheduleFields.selectionnezLesMoisOuCe")} <strong className="font-semibold text-slate-700">{t("formScheduleFields.pasDebite")}</strong> {t("formScheduleFields.exNonPreleveEnMai")}
-              </p>
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 pt-1">
-                {MONTHS.map((m) => {
-                  const isExcluded = formData.excluded_months.includes(m.value)
-                  return (
-                    <button
-                      key={m.value}
-                      type="button"
-                      onClick={() => {
-                        setFormData(prev => ({
-                          ...prev,
-                          excluded_months: isExcluded
-                            ? prev.excluded_months.filter(val => val !== m.value)
-                            : [...prev.excluded_months, m.value].sort((a, b) => a - b)
-                        }))
-                      }}
-                      className={cn(
-                        "py-1.5 px-2 text-xs font-medium rounded-md border text-center transition-all",
-                        isExcluded
-                          ? "bg-rose-50 border-rose-300 text-rose-700 font-bold shadow-2xs line-through"
-                          : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                      )}
-                      title={isExcluded ? i18n.t("misc.monthExcluded", { ns: "recurring", label: m.label }) : i18n.t("misc.monthActive", { ns: "recurring", label: m.label })}
-                    >
-                      {m.label}
-                    </button>
-                  )
-                })}
-              </div>
-              {formData.excluded_months.length > 0 && (
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, excluded_months: [] }))}
-                    className="text-[11px] text-slate-400 hover:text-slate-600 underline"
-                  >
-                    {t("formScheduleFields.reinitialiserLesExclusions")}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+            <SelectTrigger id="frequency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="weekly">{t("formAmountFields.hebdomadaire")}</SelectItem>
+              <SelectItem value="monthly">{t("formAmountFields.mensuelle")}</SelectItem>
+              <SelectItem value="quarterly">{t("formAmountFields.trimestrielle")}</SelectItem>
+              <SelectItem value="yearly">{t("formAmountFields.annuelle")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      )}
-
+        <div className="grid gap-2">
+          <Label htmlFor="day_of_month">{t("formAmountFields.jourDuMois")}</Label>
+          <Input
+            id="day_of_month"
+            type="number" inputMode="decimal"
+            min="1"
+            max="31"
+            value={formData.day_of_month}
+            onChange={(e) => setFormData({ ...formData, day_of_month: e.target.value })}
+          />
+          <FieldError ctx={ctx} field="day" />
+        </div>
+      </div>
       <div className="grid gap-2">
         <Label>{t("formScheduleFields.dateDeDebut")}</Label>
         <Popover>
@@ -130,15 +87,6 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
           id="recurring-auto-generate"
           checked={formData.auto_generate}
           onCheckedChange={(checked: boolean | "indeterminate") => setFormData({ ...formData, auto_generate: !!checked })}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="note">{t("formScheduleFields.note")}</Label>
-        <Input
-          id="note"
-          value={formData.note}
-          onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-          placeholder={t("formScheduleFields.noteFacultative")}
         />
       </div>
     </>

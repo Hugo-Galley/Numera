@@ -19,6 +19,19 @@ import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
   const { activeSubs, loadData, handleIgnoreDetection, handleOpenValidate, annualTotal, monthlyBreakdown, monthlyTotal, potentialSubs, safeFormat, setFlowSub, setSubTab, subTab, subsData } = ctx
+  const { incoming, outgoing } = subsData?.totals_by_direction ?? {}
+  const perYear = (annual = 0) => t("subscriptionsTab.parAn", { amount: formatCurrency(annual) })
+  // Onglet « Autres » : entrées et sorties se lisent côte à côte, jamais additionnées
+  const summaryCards = subTab === "other" ? [
+    { label: t("subscriptionsTab.entrees"), amount: incoming?.monthly ?? 0, hint: perYear(incoming?.annual) },
+    { label: t("subscriptionsTab.sorties"), amount: outgoing?.monthly ?? 0, hint: perYear(outgoing?.annual) },
+  ] : subTab === "investments" ? [
+    { label: t("subscriptionsTab.versementMensuel"), amount: monthlyTotal, hint: t("subscriptionsTab.moyenneMensuelleInvestie") },
+    { label: t("subscriptionsTab.totalAnnuelProjete"), amount: annualTotal, hint: t("subscriptionsTab.objectifDInvestissementAnnuel") },
+  ] : [
+    { label: t("subscriptionsTab.coutMensuelTotal"), amount: monthlyTotal, hint: t("subscriptionsTab.preleveAutomatiquementChaqueMois") },
+    { label: t("subscriptionsTab.impactAnnuel"), amount: annualTotal, hint: t("subscriptionsTab.budgetTotalSur12Mois") },
+  ]
   return (
     <>
       <TabsContent value="subscriptions" className="space-y-6 md:space-y-8">
@@ -56,37 +69,17 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
          </div>
 
          <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-3">
-           <Card className="shadow-xs border-slate-100">
-             <CardHeader className="pb-2">
-               <CardDescription className="font-medium text-slate-500">
-                  {subTab === "subscriptions" ? t("subscriptionsTab.coutMensuelTotal") : subTab === "other" ? t("subscriptionsTab.fluxMensuel") : t("subscriptionsTab.versementMensuel")}
-               </CardDescription>
-             </CardHeader>
-             <CardContent>
-               <CardTitle className="text-2xl md:text-3xl font-bold text-slate-900">
-                 {formatCurrency(monthlyTotal)}
-               </CardTitle>
-               <p className="text-xs text-slate-400 mt-1">
-                 {subTab === "subscriptions" ? t("subscriptionsTab.preleveAutomatiquementChaqueMois") : subTab === "other" ? t("subscriptionsTab.moyenneMensuelleDesFluxRecurrents") : t("subscriptionsTab.moyenneMensuelleInvestie")}
-               </p>
-             </CardContent>
-           </Card>
-
-           <Card className="shadow-xs border-slate-100">
-             <CardHeader className="pb-2">
-               <CardDescription className="font-medium text-slate-500">
-                 {subTab === "subscriptions" ? t("subscriptionsTab.impactAnnuel") : subTab === "other" ? t("subscriptionsTab.totalAnnuel") : t("subscriptionsTab.totalAnnuelProjete")}
-               </CardDescription>
-             </CardHeader>
-             <CardContent>
-               <CardTitle className="text-2xl md:text-3xl font-bold text-slate-900">
-                 {formatCurrency(annualTotal)}
-               </CardTitle>
-               <p className="text-xs text-slate-400 mt-1">
-                 {subTab === "subscriptions" ? t("subscriptionsTab.budgetTotalSur12Mois") : subTab === "other" ? t("subscriptionsTab.projectionSur12Mois") : t("subscriptionsTab.objectifDInvestissementAnnuel")}
-               </p>
-             </CardContent>
-           </Card>
+           {summaryCards.map((card) => (
+             <Card key={card.label} className="shadow-xs border-slate-100">
+               <CardHeader className="pb-2">
+                 <CardDescription className="font-medium text-slate-500">{card.label}</CardDescription>
+               </CardHeader>
+               <CardContent>
+                 <CardTitle className="text-2xl md:text-3xl font-bold text-slate-900">{formatCurrency(card.amount)}</CardTitle>
+                 <p className="text-xs text-slate-500 mt-1">{card.hint}</p>
+               </CardContent>
+             </Card>
+           ))}
 
            <Card className="shadow-xs border-slate-100 col-span-2 md:col-span-1">
              <CardHeader className="pb-2">
@@ -147,10 +140,10 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                                 <span className="text-slate-300">•</span>
                                 <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
                               </div>
-                              {subTab === "subscriptions" && (
+                              {(subTab === "subscriptions" || (subTab === "other" && sub.flow_type === "Sortie" && sub.in_kind_total)) && (
                                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                   <EssentialToggle sub={sub} onChanged={loadData} />
-                                  <AnnualSwitchButton sub={sub} onSwitched={loadData} />
+                                  {subTab === "subscriptions" && <AnnualSwitchButton sub={sub} onSwitched={loadData} />}
                                 </div>
                               )}
                             </div>

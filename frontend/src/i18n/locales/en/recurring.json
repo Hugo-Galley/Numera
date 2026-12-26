@@ -132,11 +132,14 @@
     "mensuelle": "Monthly",
     "trimestrielle": "Quarterly",
     "annuelle": "Yearly",
-    "jourDuMois": "Day of month"
+    "jourDuMois": "Day of month",
+    "operation": "Operation",
+    "compteDeDestination": "Destination account",
+    "horsDeMesComptes": "Outside my accounts",
+    "destinationHint": "Pick a brokerage account to also set the security you buy."
   },
   "formMainFields": {
     "nomMarchand": "Name / Merchant",
-    "exLoyerNetflixSalaire": "E.g. Rent, Netflix, Salary...",
     "logo": "Logo",
     "type": "Type",
     "sortie": "Expense",
@@ -145,11 +148,12 @@
     "versement": "Deposit",
     "retrait": "Withdrawal",
     "dividende": "Dividend",
-    "montant": "Amount"
+    "montant": "Amount",
+    "sens": "Direction",
+    "exLoyerNetflixSalaire": "E.g. Rent, Netflix, Salary..."
   },
   "formScheduleFields": {
     "moisIrreguliersExclusions": "Irregular months (exclusions)",
-    "optionnel": "Optional",
     "selectionnezLesMoisOuCe": "Select the months when this amount will",
     "pasDebite": "not be charged",
     "exNonPreleveEnMai": "(e.g. not charged in May and October).",
@@ -185,8 +189,6 @@
     "selectionnerUnPays": "Select a country..."
   },
   "recurringFormDialog": {
-    "modifier": "Edit",
-    "nouvelle": "New",
     "configurezUneTransactionQuiSe": "Set up a transaction that repeats automatically.",
     "annuler": "Cancel",
     "enregistrement": "Saving…",
@@ -223,16 +225,12 @@
     "investissements": "Investments",
     "autresRecurrences": "Other recurrences",
     "coutMensuelTotal": "Total Monthly Cost",
-    "fluxMensuel": "Monthly Flow",
     "versementMensuel": "Monthly Deposit",
     "preleveAutomatiquementChaqueMois": "Charged automatically every month",
-    "moyenneMensuelleDesFluxRecurrents": "Monthly average of recurring flows",
     "moyenneMensuelleInvestie": "Monthly average invested",
     "impactAnnuel": "Yearly Impact",
-    "totalAnnuel": "Yearly Total",
     "totalAnnuelProjete": "Projected Yearly Total",
     "budgetTotalSur12Mois": "Total budget over 12 months",
-    "projectionSur12Mois": "12-month projection",
     "objectifDInvestissementAnnuel": "Yearly investment goal",
     "servicesActifs": "Active services",
     "recurrencesActives": "Active recurrences",
@@ -256,7 +254,10 @@
     "repartitionMensuelle": "Monthly Breakdown",
     "partDeChaqueAbonnement": "Share of each subscription",
     "partDeChaquePlan": "Share of each plan",
-    "aucunMontantMensuelARepartir": "No monthly amount to break down."
+    "aucunMontantMensuelARepartir": "No monthly amount to break down.",
+    "entrees": "Money in per month",
+    "sorties": "Money out per month",
+    "parAn": "{{amount}} over 12 months"
   },
   "useRecurringActions": {
     "erreurLorsDuChargementDes": "Error loading data",
@@ -288,8 +289,6 @@
     "excludedMonths_other": "{{count}} months excluded",
     "arrivalDay": " (arrives on day {{day}})",
     "transitNote": "Debited on day {{debit}}, credited on day {{credit}} of the following month: until then the money is in transit, nothing is credited.",
-    "excludedList_one": "{{count}} excluded ({{months}})",
-    "excludedList_other": "{{count}} excluded ({{months}})",
     "confirmedPotential": "{{active}} Confirmed • {{potential}} Potential",
     "pendingDetections_one": "{{count}} detection pending",
     "pendingDetections_other": "{{count}} detections pending",
@@ -364,5 +363,40 @@
       "neutral": "Same price: no saving",
       "not_worth_it": "Not worth it: yearly costs more"
     }
+  },
+  "kind": {
+    "subscriptions": "Subscription",
+    "investments": "Investment",
+    "other": "Other",
+    "auto": "Automatic ({{kind}})"
+  },
+  "kindHint": {
+    "subscriptions": "A recurring expense: Netflix, phone, insurance…",
+    "investments": "Money you invest or save: brokerage, savings account…",
+    "other": "Everything else: salary, rent, transfer between accounts…",
+    "auto": "Based on the category and the transfer."
+  },
+  "guide": {
+    "progress": "Step {{step}} of {{total}}",
+    "what": "What is it?",
+    "where": "Which account?",
+    "when": "When?",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "formSections": {
+    "account": "Account and category",
+    "security": "Security",
+    "schedule": "Schedule",
+    "scheduleSummary": "{{frequency}}, day {{day}}",
+    "options": "More options",
+    "optionsHint": "Logo, skipped months, note",
+    "none": "None"
+  },
+  "formErrors": {
+    "name": "Enter a name.",
+    "amount": "Enter an amount above zero.",
+    "account": "Choose an account.",
+    "day": "Enter a day between 1 and 31."
   }
 }

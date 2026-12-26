@@ -15,14 +15,18 @@ test("échéances : analyse des abonnements, bascule en liste et calendrier", as
   await expect(page.getByRole("button", { name: "Mois précédent" })).toBeVisible()
 })
 
-test("récurrence : création puis suppression", async ({ page }) => {
+test("récurrence : création guidée puis suppression", async ({ page }) => {
   const name = unique("Rec")
   await page.goto("/recurring")
   await page.getByRole("button", { name: "Liste" }).click()
   await page.getByRole("button", { name: "Nouvelle récurrence" }).click()
   await page.getByRole("textbox", { name: "Nom / marchand" }).fill(name)
   await page.getByRole("spinbutton", { name: "Montant" }).fill("9.99")
-  await page.getByRole("dialog").getByRole("button", { name: /^(Créer|Enregistrer)/ }).click()
+  const guide = page.getByRole("dialog")
+  await guide.getByRole("button", { name: "Suivant" }).click()
+  await expect(guide.getByRole("heading", { name: "Sur quel compte ?" })).toBeVisible()
+  await guide.getByRole("button", { name: "Suivant" }).click()
+  await guide.getByRole("button", { name: "Enregistrer" }).click()
   await expect(visible(page, name)).toBeVisible()
 
   const carte = page.getByRole("row").filter({ hasText: name })

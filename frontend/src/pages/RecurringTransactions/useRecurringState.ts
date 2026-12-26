@@ -46,8 +46,9 @@ export function useRecurringState() {
   // Dialogs
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingTx, setEditingTx] = useState<RecurringTransaction | null>(null)
-  const [isIrregularSubmenuOpen, setIsIrregularSubmenuOpen] = useState(false)
+  /** Vrai après une tentative d'avancer ou d'enregistrer avec un champ manquant. */
+  const [showErrors, setShowErrors] = useState(false)
   const [isManualQuantityOpen, setIsManualQuantityOpen] = useState(false)
 
-  return { confirm, recurringTxs, setRecurringTxs, accounts, setAccounts, categories, setCategories, subsData, setSubsData, suggestions, setSuggestions, loading, setLoading, loadFailed, setLoadFailed, recurringView, setRecurringView, changeRecurringView, searchParams, setSearchParams, requestedTab, mainTab, activeTab, setActiveTab, subTab, setSubTab, flowSub, setFlowSub, isFormOpen, setIsFormOpen, editingTx, setEditingTx, isIrregularSubmenuOpen, setIsIrregularSubmenuOpen, isManualQuantityOpen, setIsManualQuantityOpen }
+  return { confirm, recurringTxs, setRecurringTxs, accounts, setAccounts, categories, setCategories, subsData, setSubsData, suggestions, setSuggestions, loading, setLoading, loadFailed, setLoadFailed, recurringView, setRecurringView, changeRecurringView, searchParams, setSearchParams, requestedTab, mainTab, activeTab, setActiveTab, subTab, setSubTab, flowSub, setFlowSub, isFormOpen, setIsFormOpen, editingTx, setEditingTx, showErrors, setShowErrors, isManualQuantityOpen, setIsManualQuantityOpen }
 }

@@ -43,11 +43,8 @@
   "upcoming": {
     "unavailable": "Upcoming transactions are unavailable right now.",
     "label": "Upcoming",
-    "projected": "Projected balance in {{days}} days:",
     "recurring": "Recurring",
-    "possibleDuplicate": "Possible duplicate",
-    "collapse": "Show less",
-    "seeAll": "See all {{count}} scheduled items"
+    "collapse": "Show less"
   },
   "snapshots": {
     "title": "Latest Snapshots",

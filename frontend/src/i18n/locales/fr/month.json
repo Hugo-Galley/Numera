@@ -57,7 +57,6 @@
   },
   "monthReviewPopup": {
     "toutSembleEnOrdreIl": "Tout semble en ordre : il ne reste qu'à vérifier le budget et à clôturer.",
-    "pasCeMoisCi": "Pas ce mois-ci",
     "plusTard": "Plus tard",
     "faireLaRevue": "Faire la revue",
     "label": "Rappel de clôture du mois",
@@ -191,7 +190,6 @@
     "shareUnspent": "part des revenus non dépensée",
     "lastValidation": "Dernière validation : {{date}}",
     "closedOn": "Clôturé le {{date}}",
-    "unresolved": "Il reste {{count}} point(s) à traiter ; tu peux tout de même clôturer, ils seront notés.",
-    "closeAnyway": "Il reste {{count}} point(s) à traiter ; tu peux tout de même clôturer, ils seront notés."
+    "unresolved": "Il reste {{count}} point(s) à traiter ; tu peux tout de même clôturer, ils seront notés."
   }
 }

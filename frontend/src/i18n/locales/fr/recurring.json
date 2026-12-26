@@ -132,11 +132,14 @@
     "mensuelle": "Mensuelle",
     "trimestrielle": "Trimestrielle",
     "annuelle": "Annuelle",
-    "jourDuMois": "Jour du mois"
+    "jourDuMois": "Jour du mois",
+    "operation": "Opération",
+    "compteDeDestination": "Compte de destination",
+    "horsDeMesComptes": "Hors de mes comptes",
+    "destinationHint": "Choisis un compte titres pour indiquer aussi le titre acheté."
   },
   "formMainFields": {
     "nomMarchand": "Nom / marchand",
-    "exLoyerNetflixSalaire": "Ex: Loyer, Netflix, Salaire...",
     "logo": "Logo",
     "type": "Type",
     "sortie": "Sortie",
@@ -145,11 +148,12 @@
     "versement": "Versement",
     "retrait": "Retrait",
     "dividende": "Dividende",
-    "montant": "Montant"
+    "montant": "Montant",
+    "sens": "Sens",
+    "exLoyerNetflixSalaire": "Ex: Loyer, Netflix, Salaire..."
   },
   "formScheduleFields": {
     "moisIrreguliersExclusions": "Mois irréguliers (exclusions)",
-    "optionnel": "Optionnel",
     "selectionnezLesMoisOuCe": "Sélectionne les mois où ce montant ne sera",
     "pasDebite": "pas débité",
     "exNonPreleveEnMai": "(ex: non prélevé en mai et octobre).",
@@ -185,8 +189,6 @@
     "selectionnerUnPays": "Sélectionner un pays..."
   },
   "recurringFormDialog": {
-    "modifier": "Modifier",
-    "nouvelle": "Nouvelle",
     "configurezUneTransactionQuiSe": "Configure une transaction qui se répète automatiquement.",
     "annuler": "Annuler",
     "enregistrement": "Enregistrement…",
@@ -223,16 +225,12 @@
     "investissements": "Investissements",
     "autresRecurrences": "Autres récurrences",
     "coutMensuelTotal": "Coût mensuel total",
-    "fluxMensuel": "Flux mensuel",
     "versementMensuel": "Versement mensuel",
     "preleveAutomatiquementChaqueMois": "Prélevé automatiquement chaque mois",
-    "moyenneMensuelleDesFluxRecurrents": "Moyenne mensuelle des flux récurrents",
     "moyenneMensuelleInvestie": "Moyenne mensuelle investie",
     "impactAnnuel": "Impact annuel",
-    "totalAnnuel": "Total annuel",
     "totalAnnuelProjete": "Total annuel projeté",
     "budgetTotalSur12Mois": "Budget total sur 12 mois",
-    "projectionSur12Mois": "Projection sur 12 mois",
     "objectifDInvestissementAnnuel": "Objectif d'investissement annuel",
     "servicesActifs": "Services actifs",
     "recurrencesActives": "Récurrences actives",
@@ -256,7 +254,10 @@
     "repartitionMensuelle": "Répartition mensuelle",
     "partDeChaqueAbonnement": "Part de chaque abonnement",
     "partDeChaquePlan": "Part de chaque plan",
-    "aucunMontantMensuelARepartir": "Aucun montant mensuel à répartir."
+    "aucunMontantMensuelARepartir": "Aucun montant mensuel à répartir.",
+    "entrees": "Entrées par mois",
+    "sorties": "Sorties par mois",
+    "parAn": "{{amount}} sur 12 mois"
   },
   "useRecurringActions": {
     "erreurLorsDuChargementDes": "Erreur lors du chargement des données",
@@ -288,8 +289,6 @@
     "excludedMonths_other": "{{count}} mois exclus",
     "arrivalDay": " (arrivée le {{day}})",
     "transitNote": "Débité le {{debit}}, crédité le {{credit}} suivant : d'ici là l'argent est en transit, rien n'est crédité.",
-    "excludedList_one": "{{count}} exclu ({{months}})",
-    "excludedList_other": "{{count}} exclus ({{months}})",
     "confirmedPotential": "{{active}} confirmés • {{potential}} potentiels",
     "pendingDetections_one": "{{count}} détection en attente",
     "pendingDetections_other": "{{count}} détections en attente",
@@ -364,5 +363,40 @@
       "neutral": "Même prix : aucune économie",
       "not_worth_it": "Pas rentable : l'annuel coûte plus cher"
     }
+  },
+  "kind": {
+    "subscriptions": "Abonnement",
+    "investments": "Investissement",
+    "other": "Autre",
+    "auto": "Automatique ({{kind}})"
+  },
+  "kindHint": {
+    "subscriptions": "Une dépense qui revient : Netflix, téléphone, assurance…",
+    "investments": "De l'argent placé : PEA, livret, assurance vie…",
+    "other": "Tout le reste : salaire, loyer, virement entre comptes…",
+    "auto": "Déduit de la catégorie et du virement."
+  },
+  "guide": {
+    "progress": "Étape {{step}} sur {{total}}",
+    "what": "Quoi ?",
+    "where": "Sur quel compte ?",
+    "when": "Quand ?",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "formSections": {
+    "account": "Compte et catégorie",
+    "security": "Titre",
+    "schedule": "Calendrier",
+    "scheduleSummary": "{{frequency}}, le {{day}}",
+    "options": "Plus d'options",
+    "optionsHint": "Logo, mois exclus, note",
+    "none": "Aucun"
+  },
+  "formErrors": {
+    "name": "Renseigne le nom.",
+    "amount": "Renseigne un montant supérieur à zéro.",
+    "account": "Choisis un compte.",
+    "day": "Indique un jour entre 1 et 31."
   }
 }
