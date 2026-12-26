@@ -1,7 +1,7 @@
 """recurring_transactions.kind : type choisi, abonnement, investissement ou autre (NULL = déduit)
 
 Revision ID: a4e7c1d95b30
-Revises: d8a1f5c3b7e2
+Revises: f3a9c6e2d8b4
 Create Date: 2026-12-26 10:00:00
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "a4e7c1d95b30"
-down_revision: str | Sequence[str] | None = "d8a1f5c3b7e2"
+down_revision: str | Sequence[str] | None = "f3a9c6e2d8b4"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

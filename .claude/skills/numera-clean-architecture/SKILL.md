@@ -37,6 +37,7 @@ grep -rn "def .*<mot-clé>" backend/app/domain backend/app/services backend/app/
 | Flux convertis (revenus, dépenses, dividendes d'une vue) | `services/comptes/exchange_rates.py::flow_rates` → `FlowRates` : taux du jour de chaque flux, devise du compte avec `account_id` |
 | Valeur de compte / patrimoine / solde affiché | `services/comptes/wealth.py::account_values` (page Comptes, taxe, diversité, trésorerie, investissements : jamais de repli recopié) |
 | Dernier relevé / dernière transaction d'un compte, comptes actifs | `repositories/comptes/balances.py` (`latest_snapshot`, `latest_transaction`, versions par lot `latest_*_by_account` ; `before` exclusif) |
+| Règle de catégorisation ↔ opération (motif, sens) | `domain/categorization.py` (`first_matching_rule` ; ligne déjà enregistrée : `rule_for_transaction`) |
 | Récurrences actives | `repositories/analytics/common.py::active_recurrings` |
 | Soldes courants | `services/budget/balances.py::recalculate_running_balances` |
 | Positions titres | `services/investissement/holdings/rebuild.py::rebuild_holdings` |

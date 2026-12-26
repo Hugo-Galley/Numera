@@ -43,7 +43,7 @@ PYTHONPATH=. python3.11 -m pytest tests/audit/test_data_audit.py tests/non_regre
 **Points de vérification critiques :**
 - L'endpoint doit retourner un `200 OK` même si la liste d'actions est vide.
 - Les doublons doivent être ignorés s'ils ont le flag `is_duplicate_ignored`.
-- Les suggestions de règles ne doivent pas apparaître pour des marchands ayant déjà une règle active.
+- Les suggestions de règles ne doivent pas apparaître pour des marchands ayant déjà une règle active. Une règle limitée à un sens (`direction`) ne couvre que lui : l'autre sens reste suggéré, avec `metadata.suggested_direction`.
 - Une règle ne s'applique qu'à l'import (et via « appliquer à tout ») : `suggest-rule-{merchant}` n'apparaît que si le marchand a au moins 5 transactions sur 6 mois **dont au moins une sans catégorie** (virements et lignes générées par une récurrence exclus) ; catégorie proposée = la plus fréquente.
 - `suggest-normalization-{libellé}` n'apparaît que si un même marchand existe sous au moins deux écritures (clé `audit.py::merchant_key` : sans accents, casse, chiffres ni ponctuation) ; `metadata.variants` liste les libellés, tous ajoutés comme alias par la modale.
 
@@ -100,3 +100,7 @@ Toutes pointent vers `/recurring?tab=salary&vue=aides`. Logique : `services/budg
 ### Pièges à éviter
 - **Doubles appels** : Ne pas rafraîchir la liste complète (`loadActions`) trop souvent ; privilégier le rafraîchissement ciblé si possible.
 - **IDs stables** : L'ID de l'action doit être déterministe (ex: `suggest-rule-{merchant}`) pour permettre au frontend de garder l'état local si nécessaire.
+
+### Actions « récurrences attendues » (`type: audit`)
+- `recurring-question-{récurrence}-{transaction}` (`services/audit/rules/expected_recurrences.py`) : opération de la banque à confirmer. `action_type: modal_expected_recurring`, `metadata` : la question complète (schéma `ExpectedOperation`).
+- `recurring-missing-{récurrence}-{échéance}` : rien reçu 7 jours après l'échéance ; l'écarter la retire aussi de la page Échéances.

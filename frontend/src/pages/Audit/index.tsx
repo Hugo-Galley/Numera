@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { resetApiCache } from "@/lib/apiCache"
 import { TransferReview } from "@/components/audit/TransferReview"
 import { BankDuplicateDialog } from "./BankDuplicateDialog"
+import { ExpectedRecurringDialog } from "./ExpectedRecurringDialog"
 import { MerchantCreatorModal, RuleCreatorModal } from "./CreatorModals"
 import { useAudit } from "./useAudit"
 import { ActionDetail } from "./ActionDetail"
@@ -13,7 +14,7 @@ import { ActionList } from "./ActionList"
 export default function ActionCenter() {
   const { t } = useTranslation("audit")
   const ctx = useAudit()
-  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
+  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, expectedRecurring, setExpectedRecurring, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
   // Analyse relancée à la demande : on contourne le cache de lecture
   const reanalyze = () => {
     resetApiCache()
@@ -130,6 +131,7 @@ export default function ActionCenter() {
         <RuleCreatorModal 
           merchant={ruleMerchant.merchant}
           suggestedCategoryId={ruleMerchant.catId}
+          suggestedDirection={ruleMerchant.direction}
           categories={categories}
           onCreated={loadActions}
           onClose={() => setRuleMerchant(null)}
@@ -138,6 +140,10 @@ export default function ActionCenter() {
 
       {bankDuplicate && (
         <BankDuplicateDialog action={bankDuplicate} onResolve={(same) => void resolveBankDuplicate(same)} onClose={() => setBankDuplicate(null)} />
+      )}
+
+      {expectedRecurring && (
+        <ExpectedRecurringDialog action={expectedRecurring} onAnswered={loadActions} onClose={() => setExpectedRecurring(null)} />
       )}
 
       {normMerchant && (

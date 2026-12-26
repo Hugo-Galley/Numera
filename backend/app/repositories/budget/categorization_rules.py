@@ -9,8 +9,13 @@ def list_by_priority(db: Session) -> list[CategorizationRule]:
 
 
 def list_for_application(db: Session) -> list[CategorizationRule]:
-    """Ordre d'application : priorité décroissante (à égalité, ordre de la base, comme avant)."""
-    return db.query(CategorizationRule).order_by(CategorizationRule.priority.desc()).all()
+    """Ordre d'application : priorité décroissante ; à égalité, une règle limitée à un sens passe avant une règle
+    générale (sinon l'ancienne règle générale la masquerait), puis la plus ancienne."""
+    return (
+        db.query(CategorizationRule)
+        .order_by(CategorizationRule.priority.desc(), CategorizationRule.direction.is_(None), CategorizationRule.id)
+        .all()
+    )
 
 
 def get(db: Session, rule_id: int) -> CategorizationRule | None:

@@ -155,7 +155,11 @@
     "reinitialiserCeMois": "Reset this month",
     "generation": "Generating...",
     "genererLesTransactions": "Generate transactions",
-    "veuillezDefinirUneDateDe": "Please set a payment date in the calendar"
+    "veuillezDefinirUneDateDe": "Please set a payment date in the calendar",
+    "salaireAttendu": "Expected salary",
+    "totalAttendu": "Expected total",
+    "recuDeLaBanque": "Received from the bank",
+    "enAttenteDeTaBanque": "Waiting for your bank"
   },
   "salaryConfigCard": {
     "configurationSalaireAvantages": "Salary & benefits setup",

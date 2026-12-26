@@ -18,11 +18,13 @@ import { deleteRecurringTransactionsById, getRecurringTransactions, patchRecurri
 import { logger } from "@/lib/logger"
 
 /** Chargement et actions : création, modification, suppression, déclenchement, validation des détections. */
-export function useRecurringActions(p: ReturnType<typeof useRecurringState> & ReturnType<typeof useRecurringForm>) {
-  const { confirm, setRecurringTxs, accounts, setAccounts, categories, setCategories, setSubsData, setSuggestions, setLoading, setLoadFailed, setIsFormOpen, editingTx, setEditingTx, setIsManualQuantityOpen, formData, setFormData, formView, missingFields, setShowErrors } = p
+export function useRecurringActions(p: ReturnType<typeof useRecurringState> & ReturnType<typeof useRecurringForm> & { loadExpected: () => Promise<void> }) {
+  const { confirm, loadExpected, setRecurringTxs, accounts, setAccounts, categories, setCategories, setSubsData, setSuggestions, setLoading, setLoadFailed, setIsFormOpen, editingTx, setEditingTx, setIsManualQuantityOpen, formData, setFormData, formView, missingFields, setShowErrors } = p
 
   const loadData = async () => {
     setLoading(true)
+    // À part : son échec ne masque pas la liste
+    void loadExpected()
     try {
       const [txsData, accountsData, categoriesData, sData, suggestionsData] = await Promise.all([
         getRecurringTransactions<RecurringTransaction[]>(),

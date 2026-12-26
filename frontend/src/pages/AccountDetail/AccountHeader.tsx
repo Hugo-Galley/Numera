@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ChevronRight, Scale, Upload, Wallet } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import { useConnectionsEnabled } from "@/hooks/useConnectionsEnabled"
 import type { AccountDetailView } from "./useAccountDetail"
 import { TransactionDialog } from "./TransactionDialog"
 import { InvestmentTxDialog } from "./InvestmentTxDialog"
@@ -20,6 +21,7 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
   const { t } = useTranslation("accountDetail")
   const { t: tc } = useTranslation("common")
   const { account, isInvestment, loadData, setImportOpen, setReconcileOpen } = ctx
+  const connectionsEnabled = useConnectionsEnabled()
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -52,7 +54,7 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
           <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:h-11 max-sm:[&>button]:flex-1">
             {!isInvestment ? (
               <>
-              {(account.type === "courant" || account.type === "epargne") && (
+              {connectionsEnabled && (account.type === "courant" || account.type === "epargne") && (
                 <Suspense fallback={null}><BankSyncPopover accountId={account.id} currency={account.currency} onSynced={() => loadData({ quiet: true })} /></Suspense>
               )}
               <Button variant="outline" className="h-11 w-full sm:h-10 sm:w-auto" onClick={() => setReconcileOpen(true)}>
@@ -65,7 +67,7 @@ export function AccountHeader({ ctx }: { ctx: AccountDetailView }) {
               </>
             ) : (
               <>
-                {account.valuation_mode === "snapshot" && <SyncPopover accountId={account.id} onSynced={() => loadData({ quiet: true })} />}
+                {connectionsEnabled && account.valuation_mode === "snapshot" && <SyncPopover accountId={account.id} onSynced={() => loadData({ quiet: true })} />}
                 <InvestmentTxDialog ctx={ctx} />
                 <SnapshotDialog ctx={ctx} />
                 <ZeroPointDialog ctx={ctx} />

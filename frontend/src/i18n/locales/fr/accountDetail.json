@@ -40,12 +40,6 @@
     "unrealizedHint": "Évolution des gains ou pertes cumulés.",
     "performance": "Performance"
   },
-  "upcoming": {
-    "unavailable": "Transactions à venir indisponibles pour le moment.",
-    "label": "À venir",
-    "recurring": "Récurrent",
-    "collapse": "Réduire"
-  },
   "snapshots": {
     "title": "Derniers snapshots",
     "date": "Date",

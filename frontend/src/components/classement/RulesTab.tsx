@@ -35,6 +35,16 @@ import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { deleteCategorizationRulesById, getCategories, getCategorizationRules, postCategorizationRules, postCategorizationRulesApplyAll } from "@/lib/api/classement"
 import { logger } from "@/lib/logger"
+import { RuleDirectionSelect, type RuleDirection } from "./RuleDirectionSelect"
+
+const EMPTY_RULE: { pattern: string; direction: RuleDirection; category_id: string; merchant_name: string; transaction_type: string; priority: number } = {
+  pattern: "",
+  direction: null,
+  category_id: "",
+  merchant_name: "",
+  transaction_type: "none", // "none" = ne change pas le type de la transaction
+  priority: 0
+}
 
 export function RulesTab() {
   const { t } = useTranslation("classement")
@@ -45,13 +55,7 @@ export function RulesTab() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [isAddOpen, setIsAddOpen] = useState(false)
   
-  const [newRule, setNewRule] = useState({
-    pattern: "",
-    category_id: "",
-    merchant_name: "",
-    transaction_type: "none", // "none" = ne change pas le type de la transaction
-    priority: 0
-  })
+  const [newRule, setNewRule] = useState(EMPTY_RULE)
 
   useEffect(() => {
     loadData()
@@ -84,13 +88,7 @@ export function RulesTab() {
       })
       toast.success(t("rulesTab.regleCreeeAvecSucces"))
       setIsAddOpen(false)
-      setNewRule({
-        pattern: "",
-        category_id: "",
-        merchant_name: "",
-        transaction_type: "none", // "none" = ne change pas le type de la transaction
-        priority: 0
-      })
+      setNewRule(EMPTY_RULE)
       loadData()
     } catch {
       toast.error(t("rulesTab.echecDeLaCreation"))
@@ -155,6 +153,7 @@ export function RulesTab() {
                      onChange={e => setNewRule({...newRule, pattern: e.target.value})}
                    />
                  </div>
+                 <RuleDirectionSelect value={newRule.direction} onChange={direction => setNewRule({...newRule, direction})} />
                  <div className="space-y-2">
                    <label className="text-sm font-bold">{t("rulesTab.categorieCible")}</label>
                    <Select 
@@ -233,6 +232,9 @@ export function RulesTab() {
                         <span className="truncate">{rule.merchant_name || rule.pattern}</span>
                       </p>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+                        <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-slate-200 text-slate-600">
+                          {t(`ruleDirection.${rule.direction ?? "both"}`)}
+                        </Badge>
                         {category && (
                           <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 border-slate-200">
                              <div className="h-1.5 w-1.5 rounded-full mr-1.5" style={{ backgroundColor: category.color ?? undefined }} />

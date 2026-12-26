@@ -44,3 +44,19 @@ test("marchands : suggestions de libellés fréquents et recherche", async ({ pa
   await page.getByRole("searchbox", { name: /Rechercher un marchand/ }).fill("zzz-introuvable")
   await expect(page.getByText("Aucun marchand trouvé.")).toBeVisible()
 })
+
+test("règles : même mot-clé, une règle pour les entrées et une pour les sorties", async ({ page }) => {
+  const pattern = unique("Remboursement")
+  await page.goto("/classement?tab=rules")
+  for (const direction of ["Entrées seulement", "Sorties seulement"]) {
+    await page.getByRole("button", { name: "Nouvelle règle" }).first().click() // le second : règles de virement
+    const dialog = page.getByRole("dialog", { name: "Ajouter une règle" })
+    await dialog.getByRole("textbox").first().fill(pattern)
+    await dialog.getByRole("combobox", { name: "Opérations concernées" }).click()
+    await page.getByRole("option", { name: direction }).click()
+    await dialog.getByRole("button", { name: "Créer la règle" }).click()
+    await expect(dialog).toHaveCount(0)
+    const rule = page.locator("div.divide-y > div").filter({ hasText: pattern }).filter({ hasText: direction })
+    await expect(rule).toHaveCount(1)
+  }
+})

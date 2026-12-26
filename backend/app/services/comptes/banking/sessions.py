@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import BusinessRuleError, ExternalServiceError, NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import utcnow_naive
@@ -21,6 +21,7 @@ from app.integrations.enable_banking import EnableBankingClient, EnableBankingEr
 from app.models.bank_connection import BankLink, BankSession
 from app.repositories.comptes import banking as repo
 from app.schemas.banking import AspspRead, BankAccountRead, BankSessionRead
+from app.services.budget.recurring import skip_past_occurrences
 from app.services.comptes.banking import config
 
 logger = get_logger(__name__)
@@ -34,12 +35,12 @@ def clear_aspsp_cache() -> None:
     _ASPSP_CACHE.clear()
 
 
-async def _fetch_aspsps(client: EnableBankingClient, country: str) -> list[AspspRead]:
+async def _fetch_aspsps(db: Session, client: EnableBankingClient, country: str) -> list[AspspRead]:
     try:
         rows = await client.aspsps(country)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : liste des banques indisponible (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : liste des banques indisponible (%s)", exc)
+        raise config.refusal(db, exc) from exc
     return [AspspRead(name=str(r.get("name") or ""), country=str(r.get("country") or country),
                       logo=r.get("logo") or None, maximum_consent_validity=r.get("maximum_consent_validity"))
             for r in rows if r.get("name")]
@@ -52,7 +53,7 @@ async def list_aspsps(db: Session, country: str) -> list[AspspRead]:
     if cached and utcnow_naive() - cached[0] < ASPSP_CACHE_TTL:
         return copy.deepcopy(cached[1])
     async with config.open_client(db) as client:
-        banks = await _fetch_aspsps(client, country)
+        banks = await _fetch_aspsps(db, client, country)
     _ASPSP_CACHE[key] = (utcnow_naive(), banks)
     return copy.deepcopy(banks)
 
@@ -103,8 +104,8 @@ async def authorize(db: Session, aspsp_name: str, country: str, renew_session_id
         async with config.open_client(db) as client:
             answer = await client.start_auth(aspsp_name, country, valid_until, state, redirect)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : consentement refusé (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : consentement refusé (%s)", exc)
+        raise config.refusal(db, exc) from exc
     repo.purge_pending_before(db, now - PENDING_TTL)
     repo.add(db, BankSession(aspsp_name=aspsp_name, country=country, state=state, status="pending",
                              valid_until=valid_until, renew_session_id=renew_session_id))
@@ -146,6 +147,7 @@ def _move_links(db: Session, old: BankSession, new: BankSession) -> None:
         if link.account_uid in matches:
             link.session_id, link.account_uid = new.id, matches[link.account_uid]
         else:
+            skip_past_occurrences(db, link.account_id)
             repo.delete(db, link)
     db.flush()
     repo.delete(db, old)
@@ -160,8 +162,8 @@ async def complete_session(db: Session, code: str, state: str) -> BankSessionRea
         async with config.open_client(db) as client:
             answer = await client.create_session(code)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : session non créée (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : session non créée (%s)", exc)
+        raise config.refusal(db, exc) from exc
     session.session_id = str(answer.get("session_id") or "") or None
     session.status, session.state = "active", None
     session.valid_until = _naive_utc((answer.get("access") or {}).get("valid_until")) or session.valid_until
@@ -184,6 +186,7 @@ async def delete_session(db: Session, session_id: int) -> None:
         raise NotFoundError(tr("errors.banking_session_not_found"))
     await _forget_remote(db, session.session_id)
     for link in repo.links_of_session(db, session.id):
+        skip_past_occurrences(db, link.account_id)
         repo.delete(db, link)
     repo.delete(db, session)
     db.commit()

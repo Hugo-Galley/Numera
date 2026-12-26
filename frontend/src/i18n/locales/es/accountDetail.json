@@ -40,12 +40,6 @@
     "unrealizedHint": "Evolución de las ganancias o pérdidas acumuladas.",
     "performance": "Rentabilidad"
   },
-  "upcoming": {
-    "unavailable": "Las transacciones próximas no están disponibles por ahora.",
-    "label": "Próximas",
-    "recurring": "Periódica",
-    "collapse": "Contraer"
-  },
   "snapshots": {
     "title": "Últimos registros de saldo",
     "date": "Fecha",

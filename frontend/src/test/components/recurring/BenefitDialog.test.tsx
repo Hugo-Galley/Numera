@@ -81,4 +81,10 @@ describe("BenefitDialog", () => {
     expect(onSaved).not.toHaveBeenCalled()
     expect(requests.filter((r) => r.method !== "GET")).toEqual([])
   })
+
+  it("prévient que rien n'est ajouté sur un compte relié à une banque", () => {
+    setup()
+
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/Sur un compte relié à ta banque, rien n'est ajouté : le vrai versement est reconnu/)
+  })
 })

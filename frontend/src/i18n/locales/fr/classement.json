@@ -129,6 +129,12 @@
     "erreurSuppressionAlias": "Erreur suppression alias",
     "erreurLorsDeLaNormalisation": "Erreur lors de la normalisation"
   },
+  "ruleDirection": {
+    "label": "Opérations concernées",
+    "both": "Entrées et sorties",
+    "Entree": "Entrées seulement",
+    "Sortie": "Sorties seulement"
+  },
   "rulesTab": {
     "regleCreeeAvecSucces": "Règle créée avec succès",
     "echecDeLaCreation": "Échec de la création",
@@ -162,7 +168,7 @@
     "aucuneRegleDefinieAutomatisezVotre": "Aucune règle définie. Automatise ta gestion en créant ta première règle.",
     "lesReglesSontAppliqueesDans": "Les règles sont appliquées dans l'ordre de",
     "priorite2": "priorité",
-    "decroissanteLaPremiereRegleQui": "décroissante. La première règle qui correspond à une transaction arrête le processus pour cette transaction."
+    "decroissanteLaPremiereRegleQui": "décroissante. La première règle qui correspond à une transaction arrête le processus pour cette transaction. À priorité égale, une règle qui vise un seul sens passe avant."
   },
   "tagsTab": {
     "tagAjoute": "Tag ajouté",

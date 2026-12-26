@@ -1737,6 +1737,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_connections_settings_get"];
+        /** Update Settings */
+        put: operations["update_settings_connections_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{account_id}": {
         parameters: {
             query?: never;
@@ -2938,6 +2956,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recurring-transactions/expected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Expected
+         * @description Comptes reliés à une banque : questions en attente, échéances non reçues, opérations reconnues.
+         */
+        get: operations["read_expected_recurring_transactions_expected_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-transactions/expected/{transaction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Detach Expected
+         * @description Détache une opération reconnue à tort.
+         */
+        delete: operations["detach_expected_recurring_transactions_expected__transaction_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recurring-transactions/trigger": {
         parameters: {
             query?: never;
@@ -2994,6 +3052,26 @@ export interface paths {
          * @description Passe la récurrence mensuelle au paiement annuel.
          */
         post: operations["switch_to_annual_recurring_transactions__recurring_tx_id__annual_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-transactions/{recurring_tx_id}/expected/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Expected
+         * @description « Oui, c'est cette récurrence » ou « Non » ; la réponse sert pour les mois suivants.
+         */
+        post: operations["answer_expected_recurring_transactions__recurring_tx_id__expected_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4809,7 +4887,10 @@ export interface components {
              * @default true
              */
             create_missing_categories?: boolean;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
@@ -4845,7 +4926,10 @@ export interface components {
         Body_preview_import_import_preview_post: {
             /** Account Id */
             account_id?: number | null;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Profile
@@ -5156,6 +5240,8 @@ export interface components {
         CategorizationRuleCreate: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Merchant Name */
             merchant_name?: string | null;
             /** Pattern */
@@ -5172,6 +5258,8 @@ export interface components {
         CategorizationRuleRead: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Id */
             id: number;
             /** Merchant Name */
@@ -5190,6 +5278,8 @@ export interface components {
         CategorizationRuleUpdate: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Merchant Name */
             merchant_name?: string | null;
             /** Pattern */
@@ -5462,6 +5552,14 @@ export interface components {
              * @enum {string}
              */
             provider: "bitcoin_xpub" | "coinbase";
+        };
+        /**
+         * ConnectionsSettings
+         * @description Connexions automatiques (alpha) : activées ou non.
+         */
+        ConnectionsSettings: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** CostEstimateRead */
         CostEstimateRead: {
@@ -6304,6 +6402,63 @@ export interface components {
             ticker?: string | null;
             /** Weight */
             weight: number;
+        };
+        /** ExpectedAnswer */
+        ExpectedAnswer: {
+            /** Accepted */
+            accepted: boolean;
+            /** Transaction Id */
+            transaction_id: number;
+            /**
+             * Update Amount
+             * @default false
+             */
+            update_amount?: boolean;
+        };
+        /**
+         * ExpectedOperation
+         * @description Opération de la banque face à l'échéance qu'elle réalise (peut-être).
+         */
+        ExpectedOperation: {
+            /** Amount */
+            amount: number;
+            /** Amount Changed */
+            amount_changed: boolean;
+            /** Can Update Amount */
+            can_update_amount: boolean;
+            /** Currency */
+            currency: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Expected Amount */
+            expected_amount: number;
+            /** Label */
+            label: string;
+            /** Recurring Id */
+            recurring_id: number;
+            /** Recurring Name */
+            recurring_name: string;
+            /**
+             * Transaction Date
+             * Format: date
+             */
+            transaction_date: string;
+            /** Transaction Id */
+            transaction_id: number;
+        };
+        /** ExpectedRecurringRead */
+        ExpectedRecurringRead: {
+            /** Missing */
+            missing: components["schemas"]["MissingRecurring"][];
+            /** Questions */
+            questions: components["schemas"]["ExpectedOperation"][];
+            /** Recognized */
+            recognized: components["schemas"]["ExpectedOperation"][];
+            /** Tracked Recurring Ids */
+            tracked_recurring_ids: number[];
         };
         /**
          * ExpenseClaims
@@ -7381,6 +7536,24 @@ export interface components {
             unit: string;
             /** Value */
             value: number;
+        };
+        /** MissingRecurring */
+        MissingRecurring: {
+            /** Action Id */
+            action_id: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Expected Amount */
+            expected_amount: number;
+            /** Recurring Id */
+            recurring_id: number;
+            /** Recurring Name */
+            recurring_name: string;
         };
         /** ModifiedCount */
         ModifiedCount: {
@@ -8928,6 +9101,11 @@ export interface components {
         };
         /** SalaryMonthSummary */
         SalaryMonthSummary: {
+            /**
+             * From Bank
+             * @default false
+             */
+            from_bank?: boolean;
             /** Is Generated */
             is_generated: boolean;
             /** Month Label */
@@ -8936,6 +9114,8 @@ export interface components {
             net_salary: number;
             /** Real Salary */
             real_salary: number;
+            /** Received Amount */
+            received_amount?: number | null;
             /** Salary Date */
             salary_date: string | null;
             /** Ticket Credit */
@@ -13787,6 +13967,59 @@ export interface operations {
             };
         };
     };
+    get_settings_connections_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsSettings"];
+                };
+            };
+        };
+    };
+    update_settings_connections_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionsSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     connect_connections__account_id__put: {
         parameters: {
             query?: never;
@@ -16460,6 +16693,57 @@ export interface operations {
             };
         };
     };
+    read_expected_recurring_transactions_expected_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpectedRecurringRead"];
+                };
+            };
+        };
+    };
+    detach_expected_recurring_transactions_expected__transaction_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpectedRecurringRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trigger_generation_recurring_transactions_trigger_post: {
         parameters: {
             query?: never;
@@ -16602,6 +16886,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringTransactionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_expected_recurring_transactions__recurring_tx_id__expected_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_tx_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpectedAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpectedRecurringRead"];
                 };
             };
             /** @description Validation Error */
