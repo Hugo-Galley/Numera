@@ -28,4 +28,7 @@ export interface MonthSummary {
   ticket_deduction: number
   real_salary: number
   ticket_credit: number
+  /** Compte relié : le salaire est reconnu dans les opérations de la banque, jamais généré. */
+  from_bank?: boolean
+  received_amount?: number | null
 }

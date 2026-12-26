@@ -6,6 +6,7 @@ import { ErrorState } from "@/components/layout/ErrorState"
 import { PageLoader } from "@/components/layout/PageLoader"
 import { Suspense, lazy } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ExpectedCard } from "./ExpectedCard"
 import { useRecurringTransactions } from "./useRecurringTransactions"
 import { RecurringHeader } from "./RecurringHeader"
 import { RecurringListTab } from "./RecurringListTab"
@@ -21,6 +22,8 @@ export default function RecurringTransactions() {
   return (
     <div className="space-y-6">
       <RecurringHeader ctx={ctx} />
+
+      <ExpectedCard ctx={ctx} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0 scrollbar-none [&::-webkit-scrollbar]:hidden">
@@ -60,12 +63,12 @@ export default function RecurringTransactions() {
         <TabsContent value="calendar" className="space-y-6">
           {/* Ex-page /calendar : chargée seulement quand l'onglet est ouvert */}
           <Suspense fallback={<PageLoader />}>
-            <FinancialCalendar embedded />
+            <FinancialCalendar embedded refreshKey={ctx.expectedVersion} />
           </Suspense>
         </TabsContent>
 
         <TabsContent value="salary" className="space-y-6">
-          <IncomeTab />
+          <IncomeTab refreshKey={ctx.expectedVersion} />
         </TabsContent>
       </Tabs>
 

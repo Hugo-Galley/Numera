@@ -14,7 +14,7 @@ type Body = Record<string, unknown>
 const config = { id: 1, salary_account_id: 1, net_salary: 2400, ticket_value: 10.5, ticket_employee_share: 4.2, salary_category_id: null }
 const summary = { net_salary: 2400, tt_days_count: 0, ticket_deduction: 0, real_salary: 2400, ticket_credit: 0, is_generated: false, salary_date: "2026-06-25" }
 
-function setup({ route = "/recurring?tab=salary", salaryConfig }: { route?: string; salaryConfig?: () => Response } = {}) {
+function setup({ route = "/recurring?tab=salary", salaryConfig, month = summary }: { route?: string; salaryConfig?: () => Response; month?: object } = {}) {
   server.use(
     http.get(apiUrl("/accounts"), () => HttpResponse.json([{ id: 1, name: "Courant", type: "courant" }])),
     http.get(apiUrl("/categories"), () => HttpResponse.json([])),
@@ -22,7 +22,7 @@ function setup({ route = "/recurring?tab=salary", salaryConfig }: { route?: stri
     http.get(apiUrl("/salary/work-time"), () =>
       HttpResponse.json({ configured: true, net_salary: 2400, work_days_per_year: 218, work_hours_per_day: 7, hours_per_month: 127, hourly_rate: 18.9 }),
     ),
-    http.get(apiUrl("/salary/summary/2026/6"), () => HttpResponse.json(summary)),
+    http.get(apiUrl("/salary/summary/2026/6"), () => HttpResponse.json(month)),
     http.get(apiUrl("/salary/telecommuting/2026/6"), () => HttpResponse.json([])),
     http.get(apiUrl("/benefits"), () => HttpResponse.json([])),
     http.get(apiUrl("/benefits/summary"), () => HttpResponse.json({ monthly_expected_total: 0, received_this_year: 0, received_last_12_months: 0, late_count: 0 })),
@@ -164,5 +164,29 @@ describe("IncomeTab : salaire", () => {
 
     expect(await screen.findByText("Mois déjà clôturé")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Générer les transactions/ })).toBeEnabled()
+  })
+})
+
+describe("IncomeTab : salaire versé sur un compte relié à une banque", () => {
+  const bank = (over: object) => setup({ salaryConfig: () => HttpResponse.json(config), month: { ...summary, tt_days_count: 2, ticket_credit: 21, from_bank: true, ...over } })
+
+  it("salaire reçu : montant de la banque, ni génération ni réinitialisation, tickets gardés", async () => {
+    bank({ received_amount: 2391.6, is_generated: true })
+
+    expect(await screen.findByText("Reçu de la banque")).toBeInTheDocument()
+    expect(screen.getByText(/2\s391,60/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Générer les transactions/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Réinitialiser ce mois" })).not.toBeInTheDocument()
+    expect(screen.getByText("Titres-restaurant (indicatif)")).toBeInTheDocument()
+    expect(screen.getByText(/21,00/)).toBeInTheDocument()
+  })
+
+  it("salaire pas encore arrivé : « En attente de ta banque », sans demander de date", async () => {
+    bank({ received_amount: null, salary_date: null })
+
+    expect(await screen.findByText("En attente de ta banque")).toBeInTheDocument()
+    expect(screen.queryByText("Reçu de la banque")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Générer les transactions/ })).not.toBeInTheDocument()
+    expect(screen.queryByText("Définis une date de versement dans le calendrier")).not.toBeInTheDocument()
   })
 })

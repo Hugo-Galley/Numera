@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 import { dateLocale } from "@/i18n/locale"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CheckCircle2, Download, Wallet } from "lucide-react"
+import { CheckCircle2, Clock, Download, Wallet } from "lucide-react"
 import { format } from "date-fns"
 import { formatCurrency } from "@/lib/utils"
 import type { SalaryManagerCtx } from "./useSalaryManager"
@@ -11,6 +11,7 @@ import type { SalaryManagerCtx } from "./useSalaryManager"
 export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
   const { t } = useTranslation("tools")
   const { config, currentDate, generating, handleGenerate, handleReset, isGenerated, monthLoadFailed, nbTickets, salaryDate, summary } = ctx
+  const fromBank = summary?.from_bank === true
   return (
     <>
       <div className="lg:col-span-1">
@@ -32,7 +33,7 @@ export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
               {/* Banque */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("monthSummaryPanel.recuEnBanque")}
+                  {fromBank ? t("monthSummaryPanel.salaireAttendu") : t("monthSummaryPanel.recuEnBanque")}
                 </h3>
                 <div className="bg-muted/50 border rounded-xl p-4 text-sm shadow-inner">
                   <div className="flex justify-between items-center mb-2">
@@ -44,7 +45,7 @@ export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
                     <span className="text-destructive font-medium whitespace-nowrap tabular-nums">- {summary ? formatCurrency(summary.ticket_deduction) : "—"}</span>
                   </div>
                   <div className="border-t pt-3 flex justify-between items-center">
-                    <span className="font-bold">{t("monthSummaryPanel.totalVerse")}</span>
+                    <span className="font-bold">{fromBank ? t("monthSummaryPanel.totalAttendu") : t("monthSummaryPanel.totalVerse")}</span>
                     <span className="font-black text-xl text-emerald-600 whitespace-nowrap tabular-nums">{summary ? formatCurrency(summary.real_salary) : "—"}</span>
                   </div>
                 </div>
@@ -69,7 +70,9 @@ export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
             </div>
 
             <div className="mt-6 pt-5 md:mt-8 md:pt-6 border-t">
-              {isGenerated ? (
+              {fromBank ? (
+                <BankSalary received={summary.received_amount ?? null} />
+              ) : isGenerated ? (
                 <div className="flex flex-col gap-3">
                   <div className="bg-emerald-100 border border-emerald-200 text-emerald-700 p-4 rounded-xl flex items-center justify-center gap-2 font-medium shadow-xs">
                     <CheckCircle2 className="h-5 w-5" />
@@ -88,7 +91,7 @@ export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
                   {generating ? t("monthSummaryPanel.generation") : <><Download className="mr-2 h-5 w-5" /> {t("monthSummaryPanel.genererLesTransactions")}</>}
                 </Button>
               )}
-              {!salaryDate && !isGenerated && (
+              {!salaryDate && !isGenerated && !fromBank && (
                 <p className="text-xs text-center text-slate-400 mt-3 font-medium">
                   {t("monthSummaryPanel.veuillezDefinirUneDateDe")}
                 </p>
@@ -98,5 +101,27 @@ export function MonthSummaryPanel({ ctx }: { ctx: SalaryManagerCtx }) {
         </Card>
       </div>
     </>
+  )
+}
+
+/** Compte relié à une banque : le salaire arrive tout seul, il n'y a rien à générer ni à réinitialiser. */
+function BankSalary({ received }: { received: number | null }) {
+  const { t } = useTranslation("tools")
+  if (received === null) {
+    return (
+      <p className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-600">
+        <Clock className="h-5 w-5 shrink-0" />
+        {t("monthSummaryPanel.enAttenteDeTaBanque")}
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700">
+      <span className="flex items-center gap-2 text-sm font-medium">
+        <CheckCircle2 className="h-5 w-5 shrink-0" />
+        {t("monthSummaryPanel.recuDeLaBanque")}
+      </span>
+      <span className="whitespace-nowrap text-xl font-black tabular-nums">{formatCurrency(received)}</span>
+    </div>
   )
 }

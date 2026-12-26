@@ -36,7 +36,7 @@ function toFormConfig(c: ServerConfig): SalaryConfig {
 }
 
 /** Configuration du salaire, mois affiché, jours de télétravail et génération de la transaction. */
-export function useSalaryData() {
+export function useSalaryData(refreshKey = 0) {
   const { refresh: refreshWorkTime } = useWorkTime()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -64,7 +64,7 @@ export function useSalaryData() {
     if (config.id) {
       loadMonthData(currentDate)
     }
-  }, [currentDate, config.id])
+  }, [currentDate, config.id, refreshKey])
 
   async function loadInitialData() {
     setConfigError(false)

@@ -6,9 +6,10 @@ import { useSalaryManager } from "./useSalaryManager"
 import { SalaryConfigCard } from "./SalaryConfigCard"
 import { MonthSummaryPanel } from "./MonthSummaryPanel"
 
-export function SalaryManager() {
+/** `refreshKey` : le mois affiché est relu quand il change (réponse donnée à une question sur le salaire). */
+export function SalaryManager({ refreshKey }: { refreshKey?: number }) {
   const { t } = useTranslation("tools")
-  const ctx = useSalaryManager()
+  const ctx = useSalaryManager(refreshKey)
   const { config, configError, currentDate, handleSalaryDateChange, handleToggleDay, loadInitialData, loading, salaryDate, setCurrentDate, ttDays } = ctx
   if (loading) {
     return <div className="flex justify-center p-8"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>

@@ -10,9 +10,9 @@ import { CalendarGrid } from "./CalendarGrid"
 import { CalendarSummary } from "./CalendarSummary"
 import { DayDetailDialog } from "./DayDetailDialog"
 
-export default function Calendar({ embedded = false }: { embedded?: boolean }) {
+export default function Calendar({ embedded = false, refreshKey }: { embedded?: boolean; refreshKey?: number }) {
   const { t } = useTranslation("recurring")
-  const ctx = useCalendar(embedded)
+  const ctx = useCalendar(embedded, refreshKey)
   const { accounts, date, loadFailed, nextMonth, prevMonth, selectedAccountId, setReloadToken, setSelectedAccountId } = ctx
   return (
     <div className="space-y-6">
