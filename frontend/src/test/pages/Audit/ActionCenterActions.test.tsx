@@ -147,8 +147,8 @@ describe("Centre d'Actions : liste", () => {
 })
 
 describe("Centre d'Actions : fenêtres de création", () => {
-  it("action « règle » : ouvre la fenêtre avec le marchand et la catégorie suggérée", async () => {
-    serveCenter([makeAction({ id: "r1", type: "rule", title: "Règle suggérée", action_label: "Créer", action_type: "modal_rule", metadata: { merchant: "NETFLIX", suggested_category_id: 3 } })])
+  it("action « règle » : ouvre la fenêtre avec le marchand, la catégorie et le sens suggérés", async () => {
+    serveCenter([makeAction({ id: "r1", type: "rule", title: "Règle suggérée", action_label: "Créer", action_type: "modal_rule", metadata: { merchant: "NETFLIX", suggested_category_id: 3, suggested_direction: "Entree" } })])
     const { user } = page()
 
     await user.click(await screen.findByText("Règle suggérée"))
@@ -156,6 +156,7 @@ describe("Centre d'Actions : fenêtres de création", () => {
     const dialog = await screen.findByRole("dialog")
     expect(dialog).toHaveTextContent("Créer une règle d'auto-catégorisation")
     expect(within(dialog).getByDisplayValue("NETFLIX")).toBeInTheDocument()
+    expect(within(dialog).getByRole("combobox", { name: "Opérations concernées" })).toHaveTextContent("Entrées seulement")
   })
 
   it("règle créée : la fenêtre se ferme et l'analyse est relancée", async () => {

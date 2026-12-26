@@ -129,6 +129,12 @@
     "erreurSuppressionAlias": "Error deleting alias",
     "erreurLorsDeLaNormalisation": "Error during normalization"
   },
+  "ruleDirection": {
+    "label": "Applies to",
+    "both": "Money in and out",
+    "Entree": "Money in only",
+    "Sortie": "Money out only"
+  },
   "rulesTab": {
     "regleCreeeAvecSucces": "Rule created successfully",
     "echecDeLaCreation": "Creation failed",
@@ -162,7 +168,7 @@
     "aucuneRegleDefinieAutomatisezVotre": "No rule defined. Automate your management by creating your first rule.",
     "lesReglesSontAppliqueesDans": "Rules are applied in order of",
     "priorite2": "priority",
-    "decroissanteLaPremiereRegleQui": "descending. The first rule matching a transaction stops the process for that transaction."
+    "decroissanteLaPremiereRegleQui": "descending. The first rule matching a transaction stops the process for that transaction. At equal priority, a rule for one direction goes first."
   },
   "tagsTab": {
     "tagAjoute": "Tag added",

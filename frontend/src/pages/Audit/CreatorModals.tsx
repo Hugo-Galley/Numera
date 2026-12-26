@@ -8,25 +8,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner"
 import { useState } from "react"
 import { Category } from "./types"
+import { RuleDirectionSelect, type RuleDirection } from "@/components/classement/RuleDirectionSelect"
 import { postCategorizationRules, postMerchants, postMerchantsAutoNormalize } from "@/lib/api/classement"
 
 export function RuleCreatorModal({
   merchant,
   suggestedCategoryId,
+  suggestedDirection,
   categories,
   onCreated,
   onClose,
 }: {
   merchant: string
   suggestedCategoryId?: number
+  suggestedDirection?: RuleDirection
   categories: Category[]
   onCreated: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation("audit")
+  const { t: tRule } = useTranslation("classement") // mêmes champs que le formulaire de Classement › Règles
   const [draft, setDraft] = useState({
     pattern: merchant,
     category_id: suggestedCategoryId ? String(suggestedCategoryId) : "none",
+    direction: suggestedDirection ?? null,
   })
   const [saving, setSaving] = useState(false)
 
@@ -36,6 +41,7 @@ export function RuleCreatorModal({
       await postCategorizationRules({
         pattern: draft.pattern.trim(),
         category_id: draft.category_id === "none" ? null : Number(draft.category_id),
+        direction: draft.direction,
         priority: 0,
       })
       toast.success(t("creatorModals.regleCreee"))
@@ -59,14 +65,15 @@ export function RuleCreatorModal({
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <p className="text-sm font-medium">{t("creatorModals.motClePattern")}</p>
-            <Input aria-label={t("creatorModals.motClePattern")} value={draft.pattern} onChange={(e) => setDraft({...draft, pattern: e.target.value})} />
+            <p className="text-sm font-medium">{tRule("rulesTab.motClePattern")}</p>
+            <Input aria-label={tRule("rulesTab.motClePattern")} value={draft.pattern} onChange={(e) => setDraft({...draft, pattern: e.target.value})} />
           </div>
+          <RuleDirectionSelect value={draft.direction} onChange={(direction) => setDraft({...draft, direction})} />
           <div className="space-y-2">
-            <p className="text-sm font-medium">{t("creatorModals.categorieCible")}</p>
+            <p className="text-sm font-medium">{tRule("rulesTab.categorieCible")}</p>
             <Select value={draft.category_id} onValueChange={(v) => setDraft({...draft, category_id: v})}>
-              <SelectTrigger aria-label={t("creatorModals.categorieCible")}>
-                <SelectValue placeholder={t("creatorModals.choisirUneCategorie")} />
+              <SelectTrigger aria-label={tRule("rulesTab.categorieCible")}>
+                <SelectValue placeholder={tRule("rulesTab.choisirUneCategorie")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("creatorModals.aucune")}</SelectItem>
@@ -81,7 +88,7 @@ export function RuleCreatorModal({
           <Button variant="outline" className="h-11 sm:h-10" onClick={onClose}>{t("creatorModals.annuler")}</Button>
           <Button className="h-11 sm:h-10" onClick={create} disabled={saving}>
             {saving ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            {t("creatorModals.creerLaRegle")}
+            {tRule("rulesTab.creerLaRegle")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -103,6 +110,7 @@ export function MerchantCreatorModal({
   onClose: () => void
 }) {
   const { t } = useTranslation("audit")
+  const { t: tRule } = useTranslation("classement")
   const [draft, setDraft] = useState({
     name: merchant,
     category_id: "none",
@@ -147,7 +155,7 @@ export function MerchantCreatorModal({
             <p className="text-sm font-medium">{t("creatorModals.categorieParDefaut")}</p>
             <Select value={draft.category_id} onValueChange={(v) => setDraft({...draft, category_id: v})}>
               <SelectTrigger aria-label={t("creatorModals.categorieParDefaut")}>
-                <SelectValue placeholder={t("creatorModals.choisirUneCategorie")} />
+                <SelectValue placeholder={tRule("rulesTab.choisirUneCategorie")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("creatorModals.aucune")}</SelectItem>

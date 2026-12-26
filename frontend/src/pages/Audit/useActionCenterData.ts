@@ -19,7 +19,7 @@ export function useActionCenterData() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [details, setDetails] = useState<Record<string, IssueDetails>>({})
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
-  const [ruleMerchant, setRuleMerchant] = useState<{merchant: string, catId?: number} | null>(null)
+  const [ruleMerchant, setRuleMerchant] = useState<{merchant: string, catId?: number, direction?: "Entree" | "Sortie"} | null>(null)
   const [normMerchant, setNormMerchant] = useState<{ merchant: string; variants?: string[] } | null>(null)
   const [bankDuplicate, setBankDuplicate] = useState<ActionItem | null>(null)
   const [loading, setLoading] = useState(true)
@@ -66,7 +66,7 @@ export function useActionCenterData() {
     }
 
     if (action.action_type === "modal_rule") {
-      setRuleMerchant({ merchant: action.metadata?.merchant ?? "", catId: action.metadata?.suggested_category_id })
+      setRuleMerchant({ merchant: action.metadata?.merchant ?? "", catId: action.metadata?.suggested_category_id, direction: action.metadata?.suggested_direction })
       return
     }
 

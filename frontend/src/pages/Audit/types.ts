@@ -35,6 +35,8 @@ export interface ActionMetadata {
   issue_id?: string
   merchant?: string
   suggested_category_id?: number
+  /** Présent si une règle couvre déjà l'autre sens. */
+  suggested_direction?: "Entree" | "Sortie"
   variants?: string[]
   /** `modal_bank_duplicate` : opération bancaire importée dans le doute et saisie qu'elle double peut-être. */
   bank_id?: number

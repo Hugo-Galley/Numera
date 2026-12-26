@@ -4313,6 +4313,21 @@
       ],
       "title": "Category Id"
      },
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "Entree",
+         "Sortie"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
      "merchant_name": {
       "anyOf": [
        {
@@ -4364,6 +4379,21 @@
        }
       ],
       "title": "Category Id"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "Entree",
+         "Sortie"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
      },
      "id": {
       "title": "Id",
@@ -4421,6 +4451,21 @@
        }
       ],
       "title": "Category Id"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "Entree",
+         "Sortie"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
      },
      "merchant_name": {
       "anyOf": [
