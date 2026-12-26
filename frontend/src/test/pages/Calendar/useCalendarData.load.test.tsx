@@ -55,6 +55,19 @@ describe("useCalendarData : affichage", () => {
     expect(result.current.getBalanceForDay(21)).toBeUndefined()
   })
 
+  it("refreshKey change (réponse à une question de la page Échéances) : le mois affiché est relu", async () => {
+    const queries = serve()
+    const { result, rerender } = renderHook(({ refreshKey }) => useCalendarData(refreshKey), { wrapper, initialProps: { refreshKey: 0 } })
+    await loaded(result)
+    act(() => result.current.nextMonth())
+    await waitFor(() => expect(queries).toHaveLength(2))
+
+    resetApiCache()
+    rerender({ refreshKey: 1 })
+
+    await waitFor(() => expect(queries).toEqual(["?month=6&year=2026", "?month=7&year=2026", "?month=7&year=2026"]))
+  })
+
   it("sans données : aucun événement ni solde", () => {
     serve()
     const { result } = renderHook(() => useCalendarData(), { wrapper })

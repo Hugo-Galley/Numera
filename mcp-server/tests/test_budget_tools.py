@@ -83,6 +83,17 @@ def test_list_recurring_transactions(api_routes, budget):
     assert "Netflix" in text and "monthly" in text and "True" in text
 
 
+def test_expected_recurrences_lists_the_three_groups(api_routes, budget):
+    api_routes.routes["/recurring-transactions/expected"] = {
+        "tracked_recurring_ids": [1], "questions": [{"recurring_name": "Matmut", "amount": 34.68}], "missing": [],
+        "recognized": [{"recurring_name": "Netflix", "amount": 13.49}]}
+
+    text = budget.get_expected_recurrences()
+
+    assert "À confirmer (1)" in text and "Non reçues (0)" in text and "Reconnues (1)" in text
+    assert "Matmut" in text and "Netflix" in text
+
+
 def test_month_review_defaults_to_previous_budget_month_across_january(api_routes, revue):
     api_routes.routes["/analytics/budget-period"] = {"current": {"year": 2026, "month": 1}}
     api_routes.routes["/month-review"] = {"closed": False}

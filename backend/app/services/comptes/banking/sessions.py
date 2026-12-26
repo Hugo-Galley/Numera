@@ -21,6 +21,7 @@ from app.integrations.enable_banking import EnableBankingClient, EnableBankingEr
 from app.models.bank_connection import BankLink, BankSession
 from app.repositories.comptes import banking as repo
 from app.schemas.banking import AspspRead, BankAccountRead, BankSessionRead
+from app.services.budget.recurring import skip_past_occurrences
 from app.services.comptes.banking import config
 
 logger = get_logger(__name__)
@@ -146,6 +147,7 @@ def _move_links(db: Session, old: BankSession, new: BankSession) -> None:
         if link.account_uid in matches:
             link.session_id, link.account_uid = new.id, matches[link.account_uid]
         else:
+            skip_past_occurrences(db, link.account_id)
             repo.delete(db, link)
     db.flush()
     repo.delete(db, old)
@@ -184,6 +186,7 @@ async def delete_session(db: Session, session_id: int) -> None:
         raise NotFoundError(tr("errors.banking_session_not_found"))
     await _forget_remote(db, session.session_id)
     for link in repo.links_of_session(db, session.id):
+        skip_past_occurrences(db, link.account_id)
         repo.delete(db, link)
     repo.delete(db, session)
     db.commit()

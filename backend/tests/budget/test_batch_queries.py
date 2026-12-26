@@ -33,7 +33,7 @@ def test_credit_pending_transfers_loads_rules_and_accounts_once(db_session, meas
     db_session.expunge_all()
 
     credited, queries = measure_queries(lambda: asyncio.run(
-        recurring._credit_pending_transfers(db_session, datetime(2026, 1, 10))))
+        recurring.credit_pending_transfers(db_session, datetime(2026, 1, 10))))
 
     assert credited == 0
     assert queries < 20

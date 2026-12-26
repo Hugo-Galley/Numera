@@ -4,7 +4,7 @@
 gardent leur comportement.
 
 Revision ID: f3a9c6e2d8b4
-Revises: d8a1f5c3b7e2
+Revises: e2b8c5d1a9f7
 """
 
 from collections.abc import Sequence
@@ -14,7 +14,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "f3a9c6e2d8b4"
-down_revision: str | Sequence[str] | None = "d8a1f5c3b7e2"
+down_revision: str | Sequence[str] | None = "e2b8c5d1a9f7"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

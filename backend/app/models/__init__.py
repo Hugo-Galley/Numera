@@ -21,6 +21,7 @@ from app.models.month_closure import MonthClosure
 from app.models.notification_log import NotificationLog
 from app.models.portfolio_holding import PortfolioHolding
 from app.models.provision import Provision
+from app.models.recurring_decision import RecurringDecision
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.reimbursement import ReimbursementAllocation, ReimbursementClaim
 from app.models.salary_config import SalaryConfig
@@ -63,6 +64,7 @@ __all__ = [
     "NotificationLog",
     "PortfolioHolding",
     "Provision",
+    "RecurringDecision",
     "RecurringTransaction",
     "ReimbursementAllocation",
     "ReimbursementClaim",
