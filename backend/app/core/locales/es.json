@@ -442,5 +442,16 @@
   "errors.transfer_leg_retype": "Esta línea es una transferencia interna: desvincúlala antes de cambiar su tipo",
   "errors.before_initial_balance": "Fecha anterior al Saldo Inicial de la cuenta ({date}): la operación no contaría en el saldo",
   "errors.zero_amount": "El importe debe ser superior a 0 (solo un Saldo Inicial puede ser cero)",
-  "validation.null_not_allowed": "campo obligatorio: no se admite null"
+  "validation.null_not_allowed": "campo obligatorio: no se admite null",
+  "errors.expected_not_pending": "Esta operación no espera respuesta para esta recurrencia",
+  "errors.expected_not_recognized": "Esta operación no está asociada a ninguna recurrencia seguida por el banco",
+  "errors.expected_unlink_transfer_first": "Esta operación está vinculada a una transferencia interna: desvincúlala primero",
+  "errors.salary_from_bank": "Este salario se reconoce en las operaciones de tu banco: no se genera",
+  "audit.expected_recurring.title": "{name}: ¿es esta operación?",
+  "audit.expected_recurring.description": "{label}, {amount} el {date}. Tu respuesta servirá para los próximos meses.",
+  "audit.expected_recurring.changed": "{label}, {amount} el {date}, en lugar de los {expected} esperados.",
+  "audit.expected_recurring.action": "Responder",
+  "audit.missing_recurring.title": "{name} no ha llegado",
+  "audit.missing_recurring.description": "{amount} esperados el {date}, nada que coincida en el banco.",
+  "audit.missing_recurring.action": "Ver mis recurrencias"
 }

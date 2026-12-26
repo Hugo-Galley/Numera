@@ -442,5 +442,16 @@
   "errors.transfer_leg_retype": "This row is an internal transfer: unlink it before changing its type",
   "errors.before_initial_balance": "Date earlier than the account's Solde Initial ({date}): the transaction would not count in the balance",
   "errors.zero_amount": "The amount must be greater than 0 (only a Solde Initial can be zero)",
-  "validation.null_not_allowed": "required field: null is not allowed"
+  "validation.null_not_allowed": "required field: null is not allowed",
+  "errors.expected_not_pending": "This transaction is not waiting for an answer for this recurrence",
+  "errors.expected_not_recognized": "This transaction is not attached to any recurrence tracked by the bank",
+  "errors.expected_unlink_transfer_first": "This transaction is linked to an internal transfer: unlink the transfer first",
+  "errors.salary_from_bank": "This salary is recognised in your bank transactions: it is not generated",
+  "audit.expected_recurring.title": "{name}: is this the right transaction?",
+  "audit.expected_recurring.description": "{label}, {amount} on {date}. Your answer will be used for the coming months.",
+  "audit.expected_recurring.changed": "{label}, {amount} on {date}, instead of the expected {expected}.",
+  "audit.expected_recurring.action": "Answer",
+  "audit.missing_recurring.title": "{name} has not arrived",
+  "audit.missing_recurring.description": "{amount} expected on {date}, nothing matching at the bank.",
+  "audit.missing_recurring.action": "See my recurrences"
 }

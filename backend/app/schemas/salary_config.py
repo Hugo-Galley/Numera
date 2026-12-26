@@ -64,6 +64,8 @@ class SalaryMonthSummary(BaseModel):
     real_salary: float
     ticket_credit: float
     is_generated: bool
+    from_bank: bool = False  # compte relié : le salaire est reconnu dans les opérations reçues, jamais généré
+    received_amount: float | None = None  # reçu de la banque ce mois-ci
 
 
 class WorkTimeRead(BaseModel):

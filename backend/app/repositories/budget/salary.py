@@ -14,6 +14,11 @@ from app.models.transaction import Transaction
 SALARY_MERCHANTS = ["Salaire", "Tickets Restaurant"]
 
 
+def _generated() -> ColumnElement[bool]:
+    """Ligne créée par Numera : une opération reçue de la banque ou d'un relevé n'est ni réécrite ni supprimée."""
+    return and_(Transaction.external_ref.is_(None), Transaction.import_key.is_(None), Transaction.bank_merge.is_(None))
+
+
 def active_config(db: Session) -> SalaryConfig | None:
     return db.query(SalaryConfig).filter(SalaryConfig.is_active == True).first()
 
@@ -92,6 +97,7 @@ def salary_transaction(db: Session, salary_recurring_id: int | None, month_label
     return db.query(Transaction).filter(
         Transaction.recurring_transaction_id == salary_recurring_id,
         Transaction.month_label == month_label,
+        _generated(),
     ).first()
 
 
@@ -109,6 +115,7 @@ def salary_transactions_for(db: Session, labels: list[str], recurring_ids: list[
     """Transactions de salaire d'un mois (libellé ISO ou ancien libellé français), récurrentes ou orphelines."""
     return db.query(Transaction).filter(
         Transaction.month_label.in_(labels),
+        _generated(),
         or_(Transaction.recurring_transaction_id.in_(recurring_ids), _orphan_salary_filter(labels)),
     ).all()
 
@@ -118,6 +125,7 @@ def delete_salary_transactions(db: Session, labels: list[str], recurring_ids: li
         db.query(Transaction).filter(
             Transaction.recurring_transaction_id == recurring_id,
             Transaction.month_label.in_(labels),
+            _generated(),
         ).delete(synchronize_session="fetch")
     db.query(Transaction).filter(_orphan_salary_filter(labels)).delete(synchronize_session="fetch")
 
@@ -126,6 +134,14 @@ def transaction_of_recurring_on(db: Session, recurring_id: int, when: date) -> T
     return db.query(Transaction).filter(
         Transaction.recurring_transaction_id == recurring_id, Transaction.date == when
     ).first()
+
+
+def received_salary(db: Session, recurring_id: int, start: datetime, end: datetime) -> float | None:
+    """Total reçu de la banque et reconnu comme salaire dans [start, end[ ; None si rien."""
+    total = db.query(func.sum(Transaction.amount)).filter(
+        Transaction.recurring_transaction_id == recurring_id, Transaction.date >= start, Transaction.date < end,
+        ~_generated()).scalar()
+    return None if total is None else round(float(total), 2)
 
 
 def latest_month(db: Session, config_id: int) -> SalaryMonth | None:
@@ -143,11 +159,14 @@ def month_labels(db: Session, config_id: int) -> set[str]:
     }
 
 
-def has_salary_entry(db: Session, account_id: int, category_id: int | None, start: datetime, end: datetime) -> bool:
+def has_salary_entry(db: Session, account_id: int, category_id: int | None, start: datetime, end: datetime,
+                     recurring_id: int | None = None) -> bool:
     """Une entrée de salaire (libellé ou catégorie « salaire ») existe sur le compte entre `start` et `end` exclu."""
     salary_like: list[ColumnElement[bool]] = [Transaction.merchant.ilike("salaire%"), Category.name.ilike("salaire%")]
     if category_id:
         salary_like.append(Transaction.category_id == category_id)
+    if recurring_id:
+        salary_like.append(Transaction.recurring_transaction_id == recurring_id)
     return db.query(Transaction.id).outerjoin(Category, Category.id == Transaction.category_id).filter(
         Transaction.account_id == account_id,
         Transaction.type == "Entree",

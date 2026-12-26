@@ -9,6 +9,7 @@ from app.models.bank_connection import BankLink, BankSession
 from app.repositories.comptes import accounts as account_repo
 from app.repositories.comptes import banking as repo
 from app.schemas.banking import BankLinkRead
+from app.services.budget.recurring import skip_past_occurrences
 from app.services.comptes.banking.sessions import account_of
 
 LINKABLE_TYPES = ("courant", "epargne")
@@ -66,4 +67,5 @@ def unlink_account(db: Session, account_id: int) -> None:
     if link is None:
         raise NotFoundError(tr("errors.banking_link_not_found"))
     repo.delete(db, link)
+    skip_past_occurrences(db, account_id)
     db.commit()

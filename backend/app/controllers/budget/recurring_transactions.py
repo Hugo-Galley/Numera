@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 from app.controllers.deps import get_db
 from app.core.sync_bridge import run_async
 from app.schemas.annual_switch import AnnualSwitchRequest, AnnualSwitchSimulation
+from app.schemas.expected_recurring import ExpectedAnswer, ExpectedRecurringRead
 from app.schemas.recurring_transaction import RecurringTransactionCreate, RecurringTransactionRead, RecurringTransactionUpdate
 from app.schemas.types import MAX_AMOUNT
-from app.services.budget import annual_switch
+from app.services.budget import annual_switch, expected
 from app.services.budget import recurring_transactions as service
 
 router = APIRouter(prefix="/recurring-transactions", tags=["recurring-transactions"])
@@ -27,6 +28,24 @@ def read_recurring_transactions(
     limit: int = Query(default=1000, ge=1, le=5000),  # défaut large : une troncature silencieuse masquait des lignes
 ) -> Any:
     return service.read_recurring_transactions(db, skip, limit)
+
+
+@router.get("/expected", response_model=ExpectedRecurringRead)
+def read_expected(db: Session = Depends(get_db)) -> ExpectedRecurringRead:
+    """Comptes reliés à une banque : questions en attente, échéances non reçues, opérations reconnues."""
+    return expected.read_expected(db)
+
+
+@router.post("/{recurring_tx_id}/expected/answer", response_model=ExpectedRecurringRead)
+def answer_expected(recurring_tx_id: int, payload: ExpectedAnswer, db: Session = Depends(get_db)) -> ExpectedRecurringRead:
+    """« Oui, c'est cette récurrence » ou « Non » ; la réponse sert pour les mois suivants."""
+    return run_async(expected.answer(db, recurring_tx_id, payload))
+
+
+@router.delete("/expected/{transaction_id}", response_model=ExpectedRecurringRead)
+def detach_expected(transaction_id: int, db: Session = Depends(get_db)) -> ExpectedRecurringRead:
+    """Détache une opération reconnue à tort."""
+    return expected.detach(db, transaction_id)
 
 
 @router.post("/", response_model=RecurringTransactionRead)

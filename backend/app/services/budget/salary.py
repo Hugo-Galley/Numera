@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, InvalidOperationError, NotFoundError
 from app.core.i18n import tr
 from app.core.time import today_local
+from app.domain.budget_period import civil_bounds
 from app.domain.finance import month_label_from_date
 from app.domain.salary import converted_salary, month_key, salary_amount, salary_note
 from app.models.recurring_transaction import RecurringTransaction
@@ -29,6 +30,7 @@ from app.schemas.salary_config import (
 from app.services.budget import reimbursements as remb
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.salary_generation import generate_salary_transactions, is_salary_recorded, pay_day_rate
+from app.services.budget.tracked import is_salary_tracked
 from app.services.budget.work_time import load_work_time, save_work_time
 
 
@@ -191,6 +193,12 @@ async def set_telecommuting_days(db: Session, year: int, month: int, data: Telec
     return {"status": "ok"}
 
 
+def _received(db: Session, config: SalaryConfig, year: int, month: int) -> float | None:
+    if not config.salary_recurring_id:
+        return None
+    return repo.received_salary(db, config.salary_recurring_id, *civil_bounds(year, month))
+
+
 def get_month_summary(db: Session, year: int, month: int) -> dict[str, Any]:
     config = _require_config(db)
     month_label = month_key(year, month)
@@ -198,6 +206,8 @@ def get_month_summary(db: Session, year: int, month: int) -> dict[str, Any]:
     tt_days = repo.count_telecommuting_days(db, config.id, month_label)
     return {
         "month_label": month_label,
+        "from_bank": is_salary_tracked(db, config),
+        "received_amount": _received(db, config, year, month),
         "salary_date": month_record.salary_date if month_record else None,
         "ticket_date": month_record.ticket_date if month_record else None,
         "net_salary": config.net_salary,
@@ -213,6 +223,8 @@ def get_month_summary(db: Session, year: int, month: int) -> dict[str, Any]:
 async def trigger_generation(db: Session, year: int, month: int) -> dict[str, Any]:
     """Génère à la main la transaction de salaire d'un mois."""
     config = _require_config(db)
+    if is_salary_tracked(db, config):
+        raise InvalidOperationError(tr("errors.salary_from_bank"))
     month_label = month_key(year, month)
     month_record = repo.month_record(db, config.id, month_label)
     if not month_record:

@@ -11,6 +11,7 @@ from app.models.salary_month import SalaryMonth
 from app.models.transaction import Transaction
 from app.repositories.budget import salary as repo
 from app.services.budget.balances import recalculate_running_balances
+from app.services.budget.tracked import is_salary_tracked
 from app.services.comptes.exchange_rates import convert_amount
 
 logger = get_logger(__name__)
@@ -106,7 +107,7 @@ def find_missing_salary_months(db: Session, today: date, lookback_months: int = 
     entrée de type salaire saisie à la main sur le compte de salaire.
     """
     config = repo.active_config(db)
-    if not config:
+    if not config or is_salary_tracked(db, config):  # paie attendue de la banque : signalée par les récurrences
         return []
 
     last_month = repo.latest_month(db, config.id)
@@ -135,7 +136,7 @@ def find_missing_salary_months(db: Session, today: date, lookback_months: int = 
 def _has_salary_entry(db: Session, config: SalaryConfig, year: int, month: int) -> bool:
     start = datetime(year, month, 1)
     end = datetime(year + month // 12, month % 12 + 1, 1)
-    return repo.has_salary_entry(db, config.salary_account_id, config.salary_category_id, start, end)
+    return repo.has_salary_entry(db, config.salary_account_id, config.salary_category_id, start, end, config.salary_recurring_id)
 
 
 def is_salary_recorded(db: Session, config: SalaryConfig, month_record: SalaryMonth) -> bool:
@@ -151,7 +152,7 @@ async def check_and_generate_pending_salaries(db: Session, today: date | None = 
     un salaire effacé volontairement il y a longtemps.
     """
     config = repo.active_config(db)
-    if not config:
+    if not config or is_salary_tracked(db, config):  # le salaire vient de la banque
         return 0
 
     today = today or today_local()

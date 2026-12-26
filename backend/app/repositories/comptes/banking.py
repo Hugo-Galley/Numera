@@ -55,6 +55,11 @@ def links_of_session(db: Session, session_id: int) -> list[BankLink]:
     return db.query(BankLink).filter(BankLink.session_id == session_id).all()
 
 
+def linked_since(db: Session) -> dict[int, datetime]:
+    """Comptes reliés à une banque et date de leur liaison (même si l'accès a expiré : il sera renouvelé)."""
+    return {link.account_id: link.created_at for link in db.query(BankLink.account_id, BankLink.created_at)}
+
+
 def link_by_account(db: Session, account_id: int) -> BankLink | None:
     return db.query(BankLink).filter(BankLink.account_id == account_id).first()
 
