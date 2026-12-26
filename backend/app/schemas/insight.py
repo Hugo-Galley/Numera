@@ -3,6 +3,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
 
 from app.schemas.common import VIEW_CURRENCY
+from app.schemas.detected_subscription import DetectedSubscription
 
 
 class MetricDetail(BaseModel):
@@ -120,11 +121,7 @@ class SubscriptionInsight(BaseModel):
     recurring_id: int | None = None  # id de la récurrence (None pour un abonnement détecté)
     is_essential: bool = False  # valeur effective : choix de l'utilisateur, sinon déduite de la catégorie
     is_essential_source: Literal["auto", "manual"] = "auto"
-
-
-class SubscriptionIgnore(BaseModel):
-    merchant: str
-    amount: float
+    detected: DetectedSubscription | None = None  # `status = potential` : la question à poser (`/detected/answer`)
 
 
 class SubscriptionPriceChange(BaseModel):

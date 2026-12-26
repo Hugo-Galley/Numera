@@ -17,11 +17,13 @@ from app.domain import expected as calc
 from app.domain.finance import get_recurring_occurrences
 from app.domain.recurring import generation_start, transfer_credit_date
 from app.domain.salary import month_key, salary_amount
+from app.domain.subscription_detection import PRICE_STEP
 from app.models.recurring_decision import RecurringDecision
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.salary_month import SalaryMonth
 from app.models.transaction import Transaction
 from app.repositories.analytics import audit as audit_repo
+from app.repositories.analytics import reports as report_repo
 from app.repositories.budget import expected as repo
 from app.repositories.budget import salary as salary_repo
 from app.repositories.budget import transactions as tx_repo
@@ -33,6 +35,7 @@ from app.services.budget.transfers import link_pair
 
 logger = get_logger(__name__)
 
+CONFIRMED_LOOKBACK = timedelta(days=400)  # un import peut apporter un an de relevés
 LOOKBACK = timedelta(days=45)  # échéance plus ancienne : oubliée
 RECOGNIZED_DAYS = 30
 BEFORE, AFTER = timedelta(days=calc.DAYS_BEFORE), timedelta(days=calc.DAYS_AFTER)
@@ -46,10 +49,11 @@ class Pending:
     amount: float
     salary: bool = False
     month: SalaryMonth | None = None
+    tolerance: float = calc.TOLERANCE
 
     def expectation(self) -> calc.Expected:
         return calc.Expected(self.rule.id, self.rule.name, self.rule.type, self.due.date(), self.amount,
-                             calc.SALARY_TOLERANCE if self.salary else calc.TOLERANCE, strict=self.salary)
+                             calc.SALARY_TOLERANCE if self.salary else self.tolerance, strict=self.salary)
 
 
 def _day(moment: datetime) -> datetime:
@@ -124,8 +128,7 @@ class _Board:
     matches: list[calc.Match]
 
 
-def _board(db: Session, now: datetime) -> _Board:
-    items = pending(db, now)
+def _board(db: Session, now: datetime, items: list[Pending]) -> _Board:
     if not items:
         return _Board({}, {}, [])
     since = min(p.due for p in items) - BEFORE
@@ -179,7 +182,7 @@ async def match_expected(db: Session) -> int:
     connected = set(bank_repo.linked_since(db))
     if not connected:
         return 0
-    board = _board(db, now)
+    board = _board(db, now, pending(db, now))
     sure = [m for m in board.matches if m.sure]
     for found in sure:
         _attach(board.pending[(found.rule_id, found.due)], board.operations[found.operation_id], connected)
@@ -189,6 +192,29 @@ async def match_expected(db: Session) -> int:
         db.commit()
         logger.info("Récurrences reconnues : %s, virements reliés : %s", len(sure), linked)
     await credit_pending_transfers(db, now)
+    return len(sure)
+
+
+def attach_confirmed(db: Session) -> int:
+    """Compte non relié : les opérations importées ou saisies rejoignent la récurrence dont le libellé est confirmé.
+
+    Sans ce lien, une récurrence créée depuis une détection passerait pour arrêtée. Jamais de question ici."""
+    now = now_local()
+    linked = bank_repo.linked_since(db)
+    rules = [r for r in repo.confirmed_rules(db) if r.account_id not in linked]
+    paid = report_repo.last_occurrences(db, [r.id for r in rules]) if rules else {}
+    items: list[Pending] = []
+    for rule in rules:
+        last = paid.get(rule.id)
+        start = max(_day(last) + AFTER + timedelta(days=1) if last else rule.start_date, _day(now - CONFIRMED_LOOKBACK))
+        items += [Pending(rule, due, rule.amount, tolerance=PRICE_STEP)
+                  for due in get_recurring_occurrences(rule, start, now + BEFORE + timedelta(days=1))]
+    board = _board(db, now, items)
+    sure = [m for m in board.matches if m.sure]
+    for found in sure:
+        _attach(board.pending[(found.rule_id, found.due)], board.operations[found.operation_id], set(linked))
+    if sure:
+        db.commit()
     return len(sure)
 
 
@@ -209,7 +235,7 @@ def read_expected(db: Session) -> ExpectedRecurringRead:
     """Ce qui attend une réponse, ce qui n'est pas arrivé, et ce qui a été reconnu récemment (lecture seule)."""
     now = now_local()
     rules = {r.id: r for r in tracked_rules(db)}
-    board = _board(db, now)
+    board = _board(db, now, pending(db, now))
     dismissed = audit_repo.dismissed_ids(db)
     found = {(m.rule_id, m.due) for m in board.matches}
     questions = [_operation(p.rule, p.due.date(), p.amount, board.operations[m.operation_id], p.salary)

@@ -14,6 +14,7 @@ NOT_CHECKED = {"analytics/audit.py", "analytics/investments.py", "analytics/dive
 CHECKED = [
     *sorted({p.relative_to(REPOSITORIES).as_posix() for p in (REPOSITORIES / "analytics").glob("*.py")} - NOT_CHECKED),
     "budget/month_review.py",
+    "budget/subscription_detection.py",
     "budget/subscription_prices.py",
 ]
 
@@ -29,7 +30,6 @@ ALLOWED: dict[tuple[str, str], str] = {
     ("analytics/common.py", "ticket_restaurant_account_ids"): "liste d'exclusion : un compte de plus n'ajoute rien",
     ("analytics/metrics.py", "account_currencies"): "devises à charger, aucun montant",
     ("analytics/metrics.py", "all_accounts"): "référentiel du calendrier, qui écarte lui-même les comptes de tiers",
-    ("analytics/subscriptions.py", "ignore_detection"): "écriture : marque un marchand et un montant",
 }
 
 

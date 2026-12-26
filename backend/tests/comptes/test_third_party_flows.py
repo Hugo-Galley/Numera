@@ -156,7 +156,7 @@ def test_view_of_the_third_party_account_still_works(client, db_session, mine):
     assert {e["name"] for e in get(client, "/analytics/calendar", **NOVEMBER, **view)["events"]} >= {"RETRAITE", "EHPAD"}
     projection = get(client, "/analytics/cashflow-projection", days=14, **view)
     assert {e["name"] for e in projection["events"]} == {"TRAVAUX", "EHPAD"}
-    assert [s["name"] for s in get(client, "/analytics/subscriptions", **view)["subscriptions"]] == ["EHPAD", "JOURNAL"]
+    assert [s["name"] for s in get(client, "/analytics/subscriptions", **view)["subscriptions"]] == ["EHPAD"]  # JOURNAL, repéré : jamais une question sur le compte d'un tiers
 
 
 def test_view_of_a_third_party_savings_account_keeps_its_balance(client):

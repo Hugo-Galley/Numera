@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 from app.controllers.deps import get_db
 from app.core.sync_bridge import run_async
 from app.schemas.annual_switch import AnnualSwitchRequest, AnnualSwitchSimulation
+from app.schemas.detected_subscription import DetectedAnswer, DetectedAnswerRead
 from app.schemas.expected_recurring import ExpectedAnswer, ExpectedRecurringRead
 from app.schemas.recurring_transaction import RecurringTransactionCreate, RecurringTransactionRead, RecurringTransactionUpdate
 from app.schemas.types import MAX_AMOUNT
-from app.services.budget import annual_switch, expected
+from app.services.budget import annual_switch, expected, subscription_detection
 from app.services.budget import recurring_transactions as service
 
 router = APIRouter(prefix="/recurring-transactions", tags=["recurring-transactions"])
@@ -34,6 +35,12 @@ def read_recurring_transactions(
 def read_expected(db: Session = Depends(get_db)) -> ExpectedRecurringRead:
     """Comptes reliés à une banque : questions en attente, échéances non reçues, opérations reconnues."""
     return expected.read_expected(db)
+
+
+@router.post("/detected/answer", response_model=DetectedAnswerRead)
+def answer_detected(payload: DetectedAnswer, db: Session = Depends(get_db)) -> DetectedAnswerRead:
+    """Dépense récurrente repérée : abonnement, autre récurrence, ou « non » (plus jamais demandé)."""
+    return subscription_detection.answer_detected(db, payload)
 
 
 @router.post("/{recurring_tx_id}/expected/answer", response_model=ExpectedRecurringRead)

@@ -90,7 +90,6 @@ const FREQUENCY_KEYS = {
   quarterly: "quarterly",
   yearly: "yearly",
   annual: "annual",
-  "monthly (detected)": "monthlyDetected",
 } as const
 
 /** Libellé d'une fréquence renvoyée par l'API (`monthly`, `yearly`…), dans la langue de l'interface. */

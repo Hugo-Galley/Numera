@@ -9,8 +9,7 @@
     "monthly": "Monthly",
     "quarterly": "Quarterly",
     "yearly": "Yearly",
-    "annual": "Yearly",
-    "monthlyDetected": "Monthly (detected)"
+    "annual": "Yearly"
   },
   "errors": {
     "loadFailed": "Couldn't load this data.",

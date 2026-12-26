@@ -79,10 +79,16 @@ def in_window(day: date, due: date) -> bool:
     return -DAYS_BEFORE <= (day - due).days <= DAYS_AFTER
 
 
-def _shares_word(name: str, labels: tuple[str, ...]) -> bool:
+def words_found(name: str, labels: tuple[str, ...]) -> list[bool]:
+    """Pour chaque mot parlant du nom d'une récurrence : est-il dans les libellés ?"""
     text = " ".join(merchant_key(label) for label in labels)
     words = [w for w in merchant_key(name).split() if len(w) >= MIN_WORDS and w not in _GENERIC]
-    return any(f" {w} " in f" {text} " or (len(w) > MIN_WORDS and w in text) for w in words)
+    return [f" {w} " in f" {text} " or (len(w) > MIN_WORDS and w in text) for w in words]
+
+
+def _in_usual_range(amount: float, confirmed: set[float]) -> bool:
+    """Facture qui varie : libellé confirmé à plusieurs montants, tout montant entre eux est attendu."""
+    return len(confirmed) > 1 and min(confirmed) * (1 - TOLERANCE) <= amount <= max(confirmed) * (1 + TOLERANCE)
 
 
 def _rank(exp: Expected, op: Operation, decisions: list[Decision], today: date) -> int | None:
@@ -93,8 +99,9 @@ def _rank(exp: Expected, op: Operation, decisions: list[Decision], today: date) 
     mine = [d for d in decisions if d.rule_id == exp.rule_id and any(same_label(d.label_key, k) for k in keys)]
     if any(not d.accepted and within(op.amount, d.amount, TOLERANCE) for d in mine):
         return None
-    near = within(op.amount, exp.amount, exp.tolerance)
-    known = any(d.accepted for d in mine)
+    confirmed = {d.amount for d in mine if d.accepted}
+    known = bool(confirmed)
+    near = within(op.amount, exp.amount, exp.tolerance) or (not exp.strict and _in_usual_range(op.amount, confirmed))
     plausible = near or (not exp.strict and exp.amount / MAX_RATIO <= op.amount <= exp.amount * MAX_RATIO)
     if known:
         return 0 if near else (1 if plausible else None)
@@ -103,7 +110,7 @@ def _rank(exp: Expected, op: Operation, decisions: list[Decision], today: date) 
 
 
 def _unknown_rank(exp: Expected, op: Operation, near: bool) -> int | None:
-    if _shares_word(exp.name, op.labels):
+    if any(words_found(exp.name, op.labels)):
         return 2
     exact = within(op.amount, exp.amount, 0.0)
     close = near and (exp.strict or abs((op.day - exp.due).days) <= NEAR_DAYS)

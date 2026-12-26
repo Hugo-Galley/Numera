@@ -52,6 +52,13 @@ def test_known_label_with_a_new_amount_is_a_question():
     assert _propose([_exp(amount=57.96)], [_op(amount=34.68)], [_known()]) == [(1, 10, False)]
 
 
+def test_label_confirmed_at_several_amounts_covers_the_range_between_them():
+    known = [_known(amount=60.0), _known(amount=72.0)]
+    assert _propose([_exp(amount=60.0)], [_op(amount=71.0)], known) == [(1, 10, True)]
+    assert _propose([_exp(amount=60.0)], [_op(amount=95.0)], known) == [(1, 10, False)]
+    assert _propose([_exp(amount=60.0, strict=True)], [_op(amount=95.0)], known) == []
+
+
 def test_exact_amount_without_any_common_word_is_a_question():
     assert _propose([_exp(name="Banque", amount=3.9)], [_op(label="COTISATION Accès Jeunes", amount=3.9)]) == [(1, 10, False)]
 

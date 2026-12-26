@@ -87,7 +87,10 @@ def get_top_merchants(
 
 
 def get_subscriptions() -> str:
-    """Analyse complète des abonnements détectés : actifs, montants, insights.
+    """Abonnements et charges récurrentes : confirmés (comptés dans les totaux) et repérés mais pas encore confirmés.
+
+    `status = potential` : dépense récurrente repérée, jamais dans les totaux ; `detected` donne son rythme, son nombre
+    de paiements et son compte. Seul l'utilisateur la confirme, dans l'application.
 
     Chaque ligne indique si la charge est essentielle (`is_essential`, `is_essential_source` : auto = déduit
     de la catégorie, manual = choix de l'utilisateur) ; `totals_by_essential` donne les totaux essentiels / non essentiels.

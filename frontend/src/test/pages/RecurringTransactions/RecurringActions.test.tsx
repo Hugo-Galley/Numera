@@ -1,8 +1,9 @@
-/** Échéances : liste des récurrences (modifier, activer, supprimer, générer) et détections d'abonnements (confirmer, ignorer). */
+/** Échéances : liste des récurrences (modifier, activer, supprimer, générer) et détections d'abonnements (trois réponses). */
 import { screen, waitFor, within } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { safeStorage } from "@/lib/storage"
 import { apiUrl } from "@/test/support/handlers"
+import { makeDetected } from "@/test/support/detected"
 import { makeAccount, makeCategory } from "@/test/support/factories"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
@@ -35,7 +36,7 @@ function serve({ recurrences = [rent, gym] as object[], subscriptions = [] as ob
     http.patch(apiUrl("/recurring-transactions/:id"), async ({ request, params }) => { await note(request, `/recurring-transactions/${params.id}`); return HttpResponse.json({}) }),
     http.delete(apiUrl("/recurring-transactions/:id"), async ({ request, params }) => { await note(request, `/recurring-transactions/${params.id}`); return new HttpResponse(null, { status: 204 }) }),
     http.post(apiUrl("/recurring-transactions/trigger"), async ({ request }) => { await note(request, "/recurring-transactions/trigger"); return HttpResponse.json(3) }),
-    http.post(apiUrl("/analytics/subscriptions/ignore"), async ({ request }) => { await note(request, "/analytics/subscriptions/ignore"); return HttpResponse.json({}) }),
+    http.post(apiUrl("/recurring-transactions/detected/answer"), async ({ request }) => { await note(request, "/recurring-transactions/detected/answer"); return HttpResponse.json({ recurring_id: 12 }) }),
   )
   return { writes, loads: () => loads }
 }
@@ -167,7 +168,7 @@ describe("Échéances : liste", () => {
 
 describe("Échéances : analyse des abonnements", () => {
   const confirmed = { name: "Netflix", amount: 12.99, monthly_cost: 12.99, kind: "subscriptions", is_recurring_entity: true, in_kind_total: true, next_occurrence: "2026-07-01" }
-  const detected = { name: "Spotify", amount: 10.99, kind: "subscriptions", is_recurring_entity: false, category_name: "Loisirs" }
+  const detected = { name: "Spotify", amount: 10.99, kind: "subscriptions", is_recurring_entity: false, category_name: "Loisirs", detected: makeDetected() }
 
   it("sépare abonnements confirmés et détections à valider, avec le coût mensuel total", async () => {
     serve({ subscriptions: [confirmed, detected] })
@@ -190,59 +191,35 @@ describe("Échéances : analyse des abonnements", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
   })
 
-  it("« Confirmer » une détection ouvre le formulaire prérempli (nom, montant, catégorie)", async () => {
-    serve({ subscriptions: [detected] })
-    const { user } = view("analysis")
-    await screen.findByText("Spotify")
-
-    await user.click(screen.getByRole("button", { name: "Confirmer" }))
-
-    const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByDisplayValue("Spotify")).toBeInTheDocument()
-    expect(within(dialog).getByDisplayValue("10.99")).toBeInTheDocument()
-    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
-    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
-    await user.click(within(dialog).getByRole("button", { name: /Plus d'options/ }))
-    expect(within(dialog).getByDisplayValue("Validé depuis détection automatique")).toBeInTheDocument()
-  })
-
-  it("« Invest. » ouvre le formulaire en versement", async () => {
-    serve({ subscriptions: [detected] })
-    const { user } = view("analysis")
-    await screen.findByText("Spotify")
-
-    await user.click(screen.getByRole("button", { name: "Invest." }))
-
-    const dialog = await screen.findByRole("dialog")
-    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
-    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
-    await user.click(within(dialog).getByRole("button", { name: /Plus d'options/ }))
-    expect(within(dialog).getByDisplayValue("Validé comme investissement")).toBeInTheDocument()
-  })
-
-  it("« Ignorer » une détection : confirmation puis POST ignore avec le marchand et le montant", async () => {
+  it.each([
+    ["Oui", "subscription", "Abonnement ajouté à tes échéances"],
+    ["Récurrent, mais pas un abonnement", "recurring", "Ajouté à tes autres récurrences"],
+    ["Non", "no", "C'est noté : plus jamais demandé"],
+  ])("détection : « %s » envoie la réponse, l'annonce et recharge", async (name, answer, message) => {
     const served = serve({ subscriptions: [detected] })
     const { user } = view("analysis")
-    await screen.findByText("Spotify")
+    const question = within(await screen.findByRole("group", { name: "Spotify" }))
+    expect(question.getByText(/10,99/)).toBeInTheDocument()
+    expect(question.getByText("Mensuelle")).toBeInTheDocument()
+    expect(question.getByText("3 paiements repérés, le dernier le 5 déc. 2026")).toBeInTheDocument()
+    const before = served.loads()
 
-    await user.click(screen.getByRole("button", { name: "Ignorer" }))
-    const dialog = await screen.findByRole("dialog", { name: "Ignorer la suggestion" })
-    await user.click(within(dialog).getByRole("button", { name: "Ne plus suggérer" }))
+    await user.click(question.getByRole("button", { name }))
 
-    await waitFor(() => expect(served.writes).toEqual([{ method: "POST", path: "/analytics/subscriptions/ignore", body: { merchant: "Spotify", amount: 10.99 } }]))
-    expect(await screen.findByText("Suggestion ignorée")).toBeInTheDocument()
+    await waitFor(() => expect(served.writes).toEqual([{ method: "POST", path: "/recurring-transactions/detected/answer", body: { account_id: 3, key: "3-abc", answer } }]))
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    await waitFor(() => expect(served.loads()).toBeGreaterThan(before))
   })
 
-  it("ignorer refusé par le serveur : message d'erreur", async () => {
+  it("réponse refusée par le serveur : son message, la question reste", async () => {
     serve({ subscriptions: [detected] })
-    server.use(http.post(apiUrl("/analytics/subscriptions/ignore"), () => HttpResponse.json({ detail: "KO" }, { status: 500 })))
+    server.use(http.post(apiUrl("/recurring-transactions/detected/answer"), () => HttpResponse.json({ detail: "Cette dépense n'attend plus de réponse" }, { status: 422 })))
     const { user } = view("analysis")
-    await screen.findByText("Spotify")
 
-    await user.click(screen.getByRole("button", { name: "Ignorer" }))
-    await user.click(within(await screen.findByRole("dialog", { name: "Ignorer la suggestion" })).getByRole("button", { name: "Ne plus suggérer" }))
+    await user.click(within(await screen.findByRole("group", { name: "Spotify" })).getByRole("button", { name: "Non" }))
 
-    expect(await screen.findByText("Erreur lors de l'opération")).toBeInTheDocument()
+    expect(await screen.findByText("Cette dépense n'attend plus de réponse")).toBeInTheDocument()
+    expect(screen.getByRole("group", { name: "Spotify" })).toBeInTheDocument()
   })
 
   it("changer d'onglet (Investissements) change les listes affichées", async () => {

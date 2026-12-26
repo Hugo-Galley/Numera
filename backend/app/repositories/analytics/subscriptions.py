@@ -30,35 +30,6 @@ def last_occurrence(db: Session, recurring_id: int) -> Transaction | None:
     ).order_by(Transaction.date.desc()).first()
 
 
-def potential_subscriptions(db: Session, since: datetime, account_id: int | None) -> Rows:
-    """Sorties répétées (même marchand, même montant, au moins deux) hors récurrences, virements internes et ignorées."""
-    query = db.query(
-        Transaction.merchant,
-        Transaction.amount,
-        Category.name.label("category_name"),
-        Account.currency.label("currency"),
-        func.count(Transaction.id).label("count"),
-        func.max(Transaction.date).label("last_date")
-    ).join(Category, Transaction.category_id == Category.id, isouter=True) \
-     .join(Account, Transaction.account_id == Account.id) \
-     .filter(Transaction.type == "Sortie") \
-     .filter(Transaction.date >= since) \
-     .filter(Transaction.recurring_transaction_id == None) \
-     .filter(Transaction.is_transfer == False) \
-     .filter(Transaction.is_subscription_ignored == False) \
-     .group_by(Transaction.merchant, Transaction.amount, Category.id, Account.currency) \
-     .having(func.count(Transaction.id) >= 2)
-    return query.filter(Transaction.account_id == account_id if account_id else own_account()).all()
-
-
-def ignore_detection(db: Session, merchant: str, amount: float) -> None:
-    db.query(Transaction).filter(
-        Transaction.merchant == merchant,
-        Transaction.amount == amount,
-        Transaction.recurring_transaction_id == None
-    ).update({"is_subscription_ignored": True}, synchronize_session=False)
-
-
 def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_accounts: set[int]) -> Rows:
     """Sorties de catégorie « Abonnement » par devise, hors tickets restaurant."""
     query = (

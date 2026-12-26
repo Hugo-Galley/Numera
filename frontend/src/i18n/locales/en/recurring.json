@@ -245,12 +245,6 @@
     "verse": "Paid",
     "detectionsIntelligentes": "Smart detections",
     "abonnementsPotentielsTrouvesDansVotre": "Potential subscriptions found in your history.",
-    "investissementsReguliersDetectes": "Regular investments detected.",
-    "recurrenceDetectee": "Recurrence detected",
-    "valider": "Confirm?",
-    "ignorer": "Ignore",
-    "invest": "Invest.",
-    "confirmer": "Confirm",
     "repartitionMensuelle": "Monthly Breakdown",
     "partDeChaqueAbonnement": "Share of each subscription",
     "partDeChaquePlan": "Share of each plan",
@@ -269,16 +263,11 @@
     "transactionRecurrenteSupprimee": "Recurring transaction deleted",
     "erreurLorsDeLaSuppression": "Error while deleting",
     "erreurLorsDeLaGeneration": "Error during generation",
-    "erreurLorsDeLaModification": "Error while editing",
-    "suggestionIgnoree": "Suggestion ignored",
-    "erreurLorsDeLOperation": "Error during the operation"
+    "erreurLorsDeLaModification": "Error while editing"
   },
   "misc": {
     "generated_one": "{{count}} transaction generated",
     "generated_other": "{{count}} transactions generated",
-    "ignoreConfirm": "Stop suggesting \"{{name}}\" ({{amount}}) as a subscription?",
-    "ignoreTitle": "Ignore the suggestion",
-    "ignoreLabel": "Stop suggesting",
     "shares_one": "{{count}} share",
     "shares_other": "{{count}} shares",
     "atPrice": " @ {{price}}€",
@@ -429,5 +418,19 @@
     "actionFailed": "Your answer could not be saved",
     "loadFailed": "Could not read what your bank received",
     "tracked": "Tracked by your bank"
+  },
+  "detected": {
+    "hint": "Your answer will be remembered for the next payments.",
+    "seen_one": "{{count}} payment found, last on {{date}}",
+    "seen_other": "{{count}} payments found, last on {{date}}",
+    "about": "about {{amount}}",
+    "yes": "Yes",
+    "recurring": "Recurring, but not a subscription",
+    "no": "No",
+    "yesDone": "Subscription added to your schedule",
+    "recurringDone": "Added to your other recurring payments",
+    "noDone": "Noted: you won't be asked again",
+    "actionFailed": "Your answer could not be saved",
+    "question": "Is it a subscription?"
   }
 }

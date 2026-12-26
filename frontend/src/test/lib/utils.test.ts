@@ -218,7 +218,6 @@ describe("frequencyLabel", () => {
     ["quarterly", "Trimestrielle"],
     ["yearly", "Annuelle"],
     ["annual", "Annuelle"],
-    ["monthly (detected)", "Mensuelle (détectée)"],
   ])("%s → %s", (frequency, label) => {
     expect(frequencyLabel(frequency)).toBe(label)
   })

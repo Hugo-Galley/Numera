@@ -28,6 +28,16 @@ def tracked_rules(db: Session, account_ids: Collection[int]) -> list[RecurringTr
     ).order_by(RecurringTransaction.id).all()
 
 
+def confirmed_rules(db: Session) -> list[RecurringTransaction]:
+    """Dépenses récurrentes actives, jamais générées, dont un libellé bancaire a été confirmé."""
+    confirmed = db.query(RecurringDecision.recurring_transaction_id).filter(RecurringDecision.accepted.is_(True))
+    return db.query(RecurringTransaction).filter(
+        RecurringTransaction.is_active.is_(True), RecurringTransaction.auto_generate.is_(False),
+        RecurringTransaction.type == "Sortie", RecurringTransaction.transfer_to_account_id.is_(None),
+        RecurringTransaction.id.in_(confirmed),
+    ).order_by(RecurringTransaction.id).all()
+
+
 def realized(db: Session, rule_ids: Collection[int], since: datetime) -> list[Transaction]:
     """Opérations déjà rattachées à ces récurrences."""
     return db.query(Transaction).filter(

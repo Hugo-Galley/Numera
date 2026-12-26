@@ -1,13 +1,14 @@
 import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
-import { AlertCircle, Clock, Trash2, TrendingUp } from "lucide-react"
+import { AlertCircle, Clock } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { PriceChangesNotice } from "@/components/recurring/PriceChangesNotice"
 import { AnnualSwitchButton } from "@/components/recurring/AnnualSwitch"
+import { DetectedQuestion } from "@/components/recurring/DetectedQuestion"
 import { EssentialToggle } from "@/components/recurring/EssentialToggle"
 import { EssentialsSummary } from "@/components/recurring/EssentialsSummary"
 import { Progress } from "@/components/ui/progress"
@@ -18,7 +19,8 @@ import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 /** Onglet analyse : abonnements, investissements et autres flux récurrents. */
 export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { activeSubs, loadData, handleIgnoreDetection, handleOpenValidate, annualTotal, monthlyBreakdown, monthlyTotal, potentialSubs, safeFormat, setFlowSub, setSubTab, subTab, subsData } = ctx
+  const { activeSubs, loadData, annualTotal, monthlyBreakdown, monthlyTotal, potentialSubs, safeFormat, setFlowSub, setSubTab, subTab, subsData } = ctx
+  const detected = potentialSubs.flatMap((sub) => sub.detected ?? [])
   const { incoming, outgoing } = subsData?.totals_by_direction ?? {}
   const perYear = (annual = 0) => t("subscriptionsTab.parAn", { amount: formatCurrency(annual) })
   // Onglet « Autres » : entrées et sorties se lisent côte à côte, jamais additionnées
@@ -169,58 +171,23 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                 </CardContent>
               </Card>
 
-              {potentialSubs.length > 0 && (
-                <Card className={`shadow-xs border-amber-100 ${subTab === 'subscriptions' ? 'bg-amber-50/10' : 'bg-indigo-50/10 border-indigo-100'}`}>
-                  <CardHeader className={`flex flex-row items-center justify-between border-b ${subTab === 'subscriptions' ? 'border-amber-100/50' : 'border-indigo-100/50'}`}>
-                    <div>
-                      <CardTitle className={`text-lg flex items-center gap-2 ${subTab === 'subscriptions' ? 'text-amber-900' : 'text-indigo-900'}`}>
-                        {subTab === 'subscriptions' ? <AlertCircle className="h-5 w-5 text-amber-500" /> : <TrendingUp className="h-5 w-5 text-indigo-500" />}
-                        {t("subscriptionsTab.detectionsIntelligentes")}
-                      </CardTitle>
-                      <CardDescription className={subTab === 'subscriptions' ? 'text-amber-700/70' : 'text-indigo-700/70'}>
-                        {subTab === 'subscriptions' ? t("subscriptionsTab.abonnementsPotentielsTrouvesDansVotre") : t("subscriptionsTab.investissementsReguliersDetectes")}
-                      </CardDescription>
-                    </div>
+              {detected.length > 0 && (
+                <Card className="shadow-xs border-amber-100 bg-amber-50/10">
+                  <CardHeader className="border-b border-amber-100/50">
+                    <CardTitle className="text-lg flex items-center gap-2 text-amber-900">
+                      <AlertCircle className="h-5 w-5 text-amber-500" />
+                      {t("subscriptionsTab.detectionsIntelligentes")}
+                    </CardTitle>
+                    <CardDescription className="text-amber-700/70">
+                      {t("subscriptionsTab.abonnementsPotentielsTrouvesDansVotre")} {t("detected.question")}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <div className={`divide-y border-t ${subTab === 'subscriptions' ? 'border-amber-100' : 'border-indigo-100'}`}>
-                      {potentialSubs.map((sub) => (
-                        <div key={`${sub.name}-${sub.amount}`} className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between group">
-                          <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                            <CompanyLogo
-                              name={sub.name}
-                              logo={sub.logo}
-                              className="h-10 w-10 md:h-12 md:w-12 rounded-2xl shrink-0 shadow-xs"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="font-bold text-slate-900 wrap-break-word">{sub.name}</p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className={`text-[11px] font-black uppercase tracking-widest ${subTab === 'subscriptions' ? 'text-amber-600' : 'text-indigo-600'}`}>{t("subscriptionsTab.recurrenceDetectee")}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
-                            <div className="text-right">
-                              <p className="text-lg font-black text-slate-900 whitespace-nowrap tabular-nums">{formatCurrency(sub.amount)}</p>
-                              <p className="text-[11px] font-bold text-slate-400 uppercase">{t("subscriptionsTab.valider")}</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Button size="sm" variant="ghost" aria-label={t("subscriptionsTab.ignorer")} className="text-slate-400 hover:text-red-600 h-10 w-10 px-2 md:h-8 md:w-auto" onClick={() => handleIgnoreDetection(sub)}>
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                              {subTab === "subscriptions" && (
-                                <Button size="sm" variant="outline" className="border-slate-200 text-slate-600 hover:bg-slate-100 rounded-xl font-bold h-10 md:h-8 text-xs md:text-[11px]" onClick={() => handleOpenValidate(sub, true)}>
-                                  {t("subscriptionsTab.invest")}
-                                </Button>
-                              )}
-                              <Button size="sm" variant="outline" className={`rounded-xl font-bold h-10 md:h-8 text-xs md:text-[11px] ${subTab === 'subscriptions' ? 'border-amber-200 text-amber-700 hover:bg-amber-100' : 'border-indigo-200 text-indigo-700 hover:bg-indigo-100'}`} onClick={() => handleOpenValidate(sub, subTab === "investments")}>
-                                {t("subscriptionsTab.confirmer")}
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
+                    <ul className="divide-y divide-amber-100">
+                      {detected.map((item) => (
+                        <li key={item.key} className="p-4"><DetectedQuestion detected={item} onAnswered={loadData} /></li>
                       ))}
-                    </div>
+                    </ul>
                   </CardContent>
                 </Card>
               )}

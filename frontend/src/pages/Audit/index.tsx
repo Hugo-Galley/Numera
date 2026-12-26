@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { resetApiCache } from "@/lib/apiCache"
 import { TransferReview } from "@/components/audit/TransferReview"
 import { BankDuplicateDialog } from "./BankDuplicateDialog"
+import { DetectedSubscriptionDialog } from "./DetectedSubscriptionDialog"
 import { ExpectedRecurringDialog } from "./ExpectedRecurringDialog"
 import { MerchantCreatorModal, RuleCreatorModal } from "./CreatorModals"
 import { useAudit } from "./useAudit"
@@ -14,7 +15,7 @@ import { ActionList } from "./ActionList"
 export default function ActionCenter() {
   const { t } = useTranslation("audit")
   const ctx = useAudit()
-  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, expectedRecurring, setExpectedRecurring, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
+  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
   // Analyse relancée à la demande : on contourne le cache de lecture
   const reanalyze = () => {
     resetApiCache()
@@ -144,6 +145,10 @@ export default function ActionCenter() {
 
       {expectedRecurring && (
         <ExpectedRecurringDialog action={expectedRecurring} onAnswered={loadActions} onClose={() => setExpectedRecurring(null)} />
+      )}
+
+      {detectedSubscription && (
+        <DetectedSubscriptionDialog action={detectedSubscription} onAnswered={loadActions} onClose={() => setDetectedSubscription(null)} />
       )}
 
       {normMerchant && (

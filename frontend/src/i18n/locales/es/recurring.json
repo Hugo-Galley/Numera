@@ -245,12 +245,6 @@
     "verse": "Aportado",
     "detectionsIntelligentes": "Detecciones inteligentes",
     "abonnementsPotentielsTrouvesDansVotre": "Posibles suscripciones encontradas en tu historial.",
-    "investissementsReguliersDetectes": "Inversiones regulares detectadas.",
-    "recurrenceDetectee": "Periódica detectada",
-    "valider": "¿Validar?",
-    "ignorer": "Ignorar",
-    "invest": "Inv.",
-    "confirmer": "Confirmar",
     "repartitionMensuelle": "Distribución mensual",
     "partDeChaqueAbonnement": "Parte de cada suscripción",
     "partDeChaquePlan": "Parte de cada plan",
@@ -269,16 +263,11 @@
     "transactionRecurrenteSupprimee": "Transacción periódica eliminada",
     "erreurLorsDeLaSuppression": "Error al eliminar",
     "erreurLorsDeLaGeneration": "Error al generar",
-    "erreurLorsDeLaModification": "Error al modificar",
-    "suggestionIgnoree": "Sugerencia ignorada",
-    "erreurLorsDeLOperation": "Error en la operación"
+    "erreurLorsDeLaModification": "Error al modificar"
   },
   "misc": {
     "generated_one": "{{count}} transacción generada",
     "generated_other": "{{count}} transacciones generadas",
-    "ignoreConfirm": "¿Dejar de sugerir \"{{name}}\" ({{amount}}) como suscripción?",
-    "ignoreTitle": "Ignorar la sugerencia",
-    "ignoreLabel": "Dejar de sugerir",
     "shares_one": "{{count}} participación",
     "shares_other": "{{count}} participaciones",
     "atPrice": " @ {{price}} €",
@@ -429,5 +418,19 @@
     "actionFailed": "No se ha podido guardar tu respuesta",
     "loadFailed": "No se ha podido leer lo que ha recibido tu banco",
     "tracked": "Seguida por tu banco"
+  },
+  "detected": {
+    "hint": "Tu respuesta se recordará para los próximos pagos.",
+    "seen_one": "{{count}} pago detectado, el último el {{date}}",
+    "seen_other": "{{count}} pagos detectados, el último el {{date}}",
+    "about": "unos {{amount}}",
+    "yes": "Sí",
+    "recurring": "Periódico, pero no es una suscripción",
+    "no": "No",
+    "yesDone": "Suscripción añadida a tus vencimientos",
+    "recurringDone": "Añadido a tus otros pagos periódicos",
+    "noDone": "Anotado: no se volverá a preguntar",
+    "actionFailed": "No se ha podido guardar tu respuesta",
+    "question": "¿Es una suscripción?"
   }
 }
