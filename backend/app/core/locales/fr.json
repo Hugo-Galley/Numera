@@ -410,6 +410,7 @@
   "security.global_lockout.body": "Trop de tentatives de connexion échouées en une heure, toutes adresses confondues. La connexion par mot de passe est suspendue {minutes} min ; la passkey reste possible. Consulte le journal des connexions dans Paramètres → Sécurité.",
   "validation.url_not_public": "Adresse refusée : le serveur doit être public (pas d'adresse locale, privée ni de service interne)",
   "errors.holding_held_for_quantity_too_high": "La part du tiers dépasse la position ({quantity} parts).",
+  "errors.alpha_connections_disabled": "Connexions automatiques désactivées : active-les dans Paramètres → Données (version alpha)",
   "errors.connection_account_type": "Seul un compte investissement ou assurance-vie peut être synchronisé",
   "errors.connection_not_found": "Aucune synchronisation sur ce compte",
   "errors.connection_invalid_xpub": "Clé publique étendue invalide : colle la xpub, ypub ou zpub de ton compte Bitcoin (jamais une clé privée)",

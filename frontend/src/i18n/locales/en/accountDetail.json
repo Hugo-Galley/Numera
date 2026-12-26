@@ -40,15 +40,6 @@
     "unrealizedHint": "Change in cumulative gains or losses.",
     "performance": "Performance"
   },
-  "upcoming": {
-    "unavailable": "Upcoming transactions are unavailable right now.",
-    "label": "Upcoming",
-    "projected": "Projected balance in {{days}} days:",
-    "recurring": "Recurring",
-    "possibleDuplicate": "Possible duplicate",
-    "collapse": "Show less",
-    "seeAll": "See all {{count}} scheduled items"
-  },
   "snapshots": {
     "title": "Latest Snapshots",
     "date": "Date",

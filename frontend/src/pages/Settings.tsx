@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next"
 import { Bell, Database, ShieldCheck, SlidersHorizontal } from "lucide-react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { AlphaConnectionsCard } from "@/components/settings/AlphaConnectionsCard"
 import { BackupCard } from "@/components/settings/BackupCard"
-import { BankingCard } from "@/components/settings/BankingCard"
 import { BudgetPeriodCard } from "@/components/settings/BudgetPeriodCard"
 import { DangerZoneCard } from "@/components/settings/DangerZoneCard"
 import { DisplayCard } from "@/components/settings/DisplayCard"
@@ -119,7 +119,7 @@ export default function Settings() {
             )}
             {value === "data" && (
               <>
-                <BankingCard />
+                <AlphaConnectionsCard />
                 <BackupCard />
                 <ExportCard />
                 <ImportHistoryCard />

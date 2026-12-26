@@ -5,6 +5,10 @@ DSP2 agréé. Le palier gratuit « Restricted Production » suffit pour ses prop
 ne passe par Numera : l'utilisateur donne son consentement sur le site de sa banque, Numera ne reçoit qu'une
 session valable jusqu'à 180 jours.
 
+> **Version alpha, désactivée par défaut.** Comme la synchro Bitcoin et Coinbase, elle s'active dans Paramètres → Données
+> → « Connexions automatiques ». Elle peut échouer, créer des doublons ou fausser des soldes : faire une sauvegarde avant.
+> La désactiver met les connexions existantes en pause, sans rien supprimer.
+
 Code : `integrations/enable_banking.py` (client), `services/comptes/banking/` (`config`, `sessions`, `links`, `sync`,
 `background`), `domain/banking.py` (calculs purs), `controllers/comptes/banking.py` (routes `/banking`). Routes et
 tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).

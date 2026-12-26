@@ -8,7 +8,7 @@ from app.models.bank_connection import BankLink, BankSession
 from tests.clock import FROZEN_NOW
 from tests.comptes.banking_fakes import PEM, make_account, tx_row
 
-pytestmark = pytest.mark.usefixtures("frozen_clock")
+pytestmark = pytest.mark.usefixtures("frozen_clock", "alpha_connections_on")
 
 
 # --- Réglages ---

@@ -13,6 +13,7 @@ from app.domain.banking import session_status
 from app.integrations.notifications import send_all
 from app.models.bank_connection import BankSession
 from app.repositories.comptes import banking as repo
+from app.services.comptes import alpha_connections
 from app.services.comptes.banking.sync import sync_link
 from app.services.systeme.notifications import enabled_channels, load_settings
 
@@ -69,5 +70,7 @@ async def notify_session_expiry(db: Session) -> None:
 
 
 async def run_banking_step(db: Session) -> None:
+    if not alpha_connections.is_enabled(db):
+        return
     await sync_due_bank_links(db)
     await notify_session_expiry(db)

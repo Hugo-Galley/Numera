@@ -410,6 +410,7 @@
   "security.global_lockout.body": "Demasiados intentos fallidos de inicio de sesión en una hora, desde todas las direcciones. El inicio con contraseña queda suspendido {minutes} min; la passkey sigue disponible. Consulta el registro de conexiones en Ajustes → Seguridad.",
   "validation.url_not_public": "Dirección rechazada: el servidor debe ser público (sin dirección local, privada ni servicio interno)",
   "errors.holding_held_for_quantity_too_high": "La parte del tercero supera la posición ({quantity} participaciones).",
+  "errors.alpha_connections_disabled": "Conexiones automáticas desactivadas: actívalas en Ajustes → Datos (versión alfa)",
   "errors.connection_account_type": "Solo una cuenta de inversión o seguro de vida puede sincronizarse",
   "errors.connection_not_found": "Ninguna sincronización en esta cuenta",
   "errors.connection_invalid_xpub": "Clave pública extendida no válida: pega la xpub, ypub o zpub de tu cuenta Bitcoin (nunca una clave privada)",
