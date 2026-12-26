@@ -19,6 +19,7 @@ from app.core.totp import is_enabled as totp_enabled
 from app.db.system_settings import get_setting
 from app.services.systeme.login_events import record_login
 from app.services.systeme.login_guard import ensure_global_allowed, record_global_failure
+from app.services.systeme.mcp_access import authenticate_mcp_token
 
 logger = get_logger(__name__)
 
@@ -63,8 +64,12 @@ def login(db: Session, request: RequestInfo, username: str, password: str) -> di
     }
 
 
-def whoami(username: str, token: str | None) -> dict[str, str]:
-    return {"username": username, "auth": "mcp_token" if is_mcp_token(token) else "session"}
+def whoami(db: Session, username: str, token: str | None) -> dict[str, str | bool]:
+    """`can_write` : le token MCP peut modifier des données (le serveur MCP n'expose ses outils d'écriture qu'à ceux-là)."""
+    if not token or not is_mcp_token(token):
+        return {"username": username, "auth": "session", "can_write": False}
+    record = authenticate_mcp_token(db, token)
+    return {"username": username, "auth": "mcp_token", "can_write": record is not None and record.can_write}
 
 
 def refresh_access_token(username: str, token: str | None) -> dict[str, Any]:

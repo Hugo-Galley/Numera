@@ -1,4 +1,4 @@
-"""Garde-fou : le serveur MCP est en lecture seule, chaque outil n'appelle l'API qu'en GET."""
+"""Garde-fou : hors `edits.py` (écritures sous `/agent-edits/`), chaque outil n'appelle l'API qu'en GET."""
 import ast
 from pathlib import Path
 
@@ -24,6 +24,8 @@ def _api_methods(fn: ast.FunctionDef) -> set[str]:
 
 def test_every_api_call_is_a_get():
     for path in TOOLS_DIR.glob("*.py"):
+        if path.name == "edits.py":
+            continue
         tree = ast.parse(path.read_text())
         for fn in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
             assert _api_methods(fn) <= {"get"}, f"{path.name}::{fn.name} appelle l'API autrement qu'en GET"

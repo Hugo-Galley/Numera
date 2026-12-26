@@ -10,7 +10,7 @@ DEMO_STAMP_KEY = "demo_generated_on"
 DEMO_MAX_UPLOAD_BYTES = 200 * 1024
 demo_write_limiter = LoginRateLimiter(max_attempts=120, window_seconds=60, lockout_seconds=60)
 
-_DEMO_BLOCKED_PREFIXES = ("/admin/", "/notifications/", "/logos/")
+_DEMO_BLOCKED_PREFIXES = ("/admin/", "/notifications/", "/logos/", "/agent-edits/")
 _DEMO_BLOCKED_SUFFIXES = ("/refresh", "/refresh-held", "/auto-decompose")
 
 
