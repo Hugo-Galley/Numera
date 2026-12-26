@@ -238,7 +238,10 @@ class DemoBuilder:
             if month.month == 7:
                 if day := self.day_in(month, 6):
                     self.transfer(livret, courant, day, 800.0, "Virement vers compte courant", "Virement depuis Livret A")
-                for day_number, merchant, amount in ((8, "Airbnb", 720.0), (8, "Air France", 386.0), (15, "Restaurant La Marée", 94.0)):
+                # Enseignes différentes un an sur deux : des vacances ne passent pas pour un abonnement annuel
+                stay, travel, dinner = (("Booking", "Transavia", "Restaurant Le Phare") if month.year % 2
+                                        else ("Airbnb", "Air France", "Restaurant La Marée"))
+                for day_number, merchant, amount in ((8, stay, 720.0), (8, travel, 386.0), (15, dinner, 94.0)):
                     if day := self.day_in(month, day_number):
                         trip = self.tx(courant, day, "Sortie", merchant, amount, "Voyages")
                         trip.tags = [vacation]
