@@ -200,6 +200,9 @@ describe("Échéances : analyse des abonnements", () => {
     const dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByDisplayValue("Spotify")).toBeInTheDocument()
     expect(within(dialog).getByDisplayValue("10.99")).toBeInTheDocument()
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
+    await user.click(within(dialog).getByRole("button", { name: /Plus d'options/ }))
     expect(within(dialog).getByDisplayValue("Validé depuis détection automatique")).toBeInTheDocument()
   })
 
@@ -211,6 +214,9 @@ describe("Échéances : analyse des abonnements", () => {
     await user.click(screen.getByRole("button", { name: "Invest." }))
 
     const dialog = await screen.findByRole("dialog")
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
+    await user.click(within(dialog).getByRole("button", { name: /Plus d'options/ }))
     expect(within(dialog).getByDisplayValue("Validé comme investissement")).toBeInTheDocument()
   })
 
@@ -251,6 +257,31 @@ describe("Échéances : analyse des abonnements", () => {
   })
 })
 
+describe("Échéances : onglet « Autres »", () => {
+  it("entrées et sorties ont chacune leur total, « Essentiel » seulement sur les sorties", async () => {
+    const line = { kind: "other", is_recurring_entity: true, in_kind_total: true, status: "active", frequency: "monthly", category_name: "" }
+    serve()
+    server.use(http.get(apiUrl("/analytics/subscriptions"), () => HttpResponse.json({
+      subscriptions: [
+        { ...line, name: "Salaire", amount: 2000, monthly_cost: 2000, flow_type: "Entree", recurring_id: 1 },
+        { ...line, name: "Loyer", amount: 800, monthly_cost: 800, flow_type: "Sortie", recurring_id: 2 },
+      ],
+      totals_by_kind: {},
+      totals_by_direction: { incoming: { monthly: 2010, annual: 24120 }, outgoing: { monthly: 805, annual: 9660 } },
+    })))
+    const { user } = view("analysis")
+
+    await user.click(await screen.findByRole("button", { name: "Autres récurrences" }))
+
+    expect(await screen.findByText("Entrées par mois")).toBeInTheDocument()
+    expect(screen.getByText(/^2.010,00/)).toBeInTheDocument()
+    expect(screen.getByText("Sorties par mois")).toBeInTheDocument()
+    expect(screen.getByText(/^805,00/)).toBeInTheDocument()
+    expect(screen.getByRole("switch", { name: "Loyer : charge essentielle" })).toBeInTheDocument()
+    expect(screen.queryByRole("switch", { name: "Salaire : charge essentielle" })).not.toBeInTheDocument()
+  })
+})
+
 describe("Échéances : création pendant le chargement", () => {
   it("« Nouvelle récurrence » ouverte avant l'arrivée des comptes reçoit le premier compte", async () => {
     serve()
@@ -269,7 +300,9 @@ describe("Échéances : création pendant le chargement", () => {
     const dialog = await screen.findByRole("dialog", { name: "Nouvelle récurrence" })
     await user.type(within(dialog).getByRole("textbox", { name: "Nom / marchand" }), "Spotify")
     await user.type(within(dialog).getByRole("spinbutton", { name: "Montant" }), "11")
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
     await waitFor(() => expect(within(dialog).getByRole("combobox", { name: "Compte" })).toHaveTextContent("Courant"))
+    await user.click(within(dialog).getByRole("button", { name: "Suivant" }))
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
 
     await waitFor(() => expect(posts).toHaveLength(1))

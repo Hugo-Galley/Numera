@@ -201,6 +201,7 @@
   "errors.link_to_itself": "A transaction cannot be linked to itself",
   "errors.recurrence_not_from_securities": "A transfer recurrence cannot come from a securities account",
   "errors.recurrence_must_be_sortie": "A transfer recurrence must be a Sortie",
+  "errors.subscription_must_be_expense": "A subscription is money going out, not income or a transfer between your accounts",
   "errors.account_must_be_investment": "Account must be of type investissement or assurance_vie",
   "errors.account_not_found": "Account not found",
   "errors.benefit_not_found": "Benefit not found",

@@ -14888,6 +14888,22 @@
       ],
       "title": "Isin"
      },
+     "kind": {
+      "anyOf": [
+       {
+        "enum": [
+         "subscriptions",
+         "investments",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
      "last_generated_date": {
       "anyOf": [
        {
@@ -15063,6 +15079,16 @@
       "title": "Auto Generate",
       "type": "boolean"
      },
+     "auto_kind": {
+      "default": "subscriptions",
+      "enum": [
+       "subscriptions",
+       "investments",
+       "other"
+      ],
+      "title": "Auto Kind",
+      "type": "string"
+     },
      "category": {
       "anyOf": [
        {
@@ -15182,6 +15208,22 @@
        }
       ],
       "title": "Isin"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "enum": [
+         "subscriptions",
+         "investments",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
      },
      "last_generated_date": {
       "anyOf": [
@@ -15512,6 +15554,22 @@
        }
       ],
       "title": "Isin"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "enum": [
+         "subscriptions",
+         "investments",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
      },
      "last_generated_date": {
       "anyOf": [
@@ -17488,6 +17546,15 @@
       "title": "Kind",
       "type": "string"
      },
+     "kind_source": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "manual"
+      ],
+      "title": "Kind Source",
+      "type": "string"
+     },
      "last_occurrence": {
       "anyOf": [
        {
@@ -17648,6 +17715,14 @@
       "description": "Coût mensuel des abonnements confirmés (= totals_by_kind.subscriptions.monthly)",
       "title": "Total Monthly",
       "type": "number"
+     },
+     "totals_by_direction": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CostTotals"
+      },
+      "default": {},
+      "title": "Totals By Direction",
+      "type": "object"
      },
      "totals_by_essential": {
       "additionalProperties": {

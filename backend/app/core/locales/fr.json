@@ -201,6 +201,7 @@
   "errors.link_to_itself": "Une transaction ne peut pas être liée à elle-même",
   "errors.recurrence_not_from_securities": "Une récurrence de virement ne peut pas partir d'un compte titres",
   "errors.recurrence_must_be_sortie": "Une récurrence de virement doit être une Sortie",
+  "errors.subscription_must_be_expense": "Un abonnement est une sortie d'argent, pas une entrée ni un virement entre tes comptes",
   "errors.account_must_be_investment": "Le compte doit être de type investissement ou assurance_vie",
   "errors.account_not_found": "Compte introuvable",
   "errors.benefit_not_found": "Aide introuvable",

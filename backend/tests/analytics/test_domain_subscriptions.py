@@ -73,3 +73,30 @@ def test_monthly_cost_is_a_twelfth_of_the_annual_cost(frequency, monthly, annual
 def test_excluded_months_cost_nothing():
     monthly, annual = recurring_costs(10.0, "monthly", {7, 8})
     assert (round(monthly, 2), annual) == (8.33, 100.0)
+
+
+@pytest.mark.parametrize(("chosen", "category", "flow", "transfer", "expected"), [
+    (None, "Abonnement", "Sortie", False, ("subscriptions", "auto")),
+    (None, None, "versement", False, ("other", "auto")),
+    (None, "Epargne", "Sortie", False, ("investments", "auto")),
+    ("other", "Logement", "Sortie", False, ("other", "manual")),
+    ("investments", None, "versement", False, ("investments", "manual")),
+    ("subscriptions", "Epargne", "Sortie", False, ("subscriptions", "manual")),
+    # choix devenu incohérent (virement, entrée) : jamais un abonnement
+    ("subscriptions", None, "Sortie", True, ("investments", "auto")),
+    ("subscriptions", None, "Entree", False, ("other", "auto")),
+])
+def test_chosen_kind_wins_over_deduction(chosen, category, flow, transfer, expected):
+    from app.domain.subscriptions import resolve_kind
+
+    assert resolve_kind(chosen, category, flow, transfer) == expected
+
+
+def test_expense_moved_to_other_is_still_a_charge():
+    from app.domain.subscriptions import RecurringLine, reste_a_vivre
+
+    result = reste_a_vivre([
+        RecurringLine(flow_type="Entree", kind="other", in_kind_total=True, is_essential=False, monthly_cost=2000.0),
+        RecurringLine(flow_type="Sortie", kind="other", in_kind_total=True, is_essential=True, monthly_cost=800.0),
+    ])
+    assert (result.revenus_recurrents, result.charges_essentielles, result.reste_a_vivre_total) == (2000.0, 800.0, 1200.0)

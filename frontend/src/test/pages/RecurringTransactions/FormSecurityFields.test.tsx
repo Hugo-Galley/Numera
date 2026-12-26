@@ -17,7 +17,7 @@ const baseForm = {
 }
 
 /** Formulaire réel (état React) autour des champs, et dernier état lisible par le test. */
-function setup(initial: Partial<Form> = {}, showSecurities = false) {
+function setup(initial: Partial<Form> = {}) {
   const latest: { form?: Form } = {}
   // Le champ de recherche vérifie le titre saisi auprès du backend
   server.use(http.get(apiUrl("/market/validate"), () => HttpResponse.json({ valid: true })))
@@ -26,7 +26,7 @@ function setup(initial: Partial<Form> = {}, showSecurities = false) {
     const [isManualQuantityOpen, setIsManualQuantityOpen] = useState(false)
     latest.form = formData
     const ctx = partial<RecurringTransactionsCtx>({
-      formData, setFormData, isManualQuantityOpen, setIsManualQuantityOpen, showSecurities,
+      formData, setFormData, isManualQuantityOpen, setIsManualQuantityOpen,
       suggestions: { asset_classes: ["Actions", "Obligations"], sectors: ["Tech"] } as RecurringTransactionsCtx["suggestions"],
     })
     return <FormSecurityFields ctx={ctx} />
@@ -91,9 +91,9 @@ describe("FormSecurityFields", () => {
   })
 
   it("classification : classe d'actif, secteur et pays alimentent le formulaire", async () => {
-    const { user, form } = setup({}, true)
+    const { user, form } = setup()
 
-    expect(screen.getByRole("heading", { name: "Répartition des actifs" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Répartition des actifs/ }))
     await user.type(screen.getByLabelText("Classe d'actif"), "Actions")
     await user.type(screen.getByLabelText("Secteur"), "Tech")
     const comboboxes = screen.getAllByRole("combobox")

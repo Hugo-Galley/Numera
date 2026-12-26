@@ -23,6 +23,7 @@ RecurringType = Literal[
     "versement", "retrait", "achat", "vente", "dividende",
 ]
 RecurringFrequency = Literal["daily", "weekly", "monthly", "quarterly", "yearly"]
+RecurringKind = Literal["subscriptions", "investments", "other"]
 Month = Annotated[int, Field(ge=1, le=12)]
 
 
@@ -60,6 +61,7 @@ class RecurringTransactionBase(BaseModel):
     etf_profile_id: int | None = None
     logo: str | None = None
     is_essential: bool | None = None  # None = automatique (catégorie)
+    kind: RecurringKind | None = None  # None = automatique (catégorie, virement, sens)
 
     _validate_logo = field_validator("logo")(_check_logo)
 
@@ -110,6 +112,7 @@ class RecurringTransactionUpdate(BaseModel):
     etf_profile_id: int | None = None
     logo: str | None = None
     is_essential: bool | None = None  # null explicite = revenir à la valeur automatique
+    kind: RecurringKind | None = None  # null explicite = revenir au type automatique
 
     _validate_logo = field_validator("logo")(_check_logo)
 
@@ -117,6 +120,7 @@ class RecurringTransactionRead(RecurringTransactionBase):
     id: int
     category: CategoryRead | None = None
     security_name: str | None = None  # nom lisible du titre (profil ETF ou position), calculé à la lecture
+    auto_kind: RecurringKind = "subscriptions"  # type déduit, appliqué quand `kind` est vide (calculé à la lecture)
 
     model_config = {"from_attributes": True}
 

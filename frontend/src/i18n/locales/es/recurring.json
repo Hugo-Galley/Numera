@@ -132,11 +132,14 @@
     "mensuelle": "Mensual",
     "trimestrielle": "Trimestral",
     "annuelle": "Anual",
-    "jourDuMois": "Día del mes"
+    "jourDuMois": "Día del mes",
+    "operation": "Operación",
+    "compteDeDestination": "Cuenta de destino",
+    "horsDeMesComptes": "Fuera de mis cuentas",
+    "destinationHint": "Elige una cuenta de valores para indicar también el valor comprado."
   },
   "formMainFields": {
     "nomMarchand": "Nombre / Comercio",
-    "exLoyerNetflixSalaire": "Ej.: Alquiler, Netflix, Salario...",
     "logo": "Logo",
     "type": "Tipo",
     "sortie": "Gasto",
@@ -145,11 +148,12 @@
     "versement": "Aportación",
     "retrait": "Retirada",
     "dividende": "Dividendo",
-    "montant": "Importe"
+    "montant": "Importe",
+    "sens": "Sentido",
+    "exLoyerNetflixSalaire": "Ej.: Alquiler, Netflix, Salario..."
   },
   "formScheduleFields": {
     "moisIrreguliersExclusions": "Meses irregulares (exclusiones)",
-    "optionnel": "Opcional",
     "selectionnezLesMoisOuCe": "Selecciona los meses en los que este importe",
     "pasDebite": "no se cargará",
     "exNonPreleveEnMai": "(ej.: no se cobra en mayo y octubre).",
@@ -221,16 +225,12 @@
     "investissements": "Inversiones",
     "autresRecurrences": "Otras periódicas",
     "coutMensuelTotal": "Coste mensual total",
-    "fluxMensuel": "Flujo mensual",
     "versementMensuel": "Aportación mensual",
     "preleveAutomatiquementChaqueMois": "Cargado automáticamente cada mes",
-    "moyenneMensuelleDesFluxRecurrents": "Media mensual de los flujos periódicos",
     "moyenneMensuelleInvestie": "Media mensual invertida",
     "impactAnnuel": "Impacto anual",
-    "totalAnnuel": "Total anual",
     "totalAnnuelProjete": "Total anual previsto",
     "budgetTotalSur12Mois": "Presupuesto total en 12 meses",
-    "projectionSur12Mois": "Proyección a 12 meses",
     "objectifDInvestissementAnnuel": "Objetivo de inversión anual",
     "servicesActifs": "Servicios activos",
     "recurrencesActives": "Periódicas activas",
@@ -254,7 +254,10 @@
     "repartitionMensuelle": "Distribución mensual",
     "partDeChaqueAbonnement": "Parte de cada suscripción",
     "partDeChaquePlan": "Parte de cada plan",
-    "aucunMontantMensuelARepartir": "Ningún importe mensual que repartir."
+    "aucunMontantMensuelARepartir": "Ningún importe mensual que repartir.",
+    "entrees": "Entradas al mes",
+    "sorties": "Salidas al mes",
+    "parAn": "{{amount}} en 12 meses"
   },
   "useRecurringActions": {
     "erreurLorsDuChargementDes": "Error al cargar los datos",
@@ -286,8 +289,6 @@
     "excludedMonths_other": "{{count}} meses excluidos",
     "arrivalDay": " (llegada el {{day}})",
     "transitNote": "Cargado el {{debit}}, abonado el {{credit}} siguiente: hasta entonces el dinero está en tránsito, no se abona nada.",
-    "excludedList_one": "{{count}} excluido ({{months}})",
-    "excludedList_other": "{{count}} excluidos ({{months}})",
     "confirmedPotential": "{{active}} confirmadas • {{potential}} posibles",
     "pendingDetections_one": "{{count}} detección pendiente",
     "pendingDetections_other": "{{count}} detecciones pendientes",
@@ -362,6 +363,41 @@
       "neutral": "Mismo precio: sin ahorro",
       "not_worth_it": "No rentable: el anual cuesta más"
     }
+  },
+  "kind": {
+    "subscriptions": "Suscripción",
+    "investments": "Inversión",
+    "other": "Otro",
+    "auto": "Automático ({{kind}})"
+  },
+  "kindHint": {
+    "subscriptions": "Un gasto que se repite: Netflix, teléfono, seguro…",
+    "investments": "Dinero que inviertes o ahorras: cuenta de valores, ahorro…",
+    "other": "Todo lo demás: salario, alquiler, transferencia entre cuentas…",
+    "auto": "Según la categoría y la transferencia."
+  },
+  "guide": {
+    "progress": "Paso {{step}} de {{total}}",
+    "what": "¿Qué es?",
+    "where": "¿En qué cuenta?",
+    "when": "¿Cuándo?",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "formSections": {
+    "account": "Cuenta y categoría",
+    "security": "Valor",
+    "schedule": "Calendario",
+    "scheduleSummary": "{{frequency}}, día {{day}}",
+    "options": "Más opciones",
+    "optionsHint": "Logo, meses excluidos, nota",
+    "none": "Ninguno"
+  },
+  "formErrors": {
+    "name": "Indica el nombre.",
+    "amount": "Indica un importe superior a cero.",
+    "account": "Elige una cuenta.",
+    "day": "Indica un día entre 1 y 31."
   },
   "expected": {
     "toConfirm": "Por confirmar",

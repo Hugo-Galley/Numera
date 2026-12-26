@@ -8733,6 +8733,8 @@ export interface components {
             is_essential?: boolean | null;
             /** Isin */
             isin?: string | null;
+            /** Kind */
+            kind?: ("subscriptions" | "investments" | "other") | null;
             /** Last Generated Date */
             last_generated_date?: string | null;
             /** Logo */
@@ -8782,6 +8784,12 @@ export interface components {
              * @default false
              */
             auto_generate?: boolean;
+            /**
+             * Auto Kind
+             * @default subscriptions
+             * @enum {string}
+             */
+            auto_kind?: "subscriptions" | "investments" | "other";
             category?: components["schemas"]["CategoryRead"] | null;
             /** Category Id */
             category_id?: number | null;
@@ -8813,6 +8821,8 @@ export interface components {
             is_essential?: boolean | null;
             /** Isin */
             isin?: string | null;
+            /** Kind */
+            kind?: ("subscriptions" | "investments" | "other") | null;
             /** Last Generated Date */
             last_generated_date?: string | null;
             /** Logo */
@@ -8880,6 +8890,8 @@ export interface components {
             is_essential?: boolean | null;
             /** Isin */
             isin?: string | null;
+            /** Kind */
+            kind?: ("subscriptions" | "investments" | "other") | null;
             /** Last Generated Date */
             last_generated_date?: string | null;
             /** Logo */
@@ -9488,6 +9500,12 @@ export interface components {
              * @default subscriptions
              */
             kind?: string;
+            /**
+             * Kind Source
+             * @default auto
+             * @enum {string}
+             */
+            kind_source?: "auto" | "manual";
             /** Last Occurrence */
             last_occurrence: string | null;
             /** Logo */
@@ -9544,6 +9562,13 @@ export interface components {
              * @description Coût mensuel des abonnements confirmés (= totals_by_kind.subscriptions.monthly)
              */
             total_monthly: number;
+            /**
+             * Totals By Direction
+             * @default {}
+             */
+            totals_by_direction?: {
+                [key: string]: components["schemas"]["CostTotals"];
+            };
             /**
              * Totals By Essential
              * @default {}

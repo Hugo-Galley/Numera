@@ -13,9 +13,10 @@ from app.domain.subscriptions import (
     RecurringLine,
     counted_in_kind_total,
     effective_essential,
+    flow_direction,
     recurring_costs,
+    resolve_kind,
     reste_a_vivre,
-    subscription_kind,
 )
 from app.integrations.currency import get_exchange_rates
 from app.models.recurring_transaction import RecurringTransaction
@@ -44,10 +45,17 @@ async def compute_subscriptions(db: Session, account_id: int | None = None, incl
     subscriptions = [_recurring_insight(db, rd, rates, rd.id in planned) for rd in rules]
     subscriptions += _potential_insights(db, account_id, subscriptions, rates)
     for s in subscriptions:
-        s.in_kind_total = counted_in_kind_total(s.kind, s.status, s.counts_in_total, s.is_recurring_entity)
+        s.in_kind_total = counted_in_kind_total(
+            s.kind, s.status, s.counts_in_total, s.is_recurring_entity,
+            is_chosen_withdrawal=s.kind_source == "manual" and flow_direction(s.flow_type) == "incoming")
     totals_by_kind = {
         kind: _cost_totals([s for s in subscriptions if s.kind == kind and s.in_kind_total])
-        for kind in ("subscriptions", "investments", "other")
+        for kind in ("subscriptions", "investments")
+    }
+    others = [s for s in subscriptions if s.kind == "other" and s.in_kind_total]
+    totals_by_direction = {
+        direction: _cost_totals([s for s in others if flow_direction(s.flow_type) == direction])
+        for direction in ("incoming", "outgoing")
     }
     charges = [s for s in subscriptions if s.kind == "subscriptions" and s.in_kind_total]
     totals_by_essential = {
@@ -62,6 +70,7 @@ async def compute_subscriptions(db: Session, account_id: int | None = None, incl
         total_monthly=total.monthly,
         total_annual=total.annual,
         totals_by_kind=totals_by_kind,
+        totals_by_direction=totals_by_direction,
         totals_by_essential=totals_by_essential,
         price_changes=[price_change_read(c) for c in detect_price_changes(db, account_id=account_id)],
     )
@@ -83,15 +92,16 @@ async def compute_reste_a_vivre(db: Session) -> ResteAVivreResponse:
 def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, Any], planned: bool) -> SubscriptionInsight:
     # Coût mensuel/annuel en EUR : le montant d'une récurrence est dans sa propre devise
     monthly_cost, annual_cost = recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency, excluded_months_of(rd))
-    is_savings_flow = bool(rd.transfer_to_account_id) or (
-        rd.category is not None and rd.category.name in ("Investissement", "Epargne")
-    )
+    category_name = rd.category.name if rd.category else None
+    is_transfer = bool(rd.transfer_to_account_id)
+    kind, kind_source = resolve_kind(rd.kind, category_name, rd.type, is_transfer)
+    is_savings_flow = is_transfer or kind == "investments"
     last_tx = repo.last_occurrence(db, rd.id)
     # Prochaine échéance sur un peu plus d'un an : une récurrence annuelle a aussi sa prochaine date
     next_occs = get_recurring_occurrences(rd, now_local(), now_local() + timedelta(days=400))
     ended = rd.end_date is not None and rd.end_date.date() < today_local()
     lapsed = bool(rd.is_active) and (ended or is_lapsed(rd.frequency, last_tx.date if last_tx else None, now_local()))
-    is_essential, essential_source = effective_essential(rd.is_essential, rd.category.name if rd.category else None)
+    is_essential, essential_source = effective_essential(rd.is_essential, category_name)
     return SubscriptionInsight(
         name=rd.name,
         category_name=rd.category.name if rd.category else "Abonnement",
@@ -107,7 +117,8 @@ def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, A
         flow_type=rd.type,
         # Terminée ou plus prélevée depuis deux périodes : affichée à part, hors des totaux. Annuel prévu : compté à son début
         counts_in_total=bool(rd.is_active) and not lapsed and not planned and not is_savings_flow,
-        kind=subscription_kind(rd.category.name if rd.category else None, rd.type, bool(rd.transfer_to_account_id)),
+        kind=kind,
+        kind_source=kind_source,
         recurring_id=rd.id,
         is_essential=is_essential,
         is_essential_source=essential_source,

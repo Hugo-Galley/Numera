@@ -11,12 +11,13 @@ import { Label } from "@/components/ui/label"
 import { SecuritySearchInput } from "@/components/investments/SecuritySearchInput"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sparkles } from "lucide-react"
+import { FormSection } from "./FormSection"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
 /** Formulaire : titre investi (DCA) et classification de l'actif. */
 export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { formData, isManualQuantityOpen, setFormData, setIsManualQuantityOpen, showSecurities, suggestions } = ctx
+  const { formData, isManualQuantityOpen, setFormData, setIsManualQuantityOpen, suggestions } = ctx
   return (
     <>
       {/* Investment Asset DCA block */}
@@ -164,9 +165,10 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
         )}
       </div>
 
-      {showSecurities && (
-        <div className="grid grid-cols-1 gap-4 p-3 border rounded-md bg-slate-50/50">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">{t("formSecurityFields.assetAllocation")}</h3>
+      <FormSection
+        title={t("formSecurityFields.assetAllocation")}
+        summary={[formData.asset_class, formData.sector].filter(Boolean).join(" · ") || t("formSecurityFields.optionnel")}
+      >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="aclass" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.classeDActif")}</Label>
@@ -210,8 +212,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               </SelectContent>
             </Select>
           </div>
-        </div>
-      )}
+      </FormSection>
     </>
   )
 }

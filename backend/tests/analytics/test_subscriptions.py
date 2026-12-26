@@ -166,7 +166,7 @@ def test_subscriptions_expose_totals_by_kind(client: TestClient, db_session: Ses
     totals = data["totals_by_kind"]
     assert totals["subscriptions"] == {"monthly": 10.0, "annual": 120.0}
     assert totals["investments"] == {"monthly": 200.0, "annual": 2400.0}
-    assert totals["other"] == {"monthly": 2000.0, "annual": 24000.0}
+    assert data["totals_by_direction"]["incoming"] == {"monthly": 2000.0, "annual": 24000.0}
     assert data["total_monthly"] == 10.0
     assert data["total_annual"] == 120.0
 

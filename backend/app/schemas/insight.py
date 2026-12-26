@@ -115,7 +115,8 @@ class SubscriptionInsight(BaseModel):
     # elle reste listée mais n'entre pas dans les totaux d'abonnements.
     counts_in_total: bool = True
     in_kind_total: bool = False  # compte dans le total de son onglet (`totals_by_kind`)
-    kind: str = "subscriptions"  # onglet : subscriptions, investments (épargne) ou other (flux qui ne sont pas des sorties)
+    kind: str = "subscriptions"  # onglet : subscriptions, investments (épargne) ou other ; choisi, sinon déduit
+    kind_source: Literal["auto", "manual"] = "auto"
     recurring_id: int | None = None  # id de la récurrence (None pour un abonnement détecté)
     is_essential: bool = False  # valeur effective : choix de l'utilisateur, sinon déduite de la catégorie
     is_essential_source: Literal["auto", "manual"] = "auto"
@@ -153,6 +154,8 @@ class SubscriptionsResponse(BaseModel):
     total_annual: float = Field(description="Coût annuel des abonnements confirmés (= totals_by_kind.subscriptions.annual)")
     # Totaux des récurrences confirmées par onglet (`kind`), mêmes règles que l'affichage de la liste
     totals_by_kind: dict[str, CostTotals] = {}
+    # Onglet « other » : "incoming" (argent qui rentre) et "outgoing" (qui sort), jamais additionnés
+    totals_by_direction: dict[str, CostTotals] = {}
     # Abonnements comptés dans `totals_by_kind["subscriptions"]`, répartis en "essential" / "non_essential"
     totals_by_essential: dict[str, CostTotals] = {}
     price_changes: list[SubscriptionPriceChange] = Field(default_factory=list)

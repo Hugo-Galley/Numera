@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
+from app.domain.subscriptions import is_coherent_kind, subscription_kind
 from app.models.recurring_transaction import RecurringTransaction
 from app.repositories.budget import recurring as repo
 from app.schemas.recurring_transaction import RecurringTransactionCreate, RecurringTransactionUpdate
@@ -41,6 +42,11 @@ def _validate_transfer_target(
         raise BusinessRuleError(tr("errors.security_needs_investment_transfer"))
 
 
+def _validate_kind(kind: str | None, type_: str, dest_id: int | None) -> None:
+    if not is_coherent_kind(kind, type_, dest_id is not None):
+        raise BusinessRuleError(tr("errors.subscription_must_be_expense"))
+
+
 def _require_account(db: Session, account_id: int) -> None:
     if repo.get_account(db, account_id) is None:
         raise NotFoundError(tr("errors.account_not_found"))
@@ -70,13 +76,15 @@ async def _generate_now(db: Session, rule: RecurringTransaction) -> None:
         logger.exception("Génération immédiate échouée pour la récurrence %s", rule.id)
 
 
-def attach_security_names(db: Session, rules: list[RecurringTransaction]) -> list[RecurringTransaction]:
+def attach_read_fields(db: Session, rules: list[RecurringTransaction]) -> list[RecurringTransaction]:
     """Pose `security_name` (nom lisible du titre, ex. « MSCI World ») sur chaque règle : profil ETF lié,
-    sinon profil ETF du même ticker, sinon nom de la position détenue. `None` si inconnu."""
+    sinon profil ETF du même ticker, sinon nom de la position détenue, `None` si inconnu ; et `auto_kind`, le type déduit."""
     tickers = {r.ticker for r in rules if r.ticker}
     profile_ids = {r.etf_profile_id for r in rules if r.etf_profile_id}
     by_id, profile_by_ticker, holding_by_ticker = repo.security_name_sources(db, tickers, profile_ids)
     for r in rules:
+        r.auto_kind = subscription_kind(  # type: ignore[attr-defined]  # attribut de lecture, non persisté
+            r.category.name if r.category else None, r.type, bool(r.transfer_to_account_id))
         r.security_name = (  # type: ignore[attr-defined]  # attribut de lecture, non persisté
             (by_id.get(r.etf_profile_id) if r.etf_profile_id else None)
             or (profile_by_ticker.get(r.ticker) or holding_by_ticker.get(r.ticker) if r.ticker else None)
@@ -89,7 +97,7 @@ async def trigger_generation(db: Session) -> int:
 
 
 def read_recurring_transactions(db: Session, skip: int, limit: int) -> list[RecurringTransaction]:
-    return attach_security_names(db, repo.list_page(db, skip, limit))
+    return attach_read_fields(db, repo.list_page(db, skip, limit))
 
 
 async def create_recurring_transaction(db: Session, recurring_tx_in: RecurringTransactionCreate) -> RecurringTransaction:
@@ -101,12 +109,13 @@ async def create_recurring_transaction(db: Session, recurring_tx_in: RecurringTr
         db, data["account_id"], data["type"], data.get("ticker"),
         data.get("transfer_to_account_id"), data.get("transfer_credit_day"),
     )
+    _validate_kind(data.get("kind"), data["type"], data.get("transfer_to_account_id"))
     rule = RecurringTransaction(**data)
     repo.add(db, rule)
     db.commit()
     db.refresh(rule)
     await _generate_now(db, rule)
-    attach_security_names(db, [rule])
+    attach_read_fields(db, [rule])
     return rule
 
 
@@ -134,12 +143,17 @@ async def update_recurring_transaction(db: Session, recurring_tx_id: int,
         update_data.get("transfer_to_account_id", rule.transfer_to_account_id),
         update_data.get("transfer_credit_day", rule.transfer_credit_day),
     )
+    _validate_kind(
+        update_data.get("kind", rule.kind),
+        update_data.get("type", rule.type),
+        update_data.get("transfer_to_account_id", rule.transfer_to_account_id),
+    )
     for field, value in update_data.items():
         setattr(rule, field, value)
     db.commit()
     db.refresh(rule)
     await _generate_now(db, rule)
-    attach_security_names(db, [rule])
+    attach_read_fields(db, [rule])
     return rule
 
 

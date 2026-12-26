@@ -166,7 +166,10 @@ def list_merchants() -> str:
 
 
 def list_recurring_transactions() -> str:
-    """Liste les transactions récurrentes (abonnements, salaires, etc.)."""
+    """Liste les transactions récurrentes (abonnements, salaires, etc.).
+
+    `kind` : type choisi par l'utilisateur (subscriptions, investments, other) ; vide = `auto_kind`, déduit.
+    """
     try:
         resp = api.get("/recurring-transactions/")
         error = handle_response(resp)
