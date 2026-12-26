@@ -24,6 +24,11 @@ def generatable_rules(db: Session) -> list[RecurringTransaction]:
     return [rd for rd in rules if rd.id not in salary_managed_ids]
 
 
+def auto_generated_rules(db: Session, account_id: int) -> list[RecurringTransaction]:
+    return db.query(RecurringTransaction).filter(
+        RecurringTransaction.account_id == account_id, RecurringTransaction.auto_generate.is_(True)).all()
+
+
 def get_account(db: Session, account_id: int) -> Account | None:
     return db.query(Account).filter(Account.id == account_id).first()
 

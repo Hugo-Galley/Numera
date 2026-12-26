@@ -8,6 +8,7 @@ from app.core.errors import NotFoundError
 from app.core.i18n import tr
 from app.core.time import end_of_today, now_local
 from app.domain.currency import convert, to_eur
+from app.domain.expected import DAYS_AFTER
 from app.domain.finance import get_recurring_occurrences, is_lapsed
 from app.domain.recurring import transfer_credit_date
 from app.domain.reports import flag_possible_duplicates, simulate_cashflow
@@ -19,6 +20,8 @@ from app.repositories.analytics import reports as repo
 from app.repositories.analytics.common import active_recurrings, ticket_restaurant_account_ids
 from app.repositories.comptes.balances import active_accounts
 from app.schemas.insight import CashflowProjection, ProjectionEvent
+from app.services.budget.expected import pending
+from app.services.budget.tracked import tracked_rules
 from app.services.comptes.wealth import account_values
 
 INCOME_TYPES = ["Entree", "Interets", "versement", "dividende"]
@@ -85,6 +88,19 @@ def _scheduled_events(db: Session, account_id: int | None, rates: dict[str, Any]
     return events, entered
 
 
+def _tracked_dues(db: Session, now: datetime, end_date: datetime) -> dict[int, list[tuple[datetime, float]]]:
+    """Échéances encore attendues des récurrences suivies par la banque : date et montant. En retard d'une semaine au
+    plus, elles sont prévues pour demain ; déjà reçues, même en avance, elles n'y sont plus."""
+    tomorrow = end_of_today()
+    dues: dict[int, list[tuple[datetime, float]]] = {rule.id: [] for rule in tracked_rules(db)}
+    if not dues:
+        return dues
+    for item in pending(db, now, end_date):
+        if (now.date() - item.due.date()).days <= DAYS_AFTER:
+            dues[item.rule.id].append((max(item.due, tomorrow), item.amount))
+    return dues
+
+
 def _projected_events(db: Session, account_id: int | None, counted_ids: set[int], rates: dict[str, Any],
                       now: datetime, end_date: datetime, entered: set[tuple[int, date]]) -> list[ProjectionEvent]:
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
@@ -94,6 +110,7 @@ def _projected_events(db: Session, account_id: int | None, counted_ids: set[int]
     # Dernière occurrence et configuration salaire du lot, lues une fois (jamais une requête par récurrence)
     last_seen = repo.last_occurrences(db, [rd.id for rd in recurrings])
     salary_configs = salary_repo.salary_configs_by_recurring(db)
+    tracked = _tracked_dues(db, now, end_date)
     for rd in recurrings:
         incoming = dest is not None and rd.account_id != account_id  # virement récurrent qui arrive sur ce compte
         # Vue globale : un virement vers un compte déjà compté dans le solde ne change pas le total
@@ -102,11 +119,14 @@ def _projected_events(db: Session, account_id: int | None, counted_ids: set[int]
         # Récurrence plus prélevée depuis deux périodes (abonnement arrêté sans être désactivé)
         if is_lapsed(rd.frequency, last_seen.get(rd.id), now):
             continue
-        for occ in get_recurring_occurrences(rd, now, end_date):
+        dues = tracked[rd.id] if rd.id in tracked else [
+            (occ, float(_projected_amount(db, rd, occ, salary_configs.get(rd.id))))
+            for occ in get_recurring_occurrences(rd, now, end_date)]
+        for occ, amount in dues:
+            amount_target = amount
             when = transfer_credit_date(occ, rd.transfer_credit_day) if incoming else occ
             if when >= end_date or (rd.id, when.date()) in entered:  # déjà saisie à la main : ne pas la compter deux fois
                 continue
-            amount_target = float(_projected_amount(db, rd, occ, salary_configs.get(rd.id)))
             if incoming and dest is not None:  # entrée dans la devise du compte de destination
                 amount_target = convert(amount_target, rd.currency, dest.currency, rates)
             elif not account_id and rd.currency != "EUR":  # vue globale : montant converti en EUR

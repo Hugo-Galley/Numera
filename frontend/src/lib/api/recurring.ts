@@ -17,6 +17,15 @@ export const deleteRecurringTransactionsById = <T = ApiResponse<"/recurring-tran
 /** PATCH /recurring-transactions/:id */
 export const patchRecurringTransactionsById = <T = ApiResponse<"/recurring-transactions/{recurring_tx_id}", "patch">>(id: Id, body: ApiBody<"/recurring-transactions/{recurring_tx_id}", "patch">) => api.patch<T>(`/recurring-transactions/${id}`, body)
 
+/** GET /recurring-transactions/expected */
+export const getRecurringTransactionsExpected = <T = ApiResponse<"/recurring-transactions/expected", "get">>() => api.get<T>(`/recurring-transactions/expected`)
+
+/** POST /recurring-transactions/:id/expected/answer */
+export const postRecurringTransactionsExpectedAnswer = <T = ApiResponse<"/recurring-transactions/{recurring_tx_id}/expected/answer", "post">>(id: Id, body: ApiBody<"/recurring-transactions/{recurring_tx_id}/expected/answer", "post">) => api.post<T>(`/recurring-transactions/${id}/expected/answer`, body)
+
+/** DELETE /recurring-transactions/expected/:id (`transactionId` : opération de la banque à détacher) */
+export const deleteRecurringTransactionsExpectedById = <T = ApiResponse<"/recurring-transactions/expected/{transaction_id}", "delete">>(transactionId: Id) => api.delete<T>(`/recurring-transactions/expected/${transactionId}`)
+
 /** GET /salary/config */
 export const getSalaryConfig = <T = ApiResponse<"/salary/config", "get">>() => api.get<T>(`/salary/config`)
 

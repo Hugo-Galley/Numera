@@ -155,7 +155,11 @@
     "reinitialiserCeMois": "Restablecer este mes",
     "generation": "Generando...",
     "genererLesTransactions": "Generar las transacciones",
-    "veuillezDefinirUneDateDe": "Define una fecha de pago en el calendario"
+    "veuillezDefinirUneDateDe": "Define una fecha de pago en el calendario",
+    "salaireAttendu": "Salario previsto",
+    "totalAttendu": "Total previsto",
+    "recuDeLaBanque": "Recibido del banco",
+    "enAttenteDeTaBanque": "A la espera de tu banco"
   },
   "salaryConfigCard": {
     "configurationSalaireAvantages": "Configuración de salario y beneficios",

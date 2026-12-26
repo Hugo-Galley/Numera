@@ -7698,6 +7698,135 @@
     "title": "EtfSheetLine",
     "type": "object"
    },
+   "ExpectedAnswer": {
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+     },
+     "transaction_id": {
+      "title": "Transaction Id",
+      "type": "integer"
+     },
+     "update_amount": {
+      "default": false,
+      "title": "Update Amount",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "transaction_id",
+     "accepted"
+    ],
+    "title": "ExpectedAnswer",
+    "type": "object"
+   },
+   "ExpectedOperation": {
+    "description": "Opération de la banque face à l'échéance qu'elle réalise (peut-être).",
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "number"
+     },
+     "amount_changed": {
+      "title": "Amount Changed",
+      "type": "boolean"
+     },
+     "can_update_amount": {
+      "title": "Can Update Amount",
+      "type": "boolean"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "due_date": {
+      "format": "date",
+      "title": "Due Date",
+      "type": "string"
+     },
+     "expected_amount": {
+      "title": "Expected Amount",
+      "type": "number"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "recurring_id": {
+      "title": "Recurring Id",
+      "type": "integer"
+     },
+     "recurring_name": {
+      "title": "Recurring Name",
+      "type": "string"
+     },
+     "transaction_date": {
+      "format": "date",
+      "title": "Transaction Date",
+      "type": "string"
+     },
+     "transaction_id": {
+      "title": "Transaction Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "recurring_id",
+     "recurring_name",
+     "due_date",
+     "expected_amount",
+     "currency",
+     "transaction_id",
+     "transaction_date",
+     "label",
+     "amount",
+     "amount_changed",
+     "can_update_amount"
+    ],
+    "title": "ExpectedOperation",
+    "type": "object"
+   },
+   "ExpectedRecurringRead": {
+    "properties": {
+     "missing": {
+      "items": {
+       "$ref": "#/components/schemas/MissingRecurring"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "questions": {
+      "items": {
+       "$ref": "#/components/schemas/ExpectedOperation"
+      },
+      "title": "Questions",
+      "type": "array"
+     },
+     "recognized": {
+      "items": {
+       "$ref": "#/components/schemas/ExpectedOperation"
+      },
+      "title": "Recognized",
+      "type": "array"
+     },
+     "tracked_recurring_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Tracked Recurring Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tracked_recurring_ids",
+     "questions",
+     "missing",
+     "recognized"
+    ],
+    "title": "ExpectedRecurringRead",
+    "type": "object"
+   },
    "ExpenseClaims": {
     "description": "Créances d'une dépense : `declared` = somme des montants attendus, `undeclared` = reste de la dépense.",
     "properties": {
@@ -11258,6 +11387,45 @@
      "status"
     ],
     "title": "MetricDetail",
+    "type": "object"
+   },
+   "MissingRecurring": {
+    "properties": {
+     "action_id": {
+      "title": "Action Id",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "due_date": {
+      "format": "date",
+      "title": "Due Date",
+      "type": "string"
+     },
+     "expected_amount": {
+      "title": "Expected Amount",
+      "type": "number"
+     },
+     "recurring_id": {
+      "title": "Recurring Id",
+      "type": "integer"
+     },
+     "recurring_name": {
+      "title": "Recurring Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "recurring_id",
+     "recurring_name",
+     "due_date",
+     "expected_amount",
+     "currency",
+     "action_id"
+    ],
+    "title": "MissingRecurring",
     "type": "object"
    },
    "ModifiedCount": {
@@ -15988,6 +16156,11 @@
    },
    "SalaryMonthSummary": {
     "properties": {
+     "from_bank": {
+      "default": false,
+      "title": "From Bank",
+      "type": "boolean"
+     },
      "is_generated": {
       "title": "Is Generated",
       "type": "boolean"
@@ -16003,6 +16176,17 @@
      "real_salary": {
       "title": "Real Salary",
       "type": "number"
+     },
+     "received_amount": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received Amount"
      },
      "salary_date": {
       "anyOf": [
@@ -31048,6 +31232,81 @@
     ]
    }
   },
+  "/recurring-transactions/expected": {
+   "get": {
+    "description": "Comptes reliés à une banque : questions en attente, échéances non reçues, opérations reconnues.",
+    "operationId": "read_expected_recurring_transactions_expected_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExpectedRecurringRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Read Expected",
+    "tags": [
+     "recurring-transactions"
+    ]
+   }
+  },
+  "/recurring-transactions/expected/{transaction_id}": {
+   "delete": {
+    "description": "Détache une opération reconnue à tort.",
+    "operationId": "detach_expected_recurring_transactions_expected__transaction_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "title": "Transaction Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExpectedRecurringRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Detach Expected",
+    "tags": [
+     "recurring-transactions"
+    ]
+   }
+  },
   "/recurring-transactions/trigger": {
    "post": {
     "description": "Manually trigger the generation of recurring transactions.",
@@ -31300,6 +31559,64 @@
      }
     ],
     "summary": "Switch To Annual",
+    "tags": [
+     "recurring-transactions"
+    ]
+   }
+  },
+  "/recurring-transactions/{recurring_tx_id}/expected/answer": {
+   "post": {
+    "description": "« Oui, c'est cette récurrence » ou « Non » ; la réponse sert pour les mois suivants.",
+    "operationId": "answer_expected_recurring_transactions__recurring_tx_id__expected_answer_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recurring_tx_id",
+      "required": true,
+      "schema": {
+       "title": "Recurring Tx Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExpectedAnswer"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExpectedRecurringRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Answer Expected",
     "tags": [
      "recurring-transactions"
     ]

@@ -20,6 +20,7 @@ from app.models.transaction import Transaction
 from app.repositories.budget import recurring as repo
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.recurring_plan import PlannedOccurrence, SecurityLeg, plan_occurrence, transfer_credit
+from app.services.budget.tracked import tracked_rules
 from app.services.budget.transfers import auto_link_transfers, create_counterpart
 from app.services.investissement.holdings.rebuild import rebuild_holdings
 
@@ -60,7 +61,7 @@ async def _credit_transfer(db: Session, sortie: Transaction, rd: RecurringTransa
     return True
 
 
-async def _credit_pending_transfers(db: Session, now: datetime) -> int:
+async def credit_pending_transfers(db: Session, now: datetime) -> int:
     """Crédite les virements récurrents à arrivée différée dont la date d'arrivée est passée.
 
     Une sortie d'une telle règle reste « en transit » (`transfer_credit_due`) jusqu'à son jour d'arrivée.
@@ -153,7 +154,7 @@ async def _write_cash_occurrence(db: Session, rd: RecurringTransaction, plan: Pl
         transfer_credit_due=transfer_credit_date(plan.when, rd.transfer_credit_day) if dest and rd.transfer_credit_day else None,
     )
     db.add(new_tx)
-    # Crédit différé : la contrepartie est créée par _credit_pending_transfers au jour d'arrivée
+    # Crédit différé : la contrepartie est créée par credit_pending_transfers au jour d'arrivée
     if plan.credit is not None and dest is not None:
         transfer_amount, trade = plan.credit
         db.flush()
@@ -214,7 +215,8 @@ async def generate_recurring_transactions(db: Session) -> int:
     qu'une opération par échéance (`repo.lock_rule`)."""
     now = now_local()
     run = _Generation()
-    for rule_id, rd in [(rule.id, rule) for rule in repo.generatable_rules(db)]:
+    tracked = {rule.id for rule in tracked_rules(db)}  # compte relié à une banque : l'opération reçue fait foi
+    for rule_id, rd in [(rule.id, rule) for rule in repo.generatable_rules(db) if rule.id not in tracked]:
         unit = _Generation()
         try:
             await _generate_rule(db, rd, now, unit)
@@ -226,9 +228,16 @@ async def generate_recurring_transactions(db: Session) -> int:
         run.generated += unit.generated
         run.accounts |= unit.accounts
 
-    run.generated += await _credit_pending_transfers(db, now)
+    run.generated += await credit_pending_transfers(db, now)
 
     if run.generated > 0:
         await auto_link_transfers(db)
         logger.info(f"Generated {run.generated} recurring transactions")
     return run.generated
+
+
+def skip_past_occurrences(db: Session, account_id: int) -> None:
+    """Compte délié de sa banque : la génération reprend aux prochaines échéances, sans rattraper les passées."""
+    now = now_local()
+    for rule in repo.auto_generated_rules(db, account_id):
+        rule.last_generated_date = max(rule.last_generated_date or now, now)

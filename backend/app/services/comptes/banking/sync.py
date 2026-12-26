@@ -37,6 +37,7 @@ from app.schemas.banking import BankLinkRead
 from app.services.budget import bank_merge
 from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.benefit_generation import reconcile_provisional
+from app.services.budget.expected import match_expected
 from app.services.budget.imports import ImportRun, import_row, start_run
 from app.services.budget.transfers import auto_link_transfers
 from app.services.comptes.activity import mark_verified, record_activity
@@ -260,4 +261,6 @@ async def sync_link(db: Session, account_id: int, psu: dict[str, str] | None = N
     if imported:
         reconcile_provisional(db)  # un vrai versement d'aide remplace son entrée provisoire
         await auto_link_transfers(db)
+    if link.last_error is None:
+        await match_expected(db)  # récurrences reconnues, au lieu d'être générées
     return to_read(link, session)

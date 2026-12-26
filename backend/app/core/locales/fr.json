@@ -443,5 +443,16 @@
   "errors.transfer_leg_retype": "Cette ligne est un virement interne : délie-la avant de changer son type",
   "errors.before_initial_balance": "Date antérieure au Solde Initial du compte ({date}) : l'opération ne compterait pas dans le solde",
   "errors.zero_amount": "Le montant doit être supérieur à 0 (seul un Solde Initial peut être nul)",
-  "validation.null_not_allowed": "champ obligatoire : null refusé"
+  "validation.null_not_allowed": "champ obligatoire : null refusé",
+  "errors.expected_not_pending": "Cette opération n'attend pas de réponse pour cette récurrence",
+  "errors.expected_not_recognized": "Cette opération n'est rattachée à aucune récurrence suivie par la banque",
+  "errors.expected_unlink_transfer_first": "Cette opération est liée à un virement interne : délie d'abord le virement",
+  "errors.salary_from_bank": "Ce salaire est reconnu dans les opérations de ta banque : il n'est pas généré",
+  "audit.expected_recurring.title": "{name} : c'est bien cette opération ?",
+  "audit.expected_recurring.description": "{label}, {amount} le {date}. Ta réponse servira pour les mois suivants.",
+  "audit.expected_recurring.changed": "{label}, {amount} le {date}, au lieu de {expected} attendus.",
+  "audit.expected_recurring.action": "Répondre",
+  "audit.missing_recurring.title": "{name} n'est pas arrivé",
+  "audit.missing_recurring.description": "{amount} attendus le {date}, rien de correspondant à la banque.",
+  "audit.missing_recurring.action": "Voir mes récurrences"
 }

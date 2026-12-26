@@ -15,6 +15,7 @@ from app.domain import benefits as calc
 from app.models.benefit import Benefit
 from app.models.transaction import Transaction
 from app.repositories.budget import benefits as repo
+from app.repositories.comptes import banking as bank_repo
 from app.services.budget.balances import recalculate_running_balances
 
 logger = get_logger(__name__)
@@ -39,9 +40,10 @@ def generate_benefit_transactions(db: Session, today: date | None = None) -> int
     touched: set[int] = set()
     created = 0
     locked = False
+    linked = bank_repo.linked_since(db)
     for benefit in repo.list_active(db):
-        if not benefit.auto_generate or benefit.account_id is None:
-            continue
+        if not benefit.auto_generate or benefit.account_id is None or benefit.account_id in linked:
+            continue  # compte relié à une banque : le vrai versement arrive tout seul
         expected = calc.expected_this_month(today, benefit.payment_day)
         if today < expected or (benefit.start_date is not None and benefit.start_date > expected):
             continue

@@ -46,6 +46,8 @@ ALLOWED: dict[tuple[str, str], str] = {
     ("services/investissement/etf_composition.py", " : sources en échec ("): "message d'exception journalisé, jamais renvoyé",
     ("main.py", "démo"): "nom d'étape de la tâche de fond (journaux)",
     ("main.py", "récurrences"): "nom d'étape de la tâche de fond (journaux)",
+    ("main.py", "récurrences reconnues"): "nom d'étape de la tâche de fond (journaux)",
+    ("domain/expected.py", "pour"): "mot vide ignoré dans le nom d'une récurrence",
     ("main.py", "aides (génération)"): "nom d'étape de la tâche de fond (journaux)",
 }
 
