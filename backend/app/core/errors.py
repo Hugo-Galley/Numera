@@ -47,13 +47,16 @@ class InvalidOperationError(DomainError):
 
 
 class ExternalServiceError(DomainError):
-    """Service externe injoignable ou en erreur (Yahoo, ntfy, Telegram…)."""
+    """Service externe injoignable ou en erreur (Yahoo, ntfy, Telegram…). 424 et non 502 / 504 : un proxy comme
+    Cloudflare remplace le corps de ces deux codes par sa page, l'explication n'atteindrait pas l'utilisateur."""
 
-    status_code = 502
+    status_code = 424
 
 
 class ExternalTimeoutError(DomainError):
-    status_code = 504
+    """Service externe trop lent ; 424 pour la même raison que `ExternalServiceError`."""
+
+    status_code = 424
 
 
 class AuthenticationError(DomainError):

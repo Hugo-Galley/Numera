@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorState } from "@/components/layout/ErrorState"
 import { getBankingAspsps, postBankingAuthorize, type Aspsp } from "@/lib/api/banking"
 import { appLocale } from "@/i18n/locale"
 import { errorMessage } from "@/lib/utils"
@@ -32,6 +33,8 @@ export function BankPickerDialog({ open, onOpenChange }: { open: boolean; onOpen
   const { t } = useTranslation("banking")
   const [country, setCountry] = useState<string>("FR")
   const [banks, setBanks] = useState<Aspsp[] | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<Aspsp | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,12 +43,13 @@ export function BankPickerDialog({ open, onOpenChange }: { open: boolean; onOpen
     if (!open) return
     let cancelled = false
     setBanks(null)
+    setLoadError(null)
     setSelected(null)
     getBankingAspsps(`?country=${country}`)
       .then((list) => { if (!cancelled) setBanks(list) })
-      .catch((err) => { if (!cancelled) { setBanks([]); toast.error(errorMessage(err, t("loadError"))) } })
+      .catch((err) => { if (!cancelled) setLoadError(errorMessage(err, t("loadError"))) })
     return () => { cancelled = true }
-  }, [open, country, t])
+  }, [open, country, attempt, t])
 
   const names = useMemo(() => new Intl.DisplayNames([appLocale()], { type: "region" }), [])
   const query = search.trim().toLowerCase()
@@ -83,7 +87,8 @@ export function BankPickerDialog({ open, onOpenChange }: { open: boolean; onOpen
           </div>
         </div>
         <div role="listbox" aria-label={t("picker.title")} className="max-h-72 space-y-1 overflow-y-auto">
-          {banks === null && [0, 1, 2].map((i) => <Skeleton key={i} className="h-11 w-full" />)}
+          {loadError && <ErrorState message={loadError} onRetry={() => setAttempt((n) => n + 1)} />}
+          {banks === null && !loadError && [0, 1, 2].map((i) => <Skeleton key={i} className="h-11 w-full" />)}
           {banks !== null && shown.length === 0 && <p className="py-6 text-center text-sm text-slate-500">{t("picker.empty")}</p>}
           {shown.map((bank) => (
             <button key={bank.name} type="button" role="option" aria-selected={selected?.name === bank.name} onClick={() => setSelected(bank)}

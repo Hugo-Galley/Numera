@@ -351,3 +351,74 @@ async def test_separated_manual_entry_is_not_merged_again(db_session, frozen_clo
 
     assert (link.last_imported, link.last_merged) == (0, 0)
     assert len([t for t in _txs(db_session, account.id) if t.type == "Sortie"]) == 2
+
+
+# --- Particularités des banques ---
+
+@sync
+async def test_refused_credentials_are_explained_and_keep_the_session(db_session, fake_bank):
+    account = await _linked(db_session, fake_bank)
+    fake_bank.errors[("GET", "/accounts/uid-1/transactions")] = (401, "HTTP_401")
+    read = await sync_service.sync_link(db_session, account.id)
+    assert "clé privée" in read.last_error
+    assert db_session.query(BankSession).one().status == "active"
+
+
+@sync
+async def test_bank_wanting_more_psu_headers_is_read_without_any(db_session, fake_bank):
+    """Une banque exige tous ses en-têtes PSU ou aucun : la synchro de l'utilisateur ne doit pas échouer pour autant."""
+    account = await _linked(db_session, fake_bank)
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY, 12.0)]
+    fake_bank.refuse_partial_psu = True
+    read = await sync_service.sync_link(db_session, account.id, psu={"ip": "1.2.3.4", "user_agent": "Firefox"})
+    assert read.last_error is None
+    assert read.last_imported == 1
+
+
+@sync
+async def test_account_without_recent_operation_is_still_synced(db_session, fake_bank):
+    """Livret sans mouvement depuis un an : la banque refuse une période si ancienne, elle rend ce qu'elle a."""
+    account = make_account(db_session, type_="epargne")
+    _add(db_session, account.id, TODAY - timedelta(days=400), "Solde Initial", 100.0, "Solde Initial", 100.0)
+    await _linked(db_session, fake_bank, account)
+    fake_bank.oldest = TODAY - timedelta(days=90)
+    fake_bank.transactions["uid-1"] = [tx_row("r1", TODAY - timedelta(days=3), 20.0, "CRDT", "Moi")]
+    fake_bank.set_balance("uid-1", 120.0)
+    read = await sync_service.sync_link(db_session, account.id)
+    assert read.last_error is None
+    assert (read.last_imported, read.balance_gap) == (1, None)
+    assert [t.amount for t in _txs(db_session, account.id)] == [100.0, 20.0]
+
+
+@sync
+async def test_repeated_syncs_never_alter_nor_double_a_hand_typed_history(db_session, frozen_clock, fake_bank):
+    """Compte tenu à la main puis relié : date, montant, libellé, catégorie et note saisis restent, sans doublon."""
+    account = make_account(db_session)
+    category = Category(name="Sorties", type="depense")
+    db_session.add(category)
+    db_session.flush()
+    _add(db_session, account.id, TODAY - timedelta(days=30), "Solde Initial", 500.0, "Solde Initial", 500.0)
+    for days, amount, merchant in [(8, 34.68, "Matmut"), (6, 5.65, "Cinéma"), (6, 13.60, "Escalade")]:
+        typed = _add(db_session, account.id, TODAY - timedelta(days=days), "Sortie", amount, merchant)
+        typed.category_id, typed.note = category.id, "ma note"
+    db_session.commit()
+
+    def typed_rows():
+        return [(t.id, t.date, t.type, t.amount, t.merchant, t.category_id, t.note)
+                for t in _txs(db_session, account.id) if t.note == "ma note"]
+
+    before = typed_rows()
+    await _linked(db_session, fake_bank, account)
+    fake_bank.transactions["uid-1"] = [
+        tx_row("a", TODAY - timedelta(days=8), 34.68, name="PRLV MATMUT"),
+        tx_row("b", TODAY - timedelta(days=4), 5.65, name="CB UGC CINE"),  # débitée 2 jours après la saisie
+        tx_row("c", TODAY - timedelta(days=5), 13.60, name="CB CLIMB UP"),
+        tx_row("d", TODAY - timedelta(days=1), 20.00, name="CB NOUVEAU"),
+    ]
+    fake_bank.set_balance("uid-1", 426.07)
+    for _ in range(3):
+        read = await sync_service.sync_link(db_session, account.id)
+        assert (read.last_error, read.balance_gap) == (None, None)
+        assert typed_rows() == before
+        assert len(_txs(db_session, account.id)) == 5  # 4 lignes d'origine + la seule opération nouvelle
+        frozen_clock.tick(timedelta(hours=9))

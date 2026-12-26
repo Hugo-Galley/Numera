@@ -4,7 +4,7 @@ La fixture `fake_bank` (tests/conftest.py) l'installe à la place du réseau et 
 import asyncio
 import functools
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 
 import httpx
 import jwt
@@ -58,6 +58,8 @@ class FakeEnableBanking:
         self.requests: list[httpx.Request] = []
         self.deleted: list[str] = []
         self.sessions_created = 0
+        self.refuse_partial_psu = False  # banque qui exige d'autres en-têtes PSU que l'adresse et le navigateur
+        self.oldest: date | None = None  # historique le plus ancien que la banque accepte de rendre
 
     def set_balance(self, uid, amount, balance_type="CLBD"):
         self.balances[uid] = [{"balance_type": balance_type,
@@ -93,11 +95,16 @@ class FakeEnableBanking:
 
     def _accounts_route(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
+        if self.refuse_partial_psu and "psu-ip-address" in request.headers:
+            return httpx.Response(422, json={"error": "PSU_HEADER_NOT_PROVIDED", "code": 422})
         uid = path.split("/")[2] if path.startswith("/accounts/") else ""
         if path.endswith("/balances"):
             return httpx.Response(200, json={"balances": self.balances.get(uid, [])})
         if path.endswith("/transactions"):
             since = request.url.params["date_from"]
+            longest = request.url.params.get("strategy") == "longest"
+            if self.oldest and since < self.oldest.isoformat() and not longest:
+                return httpx.Response(422, json={"error": "WRONG_TRANSACTIONS_PERIOD", "code": 422})
             rows = [r for r in self.transactions.get(uid, []) if r["booking_date"] >= since]
             return httpx.Response(200, json={"transactions": rows, "continuation_key": None})
         return httpx.Response(404, json={"error": "NOT_FOUND"})

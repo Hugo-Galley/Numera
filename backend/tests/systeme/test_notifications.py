@@ -240,7 +240,7 @@ def test_test_endpoint_sends(client, monkeypatch):
 
 def test_test_endpoint_reports_failure(client, monkeypatch):
     monkeypatch.setattr(notif, "build_channel", lambda db, name: FakeChannel(fail=True))
-    assert client.post("/notifications/test", json={"channel": "ntfy"}).status_code == 502
+    assert client.post("/notifications/test", json={"channel": "ntfy"}).status_code == 424
 
 
 def test_real_action_center_runs(db_session, channel):

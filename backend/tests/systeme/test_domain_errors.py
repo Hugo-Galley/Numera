@@ -64,13 +64,14 @@ def test_invalid_operation_is_400():
     assert _handle(InvalidOperationError("Ce nom de tag existe déjà")) == (400, {"detail": "Ce nom de tag existe déjà"})
 
 
-def test_external_service_is_502():
+def test_external_service_is_424():
+    """Jamais 502 ni 504 : Cloudflare remplace leur corps par sa page, l'explication n'arriverait pas au navigateur."""
     from app.core.errors import ExternalServiceError
 
-    assert _handle(ExternalServiceError("Yahoo Finance est injoignable"))[0] == 502
+    assert _handle(ExternalServiceError("Yahoo Finance est injoignable"))[0] == 424
 
 
-def test_external_timeout_is_504():
+def test_external_timeout_is_424():
     from app.core.errors import ExternalTimeoutError
 
-    assert _handle(ExternalTimeoutError("délai dépassé"))[0] == 504
+    assert _handle(ExternalTimeoutError("délai dépassé"))[0] == 424

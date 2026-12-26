@@ -57,8 +57,8 @@ async def test_fake_server_rejects_a_token_signed_by_another_key(db_session, mon
     other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     monkeypatch.setattr(banking_config, "TRANSPORT",
                         httpx.ASGITransport(app=fake_server.create_app(other.public_key(), today=FROZEN_NOW.date())))
-    from app.core.errors import ExternalServiceError
-    with pytest.raises(ExternalServiceError):
+    from app.core.errors import BusinessRuleError
+    with pytest.raises(BusinessRuleError):
         await session_service.list_aspsps(db_session, "FR")
 
 

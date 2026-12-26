@@ -18,7 +18,8 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
    Numera la calcule à partir de l'adresse publique saisie dans Paramètres → Notifications (`notify.public_url`) :
    `GET /banking/settings` la renvoie dans `redirect_url`.
 3. Dans Numera (Paramètres → Données → « Connexion bancaire ») : coller l'identifiant et la clé privée (mot de passe demandé). La clé est
-   chiffrée au repos (`core/secret_box.py`) et n'est jamais renvoyée par l'API.
+   chiffrée au repos (`core/secret_box.py`) et n'est jamais renvoyée par l'API. L'enregistrement est refusé si Enable
+   Banking rejette le couple (« Wrong signature » : l'identifiant d'une application avec la clé d'une autre).
 4. Choisir la banque, se connecter chez elle, puis relier chaque compte bancaire partagé à un compte Numera
    `courant` ou `epargne`.
 
@@ -53,6 +54,9 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
   `recalculate_running_balances`.
 - Après chaque synchro, le solde bancaire est comparé au solde courant Numera : égal à 0,01 près → compte marqué
   vérifié, sinon `balance_gap` (banque − Numera).
+- Une banque exige tous ses en-têtes `Psu-*` ou aucun : si l'adresse et le navigateur ne lui suffisent pas, la lecture
+  est refaite sans. Période trop ancienne (livret sans mouvement récent, `WRONG_TRANSACTIONS_PERIOD`) : relue avec
+  `strategy=longest`, c'est-à-dire tout ce que la banque peut rendre.
 - Erreur (session expirée ou révoquée, banque en panne, quota atteint) : rien n'est écrit, `last_error` explique.
 - Expiration : une notification (ntfy / Telegram, si activés) quand l'accès expire dans moins de 7 jours, une autre
   quand il a expiré. Renouveler = `POST /banking/authorize` avec `renew_session_id` : les liens passent sur la

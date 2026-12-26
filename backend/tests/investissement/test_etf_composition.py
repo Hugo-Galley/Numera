@@ -87,7 +87,7 @@ def test_refresh_never_overwrites_manual_field(client: TestClient, db_session: S
     assert body["composition_sources"]["top_holdings"] == "yahoo"
 
 
-def test_refresh_returns_502_when_yahoo_unreachable(client: TestClient, db_session: Session, monkeypatch):
+def test_refresh_returns_424_when_yahoo_unreachable(client: TestClient, db_session: Session, monkeypatch):
     async def down(symbol):
         raise yahoo_finance.YahooUnavailable("timeout")
 
@@ -96,7 +96,7 @@ def test_refresh_returns_502_when_yahoo_unreachable(client: TestClient, db_sessi
     world = _world(db_session)
     sectors = world.sectors
 
-    assert client.post(f"/etf-profiles/{world.id}/refresh").status_code == 502
+    assert client.post(f"/etf-profiles/{world.id}/refresh").status_code == 424
     db_session.refresh(world)
     assert world.sectors == sectors
     assert world.composition_refreshed_at is None

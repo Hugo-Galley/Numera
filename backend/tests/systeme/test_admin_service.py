@@ -124,7 +124,7 @@ def test_manual_backup_timeout_is_a_504(client, monkeypatch):
 
     monkeypatch.setattr(admin.subprocess, "run", too_slow)
 
-    assert client.post("/admin/backup/run").status_code == 504
+    assert client.post("/admin/backup/run").status_code == 424
 
 
 def test_login_events_limit_is_bounded(client):
