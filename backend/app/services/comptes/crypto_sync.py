@@ -22,6 +22,7 @@ from app.models.account_connection import AccountConnection
 from app.models.balance_snapshot import BalanceSnapshot
 from app.repositories.comptes import balance_snapshots as snapshot_repo
 from app.repositories.comptes import connections as repo
+from app.services.comptes import alpha_connections
 from app.services.comptes.activity import mark_verified
 from app.services.comptes.balance_snapshots import VALUED_ACCOUNT_TYPES
 from app.services.investissement.market.quotes import get_market_quotes, persist_fetched_prices
@@ -203,7 +204,9 @@ async def sync_account(db: Session, account_id: int) -> AccountConnection:
 
 
 async def sync_due_connections(db: Session) -> None:
-    """Étape de la tâche de fond : chaque connexion au plus une fois toutes les 6 h."""
+    """Étape de la tâche de fond : chaque connexion au plus une fois toutes les 6 h ; rien tant que l'alpha est désactivée."""
+    if not alpha_connections.is_enabled(db):
+        return
     for connection in repo.due(db, utcnow_naive() - SYNC_INTERVAL):
         await sync_account(db, connection.account_id)
 

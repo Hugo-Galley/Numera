@@ -40,15 +40,6 @@
     "unrealizedHint": "Évolution des gains ou pertes cumulés.",
     "performance": "Performance"
   },
-  "upcoming": {
-    "unavailable": "Transactions à venir indisponibles pour le moment.",
-    "label": "À venir",
-    "projected": "Solde projeté à {{days}} jours :",
-    "recurring": "Récurrent",
-    "possibleDuplicate": "Doublon possible",
-    "collapse": "Réduire",
-    "seeAll": "Voir les {{count}} échéances"
-  },
   "snapshots": {
     "title": "Derniers snapshots",
     "date": "Date",

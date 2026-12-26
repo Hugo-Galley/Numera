@@ -165,7 +165,15 @@ def fresh_external_state():
 
 
 @pytest.fixture
-def fake_bank(monkeypatch, db_session):
+def alpha_connections_on(db_session):
+    """Connexions automatiques (alpha) activées : elles sont éteintes par défaut."""
+    from app.services.comptes import alpha_connections
+
+    alpha_connections.set_enabled(db_session, True)
+
+
+@pytest.fixture
+def fake_bank(monkeypatch, db_session, alpha_connections_on):
     """Faux Enable Banking (tests/comptes/banking_fakes.py) à la place du réseau, application configurée."""
     from app.db.system_settings import set_secret_setting, set_setting
     from app.services.comptes.banking import config as banking_config
