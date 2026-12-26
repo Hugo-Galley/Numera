@@ -59,6 +59,24 @@ describe("AccountKpis", () => {
     expect(await screen.findByText(/6\s?543,21/)).toBeInTheDocument()
     expect(screen.getByText(/1\s?234,56/)).toBeInTheDocument()
   })
+
+  it("compte en dollars : net investi et gain s'affichent dans la devise du compte, pas en euros", async () => {
+    serveAccount([], { ...makeAccount({ id: 1, name: "Ledger", type: "investissement" }), currency: "USD" })
+    server.use(
+      http.get(apiUrl("/accounts"), () => HttpResponse.json([])),
+      http.get(apiUrl("/analytics/investments/1"), () => HttpResponse.json({
+        totals: { current_value: 418.67, net_invested: 712.39, gain_eur: -293.72, performance_pct: -41.23 }, transactions: [], value_series: [],
+      })),
+      http.get(apiUrl("/analytics/investments/1/performance-history"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/holdings"), () => HttpResponse.json([])),
+      http.get(apiUrl("/analytics/portfolio/1"), () => HttpResponse.json(null)),
+      http.get(apiUrl("/analytics/dividends"), () => HttpResponse.json(null)),
+      http.get(apiUrl("/analytics/diversity-scanner"), () => HttpResponse.json(null)),
+    )
+    renderAccount()
+    expect(await screen.findByText(/712,39/)).toHaveTextContent("$")
+    expect(screen.getByText(/293,72/)).toHaveTextContent("$")
+  })
 })
 
 describe("AccountKpis : chargement du résumé de flux", () => {

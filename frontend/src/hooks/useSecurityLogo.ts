@@ -52,7 +52,11 @@ function request(key: string, security: Security): Promise<string | null> {
 }
 
 /** Référence du logo d'un titre, cherchée par le backend (`null` : inconnue, absente ou `enabled` faux). */
-export function useSecurityLogo(enabled: boolean, ticker = "", name = "", isin = ""): string | null {
+export function useSecurityLogo(enabled: boolean, rawTicker?: string | null, rawName?: string | null, rawIsin?: string | null): string | null {
+  // L'API renvoie `null` (pas `undefined`) pour un champ absent, comme l'ISIN d'une crypto
+  const ticker = rawTicker ?? ""
+  const name = rawName ?? ""
+  const isin = rawIsin ?? ""
   const key = enabled && (ticker || name || isin) ? JSON.stringify([ticker, name, isin]) : null
   const [answer, setAnswer] = useState<{ key: string; ref: string | null } | null>(null)
 

@@ -4,9 +4,13 @@ Fournisseurs : `bitcoin_xpub` (clé publique étendue, ex. Ledger) et `coinbase`
 Les identifiants sont chiffrés au repos ; ils ne sont jamais renvoyés par l'API.
 """
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
+from threading import Lock
 from typing import Any
 
+import httpx
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError
@@ -44,6 +48,28 @@ STABLECOINS = {"EURC": "EUR", "EUROC": "EUR", "USDC": "USD", "USDT": "USD", "DAI
 
 class UnpricedCurrencyError(Exception):
     """Une devise détenue n'a pas de cours : mieux vaut ne rien écrire qu'une valeur sous-estimée."""
+
+
+class UnreadableCredentialsError(Exception):
+    """Identifiants enregistrés indéchiffrables (`SECRET_KEY` changée) : le compte est à reconnecter."""
+
+
+_running: set[int] = set()
+_running_lock = Lock()
+
+
+@contextmanager
+def _exclusive(account_id: int) -> Iterator[None]:
+    """Une seule synchro à la fois par compte (tâche de fond et bouton) : deux passages écriraient deux relevés."""
+    with _running_lock:
+        if account_id in _running:
+            raise BusinessRuleError(tr("errors.connection_sync_running"))
+        _running.add(account_id)
+    try:
+        yield
+    finally:
+        with _running_lock:
+            _running.discard(account_id)
 
 
 def _hint(value: str) -> str:
@@ -130,7 +156,10 @@ async def _bitcoin_holdings(connection: AccountConnection, xpub: str) -> dict[st
 
 
 async def _holdings(connection: AccountConnection) -> dict[str, float]:
-    credentials: dict[str, Any] = json.loads(decrypt_secret(connection.secret) or "{}")
+    secret = decrypt_secret(connection.secret)
+    if not secret:
+        raise UnreadableCredentialsError
+    credentials: dict[str, Any] = json.loads(secret)
     if connection.provider == "bitcoin_xpub":
         return await _bitcoin_holdings(connection, credentials["xpub"])
     return await coinbase.fetch_balances(credentials["key_name"], credentials["private_key"])
@@ -182,33 +211,53 @@ def _write_snapshot(db: Session, account: Account, value: float) -> None:
     mark_verified(account, now)
 
 
+def _failure_message(provider: str, exc: Exception) -> str:
+    """Raison lisible d'un échec ; le détail technique (URL, adresse Bitcoin) reste dans les logs du serveur."""
+    if isinstance(exc, UnpricedCurrencyError):
+        return str(exc)
+    if isinstance(exc, UnreadableCredentialsError):
+        return tr("errors.connection_credentials_unreadable")
+    if isinstance(exc, httpx.HTTPStatusError) and provider == "coinbase" and exc.response.status_code in (401, 403):
+        return tr("errors.connection_key_rejected")
+    if isinstance(exc, httpx.HTTPError):
+        return tr("errors.connection_unreachable")
+    return tr("errors.connection_sync_failed")
+
+
 async def sync_account(db: Session, account_id: int) -> AccountConnection:
-    """Lit le solde chez le fournisseur et écrit le relevé du jour. Une erreur est enregistrée, jamais levée."""
-    connection = repo.get(db, account_id)
-    account = snapshot_repo.get_account(db, account_id)
-    if connection is None or account is None:
-        raise NotFoundError(tr("errors.connection_not_found"))
-    try:
-        value = await _value(db, await _holdings(connection), account.currency)
-    except Exception as exc:  # réseau, clé révoquée, cours manquant : on garde la dernière valeur connue
-        logger.warning("Synchro du compte %s en échec : %s", account_id, exc, exc_info=True)
-        db.rollback()
-        connection.last_error = str(exc)[:500] or type(exc).__name__
-    else:
-        _write_snapshot(db, account, value)
-        connection.last_error = None
-    connection.last_sync_at = utcnow_naive()
-    db.commit()
-    db.refresh(connection)
-    return connection
+    """Lit le solde chez le fournisseur et écrit le relevé du jour. Un échec est enregistré, jamais levé ; un passage
+    déjà en cours sur ce compte lève `BusinessRuleError`.
+
+    `last_sync_at` date la dernière synchro réussie : après un échec, le compte reste dû et repart au cycle suivant."""
+    with _exclusive(account_id):
+        connection = repo.get(db, account_id)
+        account = snapshot_repo.get_account(db, account_id)
+        if connection is None or account is None:
+            raise NotFoundError(tr("errors.connection_not_found"))
+        try:
+            value = await _value(db, await _holdings(connection), account.currency)
+        except Exception as exc:  # réseau, clé révoquée, cours manquant : on garde la dernière valeur connue
+            logger.warning("Synchro du compte %s en échec : %s", account_id, exc, exc_info=True)
+            db.rollback()
+            connection.last_error = _failure_message(connection.provider, exc)
+        else:
+            _write_snapshot(db, account, value)
+            connection.last_sync_at, connection.last_error = utcnow_naive(), None
+        db.commit()
+        db.refresh(connection)
+        return connection
 
 
 async def sync_due_connections(db: Session) -> None:
-    """Étape de la tâche de fond : chaque connexion au plus une fois toutes les 6 h ; rien tant que l'alpha est désactivée."""
+    """Étape de la tâche de fond : chaque connexion toutes les 6 h, ou au cycle suivant après un échec ; rien tant que
+    l'alpha est désactivée."""
     if not alpha_connections.is_enabled(db):
         return
     for connection in repo.due(db, utcnow_naive() - SYNC_INTERVAL):
-        await sync_account(db, connection.account_id)
+        try:
+            await sync_account(db, connection.account_id)
+        except BusinessRuleError:  # synchro manuelle en cours sur ce compte
+            continue
 
 
 async def ensure_read_only(provider: str, credentials: dict[str, str]) -> None:

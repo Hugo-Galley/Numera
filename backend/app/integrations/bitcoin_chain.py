@@ -107,11 +107,12 @@ async def scan_xpub(xpub: str, fetch: AddressFetcher, state: ScanState | None = 
     """Solde en satoshis et état du parcours.
 
     Sans `state` (premier passage) : chaque type d'adresse possible est sondé sur sa première adresse de réception
-    et seuls ceux qui ont servi sont parcourus. Avec `state` : seuls les types connus, les adresses déjà utilisées
+    et seuls ceux qui ont servi sont parcourus ; si aucune première adresse n'a servi, tous les types le sont (un
+    portefeuille peut avoir commencé plus loin). Avec `state` : seuls les types connus, les adresses déjà utilisées
     sont relues et la recherche d'adresses nouvelles s'arrête après `gap_limit` vides."""
     fetch = _memoized(fetch)
     if state is None:
-        kinds = [kind for kind in candidate_kinds(xpub) if (await fetch(derive_address(xpub, kind, RECEIVE, 0)))[1]]
+        kinds = [kind for kind in candidate_kinds(xpub) if (await fetch(derive_address(xpub, kind, RECEIVE, 0)))[1]] or candidate_kinds(xpub)
         known: dict[str, list[int]] = {}
     else:
         kinds, known = list(state.kinds), state.last_used
@@ -121,8 +122,9 @@ async def scan_xpub(xpub: str, fetch: AddressFetcher, state: ScanState | None = 
         for chain in (RECEIVE, CHANGE):
             satoshis, last[chain] = await _scan_chain(xpub, kind, chain, fetch, gap_limit, last[chain])
             total += satoshis
-        last_used[kind] = last
-    return ScanResult(total, ScanState(kinds, last_used))
+        if max(last) >= 0:
+            last_used[kind] = last
+    return ScanResult(total, ScanState(list(last_used), last_used))
 
 
 def _retry_delay(response: httpx.Response | None, attempt: int) -> float:

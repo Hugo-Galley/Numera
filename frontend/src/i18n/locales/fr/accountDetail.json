@@ -320,7 +320,7 @@
     "connect": "Connecter",
     "connected": "Compte connecté et synchronisé",
     "syncNow": "Synchroniser",
-    "synced": "Synchronisation lancée",
+    "synced": "Compte synchronisé",
     "disconnect": "Déconnecter",
     "disconnected": "Synchronisation retirée",
     "lastSync": "Dernière synchro : {{date}}",

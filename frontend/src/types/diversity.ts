@@ -31,7 +31,7 @@ export interface PortfolioHolding {
   id: number
   account_id: number
   ticker: string
-  isin?: string
+  isin?: string | null
   isin_missing?: boolean
   asset_name: string
   quantity: number
