@@ -27,6 +27,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "investments",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-03T09:00:00",
    "logo": null,
    "monthly_cost": 200.0,
@@ -47,6 +48,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-02T12:00:00",
    "logo": "file:0bcbbb4139b6ea24.png",
    "monthly_cost": 890.0,
@@ -67,6 +69,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-05T12:00:00",
    "logo": "file:5705bc8cd2e5dcb6.png",
    "monthly_cost": 86.4,
@@ -87,6 +90,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-08T12:00:00",
    "logo": "file:b0dfd4a217c0fb8d.png",
    "monthly_cost": 19.99,
@@ -107,6 +111,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-10T12:00:00",
    "logo": "si:netflix",
    "monthly_cost": 13.49,
@@ -127,6 +132,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-12T12:00:00",
    "logo": "si:spotify",
    "monthly_cost": 11.12,
@@ -147,6 +153,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-15T12:00:00",
    "logo": "file:b3140021761b6723.png",
    "monthly_cost": 72.0,
@@ -167,6 +174,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-05-18T12:00:00",
    "logo": "file:deee01fcd9b34401.png",
    "monthly_cost": 29.99,
@@ -187,6 +195,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": true,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-05-20T12:00:00",
    "logo": "file:29c7a9bf98732730.png",
    "monthly_cost": 21.4,
@@ -207,6 +216,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": false,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-06T00:00:00",
    "logo": null,
    "monthly_cost": 12.4,
@@ -227,6 +237,7 @@
    "is_essential_source": "auto",
    "is_recurring_entity": false,
    "kind": "subscriptions",
+   "kind_source": "auto",
    "last_occurrence": "2026-06-10T00:00:00",
    "logo": null,
    "monthly_cost": 15.99,
@@ -238,6 +249,16 @@
  ],
  "total_annual": 13732.68,
  "total_monthly": 1144.39,
+ "totals_by_direction": {
+  "incoming": {
+   "annual": 0.0,
+   "monthly": 0.0
+  },
+  "outgoing": {
+   "annual": 0.0,
+   "monthly": 0.0
+  }
+ },
  "totals_by_essential": {
   "essential": {
    "annual": 11800.8,
@@ -252,10 +273,6 @@
   "investments": {
    "annual": 2400.0,
    "monthly": 200.0
-  },
-  "other": {
-   "annual": 0.0,
-   "monthly": 0.0
   },
   "subscriptions": {
    "annual": 13732.68,

@@ -201,6 +201,7 @@
   "errors.link_to_itself": "Una transacción no puede vincularse consigo misma",
   "errors.recurrence_not_from_securities": "Una transferencia periódica no puede salir de una cuenta de valores",
   "errors.recurrence_must_be_sortie": "Una transferencia periódica debe ser una Sortie",
+  "errors.subscription_must_be_expense": "Una suscripción es un gasto, no un ingreso ni una transferencia entre tus cuentas",
   "errors.account_must_be_investment": "La cuenta debe ser de tipo investissement o assurance_vie",
   "errors.account_not_found": "Cuenta no encontrada",
   "errors.benefit_not_found": "Ayuda no encontrada",

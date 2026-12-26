@@ -13,7 +13,7 @@ from app.domain.subscriptions import billed_months
 from app.models.recurring_transaction import RecurringTransaction
 from app.repositories.budget import recurring as repo
 from app.schemas.annual_switch import AnnualSwitchRequest, AnnualSwitchSimulation
-from app.services.budget.recurring_transactions import _generate_now, _require, attach_security_names
+from app.services.budget.recurring_transactions import _generate_now, _require, attach_read_fields
 
 
 def _check_monthly(rule: RecurringTransaction) -> None:
@@ -83,5 +83,5 @@ async def switch_to_annual(db: Session, rule_id: int, data: AnnualSwitchRequest)
     db.commit()
     db.refresh(rule)
     await _generate_now(db, rule)
-    attach_security_names(db, [rule])
+    attach_read_fields(db, [rule])
     return rule

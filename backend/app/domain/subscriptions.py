@@ -36,7 +36,12 @@ def recurring_costs(amount_eur: float, frequency: str, excluded_months: Collecti
 SAVINGS_CATEGORIES = ("Investissement", "Epargne")
 
 
-def subscription_kind(category_name: str | None, flow_type: str, is_transfer: bool = False) -> str:
+Kind = Literal["subscriptions", "investments", "other"]
+KindSource = Literal["auto", "manual"]
+KINDS: tuple[Kind, ...] = ("subscriptions", "investments", "other")
+
+
+def subscription_kind(category_name: str | None, flow_type: str, is_transfer: bool = False) -> Kind:
     """Onglet d'une récurrence : alimentation d'épargne/investissement, autre flux que Sortie, sinon abonnement.
 
     Un virement interne récurrent (`transfer_to_account_id`, ex. « Virement Livret A ») alimente un autre compte :
@@ -47,11 +52,38 @@ def subscription_kind(category_name: str | None, flow_type: str, is_transfer: bo
     return "subscriptions" if flow_type == "Sortie" else "other"
 
 
-def counted_in_kind_total(kind: str, status: str, counts_in_total: bool, is_recurring_entity: bool) -> bool:
-    """Une récurrence entre dans le total de son onglet : confirmée, et active (plans d'investissement) ou comptée (le reste)."""
+def is_coherent_kind(kind: str | None, flow_type: str, is_transfer: bool) -> bool:
+    """Un abonnement est une sortie d'argent, jamais un virement entre ses propres comptes."""
+    return kind != "subscriptions" or (flow_type == "Sortie" and not is_transfer)
+
+
+def resolve_kind(chosen: str | None, category_name: str | None, flow_type: str,
+                 is_transfer: bool = False) -> tuple[Kind, KindSource]:
+    """Type choisi par l'utilisateur s'il existe et reste cohérent, sinon type déduit."""
+    if is_coherent_kind(chosen, flow_type, is_transfer):
+        for kind in KINDS:
+            if chosen == kind:
+                return kind, "manual"
+    return subscription_kind(category_name, flow_type, is_transfer), "auto"
+
+
+# Flux qui sortent de la poche de l'utilisateur ; les autres (entrée, intérêts, retrait, vente, dividende) y rentrent
+_OUTGOING_FLOW_TYPES = ("Sortie", "versement", "achat")
+
+
+def flow_direction(flow_type: str) -> Literal["incoming", "outgoing"]:
+    return "outgoing" if flow_type in _OUTGOING_FLOW_TYPES else "incoming"
+
+
+def counted_in_kind_total(kind: str, status: str, counts_in_total: bool, is_recurring_entity: bool,
+                          is_chosen_withdrawal: bool = False) -> bool:
+    """Une récurrence entre dans le total de son onglet : confirmée, et active (plans d'investissement) ou comptée (le reste).
+
+    `is_chosen_withdrawal` : retrait, vente ou dividende rangé à la main dans les investissements ; ce n'est pas de
+    l'argent investi."""
     if not is_recurring_entity:
         return False
-    return status == "active" if kind == "investments" else counts_in_total
+    return status == "active" and not is_chosen_withdrawal if kind == "investments" else counts_in_total
 
 
 # Catégories essentielles par défaut (mots normalisés : minuscules, sans accents).
@@ -107,12 +139,12 @@ def reste_a_vivre(lines: list[RecurringLine]) -> ResteAVivre:
     """Revenus récurrents − charges récurrentes, ramenés au mois.
 
     Seules les récurrences comptées dans le total de leur onglet entrent (`in_kind_total` : actives, encore
-    prélevées, hors virement interne et alimentation d'épargne). Charges = onglet abonnements ;
-    revenus = entrées et intérêts de l'onglet « autres ». Les flux titres (achat, versement…) n'entrent pas.
+    prélevées, hors virement interne et alimentation d'épargne). Charges = toutes les sorties hors investissement,
+    y compris celles classées « autres » ; revenus = entrées et intérêts de l'onglet « autres ». Les flux titres (achat, versement…) n'entrent pas.
     """
     counted = [line for line in lines if line.in_kind_total]
     income = sum(line.monthly_cost for line in counted if line.kind == "other" and line.flow_type in INCOME_FLOW_TYPES)
-    charges = [line for line in counted if line.kind == "subscriptions"]
+    charges = [line for line in counted if line.kind != "investments" and line.flow_type == "Sortie"]
     essential = sum(line.monthly_cost for line in charges if line.is_essential)
     optional = sum(line.monthly_cost for line in charges if not line.is_essential)
     return ResteAVivre(

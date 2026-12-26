@@ -41,6 +41,9 @@ class RecurringTransaction(Base):
     # (`domain/subscriptions.py::default_is_essential`) ; une valeur explicite est le choix de l'utilisateur.
     is_essential: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
+    # Type choisi : subscriptions, investments ou other. NULL = déduit (`domain/subscriptions.py::resolve_kind`).
+    kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
     logo: Mapped[str | None] = mapped_column(String(64), nullable=True)  # "si:<slug>" (Simple Icons) ou "file:<hash>.png" (favicon local)
 
     # Asset Allocation (Sprint 4)
