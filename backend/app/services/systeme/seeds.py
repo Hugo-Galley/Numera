@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.domain.category_roles import suggested_role
 from app.models.category import Category
 from app.repositories.systeme import seeds as seeds_repo
 
@@ -42,7 +43,7 @@ def seed_default_categories(db: Session) -> int:
 
     created = 0
     for name, category_type, group in DEFAULT_CATEGORIES:
-        db.add(Category(name=name, type=category_type, group=group))
+        db.add(Category(name=name, type=category_type, group=group, role=suggested_role(name)))
         created += 1
     if created:
         db.commit()

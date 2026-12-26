@@ -16,7 +16,7 @@ def test_money_flow_endpoint(client: TestClient, db_session: Session):
 
     cat_fixed = Category(name="Loyer", type="Sortie")
     cat_var = Category(name="Courses", type="Sortie")
-    cat_sav = Category(name="Epargne", type="Sortie")
+    cat_sav = Category(name="Epargne", type="Sortie", role="epargne")
     db_session.add_all([cat_fixed, cat_var, cat_sav])
     db_session.commit()
 

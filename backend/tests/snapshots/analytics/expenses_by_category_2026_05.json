@@ -8,7 +8,8 @@
     "icon": "Home",
     "id": 13,
     "monthly_limit": null,
-    "name": "Logement"
+    "name": "Logement",
+    "role": null
    },
    "percentage": 42.7,
    "total": 890.0
@@ -20,7 +21,8 @@
     "icon": "Utensils",
     "id": 3,
     "monthly_limit": 450.0,
-    "name": "Nourriture"
+    "name": "Nourriture",
+    "role": null
    },
    "percentage": 23.72,
    "total": 494.41
@@ -32,7 +34,8 @@
     "icon": "Beer",
     "id": 4,
     "monthly_limit": 220.0,
-    "name": "Sortie"
+    "name": "Sortie",
+    "role": null
    },
    "percentage": 8.94,
    "total": 186.28
@@ -44,7 +47,8 @@
     "icon": "Train",
     "id": 16,
     "monthly_limit": 150.0,
-    "name": "Transport"
+    "name": "Transport",
+    "role": null
    },
    "percentage": 6.1,
    "total": 127.11
@@ -56,7 +60,8 @@
     "icon": "Shirt",
     "id": 18,
     "monthly_limit": 150.0,
-    "name": "Shopping"
+    "name": "Shopping",
+    "role": null
    },
    "percentage": 5.33,
    "total": 111.09
@@ -68,7 +73,8 @@
     "icon": null,
     "id": null,
     "monthly_limit": null,
-    "name": "Sans catégorie"
+    "name": "Sans catégorie",
+    "role": null
    },
    "percentage": 4.91,
    "total": 102.4
@@ -80,7 +86,8 @@
     "icon": "Zap",
     "id": 14,
     "monthly_limit": null,
-    "name": "Énergie"
+    "name": "Énergie",
+    "role": null
    },
    "percentage": 2.93,
    "total": 61.0
@@ -92,7 +99,8 @@
     "icon": "Tv",
     "id": 1,
     "monthly_limit": 80.0,
-    "name": "Abonnement"
+    "name": "Abonnement",
+    "role": "abonnement"
    },
    "percentage": 2.14,
    "total": 44.6
@@ -104,7 +112,8 @@
     "icon": "Dumbbell",
     "id": 7,
     "monthly_limit": null,
-    "name": "Sport"
+    "name": "Sport",
+    "role": null
    },
    "percentage": 1.44,
    "total": 29.99
@@ -116,7 +125,8 @@
     "icon": "Shield",
     "id": 15,
     "monthly_limit": null,
-    "name": "Assurances"
+    "name": "Assurances",
+    "role": null
    },
    "percentage": 1.03,
    "total": 21.4
@@ -128,7 +138,8 @@
     "icon": null,
     "id": 20,
     "monthly_limit": 20.0,
-    "name": "Instantané loisirs"
+    "name": "Instantané loisirs",
+    "role": null
    },
    "percentage": 0.77,
    "total": 15.99

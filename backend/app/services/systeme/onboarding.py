@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.db.system_settings import get_setting, set_setting
+from app.domain.category_roles import suggested_role
 from app.models.category import Category
 from app.repositories.systeme import onboarding as repo
 from app.services.systeme.onboarding_presets import CATEGORY_PRESETS
@@ -46,7 +47,7 @@ def apply_category_preset(db: Session, preset: str) -> int:
     for name, category_type, group in CATEGORY_PRESETS[preset]:
         if name in existing:
             continue
-        db.add(Category(name=name, type=category_type, group=group))
+        db.add(Category(name=name, type=category_type, group=group, role=suggested_role(name)))
         created += 1
     db.commit()
     return created

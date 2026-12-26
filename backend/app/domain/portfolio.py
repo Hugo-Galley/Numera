@@ -27,7 +27,6 @@ if TYPE_CHECKING:
 RECONCILIATION_THRESHOLD_PCT = 2.0
 SNAPSHOT_MATCH_DAYS = 7
 
-INTEREST_CATEGORIES = {"Interets", "Intérêts", "Intérêt", "Interet", "Dividendes", "Dividende"}
 # Mots entiers, sans accent ni pluriel (`_label_words`) : « rachat » n'est pas un « achat »
 FEE_WORDS = {"achat", "frai", "commission", "tax", "taxe"}
 
@@ -59,7 +58,7 @@ def regular_flow_direction(tx: Transaction) -> int:
     """
     words = _label_words(tx.merchant)
     if tx.type in ("Solde Initial", "Entree"):
-        if tx.category and tx.category.name in INTEREST_CATEGORIES:
+        if tx.category and tx.category.role == "interets":
             return 0
         if "dividende" in words:
             return 0

@@ -35,7 +35,7 @@ def _setup(db: Session) -> None:
     courant = _account(db, "Courant", "courant")
     livret = _account(db, "Livret A", "epargne")
     av = _account(db, "Assurance-vie", "assurance_vie")
-    epargne = Category(name="Epargne", type="depense")
+    epargne = Category(name="Epargne", type="depense", role="epargne")
     db.add(epargne)
     db.commit()
     day = datetime(2026, 5, 3, 12)

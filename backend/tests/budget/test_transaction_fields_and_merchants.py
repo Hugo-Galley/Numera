@@ -151,7 +151,7 @@ def test_adding_an_alias_links_matching_transactions(client, db_session, account
 
 
 def test_merchant_suggestions_ignore_internal_flows(client, db_session, account):
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     for _ in range(5):

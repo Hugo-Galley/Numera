@@ -9,13 +9,14 @@ import { Label } from "@/components/ui/label"
 import { Plus } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CATEGORY_TYPES, COLOR_OPTIONS } from "./types"
+import { CategoryRoleSelect } from "./CategoryRoleSelect"
 import { SankeyGroupSelect } from "./SankeyGroupSelect"
 import type { CategoriesTabCtx } from "./useCategoriesTab"
 
 /** Dialogue de création d'une catégorie. */
 export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
   const { t } = useTranslation("classement")
-  const { sankeyGroupOptions, handleAddCategory, handleAddCategoryBusy, newAnnualLimit, newCatColor, newCatGroup, newCatIcon, newCatName, newCatType, newMonthlyLimit, newOpen, setNewAnnualLimit, setNewCatColor, setNewCatGroup, setNewCatIcon, setNewCatName, setNewCatType, setNewMonthlyLimit, setNewOpen } = ctx
+  const { sankeyGroupOptions, handleAddCategory, handleAddCategoryBusy, newAnnualLimit, newCatColor, newCatGroup, newCatIcon, newCatName, newCatRole, newCatType, newMonthlyLimit, newOpen, setNewAnnualLimit, setNewCatColor, setNewCatGroup, setNewCatIcon, setNewCatName, setNewCatRole, setNewCatType, setNewMonthlyLimit, setNewOpen } = ctx
   return (
     <>
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
@@ -57,6 +58,8 @@ export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
                 </Select>
               </div>
             </div>
+
+            <CategoryRoleSelect id="new-role" value={newCatRole} onChange={setNewCatRole} />
 
             <div className="grid gap-2">
               <Label htmlFor="new-group" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("newCategoryDialog.groupePourSankey")}</Label>

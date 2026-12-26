@@ -18,11 +18,10 @@ from app.repositories.analytics.common import (
     income_criterion,
     interest_criterion,
     own_investment_amount,
+    savings_category,
 )
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
-
-INVESTMENT_CATEGORIES = ["Investissement", "Epargne"]
 
 
 def _window(query: QueryT, column: InstrumentedAttribute[Any], start: datetime | None, end: datetime) -> QueryT:
@@ -80,9 +79,9 @@ def expenses_by_currency(db: Session, start: datetime | None, end: datetime, tr_
 
 
 def categorized_investments_by_currency(db: Session, start: datetime | None, end: datetime, tr_accounts: set[int]) -> Rows:
-    """Sorties catégorisées Investissement/Epargne (non consommées)."""
+    """Sorties de catégories d'épargne ou d'investissement (non consommées)."""
     query = _net_by_currency(db).join(Category, Transaction.category_id == Category.id).filter(
-        Transaction.type == "Sortie", Category.name.in_(INVESTMENT_CATEGORIES), Transaction.is_transfer == False
+        Transaction.type == "Sortie", savings_category(), Transaction.is_transfer == False
     ).filter(Account.type.in_(["courant", "epargne"]), own_account())
     query = _exclude(_window(query, Transaction.date, start, end), tr_accounts)
     return query.group_by(Account.currency, "day").all()
@@ -153,7 +152,7 @@ def account_transactions_sum(db: Session, account_id: int, start: datetime | Non
     if investment_categories:
         query = query.join(Category, Transaction.category_id == Category.id).filter(
             Transaction.account_id == account_id, Transaction.type.in_(types),
-            Category.name.in_(INVESTMENT_CATEGORIES), Transaction.is_transfer == False,
+            savings_category(), Transaction.is_transfer == False,
         )
     else:
         query = query.filter(
@@ -236,4 +235,5 @@ def category_spending_rows(db: Session, start: datetime, end: datetime, account_
 
 
 def investment_category(db: Session) -> Category | None:
-    return db.query(Category).filter(Category.name == "Investissement").first()
+    """Catégorie qui reçoit les versements : la plus ancienne de rôle `investissement`."""
+    return db.query(Category).filter(Category.role == "investissement").order_by(Category.id).first()

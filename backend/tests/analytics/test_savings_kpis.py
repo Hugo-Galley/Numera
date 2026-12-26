@@ -100,7 +100,7 @@ def test_kpi_history_rate_ignores_a_versement_funded_the_previous_month(client, 
 
     courant = _account(db_session, "Courant", "courant")
     pea = _account(db_session, "PEA", "investissement")
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     day = _month_start(0) + timedelta(days=1)

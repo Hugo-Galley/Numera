@@ -16,7 +16,7 @@ pytestmark = pytest.mark.usefixtures("frozen_clock")
 def _setup(db):
     courant = Account(name="Courant", type="courant", currency="EUR", active=True)
     livret = Account(name="Livret A", type="epargne", currency="EUR", active=True)
-    subs = Category(name="Abonnement", type="depense")
+    subs = Category(name="Abonnement", type="depense", role="abonnement")
     db.add_all([courant, livret, subs])
     db.commit()
     return courant, livret, subs

@@ -11,12 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import tr
+from app.domain.category_roles import SAVINGS_ROLES
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
 from app.repositories.budget import categories as categories_repo
 from app.schemas.transaction import TransactionSplitItem
-
-NON_SPLITTABLE_CATEGORY_NAMES = {"Investissement", "Epargne"}
 
 
 def set_splits(db: Session, tx: Transaction, items: list[TransactionSplitItem]) -> None:
@@ -41,7 +40,7 @@ def set_splits(db: Session, tx: Transaction, items: list[TransactionSplitItem]) 
         category = categories.get(category_id)
         if category is None:
             raise NotFoundError(tr("errors.split_category_missing", id=category_id))
-        if category.name in NON_SPLITTABLE_CATEGORY_NAMES or category.type == "revenu":
+        if category.role in SAVINGS_ROLES or category.type == "revenu":
             raise InvalidOperationError(
                 tr("errors.split_category_forbidden", name=category.name),
             )

@@ -3,8 +3,7 @@
 Doublon = (compte, date, montant, marchand, type) déjà présent en base, en nombre d'exemplaires :
 deux lignes identiques d'un même fichier sont légitimes. Le solde courant part de la dernière
 transaction du compte, puis tout le compte est recalculé si au moins une ligne est importée.
-Une ligne dans une autre devise que le compte est convertie au taux de son jour (`import_currency.py`) ; sans taux,
-elle est refusée, jamais prise au pair.
+Une ligne en devise est convertie au taux de son jour (`import_currency.py`), refusée sans taux, jamais prise au pair.
 """
 import json
 from collections import Counter
@@ -18,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, DomainError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
+from app.domain.category_roles import suggested_role
 from app.domain.csv_import import (
     ImportRowError,
     ParsedRow,
@@ -228,7 +228,7 @@ def _parse_mapping(category_mapping: str | None) -> dict[str, Any]:
 
 
 def _create_category(db: Session, run: ImportRun, name: str) -> Category:
-    category = Category(name=name, type="depense")
+    category = Category(name=name, type="depense", role=suggested_role(name))
     repo.add(db, category)
     run.categories[name] = category
     run.created_categories += 1

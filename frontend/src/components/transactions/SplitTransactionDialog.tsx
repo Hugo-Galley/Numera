@@ -31,6 +31,7 @@ interface CategoryOption {
   id: number
   name: string
   type?: string
+  role?: string | null
 }
 
 interface Props {
@@ -51,9 +52,9 @@ interface Row {
 let nextRowKey = 0
 const newRow = (categoryId = "", amount = ""): Row => ({ key: nextRowKey++, categoryId, amount })
 
-// Mêmes exclusions que le backend (core/splits.py) : une part ne change pas la nature de la dépense
+// Mêmes exclusions que le backend (services/budget/splits.py) : une part ne change pas la nature de la dépense
 const isSplittableCategory = (c: CategoryOption) =>
-  c.type !== "revenu" && c.name !== "Investissement" && c.name !== "Epargne"
+  c.type !== "revenu" && c.role !== "investissement" && c.role !== "epargne"
 
 const parseAmount = (value: string) => parseFloat(value.replace(",", "."))
 const toCents = (value: number) => Math.round(value * 100)

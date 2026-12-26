@@ -11,7 +11,7 @@ def _setup(db):
     acc = Account(name="Principal", type="courant", currency="EUR", active=True)
     courses = Category(name="Courses", type="depense")
     maison = Category(name="Maison", type="depense")
-    epargne = Category(name="Epargne", type="epargne")
+    epargne = Category(name="Epargne", type="epargne", role="epargne")
     db.add_all([acc, courses, maison, epargne])
     db.commit()
     return acc, courses, maison, epargne

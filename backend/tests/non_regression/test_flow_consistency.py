@@ -35,9 +35,9 @@ def _tx(db, acc, type_, amount, merchant, category=None, date=DAY, balance=0.0, 
 def scenario(db_session):
     courant = Account(name="Principal", type="courant", currency="EUR", active=True)
     pea = Account(name="PEA", type="investissement", currency="EUR", active=True)
-    salaire = Category(name="Salaire", type="revenu")
+    salaire = Category(name="Salaire", type="revenu", role="salaire")
     food = Category(name="Nourriture", type="depense", group="Vie Courante")
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add_all([courant, pea, salaire, food, invest])
     db_session.commit()
 
@@ -89,7 +89,7 @@ def test_sankey_budget_node_is_balanced(client, scenario):
 
 def test_kpi_history_exposes_real_expenses(client, db_session):
     courant = Account(name="Courant", type="courant", currency="EUR", active=True)
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add_all([courant, invest])
     db_session.commit()
     last_month = FROZEN_NOW.replace(day=1)

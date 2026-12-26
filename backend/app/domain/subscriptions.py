@@ -5,6 +5,8 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal
 
+from app.domain.category_roles import SAVINGS_ROLES
+
 # Échéances par an, par fréquence de récurrence
 PAYMENTS_PER_YEAR = {
     "daily": 365,
@@ -33,21 +35,18 @@ def recurring_costs(amount_eur: float, frequency: str, excluded_months: Collecti
     return annual_cost / 12, annual_cost
 
 
-SAVINGS_CATEGORIES = ("Investissement", "Epargne")
-
-
 Kind = Literal["subscriptions", "investments", "other"]
 KindSource = Literal["auto", "manual"]
 KINDS: tuple[Kind, ...] = ("subscriptions", "investments", "other")
 
 
-def subscription_kind(category_name: str | None, flow_type: str, is_transfer: bool = False) -> Kind:
+def subscription_kind(category_role: str | None, flow_type: str, is_transfer: bool = False) -> Kind:
     """Onglet d'une récurrence : alimentation d'épargne/investissement, autre flux que Sortie, sinon abonnement.
 
     Un virement interne récurrent (`transfer_to_account_id`, ex. « Virement Livret A ») alimente un autre compte :
     c'est de l'épargne, jamais un abonnement ni une charge.
     """
-    if is_transfer or category_name in SAVINGS_CATEGORIES:
+    if is_transfer or category_role in SAVINGS_ROLES:
         return "investments"
     return "subscriptions" if flow_type == "Sortie" else "other"
 
@@ -57,14 +56,14 @@ def is_coherent_kind(kind: str | None, flow_type: str, is_transfer: bool) -> boo
     return kind != "subscriptions" or (flow_type == "Sortie" and not is_transfer)
 
 
-def resolve_kind(chosen: str | None, category_name: str | None, flow_type: str,
+def resolve_kind(chosen: str | None, category_role: str | None, flow_type: str,
                  is_transfer: bool = False) -> tuple[Kind, KindSource]:
     """Type choisi par l'utilisateur s'il existe et reste cohérent, sinon type déduit."""
     if is_coherent_kind(chosen, flow_type, is_transfer):
         for kind in KINDS:
             if chosen == kind:
                 return kind, "manual"
-    return subscription_kind(category_name, flow_type, is_transfer), "auto"
+    return subscription_kind(category_role, flow_type, is_transfer), "auto"
 
 
 # Flux qui sortent de la poche de l'utilisateur ; les autres (entrée, intérêts, retrait, vente, dividende) y rentrent

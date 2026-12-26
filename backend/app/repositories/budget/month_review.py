@@ -1,14 +1,14 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from sqlalchemy.orm import Query, Session
 
 from app.models.account import Account
 from app.models.category import Category
 from app.models.month_closure import MonthClosure
 from app.models.transaction import Transaction
-from app.repositories.analytics.common import NET_AMOUNT, flow_day
+from app.repositories.analytics.common import NET_AMOUNT, flow_day, not_savings_category
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import QueryT, Rows
 
@@ -25,9 +25,9 @@ def list_closures(db: Session) -> list[MonthClosure]:
     return db.query(MonthClosure).order_by(MonthClosure.year.desc(), MonthClosure.month.desc()).all()
 
 
-def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excluded_categories: list[str],
+def exceptional_expense_totals(db: Session, start: datetime, end: datetime,
                                account_id: int | None, tr_accounts: set[int]) -> Rows:
-    """(devise, jour, total net) des dépenses exceptionnelles, hors catégories exclues ; vue globale : courant/épargne hors tickets restaurant."""
+    """(devise, jour, total net) des dépenses exceptionnelles, hors épargne et investissement ; vue globale : courant/épargne hors tickets restaurant."""
     query: Query[Any] = (
         db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(NET_AMOUNT), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
@@ -38,7 +38,7 @@ def exceptional_expense_totals(db: Session, start: datetime, end: datetime, excl
             Transaction.is_transfer.is_(False),
             Transaction.date >= start,
             Transaction.date < end,
-            or_(Category.name.is_(None), Category.name.notin_(excluded_categories)),
+            not_savings_category(),
         )
     )
     if account_id:
@@ -79,9 +79,9 @@ def uncategorized_expenses(db: Session, start: datetime, end: datetime, limit: i
     return count, total, items
 
 
-def top_expense_rows(db: Session, start: datetime, end: datetime, excluded_categories: list[str],
+def top_expense_rows(db: Session, start: datetime, end: datetime,
                      tr_accounts: set[int], limit: int) -> list[Transaction]:
-    """Plus grosses dépenses nettes (courant/épargne, hors virements, catégories exclues et tickets restaurant)."""
+    """Plus grosses dépenses nettes (courant/épargne, hors virements, épargne, investissement et tickets restaurant)."""
     query = (
         db.query(Transaction)
         .join(Account, Transaction.account_id == Account.id)
@@ -93,7 +93,7 @@ def top_expense_rows(db: Session, start: datetime, end: datetime, excluded_categ
             Transaction.date < end,
             Account.type.in_(["courant", "epargne"]),
             own_account(),
-            or_(Category.name.is_(None), Category.name.notin_(excluded_categories)),
+            not_savings_category(),
         )
     )
     if tr_accounts:

@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from app.domain.category_roles import CategoryRole
+
 
 class CategoryBase(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -7,13 +9,14 @@ class CategoryBase(BaseModel):
     icon: str | None = None
     color: str | None = None
     group: str | None = None
+    role: CategoryRole | None = None
     monthly_limit: float | None = None
     annual_limit: float | None = None
     archived: bool = False
 
 
 class CategoryCreate(CategoryBase):
-    pass
+    """`role` absent : suggéré d'après le nom ; `null` explicite : aucun rôle."""
 
 
 class CategoryUpdate(BaseModel):
@@ -23,6 +26,7 @@ class CategoryUpdate(BaseModel):
     icon: str | None = None
     color: str | None = None
     group: str | None = None
+    role: CategoryRole | None = None
     monthly_limit: float | None = None
     annual_limit: float | None = None
 

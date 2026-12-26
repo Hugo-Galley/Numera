@@ -1,9 +1,6 @@
 """Calculs purs du bilan annuel."""
 from datetime import datetime
 
-# Épargne et investissement ne sont pas des « postes de dépense » : déjà hors dépenses réelles
-NON_EXPENSE_CATEGORIES = ("Investissement", "Epargne", "Épargne")
-
 
 def period(year: int, last_month: int) -> tuple[datetime, datetime]:
     """Du 1er janvier à la fin du mois `last_month` (exclue)."""

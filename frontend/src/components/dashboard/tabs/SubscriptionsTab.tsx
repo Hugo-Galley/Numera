@@ -34,7 +34,7 @@ export function SubscriptionsTab({ subscriptions }: SubscriptionsTabProps) {
   const isMobile = useIsMobile()
   // Filter out investments & savings, and only show active or potential subscriptions
   const items = (subscriptions?.subscriptions || []).filter((sub) => {
-    const isInv = sub.category_name === "Investissement" || sub.category_name === "Epargne"
+    const isInv = sub.category_role === "investissement" || sub.category_role === "epargne"
     return !isInv && sub.status !== "paused"
   })
 

@@ -43,6 +43,29 @@
     "annuler": "Cancelar",
     "creerLaCategorie": "Crear la categoría"
   },
+  "categoryRole": {
+    "label": "Rol",
+    "auto": "Según el nombre",
+    "helpAuto": "Si no eliges, Numera reconoce el rol por el nombre («Salaire», «Épargne»…).",
+    "names": {
+      "none": "Ninguno",
+      "investissement": "Inversión",
+      "epargne": "Ahorro",
+      "abonnement": "Suscripción",
+      "salaire": "Salario",
+      "interets": "Intereses y dividendos",
+      "remboursement": "Reembolso"
+    },
+    "help": {
+      "none": "Categoría normal. El rol indica a Numera cómo contar la categoría, sea cual sea su nombre.",
+      "investissement": "Se cuenta como invertido, nunca como gasto.",
+      "epargne": "Se cuenta como ahorrado, nunca como gasto.",
+      "abonnement": "Se cuenta en el total de suscripciones.",
+      "salaire": "Sirve para reconocer tu salario y el inicio del mes presupuestario.",
+      "interets": "Las entradas cuentan como intereses recibidos.",
+      "remboursement": "Las entradas se proponen como reembolsos por asignar."
+    }
+  },
   "sankeyGroupSelect": {
     "nomDuNouveauGroupe": "Nombre del nuevo grupo",
     "exVieCouranteLoisirs": "Ej.: Vida diaria, Ocio...",

@@ -4582,6 +4582,7 @@
     "type": "object"
    },
    "CategoryCreate": {
+    "description": "`role` absent : suggéré d'après le nom ; `null` explicite : aucun rôle.",
     "properties": {
      "annual_limit": {
       "anyOf": [
@@ -4648,6 +4649,25 @@
       "minLength": 1,
       "title": "Name",
       "type": "string"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "investissement",
+         "epargne",
+         "abonnement",
+         "salaire",
+         "interets",
+         "remboursement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
      },
      "type": {
       "title": "Type",
@@ -4809,6 +4829,25 @@
       "title": "Name",
       "type": "string"
      },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "investissement",
+         "epargne",
+         "abonnement",
+         "salaire",
+         "interets",
+         "remboursement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
      "type": {
       "title": "Type",
       "type": "string"
@@ -4882,6 +4921,25 @@
      "name": {
       "title": "Name",
       "type": "string"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "investissement",
+         "epargne",
+         "abonnement",
+         "salaire",
+         "interets",
+         "remboursement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
      }
     },
     "required": [
@@ -4975,6 +5033,25 @@
        }
       ],
       "title": "Name"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "investissement",
+         "epargne",
+         "abonnement",
+         "salaire",
+         "interets",
+         "remboursement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
      },
      "type": {
       "anyOf": [
@@ -17608,6 +17685,25 @@
      "category_name": {
       "title": "Category Name",
       "type": "string"
+     },
+     "category_role": {
+      "anyOf": [
+       {
+        "enum": [
+         "investissement",
+         "epargne",
+         "abonnement",
+         "salaire",
+         "interets",
+         "remboursement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Role"
      },
      "counts_in_total": {
       "default": true,

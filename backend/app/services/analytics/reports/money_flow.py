@@ -89,10 +89,10 @@ def _classify(rows: list[Any], fx: FlowRates) -> dict[str, Any]:
         cat_name = row.cat_name or tr("reports.uncategorized")
         # `amount` est déjà dans la devise du compte : convertir avec celle-ci, pas la devise de saisie
         amount = fx.convert(net_amount(tx), row.acc_currency, tx.date.date())
-        if cat_name in ["Epargne", "Épargne"]:
+        if row.cat_role == "epargne":
             flows["savings"] += amount
             flows["top_savings"][tx.merchant] = flows["top_savings"].get(tx.merchant, 0) + amount
-        elif cat_name in ["Investissement"]:
+        elif row.cat_role == "investissement":
             flows["investments"] += amount
             flows["top_investments"][tx.merchant] = flows["top_investments"].get(tx.merchant, 0) + amount
         elif tx.is_recurring:

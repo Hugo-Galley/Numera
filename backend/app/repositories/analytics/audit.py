@@ -110,13 +110,13 @@ def reimbursement_claims(db: Session) -> list[ReimbursementClaim]:
 
 
 def unallocated_reimbursements(db: Session, now: datetime) -> Query[Any]:
-    """Remboursements reçus (catégorie « Remboursement… ») non affectés, sur 180 jours."""
+    """Remboursements reçus (catégorie de rôle `remboursement`) non affectés, sur 180 jours."""
     return (
         db.query(Transaction)
         .join(Category, Transaction.category_id == Category.id)
         .filter(
             Transaction.type == "Entree",
-            Category.name.ilike("Remboursement%"),
+            Category.role == "remboursement",
             Transaction.reimbursement_offset == 0,
             Transaction.is_transfer.is_(False),
             Transaction.date >= now - timedelta(days=180),

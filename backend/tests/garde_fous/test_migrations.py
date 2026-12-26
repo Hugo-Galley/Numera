@@ -564,3 +564,32 @@ def test_last_activity_migration_starts_from_the_verification_date(tmp_path):
         assert tuple(conn.execute(text("SELECT last_verified_at, last_activity_at FROM accounts")).one()) == ("2026-03-04 05:06:07",) * 2
     engine.dispose()
     assert _alembic(url, "downgrade", "c4e7a2d9f1b6").returncode == 0
+
+
+def test_category_role_migration_fills_roles_from_the_old_names(tmp_path):
+    url = f"sqlite:///{tmp_path / 'roles.db'}"
+    assert _alembic(url, "upgrade", "a4e7c1d95b30").returncode == 0
+    expected = {
+        "Investissement": "investissement", "Epargne": "epargne", "Épargne": "epargne", "Abonnement": "abonnement",
+        "SALAIRE": "salaire", "Intérêts": "interets", "Dividendes": "interets", "remboursement (reçu)": "remboursement",
+        "Nourriture": None, "Abonnements": None,
+    }
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for name in expected:
+            conn.execute(text("INSERT INTO categories (name, type) VALUES (:n, 'depense')"), {"n": name})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "d3b8f5a1c7e2")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert {row.name: row.role for row in conn.execute(text("SELECT name, role FROM categories"))} == expected
+    engine.dispose()
+
+    assert _alembic(url, "downgrade", "a4e7c1d95b30").returncode == 0
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert "role" not in {row[1] for row in conn.execute(text("PRAGMA table_info(categories)"))}
+        assert conn.execute(text("SELECT count(*) FROM categories")).scalar() == len(expected)
+    engine.dispose()

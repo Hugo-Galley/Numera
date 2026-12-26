@@ -25,7 +25,7 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-slate-900 line-clamp-2 wrap-break-word" title={cat.name}>{cat.name}</p>
-                  <div className="flex items-center gap-2 mt-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                     <Badge variant="outline" className={`
                       text-[11px] uppercase font-black border-none px-0
                       ${cat.type === 'depense' ? 'text-rose-500' : ''}
@@ -37,6 +37,11 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                     {cat.group && (
                       <Badge variant="secondary" className="text-[11px] h-5 px-1 bg-slate-100 text-slate-500 border-none font-bold">
                         {cat.group}
+                      </Badge>
+                    )}
+                    {cat.role && (
+                      <Badge variant="secondary" title={t("categoryRole.label")} className="text-[11px] h-5 px-1 bg-indigo-50 text-indigo-700 border-none font-bold">
+                        {t(`categoryRole.names.${cat.role}`)}
                       </Badge>
                     )}
                   </div>

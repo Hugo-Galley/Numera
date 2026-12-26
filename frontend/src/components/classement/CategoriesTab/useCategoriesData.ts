@@ -4,7 +4,7 @@ import { useConfirm } from "@/providers/ConfirmProvider"
 import { useEffect, useMemo, useState } from "react"
 import { useSubmit } from "@/hooks/useSubmit"
 import { resetApiCache } from "@/lib/apiCache"
-import { Category } from "./types"
+import type { Category, CategoryRole } from "./types"
 import { sankeyGroups } from "./SankeyGroupSelect"
 import { deleteCategoriesById, getCategories, patchCategoriesById, postCategories } from "@/lib/api/classement"
 
@@ -22,6 +22,8 @@ export function useCategoriesData() {
   const [newCatIcon, setNewCatIcon] = useState("Tag")
   const [newCatColor, setNewCatColor] = useState("#64748b")
   const [newCatGroup, setNewCatGroup] = useState("")
+  // `undefined` : jamais touché, le backend suggère alors le rôle d'après le nom
+  const [newCatRole, setNewCatRole] = useState<CategoryRole | null | undefined>(undefined)
   const [newMonthlyLimit, setNewMonthlyLimit] = useState("")
   const [newAnnualLimit, setNewAnnualLimit] = useState("")
 
@@ -33,6 +35,7 @@ export function useCategoriesData() {
   const [editCatIcon, setEditCatIcon] = useState("Tag")
   const [editCatColor, setEditCatColor] = useState("#64748b")
   const [editCatGroup, setEditCatGroup] = useState("")
+  const [editCatRole, setEditCatRole] = useState<CategoryRole | null>(null)
   const [editMonthlyLimit, setEditMonthlyLimit] = useState("")
   const [editAnnualLimit, setEditAnnualLimit] = useState("")
 
@@ -68,6 +71,7 @@ export function useCategoriesData() {
         icon: newCatIcon,
         color: newCatColor,
         group: newCatGroup || null,
+        ...(newCatRole !== undefined && { role: newCatRole }),
         monthly_limit: newMonthlyLimit ? parseFloat(newMonthlyLimit) : null,
         annual_limit: newAnnualLimit ? parseFloat(newAnnualLimit) : null,
       })
@@ -77,6 +81,7 @@ export function useCategoriesData() {
       setNewCatIcon("Tag")
       setNewCatColor("#64748b")
       setNewCatGroup("")
+      setNewCatRole(undefined)
       setNewMonthlyLimit("")
       setNewAnnualLimit("")
       setNewOpen(false)
@@ -93,6 +98,7 @@ export function useCategoriesData() {
     setEditCatIcon(cat.icon || "Tag")
     setEditCatColor(cat.color || "#64748b")
     setEditCatGroup(cat.group || "")
+    setEditCatRole(cat.role ?? null)
     setEditMonthlyLimit(cat.monthly_limit != null ? String(cat.monthly_limit) : "")
     setEditAnnualLimit(cat.annual_limit != null ? String(cat.annual_limit) : "")
     setEditOpen(true)
@@ -107,6 +113,7 @@ export function useCategoriesData() {
         icon: editCatIcon,
         color: editCatColor,
         group: editCatGroup || null,
+        role: editCatRole,
         monthly_limit: editMonthlyLimit ? parseFloat(editMonthlyLimit) : null,
         annual_limit: editAnnualLimit ? parseFloat(editAnnualLimit) : null,
       })
@@ -143,5 +150,5 @@ export function useCategoriesData() {
     }
   }
 
-  return { confirm, categories, sankeyGroupOptions, setCategories, loading, setLoading, loadFailed, retryLoad, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
+  return { confirm, categories, sankeyGroupOptions, setCategories, loading, setLoading, loadFailed, retryLoad, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newCatRole, setNewCatRole, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editCatRole, setEditCatRole, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
 }

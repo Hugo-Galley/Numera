@@ -43,6 +43,29 @@
     "annuler": "Annuler",
     "creerLaCategorie": "Créer la catégorie"
   },
+  "categoryRole": {
+    "label": "Rôle",
+    "auto": "Selon le nom",
+    "helpAuto": "Sans choix de ta part, Numera reconnaît le rôle d'après le nom (« Salaire », « Épargne »…).",
+    "names": {
+      "none": "Aucun",
+      "investissement": "Investissement",
+      "epargne": "Épargne",
+      "abonnement": "Abonnement",
+      "salaire": "Salaire",
+      "interets": "Intérêts et dividendes",
+      "remboursement": "Remboursement"
+    },
+    "help": {
+      "none": "Catégorie normale. Le rôle dit à Numera comment compter la catégorie, quel que soit son nom.",
+      "investissement": "Compté comme investi, jamais comme une dépense.",
+      "epargne": "Compté comme mis de côté, jamais comme une dépense.",
+      "abonnement": "Compté dans le total des abonnements.",
+      "salaire": "Sert à reconnaître ton salaire et le début du mois budgétaire.",
+      "interets": "Les entrées comptent comme des intérêts perçus.",
+      "remboursement": "Les entrées sont proposées comme remboursements à affecter."
+    }
+  },
   "sankeyGroupSelect": {
     "nomDuNouveauGroupe": "Nom du nouveau groupe",
     "exVieCouranteLoisirs": "Ex: Vie courante, Loisirs...",

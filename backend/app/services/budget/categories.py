@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
 from app.core.i18n import tr
+from app.domain.category_roles import suggested_role
 from app.models.category import Category
 from app.repositories.budget import categories as repo
 from app.schemas.category import CategoryCreate, CategoryUpdate
@@ -31,6 +32,7 @@ def create_category(db: Session, payload: CategoryCreate) -> Category:
         icon=payload.icon,
         color=payload.color,
         group=payload.group,
+        role=payload.role if "role" in payload.model_fields_set else suggested_role(payload.name),
         monthly_limit=payload.monthly_limit,
         annual_limit=payload.annual_limit,
     )

@@ -19,4 +19,12 @@ describe("SubscriptionsTab", () => {
     expect(screen.getByText(/12,34/)).toBeInTheDocument()
     expect(screen.queryByText(/15,00/)).not.toBeInTheDocument()
   })
+
+  it("masque l'épargne et l'investissement d'après leur rôle, quel que soit le nom", () => {
+    const hidden = { ...sub("Plan PEA", 50, "active"), category_name: "Bourse", category_role: "investissement" }
+    const shown = { ...sub("Netflix", 10, "active"), category_name: "Epargne", category_role: null }
+    render(<MemoryRouter><SubscriptionsTab subscriptions={partial<SubscriptionsData>({ subscriptions: [hidden, shown], total_monthly: 10, total_annual: 120, price_changes: [] })} /></MemoryRouter>)
+    expect(screen.getAllByText("Netflix").length).toBeGreaterThan(0)
+    expect(screen.queryByText("Plan PEA")).not.toBeInTheDocument()
+  })
 })

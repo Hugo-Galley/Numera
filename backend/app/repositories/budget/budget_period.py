@@ -22,9 +22,9 @@ def salary_entry_dates(db: Session) -> set[datetime]:
             criteria.append(Transaction.recurring_transaction_id == config.salary_recurring_id)
         if config.salary_category_id:
             criteria.append(Transaction.category_id == config.salary_category_id)
-        # Salaires importés de la banque : libellé de l'employeur, mais catégorie « Salaire ».
+        # Salaires importés de la banque : libellé de l'employeur, mais catégorie de rôle `salaire`.
         criteria.append(
-            Transaction.category_id.in_(db.query(Category.id).filter(func.lower(Category.name) == "salaire"))
+            Transaction.category_id.in_(db.query(Category.id).filter(Category.role == "salaire"))
         )
         query = db.query(Transaction.date).filter(
             Transaction.account_id == config.salary_account_id,

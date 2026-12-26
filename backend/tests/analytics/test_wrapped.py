@@ -39,8 +39,8 @@ def setup(db_session: Session) -> dict:
     courant = Account(name="Courant", type="courant", currency="EUR", active=True)
     food = Category(name="Courses", type="depense")
     rent = Category(name="Logement", type="depense")
-    subs = Category(name="Abonnement", type="depense")
-    epargne = Category(name="Epargne", type="depense")
+    subs = Category(name="Abonnement", type="depense", role="abonnement")
+    epargne = Category(name="Epargne", type="depense", role="epargne")
     db.add_all([courant, food, rent, subs, epargne])
     db.commit()
 

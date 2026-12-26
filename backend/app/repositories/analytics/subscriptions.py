@@ -31,7 +31,7 @@ def last_occurrence(db: Session, recurring_id: int) -> Transaction | None:
 
 
 def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_accounts: set[int]) -> Rows:
-    """Sorties de catégorie « Abonnement » par devise, hors tickets restaurant."""
+    """Sorties de catégorie de rôle `abonnement` par devise, hors tickets restaurant."""
     query = (
         db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
@@ -41,7 +41,7 @@ def subscription_category_rows(db: Session, start: datetime, end: datetime, tr_a
             Transaction.date < end,
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
-            Category.name == "Abonnement",
+            Category.role == "abonnement",
             own_account(),
         )
     )

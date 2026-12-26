@@ -11,8 +11,8 @@ const categories = [
   { id: 1, name: "Courses", type: "depense" },
   { id: 2, name: "Maison", type: "depense" },
   { id: 3, name: "Salaire", type: "revenu" },
-  { id: 4, name: "Investissement", type: "depense" },
-  { id: 5, name: "Epargne", type: "depense" },
+  { id: 4, name: "Bourse", type: "depense", role: "investissement" },
+  { id: 5, name: "Livrets", type: "depense", role: "epargne" },
 ]
 const tx: SplittableTransaction = { id: 11, merchant: "Carrefour", amount: 100, currency: "EUR", category_id: 1 }
 

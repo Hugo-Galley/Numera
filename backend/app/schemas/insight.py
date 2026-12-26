@@ -2,6 +2,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.domain.category_roles import CategoryRole
 from app.schemas.common import VIEW_CURRENCY
 from app.schemas.detected_subscription import DetectedSubscription
 
@@ -102,6 +103,7 @@ class CashflowProjection(BaseModel):
 class SubscriptionInsight(BaseModel):
     name: str
     category_name: str
+    category_role: CategoryRole | None = None  # absent d'un abonnement détecté
     amount: float
     frequency: str  # "monthly", "annual", "other"
     monthly_cost: float
