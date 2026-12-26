@@ -272,6 +272,7 @@ def test_secret_is_encrypted_at_rest(db_session):
     assert stored.hint == "zpub…tZYs"
 
 
+@pytest.mark.usefixtures("alpha_connections_on")
 @sync
 async def test_due_sync_skips_recent_connections(db_session, prices, monkeypatch):
     fresh, stale = _account(db_session, name="A"), _account(db_session, name="B")
@@ -292,6 +293,7 @@ async def test_due_sync_skips_recent_connections(db_session, prices, monkeypatch
 
 # --- Routes ---
 
+@pytest.mark.usefixtures("alpha_connections_on")
 def test_routes_connect_list_and_disconnect_without_leaking_the_secret(client, db_session):
     account = _account(db_session)
     response = client.put(f"/connections/{account.id}", json={"provider": "bitcoin_xpub", "credentials": {"xpub": ZPUB}})
@@ -304,6 +306,7 @@ def test_routes_connect_list_and_disconnect_without_leaking_the_secret(client, d
     assert db_session.query(AccountConnection).count() == 0
 
 
+@pytest.mark.usefixtures("alpha_connections_on")
 def test_route_rejects_unknown_provider(client, db_session):
     account = _account(db_session)
     response = client.put(f"/connections/{account.id}", json={"provider": "autre", "credentials": {}})
@@ -311,6 +314,7 @@ def test_route_rejects_unknown_provider(client, db_session):
     assert db_session.query(AccountConnection).count() == 0
 
 
+@pytest.mark.usefixtures("alpha_connections_on")
 @pytest.mark.parametrize("permissions", [
     {"can_view": True, "can_trade": True, "can_transfer": False},
     {"can_view": True, "can_trade": False, "can_transfer": True},
@@ -329,6 +333,7 @@ def test_route_refuses_a_coinbase_key_that_is_not_read_only(client, db_session, 
     assert db_session.query(AccountConnection).count() == 0
 
 
+@pytest.mark.usefixtures("alpha_connections_on")
 def test_route_accepts_a_view_only_coinbase_key(client, db_session, monkeypatch):
     account = _account(db_session, name="Coinbase", currency="EUR")
 

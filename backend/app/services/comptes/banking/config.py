@@ -9,13 +9,21 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.errors import BusinessRuleError
+from app.core.errors import BusinessRuleError, DomainError, ExternalServiceError
 from app.core.i18n import tr
+from app.core.logging import get_logger
 from app.db.system_settings import get_secret_setting, get_setting, set_secret_setting, set_setting
-from app.integrations.enable_banking import EnableBankingClient, validate_private_key
+from app.integrations.enable_banking import (
+    REDIRECT_REFUSED,
+    EnableBankingClient,
+    EnableBankingError,
+    validate_private_key,
+)
 from app.schemas.banking import BankingSettingsRead, BankingSettingsUpdate
 from app.services.systeme.admin import require_current_password
 from app.services.systeme.notifications import load_settings as load_notification_settings
+
+logger = get_logger(__name__)
 
 APP_ID_KEY = "banking.app_id"
 PRIVATE_KEY_KEY = "banking.private_key"
@@ -39,7 +47,27 @@ def get_settings(db: Session) -> BankingSettingsRead:
                                configured=bool(app_id and has_key and redirect))
 
 
-def update_settings(db: Session, payload: BankingSettingsUpdate) -> BankingSettingsRead:
+def refusal(db: Session, exc: EnableBankingError) -> DomainError:
+    """Erreur montrée à l'utilisateur : ce qu'il peut corriger (clé, adresse de retour) n'est pas une panne."""
+    if exc.credentials_refused:
+        return BusinessRuleError(tr("errors.banking_credentials_refused"))
+    if exc.code == REDIRECT_REFUSED:
+        return BusinessRuleError(tr("errors.banking_redirect_refused", url=redirect_url(db)))
+    return ExternalServiceError(tr("errors.banking_unavailable"))
+
+
+async def _check_credentials(db: Session, app_id: str, private_key: str) -> None:
+    """Refuse un identifiant et une clé qui ne vont pas ensemble ; Enable Banking en panne n'empêche pas d'enregistrer."""
+    try:
+        async with EnableBankingClient(app_id, private_key, transport=TRANSPORT, sleep=SLEEP) as client:
+            await client.aspsps("FR")
+    except EnableBankingError as exc:
+        logger.warning("Enable Banking : vérification des identifiants en échec (%s)", exc)
+        if exc.credentials_refused:
+            raise refusal(db, exc) from exc
+
+
+async def update_settings(db: Session, payload: BankingSettingsUpdate) -> BankingSettingsRead:
     """Mot de passe exigé : la clé donne accès aux relevés bancaires (un jeton de session volé ne suffit pas)."""
     require_current_password(db, payload.current_password)
     private_key = (payload.private_key or "").strip()
@@ -48,8 +76,13 @@ def update_settings(db: Session, payload: BankingSettingsUpdate) -> BankingSetti
             validate_private_key(private_key)
         except ValueError as exc:
             raise BusinessRuleError(tr("errors.banking_invalid_key")) from exc
+    app_id = payload.app_id.strip()
+    used_key = private_key or get_secret_setting(db, PRIVATE_KEY_KEY)
+    if app_id and used_key:
+        await _check_credentials(db, app_id, used_key)  # réseau : avant toute écriture
+    if private_key:
         set_secret_setting(db, PRIVATE_KEY_KEY, private_key)
-    set_setting(db, APP_ID_KEY, payload.app_id.strip())
+    set_setting(db, APP_ID_KEY, app_id)
     db.commit()
     return get_settings(db)
 

@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import BusinessRuleError, ExternalServiceError, NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import utcnow_naive
@@ -34,12 +34,12 @@ def clear_aspsp_cache() -> None:
     _ASPSP_CACHE.clear()
 
 
-async def _fetch_aspsps(client: EnableBankingClient, country: str) -> list[AspspRead]:
+async def _fetch_aspsps(db: Session, client: EnableBankingClient, country: str) -> list[AspspRead]:
     try:
         rows = await client.aspsps(country)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : liste des banques indisponible (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : liste des banques indisponible (%s)", exc)
+        raise config.refusal(db, exc) from exc
     return [AspspRead(name=str(r.get("name") or ""), country=str(r.get("country") or country),
                       logo=r.get("logo") or None, maximum_consent_validity=r.get("maximum_consent_validity"))
             for r in rows if r.get("name")]
@@ -52,7 +52,7 @@ async def list_aspsps(db: Session, country: str) -> list[AspspRead]:
     if cached and utcnow_naive() - cached[0] < ASPSP_CACHE_TTL:
         return copy.deepcopy(cached[1])
     async with config.open_client(db) as client:
-        banks = await _fetch_aspsps(client, country)
+        banks = await _fetch_aspsps(db, client, country)
     _ASPSP_CACHE[key] = (utcnow_naive(), banks)
     return copy.deepcopy(banks)
 
@@ -103,8 +103,8 @@ async def authorize(db: Session, aspsp_name: str, country: str, renew_session_id
         async with config.open_client(db) as client:
             answer = await client.start_auth(aspsp_name, country, valid_until, state, redirect)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : consentement refusé (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : consentement refusé (%s)", exc)
+        raise config.refusal(db, exc) from exc
     repo.purge_pending_before(db, now - PENDING_TTL)
     repo.add(db, BankSession(aspsp_name=aspsp_name, country=country, state=state, status="pending",
                              valid_until=valid_until, renew_session_id=renew_session_id))
@@ -160,8 +160,8 @@ async def complete_session(db: Session, code: str, state: str) -> BankSessionRea
         async with config.open_client(db) as client:
             answer = await client.create_session(code)
     except EnableBankingError as exc:
-        logger.warning("Enable Banking : session non créée (%s)", exc.code)
-        raise ExternalServiceError(tr("errors.banking_unavailable")) from exc
+        logger.warning("Enable Banking : session non créée (%s)", exc)
+        raise config.refusal(db, exc) from exc
     session.session_id = str(answer.get("session_id") or "") or None
     session.status, session.state = "active", None
     session.valid_until = _naive_utc((answer.get("access") or {}).get("valid_until")) or session.valid_until

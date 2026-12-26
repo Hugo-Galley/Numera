@@ -185,8 +185,6 @@
     "selectionnerUnPays": "Select a country..."
   },
   "recurringFormDialog": {
-    "modifier": "Edit",
-    "nouvelle": "New",
     "configurezUneTransactionQuiSe": "Set up a transaction that repeats automatically.",
     "annuler": "Cancel",
     "enregistrement": "Saving…",

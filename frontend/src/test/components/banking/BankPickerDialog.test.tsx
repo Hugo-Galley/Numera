@@ -71,4 +71,18 @@ describe("BankPickerDialog", () => {
     await user.click(screen.getByRole("button", { name: "Continuer vers ma banque" }))
     expect(await screen.findByText("Enable Banking indisponible")).toBeInTheDocument()
   })
+
+  it("dit pourquoi la liste ne charge pas, sans prétendre qu'aucune banque n'existe, et permet de réessayer", async () => {
+    let calls = 0
+    server.use(http.get(apiUrl("/banking/aspsps"), () => {
+      calls += 1
+      return calls === 1 ? HttpResponse.json({ detail: "Clé privée refusée" }, { status: 422 }) : HttpResponse.json(banks)
+    }))
+    const { user } = renderWithProviders(<BankPickerDialog open onOpenChange={() => {}} />, { auth: true })
+
+    expect(await screen.findByText("Clé privée refusée")).toBeInTheDocument()
+    expect(screen.queryByText("Aucune banque trouvée")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Réessayer" }))
+    expect(await screen.findByRole("option", { name: "Banque Test" })).toBeInTheDocument()
+  })
 })

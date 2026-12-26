@@ -1,6 +1,21 @@
 {
   "error": "Opération impossible",
   "loadError": "Impossible de charger la connexion bancaire",
+  "alpha": {
+    "title": "Connexions automatiques",
+    "intro": "Met à jour tes comptes sans saisie : banque (Enable Banking), portefeuille Bitcoin et Coinbase.",
+    "warning": "Version alpha, encore moins aboutie qu'une bêta : ça peut ne pas marcher et avoir des conséquences sur tes données.",
+    "info": "Ce que veut dire « alpha »",
+    "riskFail": "Une connexion peut échouer, s'arrêter toute seule ou devoir être refaite.",
+    "riskData": "Des opérations peuvent manquer, arriver en double ou être fausses, et fausser tes soldes et tes statistiques.",
+    "riskBackup": "Fais une sauvegarde avant d'activer, et vérifie tes comptes après chaque synchro.",
+    "off": "Désactiver met les connexions existantes en pause : rien n'est supprimé.",
+    "where": "Bitcoin et Coinbase se connectent depuis la page du compte, bouton « Synchro ».",
+    "confirmTitle": "Activer une version alpha ?",
+    "confirmLabel": "Activer quand même",
+    "enabled": "Connexions automatiques activées",
+    "disabled": "Connexions automatiques désactivées"
+  },
   "settings": {
     "title": "Connexion bancaire (Enable Banking)",
     "intro": "Importe automatiquement les transactions de tes comptes courants et d'épargne. Gratuit pour tes propres comptes, accès en lecture seule, à renouveler tous les 180 jours (règle européenne DSP2).",

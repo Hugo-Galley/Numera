@@ -38,6 +38,9 @@ export default defineConfig({
             // une soixantaine de fichiers dont l'en-tête gzip et les imports coûtaient ~10 kB de plus au total.
             { name: "icons-initial", test: /node_modules\/lucide-react\//, tags: ["$initial"], priority: 16 },
             { name: "icons", test: /node_modules\/lucide-react\//, priority: 15 },
+            // Catalogues dont les trois langues se chargent toujours ensemble : un seul fichier compresse les clés communes
+            { name: "banking", test: /i18n\/locales\/[a-z]+\/banking\.json$/, priority: 12 },
+            { name: "onboarding", test: /i18n\/locales\/[a-z]+\/onboarding\.json$/, priority: 12 },
             { name: "vendor-ui", test: /node_modules\/(clsx|tailwind-merge|class-variance-authority)\//, priority: 10 },
           ],
         },
