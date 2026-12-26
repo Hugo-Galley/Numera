@@ -25,6 +25,11 @@ MAX_ATTEMPTS = 3
 AUDIENCE = "api.enablebanking.com"
 ISSUER = "enablebanking.com"
 UNREACHABLE = "UNREACHABLE"
+REDIRECT_REFUSED = "REDIRECT_URI_NOT_ALLOWED"
+PERIOD_REFUSED = "WRONG_TRANSACTIONS_PERIOD"
+PSU_HEADER_CODES = ("PSU_HEADER_NOT_PROVIDED", "PSU_HEADER_INVALID")
+# Jeton de l'application refusé (« Wrong signature ») : l'API répond 401 sans champ `error`
+CREDENTIAL_CODES = ("HTTP_401", "HTTP_403", "AUTHORIZATION_NOT_PROVIDED")
 
 Sleep = Callable[[float], Awaitable[None]]
 
@@ -35,6 +40,11 @@ class EnableBankingError(Exception):
     def __init__(self, code: str, status: int, message: str = "") -> None:
         super().__init__(f"{code} ({status}) {message}".strip())
         self.code, self.status, self.message = code, status, message
+
+    @property
+    def credentials_refused(self) -> bool:
+        """L'identifiant d'application et la clé privée ne vont pas ensemble (rien à voir avec la banque)."""
+        return self.code in CREDENTIAL_CODES
 
 
 def _rsa_key(private_key: str) -> rsa.RSAPrivateKey:
@@ -122,6 +132,15 @@ class EnableBankingClient:
             return response.json() if response.content else {}
         raise AssertionError("inaccessible")  # la dernière tentative lève ou renvoie
 
+    async def _read_account(self, path: str, params: dict[str, str] | None, psu: dict[str, str] | None) -> Any:
+        """Une banque exige tous ses en-têtes PSU ou aucun : si les nôtres ne lui suffisent pas, relit sans."""
+        try:
+            return await self._request("GET", path, params=params, psu=psu)
+        except EnableBankingError as exc:
+            if not psu or exc.code not in PSU_HEADER_CODES:
+                raise
+            return await self._request("GET", path, params=params)
+
     async def aspsps(self, country: str) -> list[dict[str, Any]]:
         data = await self._request("GET", "/aspsps", params={"country": country, "psu_type": "personal",
                                                               "service": "AIS"})
@@ -146,19 +165,28 @@ class EnableBankingClient:
         await self._request("DELETE", f"/sessions/{session_id}")
 
     async def balances(self, account_uid: str, psu: dict[str, str] | None = None) -> list[dict[str, Any]]:
-        data = await self._request("GET", f"/accounts/{account_uid}/balances", psu=psu)
+        data = await self._read_account(f"/accounts/{account_uid}/balances", None, psu)
         return list(data.get("balances") or [])
 
     async def transactions(self, account_uid: str, date_from: date,
                            psu: dict[str, str] | None = None) -> list[dict[str, Any]]:
-        """Toutes les transactions comptabilisées depuis `date_from`, pages vides comprises, jusqu'à la dernière."""
+        """Toutes les transactions comptabilisées depuis `date_from`, pages vides comprises, jusqu'à la dernière.
+        Période trop ancienne pour la banque (compte sans mouvement récent) : tout ce qu'elle peut rendre."""
+        params = {"date_from": date_from.isoformat(), "transaction_status": "BOOK"}
+        try:
+            return await self._all_pages(account_uid, params, psu)
+        except EnableBankingError as exc:
+            if exc.code != PERIOD_REFUSED:
+                raise
+            return await self._all_pages(account_uid, {**params, "strategy": "longest"}, psu)
+
+    async def _all_pages(self, account_uid: str, base: dict[str, str],
+                         psu: dict[str, str] | None) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         continuation = ""
         while True:
-            params = {"date_from": date_from.isoformat(), "transaction_status": "BOOK"}
-            if continuation:
-                params["continuation_key"] = continuation
-            data = await self._request("GET", f"/accounts/{account_uid}/transactions", params=params, psu=psu)
+            params = {**base, "continuation_key": continuation} if continuation else base
+            data = await self._read_account(f"/accounts/{account_uid}/transactions", params, psu)
             rows.extend(data.get("transactions") or [])
             continuation = str(data.get("continuation_key") or "")
             if not continuation:
