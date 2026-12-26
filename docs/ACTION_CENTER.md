@@ -43,7 +43,7 @@ PYTHONPATH=. python3.11 -m pytest tests/audit/test_data_audit.py tests/non_regre
 **Points de vérification critiques :**
 - L'endpoint doit retourner un `200 OK` même si la liste d'actions est vide.
 - Les doublons doivent être ignorés s'ils ont le flag `is_duplicate_ignored`.
-- Les suggestions de règles ne doivent pas apparaître pour des marchands ayant déjà une règle active.
+- Les suggestions de règles ne doivent pas apparaître pour des marchands ayant déjà une règle active. Une règle limitée à un sens (`direction`) ne couvre que lui : l'autre sens reste suggéré, avec `metadata.suggested_direction`.
 - Une règle ne s'applique qu'à l'import (et via « appliquer à tout ») : `suggest-rule-{merchant}` n'apparaît que si le marchand a au moins 5 transactions sur 6 mois **dont au moins une sans catégorie** (virements et lignes générées par une récurrence exclus) ; catégorie proposée = la plus fréquente.
 - `suggest-normalization-{libellé}` n'apparaît que si un même marchand existe sous au moins deux écritures (clé `audit.py::merchant_key` : sans accents, casse, chiffres ni ponctuation) ; `metadata.variants` liste les libellés, tous ajoutés comme alias par la modale.
 

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import tr
+from app.domain.categorization import rule_for_transaction
 from app.models.categorization_rule import CategorizationRule
 from app.models.transaction import Transaction
 from app.repositories.budget import categorization_rules as repo
@@ -65,6 +66,8 @@ def _apply_rule(db: Session, tx: Transaction, rule: CategorizationRule) -> tuple
         except InvalidOperationError:
             pass  # une dépense découpée garde son type (comme une saisie manuelle, il faut d'abord annuler le découpage)
         else:
+            if rule.direction and tx.original_type is None:
+                tx.original_type = tx.type  # saisie à la main : garder le sens que la règle vise
             tx.type = rule.transaction_type
             tx.is_exceptional = tx.is_exceptional and tx.type == "Sortie"
             changed = balance_changed = True
@@ -75,14 +78,6 @@ def _apply_rule(db: Session, tx: Transaction, rule: CategorizationRule) -> tuple
             tx.merchant_id = merchant.id
             changed = True
     return changed, balance_changed
-
-
-def _first_matching_rule(tx: Transaction, rules: list[CategorizationRule]) -> CategorizationRule | None:
-    for rule in rules:
-        pattern = rule.pattern.strip().lower()
-        if pattern and (pattern in (tx.merchant or "").lower() or pattern in (tx.note or "").lower()):
-            return rule
-    return None
 
 
 def apply_rules_to_transactions(db: Session) -> dict[str, Any]:
@@ -98,7 +93,7 @@ def apply_rules_to_transactions(db: Session) -> dict[str, Any]:
     modified_count = 0
     affected_balance_account_ids = set()
     for tx in repo.categorizable_transactions(db):
-        rule = _first_matching_rule(tx, rules)  # seule la première règle par priorité s'applique
+        rule = rule_for_transaction(rules, tx)  # seule la première règle par priorité s'applique
         if rule is None:
             continue
         changed, balance_changed = _apply_rule(db, tx, rule)

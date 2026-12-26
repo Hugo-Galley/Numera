@@ -131,6 +131,7 @@ export default function ActionCenter() {
         <RuleCreatorModal 
           merchant={ruleMerchant.merchant}
           suggestedCategoryId={ruleMerchant.catId}
+          suggestedDirection={ruleMerchant.direction}
           categories={categories}
           onCreated={loadActions}
           onClose={() => setRuleMerchant(null)}

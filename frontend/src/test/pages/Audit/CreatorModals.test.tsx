@@ -45,11 +45,11 @@ describe("RuleCreatorModal", () => {
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1))
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(body).toEqual({ pattern: "CARREFOUR", category_id: null, priority: 0 })
+    expect(body).toEqual({ pattern: "CARREFOUR", category_id: null, direction: null, priority: 0 })
     expect(await screen.findByText("Règle créée")).toBeInTheDocument()
   })
 
-  it("catégorie suggérée : elle part dans le corps de la règle", async () => {
+  it("catégorie et sens suggérés : ils partent dans le corps de la règle", async () => {
     let body: unknown
     server.use(
       http.post(apiUrl("/categorization-rules/"), async ({ request }) => {
@@ -57,12 +57,13 @@ describe("RuleCreatorModal", () => {
         return HttpResponse.json({ id: 1 })
       }),
     )
-    const { user, onCreated } = setup({ suggestedCategoryId: 3 })
+    const { user, onCreated } = setup({ suggestedCategoryId: 3, suggestedDirection: "Sortie" })
 
+    expect(screen.getByRole("combobox", { name: "Opérations concernées" })).toHaveTextContent("Sorties seulement")
     await user.click(screen.getByRole("button", { name: "Créer la règle" }))
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled())
-    expect(body).toMatchObject({ pattern: "CARTE CARREFOUR", category_id: 3 })
+    expect(body).toMatchObject({ pattern: "CARTE CARREFOUR", category_id: 3, direction: "Sortie" })
   })
 
   it("échec : message d'erreur, la fenêtre reste ouverte", async () => {

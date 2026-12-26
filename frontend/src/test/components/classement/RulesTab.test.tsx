@@ -12,6 +12,7 @@ interface Rule {
   pattern: string
   category_id: number | null
   merchant_name: string | null
+  direction: string | null
   transaction_type: string | null
   priority: number
 }
@@ -37,7 +38,7 @@ function serveRules(initial: Rule[] = []) {
   return state
 }
 
-const UBER: Rule = { id: 1, pattern: "UBER", category_id: 3, merchant_name: "Uber", transaction_type: "Sortie", priority: 5 }
+const UBER: Rule = { id: 1, pattern: "UBER", category_id: 3, merchant_name: "Uber", direction: null, transaction_type: "Sortie", priority: 5 }
 
 describe("RulesTab", () => {
   it("chargement puis liste : motif, marchand renommé, catégorie, type forcé, priorité", async () => {
@@ -80,9 +81,8 @@ describe("RulesTab", () => {
 
     await user.click(screen.getByRole("button", { name: "Nouvelle règle" }))
     const dialog = screen.getByRole("dialog", { name: "Ajouter une règle" })
-    // Libellés non reliés aux champs : catégorie = 1re liste, type = 2e
     await user.type(within(dialog).getByPlaceholderText(/Uber, Netflix/), "NETFLIX")
-    await user.click(within(dialog).getAllByRole("combobox")[0])
+    await user.click(within(dialog).getByRole("combobox", { name: "Choisir une catégorie" }))
     await user.click(screen.getByRole("option", { name: "Transport" }))
     await user.type(within(dialog).getByPlaceholderText("Nom propre du marchand"), "Netflix")
     await user.clear(within(dialog).getByRole("spinbutton"))
@@ -94,7 +94,7 @@ describe("RulesTab", () => {
       {
         method: "POST",
         path: "/categorization-rules/",
-        body: { pattern: "NETFLIX", category_id: 3, merchant_name: "Netflix", transaction_type: null, priority: 2 },
+        body: { pattern: "NETFLIX", category_id: 3, merchant_name: "Netflix", direction: null, transaction_type: null, priority: 2 },
       },
     ])
     expect(await screen.findByText("NETFLIX")).toBeInTheDocument()
@@ -109,7 +109,7 @@ describe("RulesTab", () => {
     await user.click(screen.getByRole("button", { name: "Nouvelle règle" }))
     const dialog = screen.getByRole("dialog", { name: "Ajouter une règle" })
     await user.type(within(dialog).getByPlaceholderText(/Uber, Netflix/), "REMB")
-    await user.click(within(dialog).getAllByRole("combobox")[1])
+    await user.click(within(dialog).getByRole("combobox", { name: "Type" }))
     await user.click(screen.getByRole("option", { name: "Forcer en entrée" }))
     await user.click(within(dialog).getByRole("button", { name: "Créer la règle" }))
 
@@ -117,6 +117,34 @@ describe("RulesTab", () => {
     expect(state.writes).toHaveLength(1)
     expect(state.writes[0].body).toMatchObject({ pattern: "REMB", category_id: null, transaction_type: "Entree" })
     expect(await screen.findByText("Type → Entrée")).toBeInTheDocument()
+  })
+
+  it("sens choisi : envoyé avec la règle, puis visible dans la liste", async () => {
+    const state = serveRules()
+    const { user } = renderWithProviders(<RulesTab />, { auth: true })
+    await screen.findByText(/Aucune règle définie/)
+
+    await user.click(screen.getByRole("button", { name: "Nouvelle règle" }))
+    const dialog = screen.getByRole("dialog", { name: "Ajouter une règle" })
+    const direction = within(dialog).getByRole("combobox", { name: "Opérations concernées" })
+    expect(direction).toHaveTextContent("Entrées et sorties")
+    await user.type(within(dialog).getByPlaceholderText(/Uber, Netflix/), "REMB")
+    await user.click(direction)
+    await user.click(screen.getByRole("option", { name: "Entrées seulement" }))
+    await user.click(within(dialog).getByRole("button", { name: "Créer la règle" }))
+
+    await screen.findAllByText("Règle créée avec succès")
+    expect(state.writes[0].body).toMatchObject({ pattern: "REMB", direction: "Entree", transaction_type: null })
+    expect(await screen.findByText("Entrées seulement")).toBeInTheDocument()
+  })
+
+  it("même mot-clé, deux sens : les deux règles se distinguent dans la liste", async () => {
+    serveRules([{ ...UBER, direction: "Entree" }, { ...UBER, id: 2, direction: "Sortie" }, { ...UBER, id: 3 }])
+    renderWithProviders(<RulesTab />, { auth: true })
+
+    expect(await screen.findByText("Entrées seulement")).toBeInTheDocument()
+    expect(screen.getByText("Sorties seulement")).toBeInTheDocument()
+    expect(screen.getByText("Entrées et sorties")).toBeInTheDocument()
   })
 
   it("sans mot-clé : rien n'est envoyé, le dialogue reste ouvert", async () => {

@@ -126,9 +126,9 @@ def unallocated_reimbursements(db: Session, now: datetime) -> Query[Any]:
 
 
 def merchant_category_counts(db: Session, since: datetime) -> Rows:
-    """(marchand, catégorie, nombre) des entrées/sorties hors virements et récurrences."""
+    """(marchand, type, catégorie, nombre) des entrées/sorties hors virements et récurrences."""
     return (
-        db.query(Transaction.merchant, Transaction.category_id, func.count(Transaction.id))
+        db.query(Transaction.merchant, Transaction.type, Transaction.category_id, func.count(Transaction.id))
         .filter(
             Transaction.date >= since,
             Transaction.merchant.is_not(None), Transaction.merchant != "",
@@ -136,17 +136,20 @@ def merchant_category_counts(db: Session, since: datetime) -> Rows:
             Transaction.recurring_transaction_id.is_(None),
             Transaction.type.in_(["Sortie", "Entree"]),
         )
-        .group_by(Transaction.merchant, Transaction.category_id)
+        .group_by(Transaction.merchant, Transaction.type, Transaction.category_id)
         .all()
     )
 
 
-def rule_keys(db: Session) -> set[str]:
-    """Marchands et motifs des règles de catégorisation, en minuscules (une requête : la table est petite)."""
-    keys: set[str] = set()
-    for merchant_name, pattern in db.query(CategorizationRule.merchant_name, CategorizationRule.pattern):
-        keys.update(value.lower() for value in (merchant_name, pattern) if value)
-    return keys
+def rule_directions(db: Session) -> dict[str, set[str]]:
+    """Types couverts par les règles de catégorisation, par marchand ou motif en minuscules (une requête : la table
+    est petite). Une règle sans sens couvre les entrées et les sorties."""
+    covered: dict[str, set[str]] = {}
+    rows = db.query(CategorizationRule.merchant_name, CategorizationRule.pattern, CategorizationRule.direction)
+    for merchant_name, pattern, direction in rows:
+        for value in filter(None, (merchant_name, pattern)):
+            covered.setdefault(value.lower(), set()).update([direction] if direction else ["Entree", "Sortie"])
+    return covered
 
 
 def latest_snapshot_dates(db: Session, account_ids: list[int]) -> dict[int, datetime]:

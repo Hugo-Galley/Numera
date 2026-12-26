@@ -155,6 +155,24 @@ async def test_rules_and_merchant_normalization_apply_like_csv(db_session, fake_
 
 
 @sync
+async def test_rules_follow_the_direction_of_the_bank_operation(db_session, fake_bank):
+    received, sent = Category(name="Reçu", type="revenu"), Category(name="Émis", type="depense")
+    db_session.add_all([received, sent])
+    db_session.flush()
+    db_session.add_all([CategorizationRule(pattern="remboursement", category_id=received.id, direction="Entree"),
+                        CategorizationRule(pattern="remboursement", category_id=sent.id, direction="Sortie")])
+    db_session.commit()
+    account = await _linked(db_session, fake_bank)
+    fake_bank.transactions["uid-1"] = [
+        tx_row("in", TODAY - timedelta(days=2), 30.0, "CRDT", "REMBOURSEMENT PAUL"),
+        tx_row("out", TODAY - timedelta(days=1), 12.0, "DBIT", "REMBOURSEMENT PAUL")]
+    fake_bank.set_balance("uid-1", 70.0)
+    await sync_service.sync_link(db_session, account.id)
+    by_ref = {t.external_ref: t.category_id for t in _txs(db_session, account.id)}
+    assert (by_ref["in"], by_ref["out"]) == (received.id, sent.id)
+
+
+@sync
 async def test_foreign_currency_keeps_original_amount(db_session, monkeypatch, fake_bank):
     async def fake_convert(amount, from_currency, to_currency="EUR", date=None, db=None):
         assert (from_currency, to_currency, date) == ("USD", "EUR", TODAY - timedelta(days=1))

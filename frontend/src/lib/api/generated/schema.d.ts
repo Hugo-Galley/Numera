@@ -5240,6 +5240,8 @@ export interface components {
         CategorizationRuleCreate: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Merchant Name */
             merchant_name?: string | null;
             /** Pattern */
@@ -5256,6 +5258,8 @@ export interface components {
         CategorizationRuleRead: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Id */
             id: number;
             /** Merchant Name */
@@ -5274,6 +5278,8 @@ export interface components {
         CategorizationRuleUpdate: {
             /** Category Id */
             category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
             /** Merchant Name */
             merchant_name?: string | null;
             /** Pattern */

@@ -15,6 +15,7 @@ from typing import Any
 
 from app.core.errors import BusinessRuleError
 from app.core.i18n import tr
+from app.domain.categorization import first_matching_rule
 from app.domain.finance import normalize_transaction_type
 from app.schemas.types import MAX_AMOUNT
 
@@ -245,16 +246,14 @@ def row_keys(tx: Any) -> set[str]:
 
 
 def apply_import_rules(rules: list[Any], merchant: str, note: str, tx_type: str) -> tuple[int | None, str, str | None]:
-    """Première règle (par priorité) dont le motif figure dans le marchand ou la note :
+    """Première règle (par priorité) qui correspond à la ligne, sens compris (`first_matching_rule`) :
     (catégorie, type, nom de marchand canonique) après application. Le libellé bancaire `merchant`
     n'est jamais modifié (règle 7) : le nom de la règle sert à rattacher un marchand, `None` sans règle de nom.
     Un type de règle invalide est ignoré."""
-    for rule in rules:
-        pattern = rule.pattern.lower()
-        if pattern in merchant.lower() or pattern in note.lower():
-            category_id = rule.category_id or None
-            if rule.transaction_type:
-                with suppress(ValueError):  # règle ancienne au type invalide : ignorée plutôt que de corrompre la ligne
-                    tx_type = normalize_transaction_type(rule.transaction_type)
-            return category_id, tx_type, rule.merchant_name or None
-    return None, tx_type, None
+    rule = first_matching_rule(rules, merchant, note, tx_type)
+    if rule is None:
+        return None, tx_type, None
+    if rule.transaction_type:
+        with suppress(ValueError):  # règle ancienne au type invalide : ignorée plutôt que de corrompre la ligne
+            tx_type = normalize_transaction_type(rule.transaction_type)
+    return rule.category_id or None, tx_type, rule.merchant_name or None
