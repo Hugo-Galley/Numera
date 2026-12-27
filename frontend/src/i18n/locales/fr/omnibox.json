@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Tableau de bord",
     "monthReport": "Bilan du mois",
+    "categorySpending": "Dépenses par catégorie (mois, année)",
     "monthReview": "Revue de mois",
     "monthComparison": "Comparaison mensuelle",
     "wrapped": "Bilan annuel",

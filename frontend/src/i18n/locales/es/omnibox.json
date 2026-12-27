@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Panel",
     "monthReport": "Balance del mes",
+    "categorySpending": "Gastos por categoría (mes, año)",
     "monthReview": "Revisión del mes",
     "monthComparison": "Comparación mensual",
     "wrapped": "Resumen anual",

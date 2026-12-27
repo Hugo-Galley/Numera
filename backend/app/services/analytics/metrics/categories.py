@@ -54,20 +54,23 @@ async def compute_expenses_by_category(db: Session, month: int, year: int, accou
     }
 
 
+def category_ref(cat: Any) -> dict[str, Any]:
+    return {
+        "id": cat.id,
+        "name": cat.name,
+        "role": cat.role,
+        "icon": cat.icon,
+        "color": cat.color,
+        "monthly_limit": cat.monthly_limit,
+        "annual_limit": cat.annual_limit,
+    }
+
+
 def _category_item(item: dict[str, Any], total_amount: float) -> dict[str, Any]:
     amount = item["total"]
     pct = (amount / total_amount * 100.0) if total_amount > 0 else 0.0
-    cat = item["category"]
     return {
-        "category": {
-            "id": cat.id,
-            "name": cat.name,
-            "role": cat.role,
-            "icon": cat.icon,
-            "color": cat.color,
-            "monthly_limit": cat.monthly_limit,
-            "annual_limit": cat.annual_limit,
-        },
+        "category": category_ref(item["category"]),
         "total": round(amount, 2),
         "percentage": round(pct, 2),
     }

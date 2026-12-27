@@ -9,6 +9,7 @@ from app.core.sync_bridge import run_async
 from app.schemas.metrics import (
     AccountFlowSummary,
     Calendar,
+    CategorySpending,
     ExpensesByCategory,
     KpiHistoryPoint,
     MonthComparison,
@@ -42,6 +43,14 @@ def expenses_by_category(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return run_async(service.compute_expenses_by_category(db, month, year, account_id))
+
+
+@router.get("/category-spending", response_model=CategorySpending)
+def category_spending(
+    year: int | None = Query(default=None, ge=2000, le=2200),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return run_async(service.compute_category_spending(db, year))
 
 
 @router.get("/month-comparison", response_model=MonthComparison)

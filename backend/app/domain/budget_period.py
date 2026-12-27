@@ -6,6 +6,7 @@ Le salaire du 25 août finance septembre : la période « septembre » va du 25 
 from __future__ import annotations
 
 import calendar
+from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -124,3 +125,15 @@ def bounds_in_periods(periods: list[Period], year: int, month: int) -> tuple[dat
         if start < period.start < end:
             end = period.start
     return start, max(start, end)
+
+
+def period_key(periods: list[Period], day: str) -> str:
+    """Mois budgétaire « AAAA-MM » d'un jour ISO : la période de paie qui le contient, sinon son mois civil.
+
+    `periods` triées. Pendant en mémoire de `period_key_expr`, pour un long historique : en SQL, chaque ligne y
+    serait comparée à toutes les périodes."""
+    when = datetime.fromisoformat(day)
+    index = bisect_right(periods, when, key=lambda p: p.start)
+    if index and when < periods[index - 1].end:
+        return periods[index - 1].key
+    return day[:7]

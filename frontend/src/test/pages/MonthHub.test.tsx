@@ -1,4 +1,4 @@
-/** Espace « Mois » : onglets Bilan / Revue / Comparaison en sous-routes, l'actif est mis en évidence. */
+/** Espace « Mois » : onglets Bilan / Catégories / Revue / Comparaison en sous-routes, l'actif est mis en évidence. */
 import { screen } from "@testing-library/react"
 import { Route, Routes } from "react-router-dom"
 import { renderWithProviders } from "@/test/support/render"
@@ -10,6 +10,7 @@ function renderHub(route: string) {
     <Routes>
       <Route path="/month" element={<MonthHub />}>
         <Route path="bilan" element={<h2>Page du bilan</h2>} />
+        <Route path="categories" element={<h2>Page des catégories</h2>} />
         <Route path="revue" element={<h2>Page de la revue</h2>} />
         <Route path="comparaison" element={<h2>Page de comparaison</h2>} />
       </Route>
@@ -20,11 +21,11 @@ function renderHub(route: string) {
 }
 
 describe("MonthHub", () => {
-  it("propose les trois onglets et affiche la sous-page de l'adresse", async () => {
+  it("propose les quatre onglets et affiche la sous-page de l'adresse", async () => {
     renderHub("/month/revue")
 
     expect(await screen.findByText("Page de la revue")).toBeInTheDocument()
-    for (const name of ["Bilan", "Revue", "Comparaison"]) expect(screen.getByRole("link", { name })).toBeInTheDocument()
+    for (const name of ["Bilan", "Catégories", "Revue", "Comparaison"]) expect(screen.getByRole("link", { name })).toBeInTheDocument()
   })
 
   it("seul l'onglet courant est mis en évidence", async () => {

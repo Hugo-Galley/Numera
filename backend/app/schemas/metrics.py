@@ -1,4 +1,4 @@
-"""Réponses de `/analytics/{tags,expenses-by-category,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
+"""Réponses de `/analytics/{tags,expenses-by-category,category-spending,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
 from pydantic import BaseModel, Field
 
 from app.domain.category_roles import CategoryRole
@@ -66,6 +66,35 @@ class ExpensesByCategory(BaseModel):
     base_currency: str = Field(description=VIEW_CURRENCY)
     total: float
     items: list[CategoryExpense]
+
+
+class SpendingMonth(BaseModel):
+    year: int
+    month: int
+
+
+class CategorySpendingRow(BaseModel):
+    category: CategoryRef
+    months: list[float | None]  # janvier à décembre de `year` ; None pour un mois à venir
+    years: list[float]  # total de chaque année de `CategorySpending.years`
+    total: float  # total de `year`
+    monthly_average: float | None  # sur les mois terminés de `year` ; None s'il n'y en a aucun
+    percentage: float
+
+
+class CategorySpending(BaseModel):
+    """Dépenses réelles par catégorie : chaque mois de `year` et le total de chaque année suivie."""
+
+    year: int
+    base_currency: str = Field(description=VIEW_CURRENCY)
+    current: SpendingMonth
+    years: list[int]
+    average_months: int
+    items: list[CategorySpendingRow]  # la plus dépensière d'abord
+    month_totals: list[float | None]
+    year_totals: list[float]
+    total: float
+    monthly_average: float | None
 
 
 class MerchantTotal(BaseModel):

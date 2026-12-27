@@ -201,6 +201,23 @@ def get_monthly_report(month: int | None = None, year: int | None = None) -> str
         return f"❌ Erreur : {e}"
 
 
+def get_category_spending(year: int | None = None) -> str:
+    """Dépenses réelles de chaque catégorie : montant de chaque mois d'une année, total et moyenne mensuelle
+    (mois terminés), plus le total de chaque année suivie. Hors épargne et investissements.
+
+    Args:
+        year: Année détaillée mois par mois (par défaut, l'année en cours, ou la précédente en janvier)
+    """
+    try:
+        resp = api.get("/analytics/category-spending", params={"year": year} if year is not None else {})
+        error = handle_response(resp)
+        if error:
+            return error
+        return f"🗂️ Dépenses par catégorie :\n\n{serialize(resp.json())}"
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 def get_month_comparison(month_a: int, year_a: int, month_b: int, year_b: int) -> str:
     """Compare deux mois choisis librement (A face à B) : revenus, dépenses réelles, épargne réalisée,
     écart A − B et variation en % de B (null sans montant en B), puis dépenses par catégorie triées
@@ -292,6 +309,7 @@ TOOLS = [
     get_budget_alerts,
     get_insights,
     get_monthly_report,
+    get_category_spending,
     get_month_comparison,
     get_budget_period,
     get_resilience,

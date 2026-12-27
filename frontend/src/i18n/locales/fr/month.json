@@ -75,7 +75,8 @@
       "savings": "Épargne",
       "investments": "Investi",
       "remainder": "Reste sur le compte"
-    }
+    },
+    "toutesLesCategories": "Voir toutes les catégories"
   },
   "watchSection": {
     "aRegarder": "À regarder",
@@ -101,8 +102,32 @@
     "monthOf": "Mois – {{period}}",
     "yearOf": "Année – {{period}}"
   },
+  "categorySpending": {
+    "title": "Dépenses par catégorie",
+    "description": "Ce que tu dépenses dans chaque catégorie, mois par mois ou année par année, hors épargne et investissements.",
+    "viewLabel": "Période des colonnes",
+    "views": {
+      "mois": "Par mois",
+      "annees": "Par année"
+    },
+    "previousYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "category": "Catégorie",
+    "total": "Total",
+    "totalOf": "Total {{year}}",
+    "average": "Moy. / mois",
+    "averageHint_one": "Moyenne sur {{count}} mois terminé",
+    "averageHint_other": "Moyenne sur {{count}} mois terminés",
+    "perMonth": "Moy. {{amount}} / mois",
+    "empty": "Aucune dépense sur cette période.",
+    "showEmpty_one": "Afficher {{count}} catégorie sans dépense",
+    "showEmpty_other": "Afficher {{count}} catégories sans dépense",
+    "hideEmpty": "Masquer les catégories sans dépense",
+    "loadError": "Les dépenses par catégorie n'ont pas pu être chargées."
+  },
   "monthHub": {
     "bilan": "Bilan",
+    "categories": "Catégories",
     "revue": "Revue",
     "comparaison": "Comparaison",
     "label": "Mois"

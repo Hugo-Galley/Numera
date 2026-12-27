@@ -75,7 +75,8 @@
       "savings": "Ahorro",
       "investments": "Invertido",
       "remainder": "Queda en la cuenta"
-    }
+    },
+    "toutesLesCategories": "Ver todas las categorías"
   },
   "watchSection": {
     "aRegarder": "A tener en cuenta",
@@ -101,8 +102,32 @@
     "monthOf": "Mes – {{period}}",
     "yearOf": "Año – {{period}}"
   },
+  "categorySpending": {
+    "title": "Gastos por categoría",
+    "description": "Lo que gastas en cada categoría, mes a mes o año a año, sin contar ahorro ni inversiones.",
+    "viewLabel": "Periodo de las columnas",
+    "views": {
+      "mois": "Por mes",
+      "annees": "Por año"
+    },
+    "previousYear": "Año anterior",
+    "nextYear": "Año siguiente",
+    "category": "Categoría",
+    "total": "Total",
+    "totalOf": "Total {{year}}",
+    "average": "Media / mes",
+    "averageHint_one": "Media de {{count}} mes terminado",
+    "averageHint_other": "Media de {{count}} meses terminados",
+    "perMonth": "Media {{amount}} / mes",
+    "empty": "Ningún gasto en este periodo.",
+    "showEmpty_one": "Mostrar {{count}} categoría sin gastos",
+    "showEmpty_other": "Mostrar {{count}} categorías sin gastos",
+    "hideEmpty": "Ocultar las categorías sin gastos",
+    "loadError": "No se han podido cargar los gastos por categoría."
+  },
   "monthHub": {
     "bilan": "Balance",
+    "categories": "Categorías",
     "revue": "Revisión",
     "comparaison": "Comparación",
     "label": "Mes"

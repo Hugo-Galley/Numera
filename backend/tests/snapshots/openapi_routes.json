@@ -48,6 +48,7 @@
  "GET /analytics/buy-or-rent",
  "GET /analytics/calendar",
  "GET /analytics/cashflow-projection",
+ "GET /analytics/category-spending",
  "GET /analytics/diversity-scanner",
  "GET /analytics/dividends",
  "GET /analytics/expenses-by-category",

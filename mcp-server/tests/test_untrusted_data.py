@@ -27,7 +27,7 @@ def test_every_tool_says_its_output_is_data():
     current_can_write.set(True)
     tools = asyncio.run(app.mcp.list_tools())
     current_can_write.set(None)
-    assert len(tools) == 72
+    assert len(tools) == 73
     for tool in tools:
         assert DATA_OPEN in (tool.description or ""), tool.name
 

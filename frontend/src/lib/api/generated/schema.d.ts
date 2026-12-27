@@ -703,6 +703,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/category-spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Category Spending */
+        get: operations["category_spending_analytics_category_spending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/diversity-scanner": {
         parameters: {
             query?: never;
@@ -5984,6 +6001,48 @@ export interface components {
             /** Role */
             role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
         };
+        /**
+         * CategorySpending
+         * @description Dépenses réelles par catégorie : chaque mois de `year` et le total de chaque année suivie.
+         */
+        CategorySpending: {
+            /** Average Months */
+            average_months: number;
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
+            current: components["schemas"]["SpendingMonth"];
+            /** Items */
+            items: components["schemas"]["CategorySpendingRow"][];
+            /** Month Totals */
+            month_totals: (number | null)[];
+            /** Monthly Average */
+            monthly_average: number | null;
+            /** Total */
+            total: number;
+            /** Year */
+            year: number;
+            /** Year Totals */
+            year_totals: number[];
+            /** Years */
+            years: number[];
+        };
+        /** CategorySpendingRow */
+        CategorySpendingRow: {
+            category: components["schemas"]["CategoryRef"];
+            /** Monthly Average */
+            monthly_average: number | null;
+            /** Months */
+            months: (number | null)[];
+            /** Percentage */
+            percentage: number;
+            /** Total */
+            total: number;
+            /** Years */
+            years: number[];
+        };
         /** CategoryUpdate */
         CategoryUpdate: {
             /** Annual Limit */
@@ -10072,6 +10131,13 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** SpendingMonth */
+        SpendingMonth: {
+            /** Month */
+            month: number;
+            /** Year */
+            year: number;
+        };
         /** StatusResponse */
         StatusResponse: {
             /** Status */
@@ -12741,6 +12807,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CashflowProjection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    category_spending_analytics_category_spending_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategorySpending"];
                 };
             };
             /** @description Validation Error */
