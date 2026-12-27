@@ -161,8 +161,8 @@ def month_labels(db: Session, config_id: int) -> set[str]:
 
 def has_salary_entry(db: Session, account_id: int, category_id: int | None, start: datetime, end: datetime,
                      recurring_id: int | None = None) -> bool:
-    """Une entrée de salaire (libellé ou catégorie « salaire ») existe sur le compte entre `start` et `end` exclu."""
-    salary_like: list[ColumnElement[bool]] = [Transaction.merchant.ilike("salaire%"), Category.name.ilike("salaire%")]
+    """Une entrée de salaire (libellé « salaire… » ou catégorie de rôle `salaire`) existe sur le compte entre `start` et `end` exclu."""
+    salary_like: list[ColumnElement[bool]] = [Transaction.merchant.ilike("salaire%"), Category.role == "salaire"]
     if category_id:
         salary_like.append(Transaction.category_id == category_id)
     if recurring_id:

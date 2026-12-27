@@ -30,7 +30,7 @@ def test_depenses_reelles_ignore_les_sorties_categorisees_hors_courant_et_epargn
     """Sortie « Investissement » d'une assurance-vie : ni dépense ni retranchement (M8)."""
     courant = _account(db_session, "Courant", "courant")
     av = _account(db_session, "AV", "assurance_vie")
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     _tx(db_session, courant, "Entree", 3000.0, datetime(2026, 10, 5), "SALAIRE")
@@ -64,7 +64,7 @@ def test_capital_net_investi_identique_partout_avec_une_vente(client, db_session
 def test_rapport_mensuel_vue_compte_une_seule_definition_du_taux_d_epargne(client, db_session):
     """Sans dépense exceptionnelle, taux « hors exceptionnel » == taux officiel (M9)."""
     courant = _account(db_session, "Courant", "courant")
-    epargne_cat = Category(name="Epargne", type="depense")
+    epargne_cat = Category(name="Epargne", type="depense", role="epargne")
     loyer = Category(name="Loyer", type="depense")
     db_session.add_all([epargne_cat, loyer])
     db_session.commit()

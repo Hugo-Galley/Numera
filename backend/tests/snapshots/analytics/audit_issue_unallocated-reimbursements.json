@@ -15,6 +15,7 @@
     "id": 9,
     "monthly_limit": null,
     "name": "Remboursement (reçu)",
+    "role": "remboursement",
     "type": "revenu"
    },
    "category_id": 9,
@@ -69,6 +70,7 @@
     "id": 9,
     "monthly_limit": null,
     "name": "Remboursement (reçu)",
+    "role": "remboursement",
     "type": "revenu"
    },
    "category_id": 9,
@@ -123,6 +125,7 @@
     "id": 9,
     "monthly_limit": null,
     "name": "Remboursement (reçu)",
+    "role": "remboursement",
     "type": "revenu"
    },
    "category_id": 9,
@@ -177,6 +180,7 @@
     "id": 9,
     "monthly_limit": null,
     "name": "Remboursement (reçu)",
+    "role": "remboursement",
     "type": "revenu"
    },
    "category_id": 9,

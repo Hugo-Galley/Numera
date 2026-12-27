@@ -1,6 +1,7 @@
 """Réponses de `/analytics/{tags,expenses-by-category,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
 from pydantic import BaseModel, Field
 
+from app.domain.category_roles import CategoryRole
 from app.schemas.common import VIEW_CURRENCY
 
 
@@ -14,6 +15,7 @@ class TagSpending(BaseModel):
 class CategoryRef(BaseModel):
     id: int | None
     name: str
+    role: CategoryRole | None = None
     icon: str | None
     color: str | None
     monthly_limit: float | None

@@ -60,6 +60,7 @@
      "id": 20,
      "monthly_limit": 20.0,
      "name": "Instantané loisirs",
+     "role": null,
      "type": "depense"
     },
     "category_id": 20,

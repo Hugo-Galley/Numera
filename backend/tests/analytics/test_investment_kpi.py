@@ -12,7 +12,7 @@ DAY = datetime(2025, 10, 10)
 def _setup(db):
     courant = Account(name="Principal", type="courant", currency="EUR", active=True)
     pea = Account(name="PEA", type="investissement", currency="EUR", active=True)
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db.add_all([courant, pea, invest])
     db.commit()
     return courant, pea, invest

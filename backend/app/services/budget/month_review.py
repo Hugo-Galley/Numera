@@ -23,8 +23,6 @@ from app.services.comptes.activity import mark_verified
 from app.services.comptes.exchange_rates import flow_rates
 from app.services.comptes.wealth import INVESTMENT_TYPES, account_values
 
-# Même liste que budget_analytics : ces catégories ne sont pas de la consommation
-INVESTMENT_CATEGORIES = ["Investissement", "Epargne"]
 CATEGORIZE_LIMIT = 50
 TOP_EXPENSES_LIMIT = 10
 
@@ -43,7 +41,7 @@ def exceptional_expenses(
     """Dépenses nettes marquées exceptionnelles, hors catégories d'investissement (déjà exclues des dépenses réelles)."""
 
     tr_accounts = set() if account_id else ticket_restaurant_account_ids(db)
-    rows = repo.exceptional_expense_totals(db, start, end, INVESTMENT_CATEGORIES, account_id, tr_accounts)
+    rows = repo.exceptional_expense_totals(db, start, end, account_id, tr_accounts)
     return fx.total(rows)
 
 
@@ -99,7 +97,7 @@ def categorize_step(db: Session, start: datetime, end: datetime) -> dict[str, An
 def top_expenses(db: Session, start: datetime, end: datetime) -> list[dict[str, Any]]:
     """Plus grosses dépenses nettes du mois (hors virements et investissement), à marquer exceptionnelles."""
 
-    rows = repo.top_expense_rows(db, start, end, INVESTMENT_CATEGORIES, ticket_restaurant_account_ids(db), TOP_EXPENSES_LIMIT)
+    rows = repo.top_expense_rows(db, start, end, ticket_restaurant_account_ids(db), TOP_EXPENSES_LIMIT)
     return [_review_tx(t) for t in rows]
 
 

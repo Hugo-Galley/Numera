@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.i18n import currency_symbol, format_currency, tr
+from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.insights import category_anomalies, eur, health_score, income_base, is_habitual, large_expense_threshold
 from app.domain.transactions import net_amount
 from app.repositories.analytics import insights as repo
@@ -84,7 +85,7 @@ async def _large_expenses(db: Session, month: int, year: int, account_id: int | 
     candidates = []
     for tx, curr in repo.month_expenses(db, start, end, account_id, tr_accounts):
         value = fx.convert(net_amount(tx), curr, tx.date.date())
-        if tx.category and tx.category.name in ("Investissement", "Epargne"):
+        if tx.category and tx.category.role in SAVINGS_ROLES:
             continue
         if tx.recurring_transaction_id is not None or tx.is_recurring or value <= threshold:
             continue

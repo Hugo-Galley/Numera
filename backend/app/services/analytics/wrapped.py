@@ -13,10 +13,11 @@ from app.core.errors import InvalidOperationError
 from app.core.i18n import tr
 from app.core.time import today_local
 from app.domain.annual_switch import annual_successor
+from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.currency import to_eur
 from app.domain.finance import excluded_months_of, is_lapsed
 from app.domain.subscriptions import recurring_costs
-from app.domain.wrapped import NON_EXPENSE_CATEGORIES, hours, pct_change, period
+from app.domain.wrapped import hours, pct_change, period
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics import wrapped as repo
 from app.repositories.analytics.common import opening_balances_eur, ticket_restaurant_account_ids
@@ -152,7 +153,7 @@ async def _top_categories(db: Session, year: int, last_month: int, hourly_rate: 
         data = await compute_expenses_by_category(month=month, year=year, account_id=None, db=db)
         for item in data["items"]:
             cat = item["category"]
-            if cat["name"] in NON_EXPENSE_CATEGORIES:
+            if cat["role"] in SAVINGS_ROLES:  # pas un poste de dépense : déjà hors dépenses réelles
                 continue
             entry = totals.setdefault(cat["id"], {"cat": cat, "total": 0.0})
             entry["total"] += item["total"]

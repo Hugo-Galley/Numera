@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.reports import calc_diff
 from app.integrations.currency import get_exchange_rates
 from app.repositories.analytics.common import opening_balances_eur
@@ -62,12 +63,12 @@ async def compute_monthly_report(db: Session, month: int, year: int, account_id:
 
 async def _top_categories(db: Session, month: int, year: int, prev_month: int, prev_year: int,
                           account_id: int | None) -> list[dict[str, Any]]:
-    """Huit premiers postes de consommation (hors Investissement / Epargne, comme dans le bilan annuel)."""
+    """Huit premiers postes de consommation (hors épargne et investissement, comme dans le bilan annuel)."""
     cat_data = await compute_expenses_by_category(month=month, year=year, account_id=account_id, db=db)
     prev_cat_data = await compute_expenses_by_category(month=prev_month, year=prev_year, account_id=account_id, db=db)
     prev_cat_totals = {item["category"]["id"]: item["total"] for item in prev_cat_data["items"]}
     sorted_items = sorted(
-        (i for i in cat_data["items"] if i["category"]["name"] not in ("Investissement", "Epargne")),
+        (i for i in cat_data["items"] if i["category"]["role"] not in SAVINGS_ROLES),
         key=lambda x: x["total"],
         reverse=True,
     )

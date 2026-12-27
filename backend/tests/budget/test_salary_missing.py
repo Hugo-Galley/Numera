@@ -39,7 +39,7 @@ def test_month_without_salary_is_reported(db_session):
 
 def test_manual_salary_entry_counts_as_received(db_session):
     account, config = _setup(db_session, created_at=datetime(2026, 8, 1))
-    salary_cat = Category(name="Salaire", type="revenu")
+    salary_cat = Category(name="Salaire", type="revenu", role="salaire")
     db_session.add(salary_cat)
     db_session.add(_salary_month(config, "2026-08", 25))
     db_session.commit()

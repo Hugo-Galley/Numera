@@ -381,6 +381,7 @@
       "label": "Texto bancario",
       "pattern": "Texto buscado",
       "group": "Grupo",
+      "role": "Rol",
       "icon": "Icono",
       "color": "Color",
       "monthly_limit": "Límite mensual",

@@ -43,6 +43,29 @@
     "annuler": "Cancel",
     "creerLaCategorie": "Create category"
   },
+  "categoryRole": {
+    "label": "Role",
+    "auto": "Based on the name",
+    "helpAuto": "If you don't choose, Numera recognises the role from the name (“Salaire”, “Épargne”…).",
+    "names": {
+      "none": "None",
+      "investissement": "Investment",
+      "epargne": "Savings",
+      "abonnement": "Subscription",
+      "salaire": "Salary",
+      "interets": "Interest and dividends",
+      "remboursement": "Reimbursement"
+    },
+    "help": {
+      "none": "Ordinary category. The role tells Numera how to count the category, whatever its name.",
+      "investissement": "Counted as invested, never as an expense.",
+      "epargne": "Counted as set aside, never as an expense.",
+      "abonnement": "Counted in the subscriptions total.",
+      "salaire": "Used to recognise your salary and the start of the budget month.",
+      "interets": "Income here counts as interest received.",
+      "remboursement": "Income here is offered as reimbursements to allocate."
+    }
+  },
   "sankeyGroupSelect": {
     "nomDuNouveauGroupe": "New group name",
     "exVieCouranteLoisirs": "E.g. Daily life, Leisure...",

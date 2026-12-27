@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CATEGORY_TYPES, COLOR_OPTIONS } from "./types"
+import { CategoryRoleSelect } from "./CategoryRoleSelect"
 import { SankeyGroupSelect } from "./SankeyGroupSelect"
 import type { CategoriesTabCtx } from "./useCategoriesTab"
 
 /** Dialogue de modification d'une catégorie. */
 export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
   const { t } = useTranslation("classement")
-  const { sankeyGroupOptions, editAnnualLimit, editCatColor, editCatGroup, editCatIcon, editCatName, editCatType, editMonthlyLimit, editOpen, handleUpdateCategory, handleUpdateCategoryBusy, setEditAnnualLimit, setEditCatColor, setEditCatGroup, setEditCatIcon, setEditCatName, setEditCatType, setEditMonthlyLimit, setEditOpen } = ctx
+  const { sankeyGroupOptions, editAnnualLimit, editCatColor, editCatGroup, editCatIcon, editCatName, editCatRole, editCatType, editMonthlyLimit, editOpen, handleUpdateCategory, handleUpdateCategoryBusy, setEditAnnualLimit, setEditCatColor, setEditCatGroup, setEditCatIcon, setEditCatName, setEditCatRole, setEditCatType, setEditMonthlyLimit, setEditOpen } = ctx
   return (
     <>
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -48,6 +49,8 @@ export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
                   </Select>
                   </div>
                   </div>
+
+                  <CategoryRoleSelect id="edit-role" value={editCatRole} onChange={setEditCatRole} />
 
                   <div className="grid gap-2">
                   <Label htmlFor="edit-group" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editCategoryDialog.groupePourSankey")}</Label>

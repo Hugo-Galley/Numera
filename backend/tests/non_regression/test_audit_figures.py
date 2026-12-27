@@ -120,7 +120,7 @@ def test_expenses_by_category_total_matches_budget_with_uncategorized_bucket(cli
 
 
 def test_top_merchants_excludes_savings_and_out_of_scope_accounts(client, db_session, world):
-    epargne = Category(name="Epargne", type="depense")
+    epargne = Category(name="Epargne", type="depense", role="epargne")
     db_session.add(epargne)
     db_session.commit()
     _tx(db_session, world["courant"], MARCH, "Sortie", 500.0, "VIR INST MOI", category_id=epargne.id)
@@ -132,7 +132,7 @@ def test_top_merchants_excludes_savings_and_out_of_scope_accounts(client, db_ses
 
 
 def test_monthly_report_top_categories_exclude_investment_and_savings(client, db_session, world):
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     _tx(db_session, world["courant"], MARCH, "Sortie", 512.0, "Versement PEA", category_id=invest.id)
@@ -156,7 +156,7 @@ def _recurring(db, account, name, amount, frequency="monthly", **kw):
 
 
 def test_subscription_totals_only_count_real_active_subscriptions(client, db_session, world):
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     c = world["courant"]

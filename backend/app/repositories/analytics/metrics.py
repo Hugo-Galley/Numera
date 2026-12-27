@@ -16,7 +16,6 @@ from app.models.salary_month import SalaryMonth
 from app.models.tag import Tag, transaction_tags
 from app.models.telecommuting_day import TelecommutingDay
 from app.models.transaction import Transaction
-from app.repositories.analytics.budget import INVESTMENT_CATEGORIES
 from app.repositories.analytics.common import (
     NET_AMOUNT,
     budget_versement_ids,
@@ -24,7 +23,9 @@ from app.repositories.analytics.common import (
     flow_day,
     income_criterion,
     interest_criterion,
+    not_savings_category,
     own_investment_amount,
+    savings_category,
 )
 from app.repositories.budget.transactions import with_search
 from app.repositories.comptes.balances import own_account
@@ -95,7 +96,7 @@ def category_expense_rows(db: Session, start: datetime, end: datetime, account_i
 
 def merchant_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
                           tr_accounts: set[int]) -> Rows:
-    """(marchand canonique ou libellé, devise, total) des sorties hors Investissement/Epargne."""
+    """(marchand canonique ou libellé, devise, total) des sorties hors épargne et investissement."""
     query = (
         db.query(
             func.coalesce(Merchant.name, Transaction.merchant).label("merchant"),
@@ -111,7 +112,7 @@ def merchant_expense_rows(db: Session, start: datetime, end: datetime, account_i
             Transaction.date < end,
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
-            func.coalesce(Category.name, "").notin_(INVESTMENT_CATEGORIES),
+            not_savings_category(),
         )
     )
     query = _budget_scope(query, account_id, tr_accounts)
@@ -223,7 +224,7 @@ def kpi_categorized_investment_rows(db: Session, label: ColumnElement[Any], star
     ).filter(
         Transaction.date >= start, Transaction.date < end,
         Transaction.type == "Sortie",
-        Category.name.in_(INVESTMENT_CATEGORIES),
+        savings_category(),
         Transaction.is_transfer == False,
     )
     return _budget_scope(query, account_id, tr_accounts).group_by(label, Account.currency, "day").all()
@@ -304,7 +305,7 @@ def account_transactions(db: Session, account_id: int, before: datetime | None =
 
 
 def salary_rows(db: Session, start: datetime, end: datetime, account_id: int | None) -> Rows:
-    """Entrées catégorisées « Salaire » par devise."""
+    """Entrées de catégorie de rôle `salaire`, par devise."""
     query = (
         db.query(Account.currency, flow_day(Transaction.date), func.coalesce(func.sum(Transaction.amount), 0.0).label("total"))
         .join(Account, Transaction.account_id == Account.id)
@@ -312,7 +313,7 @@ def salary_rows(db: Session, start: datetime, end: datetime, account_id: int | N
         .filter(
             Transaction.date >= start,
             Transaction.date < end,
-            Category.name == "Salaire",
+            Category.role == "salaire",
             Transaction.type == "Entree",
         )
         .group_by(Account.currency, "day")

@@ -12,6 +12,8 @@ class Category(Base):
     icon: Mapped[str | None] = mapped_column(String(50), nullable=True)
     color: Mapped[str | None] = mapped_column(String(20), nullable=True)
     type: Mapped[str] = mapped_column(String(32), nullable=False)
+    # Sens de la catégorie dans les calculs (`domain/category_roles.py`) ; NULL = catégorie normale
+    role: Mapped[str | None] = mapped_column(String(20), nullable=True)
     monthly_limit: Mapped[float | None] = mapped_column(nullable=True)
     annual_limit: Mapped[float | None] = mapped_column(nullable=True)
     group: Mapped[str | None] = mapped_column(String(32), nullable=True)

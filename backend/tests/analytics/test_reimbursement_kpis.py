@@ -25,7 +25,7 @@ def _tx(db, account, type_, amount, date, merchant, category=None):
 def scenario(db_session: Session):
     main = Account(name="Principal", type="courant", currency="EUR", active=True)
     resto_cat = Category(name="Restaurants", type="depense")
-    remb_cat = Category(name="Remboursement (recu)", type="revenu")
+    remb_cat = Category(name="Remboursement (recu)", type="revenu", role="remboursement")
     db_session.add_all([main, resto_cat, remb_cat])
     db_session.commit()
     sortie = _tx(db_session, main, "Sortie", 90.0, datetime(2025, 9, 28), "RESTO", resto_cat)
@@ -92,7 +92,7 @@ def test_audit_flags_unallocated_reimbursements(client, db_session, scenario):
 def test_audit_silent_without_open_claim(client, db_session):
     from app.core.time import utcnow_naive
     main = Account(name="P", type="courant", currency="EUR", active=True)
-    cat = Category(name="Remboursement (recu)", type="revenu")
+    cat = Category(name="Remboursement (recu)", type="revenu", role="remboursement")
     db_session.add_all([main, cat])
     db_session.commit()
     _tx(db_session, main, "Entree", 12.0, utcnow_naive(), "CPAM", cat)

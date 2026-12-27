@@ -15,7 +15,7 @@ from app.services.comptes.exchange_rates import flow_rates
 def uncategorized() -> SimpleNamespace:
     """Bloc des dépenses sans catégorie, nommé dans la langue de la requête."""
     return SimpleNamespace(
-        id=None, name=tr("reports.uncategorized"), icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None, group=None
+        id=None, name=tr("reports.uncategorized"), icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None, group=None, role=None
     )
 
 
@@ -33,7 +33,7 @@ async def compute_expenses_by_category(db: Session, month: int, year: int, accou
         category_totals[category.id]["total"] += fx.convert(row.total, row.currency, row.day)
     total_amount = sum(item["total"] for item in category_totals.values())
 
-    # Versements : catégorie virtuelle « Investissement »
+    # Versements : comptés dans la catégorie de rôle « investissement »
     itx_rows = budget_repo.budget_versements_by_currency(db, start, end, account_id)
     if itx_rows:
         inv_cat = budget_repo.investment_category(db)
@@ -62,6 +62,7 @@ def _category_item(item: dict[str, Any], total_amount: float) -> dict[str, Any]:
         "category": {
             "id": cat.id,
             "name": cat.name,
+            "role": cat.role,
             "icon": cat.icon,
             "color": cat.color,
             "monthly_limit": cat.monthly_limit,

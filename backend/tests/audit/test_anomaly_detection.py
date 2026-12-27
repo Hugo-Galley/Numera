@@ -97,7 +97,7 @@ def test_no_anomaly_when_under_threshold(client, db_session):
 def test_large_savings_transfer_is_not_an_isolated_expense(client, db_session):
     """Un virement catégorisé Epargne (ex. vers Revolut) n'est pas une « grosse dépense isolée »."""
     acc = Account(name="Courant", type="courant", currency="EUR", active=True)
-    savings = Category(name="Epargne", type="depense")
+    savings = Category(name="Epargne", type="depense", role="epargne")
     food = Category(name="Nourriture", type="depense")
     db_session.add_all([acc, savings, food])
     db_session.commit()

@@ -1,6 +1,7 @@
 """Jeux de données saisis par l'API, et lectures d'un même mois sur les différentes routes (tests de cohérence)."""
 from typing import Any
 
+from app.domain.category_roles import suggested_role
 from app.models.category import Category
 
 
@@ -20,7 +21,7 @@ def account(client, name: str = "Courant", type_: str = "courant", currency: str
 def category(db, name: str, type_: str = "depense") -> int:
     found = db.query(Category).filter(Category.name == name).first()
     if found is None:
-        found = Category(name=name, type=type_)
+        found = Category(name=name, type=type_, role=suggested_role(name))
         db.add(found)
         db.commit()
     return found.id

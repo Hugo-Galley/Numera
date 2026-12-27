@@ -10,8 +10,8 @@ from sqlalchemy.sql.base import ReadOnlyColumnCollection
 from sqlalchemy.sql.elements import KeyedColumnElement
 
 from app.core.logging import get_logger
+from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.currency import sum_eur
-from app.domain.portfolio import INTEREST_CATEGORIES
 from app.models.account import Account
 from app.models.balance_snapshot import BalanceSnapshot
 from app.models.category import Category
@@ -92,13 +92,23 @@ def own_investment_amount() -> ColumnElement[float]:
     return InvestmentTransaction.amount * func.coalesce(share, 1.0)
 
 
+def savings_category() -> ColumnElement[bool]:
+    """Catégorie d'épargne ou d'investissement (requête jointe à `Category`)."""
+    return func.coalesce(Category.role, "").in_(SAVINGS_ROLES)
+
+
+def not_savings_category() -> ColumnElement[bool]:
+    """Tout le reste, y compris les catégories sans rôle et les lignes sans catégorie (jointure externe)."""
+    return func.coalesce(Category.role, "").notin_(SAVINGS_ROLES)
+
+
 def interest_criterion() -> ColumnElement[bool]:
-    """Intérêts reçus : type `Interets`, ou entrée d'une catégorie d'intérêts (requête jointe à `Category`).
+    """Intérêts reçus : type `Interets`, ou entrée d'une catégorie de rôle `interets` (requête jointe à `Category`).
 
     Une sortie de cette catégorie (agios) est une dépense, jamais des intérêts perçus."""
     return or_(
         Transaction.type == "Interets",
-        and_(Transaction.type == "Entree", func.coalesce(Category.name, "").in_(INTEREST_CATEGORIES)),
+        and_(Transaction.type == "Entree", func.coalesce(Category.role, "") == "interets"),
     )
 
 

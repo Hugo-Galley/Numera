@@ -84,7 +84,7 @@ def attach_read_fields(db: Session, rules: list[RecurringTransaction]) -> list[R
     by_id, profile_by_ticker, holding_by_ticker = repo.security_name_sources(db, tickers, profile_ids)
     for r in rules:
         r.auto_kind = subscription_kind(  # type: ignore[attr-defined]  # attribut de lecture, non persisté
-            r.category.name if r.category else None, r.type, bool(r.transfer_to_account_id))
+            r.category.role if r.category else None, r.type, bool(r.transfer_to_account_id))
         r.security_name = (  # type: ignore[attr-defined]  # attribut de lecture, non persisté
             (by_id.get(r.etf_profile_id) if r.etf_profile_id else None)
             or (profile_by_ticker.get(r.ticker) or holding_by_ticker.get(r.ticker) if r.ticker else None)

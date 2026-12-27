@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.time import today_local
+from app.domain.category_roles import suggested_role
 from app.domain.finance import month_label_from_date
 from app.integrations import logos
 from app.models.account import Account
@@ -120,7 +121,7 @@ class DemoBuilder:
         self.categories = {c.name: c for c in categories_repo.list_all(self.db, include_archived=True)}
         for name, ctype, group, limit in EXTRA_CATEGORIES:
             if name not in self.categories:
-                cat = Category(name=name, type=ctype, group=group, monthly_limit=limit)
+                cat = Category(name=name, type=ctype, group=group, monthly_limit=limit, role=suggested_role(name))
                 self.db.add(cat)
                 self.categories[name] = cat
         for name, limit in BUDGETS.items():

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.models.category import Category
 from app.models.merchant import Merchant, MerchantAlias
 from app.models.transaction import Transaction
+from app.repositories.analytics.common import not_savings_category
 
 
 def list_page(db: Session, skip: int, limit: int, search: str | None) -> list[Merchant]:
@@ -64,7 +65,7 @@ def unnormalized_labels(db: Session, min_count: int) -> list[Row[str, int]]:
         .outerjoin(Category, Transaction.category_id == Category.id)
         .where(Transaction.merchant_id == None)
         .where(Transaction.is_transfer == False)
-        .where(func.coalesce(Category.name, "").notin_(["Investissement", "Epargne"]))
+        .where(not_savings_category())
         .group_by(Transaction.merchant)
         .having(func.count(Transaction.id) >= min_count)
         .order_by(func.count(Transaction.id).desc())

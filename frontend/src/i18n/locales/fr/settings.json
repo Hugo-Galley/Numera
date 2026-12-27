@@ -381,6 +381,7 @@
       "label": "Libellé",
       "pattern": "Texte cherché",
       "group": "Groupe",
+      "role": "Rôle",
       "icon": "Icône",
       "color": "Couleur",
       "monthly_limit": "Plafond mensuel",

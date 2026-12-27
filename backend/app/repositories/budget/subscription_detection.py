@@ -2,10 +2,8 @@
 from collections.abc import Collection
 from datetime import datetime
 
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.domain.subscriptions import SAVINGS_CATEGORIES
 from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
@@ -13,6 +11,7 @@ from app.models.merchant import Merchant
 from app.models.recurring_decision import RecurringDecision
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.analytics.common import not_savings_category
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
@@ -42,7 +41,7 @@ def free_payments(db: Session, since: datetime, until: datetime, account_id: int
             Transaction.recurring_transaction_id.is_(None), Transaction.is_transfer.is_(False),
             Transaction.possible_duplicate_of_id.is_(None),
             Transaction.reimbursement_offset < Transaction.amount - 0.005,
-            or_(Category.name.is_(None), Category.name.notin_(SAVINGS_CATEGORIES)),
+            not_savings_category(),
         )
         .order_by(Transaction.date, Transaction.id)
     )

@@ -29,7 +29,7 @@ def test_sankey_flow_nodes_grouping_and_sorting(client, db_session):  # noqa: PL
     # 2. Create Categories with Groups
     # Group: Fixe
     cat_transport = Category(name="Transports", type="depense", group="Fixe", color="#ff0000")
-    cat_abonnement = Category(name="Abonnement", type="depense", group="Fixe", color="#00ff00")
+    cat_abonnement = Category(name="Abonnement", type="depense", group="Fixe", color="#00ff00", role="abonnement")
     # Group: Loisirs
     cat_cadeaux = Category(name="Cadeaux", type="depense", group="Loisirs", color="#0000ff")
     cat_sortie = Category(name="Sortie", type="depense", group="Loisirs", color="#ffff00")

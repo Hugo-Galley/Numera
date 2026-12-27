@@ -96,7 +96,7 @@ def test_third_party_and_closed_accounts_are_never_proposed(db_session, account)
 
 
 def test_savings_categories_are_not_subscriptions(db_session, account):
-    savings = Category(name="Epargne", type="depense")
+    savings = Category(name="Epargne", type="depense", role="epargne")
     db_session.add(savings)
     db_session.commit()
     _series(db_session, account, category_id=savings.id)

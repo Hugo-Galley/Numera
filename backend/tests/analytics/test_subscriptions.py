@@ -141,7 +141,7 @@ def test_subscriptions_expose_totals_by_kind(client: TestClient, db_session: Ses
     from app.models.category import Category
 
     account = Account(name="Checking", type="courant", currency="EUR", active=True)
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add_all([account, invest])
     db_session.commit()
 
@@ -176,8 +176,8 @@ def _essentials_setup(db_session: Session):
     account = Account(name="Checking", type="courant", currency="EUR", active=True)
     livret = Account(name="Livret", type="epargne", currency="EUR", active=True)
     assurance = Category(name="Assurances", type="depense")
-    abonnement = Category(name="Abonnement", type="depense")
-    epargne = Category(name="Epargne", type="depense")
+    abonnement = Category(name="Abonnement", type="depense", role="abonnement")
+    epargne = Category(name="Epargne", type="depense", role="epargne")
     db_session.add_all([account, livret, assurance, abonnement, epargne])
     db_session.commit()
 

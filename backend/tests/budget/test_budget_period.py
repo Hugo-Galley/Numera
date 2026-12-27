@@ -90,7 +90,7 @@ def test_missing_salary_does_not_stretch_period(db_session: Session, setup):
 
 def test_salary_imported_with_employer_label_is_detected_by_category(db_session: Session):
     courant = Account(name="Courant", type="courant", currency="EUR", active=True)
-    cat = Category(name="Salaire", type="revenu")
+    cat = Category(name="Salaire", type="revenu", role="salaire")
     db_session.add_all([courant, cat])
     db_session.commit()
     db_session.add(SalaryConfig(salary_account_id=courant.id, net_salary=2000.0))

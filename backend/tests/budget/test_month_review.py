@@ -68,7 +68,7 @@ def test_monthly_report_top_categories_carry_previous_month_total(client, db_ses
 
 def test_exceptional_investment_category_not_double_counted(client, db_session):
     acc = _courant(db_session)
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add(invest)
     db_session.commit()
     _tx(db_session, acc, "Entree", 2000.0, datetime(2025, 10, 1), "SALAIRE")
@@ -298,7 +298,7 @@ def test_savings_amount_matches_savings_rate_when_money_is_invested(client, db_s
     """Septembre affichait 1 618 € d'épargne pour un taux de 77 % : l'investi était retiré du montant, pas du taux."""
     acc = _courant(db_session)
     courses = Category(name="Courses", type="depense")
-    invest = Category(name="Investissement", type="depense")
+    invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add_all([courses, invest])
     db_session.commit()
     _tx(db_session, acc, "Entree", 2000.0, datetime(2025, 10, 1), "SALAIRE")

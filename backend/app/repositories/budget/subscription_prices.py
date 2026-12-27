@@ -8,6 +8,7 @@ from app.models.category import Category
 from app.models.merchant import Merchant
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
+from app.repositories.analytics.common import not_savings_category
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
@@ -38,7 +39,7 @@ def series_rows(db: Session, since: datetime, latest: datetime, account_id: int 
             Transaction.is_subscription_ignored.is_(False),
             Transaction.date >= since,
             Transaction.date <= latest,
-            (Category.name.is_(None)) | (Category.name.notin_(("Investissement", "Epargne"))),
+            not_savings_category(),
             # Changement de formule (mensuel → annuel) : seuls les prélèvements depuis le passage comptent
             (RecurringTransaction.frequency_changed_at.is_(None))
             | (Transaction.date >= RecurringTransaction.frequency_changed_at),

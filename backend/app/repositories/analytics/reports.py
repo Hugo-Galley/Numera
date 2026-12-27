@@ -8,13 +8,13 @@ from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
-from app.repositories.analytics.budget import INVESTMENT_CATEGORIES
 from app.repositories.analytics.common import (
     NET_AMOUNT,
     budget_versement_ids,
     category_lines,
     flow_day,
     income_criterion,
+    not_savings_category,
     own_investment_amount,
 )
 from app.repositories.comptes.balances import own_account
@@ -32,9 +32,9 @@ def _scope(query: QueryT, account_id: int | None, tr_accounts: set[int], *extra:
 
 
 def money_flow_rows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int]) -> Rows:
-    """(Transaction, nom de catégorie, devise du compte) hors virements."""
+    """(Transaction, nom et rôle de la catégorie, devise du compte) hors virements."""
     query = (
-        db.query(Transaction, Category.name.label("cat_name"), Account.currency.label("acc_currency"))
+        db.query(Transaction, Category.name.label("cat_name"), Category.role.label("cat_role"), Account.currency.label("acc_currency"))
         .join(Account, Transaction.account_id == Account.id)
         .outerjoin(Category, Transaction.category_id == Category.id)
         .filter(Transaction.date >= start, Transaction.date < end)
@@ -60,7 +60,7 @@ def budget_versements(db: Session, start: datetime, end: datetime) -> Rows:
 
 
 def sankey_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int]) -> Rows:
-    """(Category | None, devise, jour, total) des dépenses hors Investissement/Epargne (traités à part)."""
+    """(Category | None, devise, jour, total) des dépenses hors épargne et investissement (traités à part)."""
     lines = category_lines()
     query = (
         db.query(Category, Account.currency, flow_day(Transaction.date),
@@ -74,7 +74,7 @@ def sankey_expense_rows(db: Session, start: datetime, end: datetime, account_id:
             Transaction.date < end,
             Transaction.type == "Sortie",
             Transaction.is_transfer == False,
-            func.coalesce(Category.name, "").notin_(INVESTMENT_CATEGORIES),
+            not_savings_category(),
         )
     )
     return _scope(query, account_id, tr_accounts).group_by(Category.id, Account.currency, "day").all()

@@ -5,13 +5,12 @@ from typing import Any
 from sqlalchemy import func
 from sqlalchemy.orm import Query, Session
 
-from app.domain.wrapped import NON_EXPENSE_CATEGORIES
 from app.models.account import Account
 from app.models.category import Category
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
-from app.repositories.analytics.common import NET_AMOUNT, flow_day, own_investment_amount
+from app.repositories.analytics.common import NET_AMOUNT, flow_day, not_savings_category, own_investment_amount
 from app.repositories.comptes.balances import own_account
 from app.repositories.types import Rows
 
@@ -46,7 +45,7 @@ def subscription_recurrings(db: Session) -> list[RecurringTransaction]:
             RecurringTransaction.type == "Sortie",
             RecurringTransaction.transfer_to_account_id.is_(None),
             own_account(),
-            func.coalesce(Category.name, "").notin_(NON_EXPENSE_CATEGORIES),
+            not_savings_category(),
         )
         .all()
     )
@@ -87,7 +86,7 @@ def biggest_expense_candidates(db: Session, start: datetime, end: datetime, tr_a
     """Vingt plus grosses sorties nettes hors épargne/investissement, avec devise et catégorie."""
     return (
         expense_query(db, start, end, tr_accounts)
-        .filter(func.coalesce(Category.name, "").notin_(NON_EXPENSE_CATEGORIES))
+        .filter(not_savings_category())
         .with_entities(Transaction, Account.currency, Category.name.label("category_name"))
         .order_by(NET_AMOUNT.desc())
         .limit(20)

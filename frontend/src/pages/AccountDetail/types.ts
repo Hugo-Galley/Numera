@@ -18,6 +18,7 @@ export type Category = {
   id: number
   name: string
   type?: string
+  role?: string | null
   icon?: string
   color?: string
   archived?: boolean

@@ -23,7 +23,7 @@ def account(db_session):
 
 @pytest.fixture
 def cats(db_session):
-    received, sent = Category(name="Remboursement reçu", type="revenu"), Category(name="Remboursement émis", type="depense")
+    received, sent = Category(name="Remboursement reçu", type="revenu", role="remboursement"), Category(name="Remboursement émis", type="depense", role="remboursement")
     db_session.add_all([received, sent])
     db_session.commit()
     return received, sent

@@ -93,8 +93,9 @@ def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, A
     # Coût mensuel/annuel en EUR : le montant d'une récurrence est dans sa propre devise
     monthly_cost, annual_cost = recurring_costs(to_eur(rd.amount, rd.currency, rates), rd.frequency, excluded_months_of(rd))
     category_name = rd.category.name if rd.category else None
+    category_role = rd.category.role if rd.category else None
     is_transfer = bool(rd.transfer_to_account_id)
-    kind, kind_source = resolve_kind(rd.kind, category_name, rd.type, is_transfer)
+    kind, kind_source = resolve_kind(rd.kind, category_role, rd.type, is_transfer)
     is_savings_flow = is_transfer or kind == "investments"
     last_tx = repo.last_occurrence(db, rd.id)
     # Prochaine échéance sur un peu plus d'un an : une récurrence annuelle a aussi sa prochaine date
@@ -105,6 +106,7 @@ def _recurring_insight(db: Session, rd: RecurringTransaction, rates: dict[str, A
     return SubscriptionInsight(
         name=rd.name,
         category_name=rd.category.name if rd.category else "Abonnement",
+        category_role=category_role,
         amount=float(rd.amount),
         frequency=rd.frequency,
         monthly_cost=round(monthly_cost, 2),

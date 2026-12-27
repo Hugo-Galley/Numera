@@ -4434,6 +4434,8 @@ export interface components {
             monthly_limit?: number | null;
             /** Name */
             name: string;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /** Type */
             type: string;
         };
@@ -4453,6 +4455,8 @@ export interface components {
             monthly_limit?: number | null;
             /** Name */
             name?: string | null;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /** Type */
             type?: string | null;
         };
@@ -5805,7 +5809,10 @@ export interface components {
             /** Total B */
             total_b: number;
         };
-        /** CategoryCreate */
+        /**
+         * CategoryCreate
+         * @description `role` absent : suggéré d'après le nom ; `null` explicite : aucun rôle.
+         */
         CategoryCreate: {
             /** Annual Limit */
             annual_limit?: number | null;
@@ -5824,6 +5831,8 @@ export interface components {
             monthly_limit?: number | null;
             /** Name */
             name: string;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /** Type */
             type: string;
         };
@@ -5879,6 +5888,8 @@ export interface components {
             monthly_limit?: number | null;
             /** Name */
             name: string;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /** Type */
             type: string;
         };
@@ -5896,6 +5907,8 @@ export interface components {
             monthly_limit: number | null;
             /** Name */
             name: string;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
         };
         /** CategoryUpdate */
         CategoryUpdate: {
@@ -5913,6 +5926,8 @@ export interface components {
             monthly_limit?: number | null;
             /** Name */
             name?: string | null;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /** Type */
             type?: string | null;
         };
@@ -10051,6 +10066,8 @@ export interface components {
             annual_cost: number;
             /** Category Name */
             category_name: string;
+            /** Category Role */
+            category_role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
             /**
              * Counts In Total
              * @default true

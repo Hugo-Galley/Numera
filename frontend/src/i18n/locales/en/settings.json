@@ -381,6 +381,7 @@
       "label": "Label",
       "pattern": "Search text",
       "group": "Group",
+      "role": "Role",
       "icon": "Icon",
       "color": "Color",
       "monthly_limit": "Monthly limit",
