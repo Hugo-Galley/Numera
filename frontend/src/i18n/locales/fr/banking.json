@@ -43,7 +43,11 @@
     "renew": "Renouveler",
     "delete": "Supprimer",
     "deleteConfirm": "Supprimer la connexion à {{bank}} ? Ses comptes ne se synchroniseront plus.",
-    "deleted": "Banque supprimée"
+    "deleted": "Banque supprimée",
+    "chooseTarget": "Choisir un compte Numera",
+    "linkAccount": "Lier {{name}}",
+    "unlinkAccount": "Délier {{name}}",
+    "noTarget": "Aucun compte courant ou d'épargne libre dans Numera : crée-en un, ou délie un compte."
   },
   "picker": {
     "title": "Choisis ta banque",
@@ -63,7 +67,6 @@
     "choose": "Choisis le compte Numera de chaque compte de {{bank}}.",
     "target": "Compte Numera pour {{name}}",
     "dontLink": "Ne pas lier",
-    "noAccounts": "Ta banque n'a renvoyé aucun compte.",
     "saved": "Comptes liés et synchronisés"
   },
   "sync": {
@@ -96,6 +99,8 @@
     "details": "Détails et connexion"
   },
   "shared": {
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "noAccounts": "{{bank}} n'a partagé aucun compte avec ton application Enable Banking. En accès gratuit, ajoute d'abord ce compte bancaire à ton application dans l'espace Enable Banking, puis clique sur « Renouveler » dans les Paramètres de Numera.",
+    "openEnableBanking": "Ouvrir Enable Banking"
   }
 }

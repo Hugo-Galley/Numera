@@ -6,13 +6,13 @@ import { CircleAlert, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { linkTargets, type LinkTarget } from "@/components/banking/linkTargets"
+import { NoSharedAccounts } from "@/components/banking/NoSharedAccounts"
 import { getAccounts } from "@/lib/api/accounts"
 import { postBankingLinksSync, postBankingSessions, putBankingLinksById, type BankSession } from "@/lib/api/banking"
 import { useBankingCatalog } from "@/i18n/bankingCatalog"
 import { useSubmit } from "@/hooks/useSubmit"
 import { errorMessage } from "@/lib/utils"
-
-type Target = { id: number; name: string }
 
 /** Un `code` de la banque ne s'échange qu'une fois : StrictMode (double effet) ou un remontage réutilisent le même échange. */
 const exchanges = new Map<string, Promise<BankSession>>()
@@ -39,7 +39,7 @@ function CallbackContent() {
   const state = params.get("state")
   const bankError = params.get("error")
   const [session, setSession] = useState<BankSession | null>(null)
-  const [targets, setTargets] = useState<Target[]>([])
+  const [targets, setTargets] = useState<LinkTarget[]>([])
   const [choices, setChoices] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(
     bankError ? params.get("error_description") || bankError : !code || !state ? t("callback.missing") : null,
@@ -52,7 +52,7 @@ function CallbackContent() {
       .then(([received, accounts]) => {
         if (cancelled) return
         setSession(received)
-        setTargets(accounts.filter((a) => a.active && (a.type === "courant" || a.type === "epargne")).map((a) => ({ id: a.id, name: a.name })))
+        setTargets(linkTargets(accounts))
         setChoices(Object.fromEntries(received.accounts.map((a) => [a.uid, a.linked_account_id !== null ? String(a.linked_account_id) : ""])))
       })
       .catch((err) => { if (!cancelled) setError(errorMessage(err, t("error"))) })
@@ -93,7 +93,7 @@ function CallbackContent() {
           <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />{t("callback.loading")}</p>
         ) : (
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
-            {session.accounts.length === 0 && <p className="text-sm text-slate-500">{t("callback.noAccounts")}</p>}
+            {session.accounts.length === 0 && <NoSharedAccounts bank={session.aspsp_name} />}
             {session.accounts.map((account) => (
               <label key={account.uid} className="grid gap-1 sm:grid-cols-2 sm:items-center sm:gap-3">
                 <span className="text-sm text-slate-900">

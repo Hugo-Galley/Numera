@@ -25,7 +25,13 @@ tables : `ARCHITECTURE.md` (§ `/banking`, § `bank_sessions` / `bank_links`).
    chiffrée au repos (`core/secret_box.py`) et n'est jamais renvoyée par l'API. L'enregistrement est refusé si Enable
    Banking rejette le couple (« Wrong signature » : l'identifiant d'une application avec la clé d'une autre).
 4. Choisir la banque, se connecter chez elle, puis relier chaque compte bancaire partagé à un compte Numera
-   `courant` ou `epargne`.
+   `courant` ou `epargne`. Un compte laissé de côté se relie (ou se délie) ensuite depuis la même carte des Paramètres,
+   ou depuis la pop-in « Synchro » du compte : le consentement en cours suffit.
+
+**Banque connectée mais aucun compte** : en accès restreint, Enable Banking ne renvoie que les comptes ajoutés à
+l'application dans son [espace](https://enablebanking.com/cp/applications) (« linked accounts ») ; les autres sont
+retirés de la réponse, même si la banque a donné son accord. Y ajouter le compte, puis « Renouveler » dans Numera :
+la liste est lue au moment du consentement.
 
 ## Synchronisation
 

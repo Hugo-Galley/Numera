@@ -43,7 +43,11 @@
     "renew": "Renovar",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar la conexión con {{bank}}? Sus cuentas dejarán de sincronizarse.",
-    "deleted": "Banco eliminado"
+    "deleted": "Banco eliminado",
+    "chooseTarget": "Elegir una cuenta de Numera",
+    "linkAccount": "Vincular {{name}}",
+    "unlinkAccount": "Desvincular {{name}}",
+    "noTarget": "No hay ninguna cuenta corriente o de ahorro libre en Numera: crea una o desvincula una cuenta."
   },
   "picker": {
     "title": "Elige tu banco",
@@ -63,7 +67,6 @@
     "choose": "Elige la cuenta de Numera de cada cuenta de {{bank}}.",
     "target": "Cuenta de Numera para {{name}}",
     "dontLink": "No vincular",
-    "noAccounts": "Tu banco no devolvió ninguna cuenta.",
     "saved": "Cuentas vinculadas y sincronizadas"
   },
   "sync": {
@@ -96,6 +99,8 @@
     "details": "Detalles y conexión"
   },
   "shared": {
-    "save": "Guardar"
+    "save": "Guardar",
+    "noAccounts": "{{bank}} no compartió ninguna cuenta con tu aplicación de Enable Banking. Con el acceso gratuito, añade primero esta cuenta bancaria a tu aplicación en el panel de Enable Banking y luego pulsa «Renovar» en los Ajustes de Numera.",
+    "openEnableBanking": "Abrir Enable Banking"
   }
 }

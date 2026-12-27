@@ -87,6 +87,16 @@ describe("BankingCallback", () => {
     expect(await screen.findByText("/accounts")).toBeInTheDocument()
   })
 
+  it("banque sans compte partagé : explique quoi faire chez Enable Banking", async () => {
+    server.use(
+      http.post(apiUrl("/banking/sessions"), () => HttpResponse.json(makeSession({ accounts: [] }))),
+      listAccounts(accounts),
+    )
+    renderAt("?code=code-vide&state=st-5")
+    expect(await screen.findByText(/Banque Test n'a partagé aucun compte/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Ouvrir Enable Banking" })).toBeInTheDocument()
+  })
+
   it("refus de la banque : message clair et retour, sans appel au serveur", async () => {
     renderAt("?error=access_denied&error_description=L%27utilisateur%20a%20annul%C3%A9")
 

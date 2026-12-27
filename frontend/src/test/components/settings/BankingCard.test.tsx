@@ -6,7 +6,7 @@ import { listAccounts } from "@/test/support/handlers/accounts"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { makeAccount } from "@/test/support/factories"
-import { CONFIGURED, inDays, makeSession, stubAssign } from "@/test/support/banking"
+import { CONFIGURED, inDays, makeLink, makeSession, stubAssign } from "@/test/support/banking"
 import { BankingCard } from "@/components/settings/BankingCard"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -78,10 +78,108 @@ describe("BankingCard", () => {
     const list = await screen.findByRole("region", { name: "Banques connectées" })
     expect(within(list).getByText(/Expire dans 120 jours/)).toBeInTheDocument()
     expect(within(list).getByText("→ Compte joint")).toBeInTheDocument()
-    expect(within(list).getByText("Non lié")).toBeInTheDocument()
     expect(within(list).getByText("FR76 •••• 1234")).toHaveClass("amount-blur")
     expect(within(list).getByText("Expire dans 3 jours")).toHaveClass("text-amber-700")
     expect(within(list).getByText("Consentement expiré")).toHaveClass("text-rose-700")
+  })
+
+  it("relie un compte partagé à un compte Numera libre, sans repasser par la banque", async () => {
+    let sessions = [makeSession()]
+    const calls: unknown[] = []
+    configured([])
+    server.use(
+      listAccounts([
+        { ...makeAccount({ id: 9, name: "Compte joint" }), active: true },
+        { ...makeAccount({ id: 12, name: "Livret Numera", type: "epargne" }), active: true },
+        { ...makeAccount({ id: 13, name: "PEA", type: "investissement" }), active: true },
+        { ...makeAccount({ id: 14, name: "Ancien compte" }), active: false },
+      ]),
+      http.get(apiUrl("/banking/sessions"), () => HttpResponse.json(sessions)),
+      http.put(apiUrl("/banking/links/:id"), async ({ params, request }) => {
+        calls.push([params.id, await request.json()])
+        const [first, second] = makeSession().accounts
+        sessions = [makeSession({ accounts: [first, { ...second, linked_account_id: 12 }] })]
+        return HttpResponse.json(makeLink({ account_id: 12, account_uid: "uid-2" }))
+      }),
+      http.post(apiUrl("/banking/links/:id/sync"), ({ params }) => {
+        calls.push(["sync", params.id])
+        return HttpResponse.json(makeLink({ account_id: 12, account_uid: "uid-2" }))
+      }),
+    )
+    const { user } = renderWithProviders(<BankingCard />, { auth: true })
+
+    const select = await screen.findByLabelText("Compte Numera pour Livret A")
+    // Ni le compte déjà relié, ni un compte d'investissement, ni un compte archivé
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Choisir un compte Numera", "Livret Numera"])
+    expect(screen.getByRole("button", { name: "Lier Livret A" })).toBeDisabled()
+    await user.selectOptions(select, "Livret Numera")
+    await user.click(screen.getByRole("button", { name: "Lier Livret A" }))
+
+    expect(await screen.findByText("Compte lié et synchronisé")).toBeInTheDocument()
+    expect(calls).toEqual([["12", { session_id: 3, account_uid: "uid-2" }], ["sync", "12"]])
+    expect(await screen.findByText("→ Livret Numera")).toBeInTheDocument()
+  })
+
+  it("affiche le compte relié même si sa première synchro échoue", async () => {
+    let linked = false
+    configured([])
+    server.use(
+      listAccounts([{ ...makeAccount({ id: 12, name: "Livret Numera", type: "epargne" }), active: true }]),
+      http.get(apiUrl("/banking/sessions"), () => HttpResponse.json([makeSession({ accounts: [{ ...makeSession().accounts[1], linked_account_id: linked ? 12 : null }] })])),
+      http.put(apiUrl("/banking/links/:id"), () => { linked = true; return HttpResponse.json(makeLink({ account_id: 12 })) }),
+      http.post(apiUrl("/banking/links/:id/sync"), () => HttpResponse.json({ detail: "Banque indisponible" }, { status: 502 })),
+    )
+    const { user } = renderWithProviders(<BankingCard />, { auth: true })
+
+    await user.selectOptions(await screen.findByLabelText("Compte Numera pour Livret A"), "Livret Numera")
+    await user.click(screen.getByRole("button", { name: "Lier Livret A" }))
+    expect(await screen.findByText("Banque indisponible")).toBeInTheDocument()
+    expect(await screen.findByText("→ Livret Numera")).toBeInTheDocument()
+  })
+
+  it("délie un compte après confirmation", async () => {
+    let linked = true
+    const deleted: unknown[] = []
+    configured([])
+    server.use(
+      listAccounts([{ ...makeAccount({ id: 9, name: "Compte joint" }), active: true }]),
+      http.get(apiUrl("/banking/sessions"), () => HttpResponse.json([makeSession({ accounts: [{ ...makeSession().accounts[0], linked_account_id: linked ? 9 : null }] })])),
+      http.delete(apiUrl("/banking/links/:id"), ({ params }) => { deleted.push(params.id); linked = false; return new HttpResponse(null, { status: 204 }) }),
+    )
+    const { user } = renderWithProviders(<BankingCard />, { auth: true })
+
+    await user.click(await screen.findByRole("button", { name: "Délier Compte chèques" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(deleted).toEqual([])
+    await user.click(within(dialog).getByRole("button", { name: "Délier" }))
+    expect(await screen.findByText("Compte délié")).toBeInTheDocument()
+    expect(deleted).toEqual(["9"])
+    expect(await screen.findByLabelText("Compte Numera pour Compte chèques")).toBeInTheDocument()
+  })
+
+  it("explique quoi faire quand aucun compte Numera n'est libre", async () => {
+    configured([makeSession()])
+    renderWithProviders(<BankingCard />, { auth: true })
+    expect(await screen.findByText(/Aucun compte courant ou d'épargne libre/)).toBeInTheDocument()
+    expect(screen.queryByLabelText("Compte Numera pour Livret A")).not.toBeInTheDocument()
+  })
+
+  it("banque active sans compte partagé : explique qu'il faut l'ajouter chez Enable Banking", async () => {
+    configured([
+      makeSession({ accounts: [] }),
+      makeSession({ id: 4, aspsp_name: "Banque en attente", status: "pending", accounts: [] }),
+    ])
+    renderWithProviders(<BankingCard />, { auth: true })
+    expect(await screen.findAllByText(/n'a partagé aucun compte/)).toHaveLength(1)
+    expect(screen.getByRole("link", { name: "Ouvrir Enable Banking" })).toHaveAttribute("href", "https://enablebanking.com/cp/applications")
+  })
+
+  it("consentement expiré : pas de liaison possible, mais on peut délier", async () => {
+    configured([makeSession({ status: "expired", valid_until: inDays(-2) })])
+    renderWithProviders(<BankingCard />, { auth: true })
+    expect(await screen.findByText("Non lié")).toBeInTheDocument()
+    expect(screen.queryByLabelText("Compte Numera pour Livret A")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Délier Compte chèques" })).toBeInTheDocument()
   })
 
   it("renouvelle un consentement en repassant par la banque", async () => {
