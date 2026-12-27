@@ -4,46 +4,39 @@ import { Check, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { Category } from "./types"
+import { useSubmit } from "@/hooks/useSubmit"
+import type { CategoryGroup } from "./types"
 
 const NONE = "__none__"
 const NEW = "__new__"
 
-/** Groupes Sankey déjà utilisés par les catégories, sans doublon, triés. */
-export function sankeyGroups(categories: Pick<Category, "group">[]): string[] {
-  const names = new Set<string>()
-  for (const cat of categories) {
-    const name = cat.group?.trim()
-    if (name) names.add(name)
-  }
-  return [...names].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }))
-}
-
 interface Props {
   id: string
-  value: string
-  onChange: (value: string) => void
-  groups: string[]
+  value: number | null
+  onChange: (value: number | null) => void
+  groups: CategoryGroup[]
+  /** Crée le groupe et rend son id, `null` si l'enregistrement échoue. */
+  onCreate: (name: string) => Promise<number | null>
 }
 
-/** Liste fermée des groupes Sankey existants, avec « Nouveau groupe » en bas pour en créer un. */
-export function SankeyGroupSelect({ id, value, onChange, groups }: Props) {
+/** Liste fermée des groupes Sankey, avec « Nouveau groupe » en bas pour en créer un. */
+export function SankeyGroupSelect({ id, value, onChange, groups, onCreate }: Props) {
   const { t } = useTranslation("classement")
   const [creating, setCreating] = useState(false)
   const [draft, setDraft] = useState("")
-  // Un groupe tout juste créé (pas encore enregistré) doit rester sélectionnable
-  const options = value && !groups.includes(value) ? [...groups, value] : groups
 
-  const confirm = () => {
+  const [confirm, confirmBusy] = useSubmit(async () => {
     const name = draft.trim()
     if (name) {
-      // Réutilise l'orthographe existante plutôt que de créer « loisirs » à côté de « Loisirs »
-      const existing = groups.find((g) => g.localeCompare(name, "fr", { sensitivity: "base" }) === 0)
-      onChange(existing ?? name)
+      // Réutilise le groupe existant plutôt que de créer « loisirs » à côté de « Loisirs »
+      const existing = groups.find((g) => g.name.toLocaleLowerCase() === name.toLocaleLowerCase())
+      const groupId = existing ? existing.id : await onCreate(name)
+      if (groupId === null) return
+      onChange(groupId)
     }
     setCreating(false)
     setDraft("")
-  }
+  })
 
   if (creating) {
     return (
@@ -53,15 +46,16 @@ export function SankeyGroupSelect({ id, value, onChange, groups }: Props) {
           autoFocus
           aria-label={t("sankeyGroupSelect.nomDuNouveauGroupe")}
           placeholder={t("sankeyGroupSelect.exVieCouranteLoisirs")}
+          maxLength={32}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") { e.preventDefault(); confirm() }
+            if (e.key === "Enter") { e.preventDefault(); void confirm() }
             if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setCreating(false); setDraft("") }
           }}
           className="bg-slate-50 border-slate-200"
         />
-        <Button type="button" size="icon" variant="outline" aria-label={t("sankeyGroupSelect.validerLeGroupe")} onClick={confirm}>
+        <Button type="button" size="icon" variant="outline" aria-label={t("sankeyGroupSelect.validerLeGroupe")} disabled={confirmBusy} onClick={() => void confirm()}>
           <Check className="h-4 w-4" />
         </Button>
         <Button type="button" size="icon" variant="ghost" aria-label={t("sankeyGroupSelect.annuler")} onClick={() => { setCreating(false); setDraft("") }}>
@@ -73,10 +67,10 @@ export function SankeyGroupSelect({ id, value, onChange, groups }: Props) {
 
   return (
     <Select
-      value={value || NONE}
+      value={value === null ? NONE : String(value)}
       onValueChange={(v) => {
         if (v === NEW) setCreating(true)
-        else onChange(v === NONE ? "" : v)
+        else onChange(v === NONE ? null : Number(v))
       }}
     >
       <SelectTrigger id={id} className="bg-slate-50 border-slate-200">
@@ -84,8 +78,8 @@ export function SankeyGroupSelect({ id, value, onChange, groups }: Props) {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={NONE}>{t("sankeyGroupSelect.aucunGroupe")}</SelectItem>
-        {options.map((g) => (
-          <SelectItem key={g} value={g}>{g}</SelectItem>
+        {groups.map((g) => (
+          <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>
         ))}
         <SelectSeparator />
         <SelectItem value={NEW}>

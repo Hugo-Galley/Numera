@@ -6,6 +6,7 @@ from app.domain.category_roles import suggested_role
 from app.models.category import Category
 from app.repositories.budget import categories as repo
 from app.schemas.category import CategoryCreate, CategoryUpdate
+from app.services.budget.category_groups import require_group
 
 
 def _require(db: Session, category_id: int) -> Category:
@@ -26,12 +27,14 @@ def list_categories(db: Session, include_archived: bool) -> list[Category]:
 
 def create_category(db: Session, payload: CategoryCreate) -> Category:
     _ensure_name_free(db, payload.name)
+    if payload.group_id is not None:
+        require_group(db, payload.group_id)
     category = Category(
         name=payload.name,
         type=payload.type,
         icon=payload.icon,
         color=payload.color,
-        group=payload.group,
+        group_id=payload.group_id,
         role=payload.role if "role" in payload.model_fields_set else suggested_role(payload.name),
         monthly_limit=payload.monthly_limit,
         annual_limit=payload.annual_limit,
@@ -47,6 +50,8 @@ def update_category(db: Session, category_id: int, payload: CategoryUpdate) -> C
     data = payload.model_dump(exclude_unset=True)
     if "name" in data and data["name"] != category.name:
         _ensure_name_free(db, data["name"])
+    if data.get("group_id") is not None:
+        require_group(db, data["group_id"])
     if data.get("archived", True) is None:
         data.pop("archived")  # colonne non nullable : `null` = ne pas modifier
     for key, value in data.items():

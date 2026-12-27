@@ -10,6 +10,7 @@ import pytest
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
 from tests.clock import FROZEN_NOW
@@ -36,7 +37,7 @@ def scenario(db_session):
     courant = Account(name="Principal", type="courant", currency="EUR", active=True)
     pea = Account(name="PEA", type="investissement", currency="EUR", active=True)
     salaire = Category(name="Salaire", type="revenu", role="salaire")
-    food = Category(name="Nourriture", type="depense", group="Vie Courante")
+    food = Category(name="Nourriture", type="depense", category_group=CategoryGroup(name="Vie Courante"))
     invest = Category(name="Investissement", type="depense", role="investissement")
     db_session.add_all([courant, pea, salaire, food, invest])
     db_session.commit()

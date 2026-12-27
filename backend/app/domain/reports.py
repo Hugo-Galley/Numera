@@ -48,24 +48,34 @@ class _Graph:
         self.links.append({"source": source, "target": target, "value": round(value, 2), "color": color})
 
 
-def _group_expenses(cat_expenses: dict[Any, dict[str, Any]]) -> tuple[list[str], dict[str, Any], dict[str, Any], list[Any]]:
-    """Catégories regroupées par groupe parent (évite les croisements), groupes et catégories triés par total."""
-    grouped: dict[str, list[dict[str, Any]]] = {}
+GROUP_COLOR = "#64748b"  # groupe sans couleur choisie
+
+
+def _by_total(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(items, key=lambda x: x["total"], reverse=True)
+
+
+def _group_expenses(cat_expenses: dict[Any, dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """(groupes, catégories sans groupe). Les catégories d'un groupe se suivent (évite les croisements), triées par total ;
+    les groupes suivent l'ordre choisi (`position`), puis leur total."""
+    groups: dict[int, dict[str, Any]] = {}
     ungrouped: list[dict[str, Any]] = []
     for data in cat_expenses.values():
         cat, total = data["obj"], data["total"]
         if total <= 0:
             continue
         item = {"name": cat.name, "color": cat.color, "total": total, "id": cat.id}
-        if cat.group:
-            grouped.setdefault(cat.group, []).append(item)
+        parent = cat.category_group
+        if parent:
+            group = groups.setdefault(parent.id, {"name": parent.name, "color": parent.color or GROUP_COLOR,
+                                                  "position": parent.position, "total": 0.0, "items": []})
+            group["items"].append(item)
+            group["total"] += total
         else:
             ungrouped.append(item)
-    group_totals = {g_name: sum(item["total"] for item in items) for g_name, items in grouped.items()}
-    sorted_groups = sorted(grouped.keys(), key=lambda g: group_totals[g], reverse=True)
-    for g_name, items in grouped.items():
-        grouped[g_name] = sorted(items, key=lambda x: x["total"], reverse=True)
-    return sorted_groups, grouped, group_totals, sorted(ungrouped, key=lambda x: x["total"], reverse=True)
+    for group in groups.values():
+        group["items"] = _by_total(group["items"])
+    return sorted(_by_total(list(groups.values())), key=lambda g: g["position"]), _by_total(ungrouped)
 
 
 def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, invest_total: float,
@@ -88,14 +98,14 @@ def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, inve
         g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, abs(savings_total), "#fecdd3")
         total_income += abs(savings_total)
 
-    sorted_groups, grouped, group_totals, ungrouped = _group_expenses(cat_expenses)
-    group_nodes = {}
-    for g_name in sorted_groups:
-        group_nodes[g_name] = g.node(g_name, "#64748b")
-        g.link(budget, group_nodes[g_name], group_totals[g_name], "#cbd5e1")
-    for g_name in sorted_groups:
-        for item in grouped[g_name]:
-            g.link(group_nodes[g_name], g.node(item["name"], item["color"], item["id"]), item["total"], item["color"])
+    groups, ungrouped = _group_expenses(cat_expenses)
+    group_nodes = []
+    for group in groups:
+        group_nodes.append(g.node(group["name"], group["color"]))
+        g.link(budget, group_nodes[-1], group["total"], "#cbd5e1")
+    for group, node in zip(groups, group_nodes, strict=True):
+        for item in group["items"]:
+            g.link(node, g.node(item["name"], item["color"], item["id"]), item["total"], item["color"])
     for item in ungrouped:
         g.link(budget, g.node(item["name"], item["color"], item["id"]), item["total"], item["color"])
 

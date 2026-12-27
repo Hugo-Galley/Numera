@@ -8,7 +8,7 @@ class CategoryBase(BaseModel):
     type: str
     icon: str | None = None
     color: str | None = None
-    group: str | None = None
+    group_id: int | None = None
     role: CategoryRole | None = None
     monthly_limit: float | None = None
     annual_limit: float | None = None
@@ -25,7 +25,7 @@ class CategoryUpdate(BaseModel):
     type: str | None = None
     icon: str | None = None
     color: str | None = None
-    group: str | None = None
+    group_id: int | None = None
     role: CategoryRole | None = None
     monthly_limit: float | None = None
     annual_limit: float | None = None
@@ -33,6 +33,7 @@ class CategoryUpdate(BaseModel):
 
 class CategoryRead(CategoryBase):
     id: int
+    group: str | None = Field(default=None, description="Nom du groupe `group_id`, en lecture seule")
 
     model_config = {"from_attributes": True}
 

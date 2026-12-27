@@ -1700,6 +1700,42 @@ export interface paths {
         patch: operations["update_rule_categorization_rules__rule_id__patch"];
         trace?: never;
     };
+    "/category-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Category Groups */
+        get: operations["list_category_groups_category_groups_get"];
+        put?: never;
+        /** Create Category Group */
+        post: operations["create_category_group_category_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/category-groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Category Group */
+        delete: operations["delete_category_group_category_groups__group_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Category Group */
+        patch: operations["update_category_group_category_groups__group_id__patch"];
+        trace?: never;
+    };
     "/connections": {
         parameters: {
             query?: never;
@@ -5324,8 +5360,8 @@ export interface components {
             archived?: boolean;
             /** Color */
             color?: string | null;
-            /** Group */
-            group?: string | null;
+            /** Group Id */
+            group_id?: number | null;
             /** Icon */
             icon?: string | null;
             /** Monthly Limit */
@@ -5344,6 +5380,39 @@ export interface components {
             percentage: number;
             /** Total */
             total: number;
+        };
+        /** CategoryGroupCreate */
+        CategoryGroupCreate: {
+            /** Color */
+            color?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** CategoryGroupRead */
+        CategoryGroupRead: {
+            /** Color */
+            color: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Position
+             * @description 0 tant qu'aucun ordre n'est choisi : le Sankey trie alors par total
+             */
+            position: number;
+        };
+        /** CategoryGroupUpdate */
+        CategoryGroupUpdate: {
+            /** Color */
+            color?: string | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Position
+             * @description Rang voulu, à partir de 1 : les autres groupes sont renumérotés
+             */
+            position?: number | null;
         };
         /** CategoryPresetApply */
         CategoryPresetApply: {
@@ -5379,8 +5448,13 @@ export interface components {
             archived?: boolean;
             /** Color */
             color?: string | null;
-            /** Group */
+            /**
+             * Group
+             * @description Nom du groupe `group_id`, en lecture seule
+             */
             group?: string | null;
+            /** Group Id */
+            group_id?: number | null;
             /** Icon */
             icon?: string | null;
             /** Id */
@@ -5419,8 +5493,8 @@ export interface components {
             archived?: boolean | null;
             /** Color */
             color?: string | null;
-            /** Group */
-            group?: string | null;
+            /** Group Id */
+            group_id?: number | null;
             /** Icon */
             icon?: string | null;
             /** Monthly Limit */
@@ -13956,6 +14030,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategorizationRuleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_category_groups_category_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryGroupRead"][];
+                };
+            };
+        };
+    };
+    create_category_group_category_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryGroupCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryGroupRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_category_group_category_groups__group_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_group_category_groups__group_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryGroupUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryGroupRead"];
                 };
             };
             /** @description Validation Error */

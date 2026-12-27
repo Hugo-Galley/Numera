@@ -14,9 +14,18 @@ export type Category = {
   type: (typeof CATEGORY_TYPES)[number]
   icon?: string
   color?: string
+  group_id?: number | null
+  /** Nom du groupe, en lecture seule. */
   group?: string | null
   role?: CategoryRole | null
   monthly_limit?: number | null
   annual_limit?: number | null
   archived?: boolean
+}
+
+export type CategoryGroup = {
+  id: number
+  name: string
+  color: string | null
+  position: number
 }

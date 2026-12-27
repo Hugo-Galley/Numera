@@ -2,6 +2,7 @@
 from app.db.system_settings import get_setting
 from app.models.account import Account
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 
 
 def _add_account(db_session):
@@ -60,7 +61,7 @@ def test_empty_focus_is_refused(client):
 
 
 def test_preset_adds_missing_categories_without_touching_existing(client, db_session):
-    db_session.add(Category(name="Nourriture", type="depense", group="Vie courante", monthly_limit=300))
+    db_session.add(Category(name="Nourriture", type="depense", category_group=CategoryGroup(name="Vie courante"), monthly_limit=300))
     db_session.commit()
 
     r = client.post("/onboarding/categories", json={"preset": "detaille"})
