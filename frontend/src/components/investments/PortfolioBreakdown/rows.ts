@@ -32,12 +32,15 @@ export interface BreakdownData {
 
 /**
  * Entreprises dès qu'au moins une est connue (sinon le donut n'aurait qu'une part « Autres », ex. un compte crypto),
- * positions à partir de deux lignes, secteurs et pays dès que le scanner en donne. Jamais vide : entreprises en repli.
+ * positions à partir de deux lignes, ou d'une seule sans entreprise connue (un compte tout en Bitcoin doit afficher
+ * « Bitcoin », pas seulement son secteur « Crypto-actifs »), secteurs et pays dès que le scanner en donne.
+ * Jamais vide : entreprises en repli.
  */
 export function viewsFor(data: BreakdownData): BreakdownView[] {
   const views: BreakdownView[] = []
-  if (data.top_underlying_companies.some((c) => c.total_value_eur > 0)) views.push("companies")
-  if (data.holdings.length > 1) views.push("positions")
+  const hasCompanies = data.top_underlying_companies.some((c) => c.total_value_eur > 0)
+  if (hasCompanies) views.push("companies")
+  if (data.holdings.length > (hasCompanies ? 1 : 0)) views.push("positions")
   for (const view of ["sectors", "countries"] as const) if (data[view].some((row) => row.value_eur > 0)) views.push(view)
   return views.length > 0 ? views : ["companies"]
 }
