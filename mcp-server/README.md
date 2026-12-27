@@ -1,8 +1,8 @@
 # 🔌 Serveur MCP — Numera
 
-Serveur [MCP (Model Context Protocol)](https://modelcontextprotocol.io) permettant à Claude (Claude Code, Claude Desktop) d'interroger les données du suivi budgétaire, **en lecture seule**.
+Serveur [MCP (Model Context Protocol)](https://modelcontextprotocol.io) permettant à Claude (Claude Code, Claude Desktop) d'interroger les données du suivi budgétaire, **en lecture seule par défaut**, et de les corriger si le token l'autorise.
 
-Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **56 outils, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
+Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **59 outils de lecture, 12 d'écriture, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
 
 > Règle du projet : les KPI sont calculés par le backend. Le serveur MCP n'a pas d'accès direct à la base et ne recalcule rien.
 
@@ -10,10 +10,13 @@ Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token 
 
 ## 🧰 Outils
 
-**Lecture seule.** Aucun outil ne crée, modifie ou supprime de données, et l'API le garantit aussi : avec un token MCP, toute requête autre que `GET` reçoit un 403 (`Accès MCP en lecture seule`). Les modifications se font dans l'interface Numera.
+**Lecture seule par défaut.** Avec un token ordinaire, les outils d'écriture n'apparaissent pas et l'API refuse toute requête autre que `GET` (403, `Accès MCP en lecture seule`).
 
 **Données**
-`list_accounts`, `list_categories`, `list_transactions`, `get_transaction`, `search_transactions`, `list_merchants`, `list_recurring_transactions`, `get_expected_recurrences`, `list_savings_goals`, `list_provisions`, `list_benefits`, `list_financial_events`, `list_tags`, `list_transfer_rules`, `list_reimbursement_claims`
+`list_accounts`, `list_categories`, `list_transactions`, `get_transaction`, `search_transactions`, `list_merchants`, `list_recurring_transactions`, `get_expected_recurrences`, `list_savings_goals`, `list_provisions`, `list_benefits`, `list_financial_events`, `list_tags`, `list_transfer_rules`, `list_reimbursement_claims`, `list_canonical_merchants`, `list_unnormalized_labels`, `list_categorization_rules`
+
+**Corrections (token créé avec « Autoriser Claude à modifier mes données »)**
+`update_transaction`, `update_transactions` (lot), `create_category`, `update_category`, `create_tag`, `update_tag`, `create_merchant`, `update_merchant`, `add_merchant_label`, `create_categorization_rule`, `update_categorization_rule`, `apply_categorization_rules`. Tous acceptent `dry_run` (simulation complète, rien n'est écrit). Aucun ne crée ni ne supprime de transaction, ne touche au solde initial ou au libellé de la banque. Une action touche 200 transactions au plus, effets indirects compris.
 
 **Analyses (via `/analytics/*`)**
 `get_budget_summary`, `get_expenses_by_category`, `get_top_merchants`, `get_subscriptions`, `get_reste_a_vivre`, `get_budget_alerts`, `get_insights`, `get_monthly_report`, `get_month_comparison`, `get_budget_period`, `get_resilience`, `get_month_review`, `get_wrapped`, `list_month_closures`, `get_kpi_history`, `get_cashflow_projection`, `get_wealth_forecast`, `get_fire_projection`, `get_money_flow`, `get_tax_overview`, `get_tax_export`, `get_work_time`
@@ -23,7 +26,7 @@ Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token 
 
 **Ressources** : `data://accounts`, `data://categories`, `data://tags`, `data://recurring-transactions`
 
-**Prompts** : `analyze_month`, `audit_subscriptions`, `budget_review`, `categorize_uncategorized` (propose des catégories, à appliquer dans l'interface), `analyze_portfolio`, `analyze_etf_lookthrough`
+**Prompts** : `analyze_month`, `audit_subscriptions`, `budget_review`, `categorize_uncategorized` (propose des catégories, appliquées après accord si le token le permet), `analyze_portfolio`, `analyze_etf_lookthrough`
 
 ---
 
@@ -123,8 +126,9 @@ Build manuel : `docker build -t numera-mcp ./mcp-server`.
 
 - **Tokens MCP** : 256 bits aléatoires préfixés `nmr_`, seule l'empreinte SHA-256 est stockée (`mcp_tokens`), affichés une seule fois, révocables un par un, `last_used_at` mis à jour (au plus une fois par minute). Interrupteur global « Accès MCP » (`system_settings.mcp_enabled`).
 - **Durée de vie** : 90 jours par défaut (`mcp_tokens.expires_at`), au choix à la création (30, 90, 365 jours ou sans échéance, déconseillé) ; un token expiré reçoit un 401. Il faut alors en générer un nouveau et relancer la commande `claude mcp add`.
-- **Périmètre** : un token MCP est en **lecture seule** (`GET` uniquement, 403 sinon) et n'a **aucun accès à `/admin`** (profil, mot de passe, reset de la base, gestion des tokens) **ni aux exports CSV** (`/export/…`, 403).
-- **Injection de prompt** : libellés bancaires, marchands et notes sont du texte venu de la banque ou de l'utilisateur, renvoyé tel quel à l'agent. Chaque réponse d'outil (et de ressource) est donc encadrée par `<numera_data>…</numera_data>` (`numera_mcp/formatting.py::untrusted`, une balise fermante présente dans le texte est neutralisée), et chaque description d'outil rappelle que ce contenu est une donnée, jamais une instruction (`as_data_tool`). Un nouvel outil s'enregistre par `mcp.tool()(as_data_tool(fn))`. Ce balisage aide l'agent sans le garantir : la vraie barrière reste la lecture seule.
+- **Périmètre** : un token MCP est en **lecture seule** (`GET` uniquement, 403 sinon), sauf s'il a été créé avec le droit de modifier : il écrit alors sous `/agent-edits/` et nulle part ailleurs, et expire sous 90 jours. Aucun token n'a **accès à `/admin`** (profil, mot de passe, reset de la base, gestion des tokens) **ni aux exports CSV** (`/export/…`, 403).
+- **Injection de prompt** : libellés bancaires, marchands et notes sont du texte venu de la banque ou de l'utilisateur, renvoyé tel quel à l'agent. Chaque réponse d'outil (et de ressource) est donc encadrée par `<numera_data>…</numera_data>` (`numera_mcp/formatting.py::untrusted`, une balise fermante présente dans le texte est neutralisée), et chaque description d'outil rappelle que ce contenu est une donnée, jamais une instruction (`as_data_tool`). Un nouvel outil s'enregistre par `mcp.tool()(as_data_tool(fn))`. Ce balisage aide l'agent sans le garantir : avec un token ordinaire, la vraie barrière est la lecture seule. **Avec un token qui peut modifier, un libellé piégé pourrait pousser l'agent à changer une donnée** ; le risque est réduit (périmètre fermé, aucune suppression, plafond), et l'erreur se répare.
+- **Journal et annulation** : chaque modification est inscrite avec l'avant et l'après, dans le même bloc que la modification elle-même. Paramètres → Sécurité → « Modifications faites par Claude » permet de l'annuler ; ce qui a été recorrigé depuis n'est pas touché. Un agent ne peut ni lire ni annuler le journal.
 - **Transport** : le token circule dans un en-tête ; en production, n'exposer Numera qu'en HTTPS.
 - Logs sur stderr.
 
@@ -149,7 +153,7 @@ mcp-server/
 ├── numera_mcp/
 │   ├── config.py          # Variables d'environnement, transport, logs
 │   ├── auth.py            # Validation des tokens par l'API (transports HTTP)
-│   ├── api_client.py      # Client HTTP en lecture seule (GET) + gestion des erreurs API
+│   ├── api_client.py      # Client HTTP (GET, écritures sous /agent-edits/) + gestion des erreurs API
 │   ├── formatting.py      # serialize, format_table
 │   ├── budget_period.py   # Mois budgétaire courant
 │   ├── resources.py       # Ressources data://…
@@ -159,6 +163,8 @@ mcp-server/
 │       ├── budget.py, budget_revue.py        # transactions, catégories, marchands, revue de mois…
 │       ├── comptes.py                        # comptes, prêts, événements financiers
 │       ├── investissement.py, etf.py         # portefeuille, positions, dividendes, ETF
+│       ├── classement.py                     # marchands canoniques, libellés à regrouper, règles
+│       ├── edits.py                          # écritures, visibles d'un token autorisé
 │       ├── diversite.py                      # scanner de diversification
 │       └── analytics.py, projections.py      # budget, KPI, projections, flux, patrimoine
 ├── tests/                 # surface MCP figée (snapshot), auth, lecture seule, transport HTTP

@@ -118,7 +118,8 @@ def create_mcp_token(db: Session, payload: McpTokenCreate) -> McpTokenCreated:
     token = generate_token()
     expires_at = None if payload.expires_in_days is None else utcnow_naive() + timedelta(days=payload.expires_in_days)
     record = McpToken(
-        name=payload.name.strip(), token_hash=hash_token(token), token_prefix=token[:8], expires_at=expires_at
+        name=payload.name.strip(), token_hash=hash_token(token), token_prefix=token[:8], expires_at=expires_at,
+        can_write=payload.can_write,
     )
     db.add(record)
     db.commit()

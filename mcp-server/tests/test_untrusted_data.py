@@ -9,6 +9,7 @@ os.environ.setdefault("MCP_API_URL", "http://backend:8001")
 import httpx
 
 from numera_mcp import app
+from numera_mcp.auth import current_can_write
 from numera_mcp.formatting import DATA_CLOSE, DATA_OPEN, untrusted
 from numera_mcp.tools import budget
 
@@ -23,8 +24,10 @@ def test_untrusted_wraps_text_and_neutralises_a_forged_closing_tag():
 
 
 def test_every_tool_says_its_output_is_data():
+    current_can_write.set(True)
     tools = asyncio.run(app.mcp.list_tools())
-    assert tools
+    current_can_write.set(None)
+    assert len(tools) == 71
     for tool in tools:
         assert DATA_OPEN in (tool.description or ""), tool.name
 

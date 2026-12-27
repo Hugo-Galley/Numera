@@ -1,4 +1,4 @@
-"""Contrat commun aux 56 outils : lecture seule, erreur d'API rendue en texte, API injoignable sans exception.
+"""Contrat commun aux 59 outils de lecture : lecture seule, erreur d'API rendue en texte, API injoignable sans exception.
 
 Chaque outil est appelé avec des arguments minimaux tirés de sa signature, contre un backend simulé.
 """
@@ -12,9 +12,9 @@ import pytest
 
 
 def _tools():
-    from numera_mcp.tools import analytics, budget, budget_revue, comptes, diversite, etf, investissement, projections
+    from numera_mcp.tools import analytics, budget, budget_revue, classement, comptes, diversite, etf, investissement, projections
 
-    return [tool for module in (budget, budget_revue, comptes, investissement, etf, diversite, analytics, projections)
+    return [tool for module in (budget, budget_revue, comptes, investissement, etf, diversite, analytics, projections, classement)
             for tool in module.TOOLS]
 
 
@@ -55,7 +55,7 @@ def backend(monkeypatch):
 
 
 def test_all_tools_are_covered():
-    assert len(TOOLS) == 56
+    assert len(TOOLS) == 59
     assert len(set(IDS)) == len(IDS)
 
 

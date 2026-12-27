@@ -78,6 +78,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/agent-edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Agent Edits
+         * @description Journal, de la modification la plus récente à la plus ancienne.
+         */
+        get: operations["list_agent_edits_admin_agent_edits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/agent-edits/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Agent Edits */
+        post: operations["undo_agent_edits_admin_agent_edits_undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/agent-edits/{edit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Edit */
+        get: operations["get_agent_edit_admin_agent_edits__edit_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/backup/run": {
         parameters: {
             query?: never;
@@ -226,6 +280,210 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_agent_edits_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Category */
+        patch: operations["edit_category_agent_edits_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/agent-edits/categorization-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Rule */
+        post: operations["create_rule_agent_edits_categorization_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/categorization-rules/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Rules */
+        post: operations["apply_rules_agent_edits_categorization_rules_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/categorization-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Rule */
+        patch: operations["edit_rule_agent_edits_categorization_rules__rule_id__patch"];
+        trace?: never;
+    };
+    "/agent-edits/merchants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Merchant */
+        post: operations["create_merchant_agent_edits_merchants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/merchants/{merchant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Merchant */
+        patch: operations["edit_merchant_agent_edits_merchants__merchant_id__patch"];
+        trace?: never;
+    };
+    "/agent-edits/merchants/{merchant_id}/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Alias */
+        post: operations["add_alias_agent_edits_merchants__merchant_id__aliases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Tag */
+        post: operations["create_tag_agent_edits_tags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent-edits/tags/{tag_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Tag */
+        patch: operations["edit_tag_agent_edits_tags__tag_id__patch"];
+        trace?: never;
+    };
+    "/agent-edits/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Transactions */
+        patch: operations["edit_transactions_agent_edits_transactions_patch"];
+        trace?: never;
+    };
+    "/agent-edits/transactions/{transaction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Transaction */
+        patch: operations["edit_transaction_agent_edits_transactions__transaction_id__patch"];
         trace?: never;
     };
     "/analytics/account-flow-summary": {
@@ -4152,6 +4410,247 @@ export interface components {
             /** Username */
             username?: string | null;
         };
+        /** AgentAliasCreate */
+        AgentAliasCreate: {
+            /** Label */
+            label: string;
+        };
+        /** AgentCategoryCreate */
+        AgentCategoryCreate: {
+            /** Annual Limit */
+            annual_limit?: number | null;
+            /**
+             * Archived
+             * @default false
+             */
+            archived?: boolean;
+            /** Color */
+            color?: string | null;
+            /** Group */
+            group?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Monthly Limit */
+            monthly_limit?: number | null;
+            /** Name */
+            name: string;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
+            /** Type */
+            type: string;
+        };
+        /** AgentCategoryUpdate */
+        AgentCategoryUpdate: {
+            /** Annual Limit */
+            annual_limit?: number | null;
+            /** Archived */
+            archived?: boolean | null;
+            /** Color */
+            color?: string | null;
+            /** Group */
+            group?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Monthly Limit */
+            monthly_limit?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role?: ("investissement" | "epargne" | "abonnement" | "salaire" | "interets" | "remboursement") | null;
+            /** Type */
+            type?: string | null;
+        };
+        /** AgentEditDetail */
+        AgentEditDetail: {
+            /** Changes */
+            changes: components["schemas"]["RowChangeRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Restored Rows */
+            restored_rows?: number | null;
+            /** Skipped Rows */
+            skipped_rows?: number | null;
+            /** Summary */
+            summary: string;
+            /** Token Name */
+            token_name: string;
+            /** Touched Transactions */
+            touched_transactions: number;
+            /** Undone At */
+            undone_at?: string | null;
+        };
+        /** AgentEditPage */
+        AgentEditPage: {
+            /** Items */
+            items: components["schemas"]["AgentEditRead"][];
+            /** Total */
+            total: number;
+        };
+        /** AgentEditRead */
+        AgentEditRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Restored Rows */
+            restored_rows?: number | null;
+            /** Skipped Rows */
+            skipped_rows?: number | null;
+            /** Summary */
+            summary: string;
+            /** Token Name */
+            token_name: string;
+            /** Touched Transactions */
+            touched_transactions: number;
+            /** Undone At */
+            undone_at?: string | null;
+        };
+        /** AgentEditResult */
+        AgentEditResult: {
+            /** Changes */
+            changes: components["schemas"]["RowChangeRead"][];
+            /** Dry Run */
+            dry_run: boolean;
+            /** Id */
+            id: number | null;
+            /** Summary */
+            summary: string;
+            /** Touched Rows */
+            touched_rows: number;
+            /** Touched Transactions */
+            touched_transactions: number;
+        };
+        /** AgentEditUndo */
+        AgentEditUndo: {
+            /** Ids */
+            ids: number[];
+        };
+        /** AgentEditUndoResult */
+        AgentEditUndoResult: {
+            /** Restored */
+            restored: number;
+            /** Skipped */
+            skipped: components["schemas"]["SkippedRow"][];
+        };
+        /** AgentMerchantCreate */
+        AgentMerchantCreate: {
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases?: string[] | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Color */
+            color?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** AgentMerchantUpdate */
+        AgentMerchantUpdate: {
+            /** Category Id */
+            category_id?: number | null;
+            /** Color */
+            color?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** AgentRuleCreate */
+        AgentRuleCreate: {
+            /** Category Id */
+            category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
+            /** Merchant Name */
+            merchant_name?: string | null;
+            /** Pattern */
+            pattern: string;
+            /**
+             * Priority
+             * @default 0
+             */
+            priority?: number;
+            /** Transaction Type */
+            transaction_type?: string | null;
+        };
+        /** AgentRuleUpdate */
+        AgentRuleUpdate: {
+            /** Category Id */
+            category_id?: number | null;
+            /** Direction */
+            direction?: ("Entree" | "Sortie") | null;
+            /** Merchant Name */
+            merchant_name?: string | null;
+            /** Pattern */
+            pattern?: string | null;
+            /** Priority */
+            priority?: number | null;
+            /** Transaction Type */
+            transaction_type?: string | null;
+        };
+        /** AgentTagCreate */
+        AgentTagCreate: {
+            /** Color */
+            color?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** AgentTagUpdate */
+        AgentTagUpdate: {
+            /** Archived */
+            archived?: boolean | null;
+            /** Color */
+            color?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** AgentTransactionUpdate */
+        AgentTransactionUpdate: {
+            /** Amount */
+            amount?: number | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Is Exceptional */
+            is_exceptional?: boolean | null;
+            /** Merchant Id */
+            merchant_id?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Tag Ids */
+            tag_ids?: number[] | null;
+            /** Type */
+            type?: string | null;
+        };
+        /**
+         * AgentTransactionsUpdate
+         * @description Lot : jamais de type, montant ni date (ils changent les soldes).
+         */
+        AgentTransactionsUpdate: {
+            /** Category Id */
+            category_id?: number | null;
+            /** Ids */
+            ids: number[];
+            /** Merchant Id */
+            merchant_id?: number | null;
+            /** Tag Ids */
+            tag_ids?: number[] | null;
+        };
         /** AllocationAccount */
         AllocationAccount: {
             /** Account Id */
@@ -6567,6 +7066,15 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** FieldChange */
+        FieldChange: {
+            /** After */
+            after?: unknown;
+            /** Before */
+            before?: unknown;
+            /** Field */
+            field: string;
+        };
         /** FinancialEventCreate */
         FinancialEventCreate: {
             /** Account Id */
@@ -7467,6 +7975,11 @@ export interface components {
         };
         /** McpTokenCreate */
         McpTokenCreate: {
+            /**
+             * Can Write
+             * @default false
+             */
+            can_write?: boolean;
             /** Current Password */
             current_password?: string | null;
             /**
@@ -7479,6 +7992,11 @@ export interface components {
         };
         /** McpTokenCreated */
         McpTokenCreated: {
+            /**
+             * Can Write
+             * @default false
+             */
+            can_write?: boolean;
             /**
              * Created At
              * Format: date-time
@@ -7499,6 +8017,11 @@ export interface components {
         };
         /** McpTokenRead */
         McpTokenRead: {
+            /**
+             * Can Write
+             * @default false
+             */
+            can_write?: boolean;
             /**
              * Created At
              * Format: date-time
@@ -9063,6 +9586,23 @@ export interface components {
             /** Merchant */
             merchant: string;
         };
+        /** RowChangeRead */
+        RowChangeRead: {
+            /** Created */
+            created: boolean;
+            /** Currency */
+            currency?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Entity */
+            entity: string;
+            /** Fields */
+            fields: components["schemas"]["FieldChange"][];
+            /** Label */
+            label?: string | null;
+            /** Row Id */
+            row_id: number;
+        };
         /** SalaryConfigCreate */
         SalaryConfigCreate: {
             /** Net Salary */
@@ -9436,6 +9976,15 @@ export interface components {
             total_interest_after: number;
             /** Total Interest Before */
             total_interest_before: number;
+        };
+        /** SkippedRow */
+        SkippedRow: {
+            /** Entity */
+            entity: string;
+            /** Label */
+            label?: string | null;
+            /** Reason */
+            reason: string;
         };
         /** SnapshotRef */
         SnapshotRef: {
@@ -10931,6 +11480,102 @@ export interface operations {
             };
         };
     };
+    list_agent_edits_admin_agent_edits_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_agent_edits_admin_agent_edits_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentEditUndo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditUndoResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_edit_admin_agent_edits__edit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     run_backup_now_admin_backup_run_post: {
         parameters: {
             query?: never;
@@ -11177,6 +11822,446 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_category_agent_edits_categories_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_category_agent_edits_categories__category_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_rule_agent_edits_categorization_rules_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentRuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_rules_agent_edits_categorization_rules_apply_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_rule_agent_edits_categorization_rules__rule_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                rule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentRuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_merchant_agent_edits_merchants_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentMerchantCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_merchant_agent_edits_merchants__merchant_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                merchant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentMerchantUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_alias_agent_edits_merchants__merchant_id__aliases_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                merchant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentAliasCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_tag_agent_edits_tags_post: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTagCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_tag_agent_edits_tags__tag_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                tag_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTagUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_transactions_agent_edits_transactions_patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTransactionsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_transaction_agent_edits_transactions__transaction_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Simule : rend l'effet complet sans rien écrire */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTransactionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEditResult"];
                 };
             };
             /** @description Validation Error */
@@ -13051,7 +14136,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: string;
+                        [key: string]: string | boolean;
                     };
                 };
             };

@@ -25,9 +25,10 @@ def login_access_token(
 def whoami(
     username: str = Depends(get_current_user),
     token: str | None = Depends(optional_oauth2),
-) -> dict[str, str]:
+    db: Session = Depends(get_db),
+) -> dict[str, str | bool]:
     """Valide les identifiants présentés (utilisé par le serveur MCP pour filtrer les clients)."""
-    return service.whoami(username, token)
+    return service.whoami(db, username, token)
 
 
 @router.post("/refresh", dependencies=[Depends(require_interactive_session)])
