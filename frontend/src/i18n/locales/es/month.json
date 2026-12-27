@@ -83,7 +83,7 @@
       "variable_expenses": "Gastos variables",
       "savings": "Ahorro",
       "investments": "Invertido",
-      "remainder": "Resto"
+      "remainder": "Queda en la cuenta"
     }
   },
   "watchSection": {
@@ -185,7 +185,7 @@
     "exceededBy": "Superado en {{amount}}",
     "remaining": "Quedan {{amount}}",
     "ofIncome": "{{pct}} de los ingresos",
-    "expensesOver": "Gastos superiores a los ingresos en {{amount}}.",
+    "expensesOver": "Han salido {{amount}} más de lo que ha entrado.",
     "excludingExceptional": "{{pct}} sin excepcionales",
     "shareUnspent": "parte de los ingresos no gastada",
     "lastValidation": "Última validación: {{date}}",

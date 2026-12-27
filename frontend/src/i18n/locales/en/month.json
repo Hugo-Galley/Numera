@@ -83,7 +83,7 @@
       "variable_expenses": "Variable expenses",
       "savings": "Savings",
       "investments": "Invested",
-      "remainder": "Remaining"
+      "remainder": "Left in the account"
     }
   },
   "watchSection": {
@@ -185,7 +185,7 @@
     "exceededBy": "Over by {{amount}}",
     "remaining": "{{amount}} left",
     "ofIncome": "{{pct}} of income",
-    "expensesOver": "Expenses exceed income by {{amount}}.",
+    "expensesOver": "{{amount}} more went out than came in.",
     "excludingExceptional": "{{pct}} excluding exceptional",
     "shareUnspent": "share of income not spent",
     "lastValidation": "Last confirmed: {{date}}",

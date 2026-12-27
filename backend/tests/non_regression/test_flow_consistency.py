@@ -85,7 +85,7 @@ def test_sankey_budget_node_is_balanced(client, scenario):
 
     out = {names[link["target"]]: link["value"] for link in data["links"] if link["source"] == budget}
     assert out["Investissements"] == 900.0
-    assert out["Épargne"] == 800.0
+    assert out["Reste sur le compte"] == 800.0
 
 
 def test_kpi_history_exposes_real_expenses(client, db_session):

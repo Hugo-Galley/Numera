@@ -10,7 +10,6 @@ from app.models.investment_transaction import InvestmentTransaction
 from app.models.transaction import Transaction
 from app.repositories.analytics.common import (
     NET_AMOUNT,
-    budget_versement_ids,
     category_lines,
     flow_day,
     income_criterion,
@@ -41,22 +40,6 @@ def money_flow_rows(db: Session, start: datetime, end: datetime, account_id: int
         .filter(Transaction.is_transfer == False)
     )
     return _scope(query, account_id, tr_accounts).all()
-
-
-def budget_versements(db: Session, start: datetime, end: datetime) -> Rows:
-    """(montant, devise, date, nom du compte) des versements alimentés par un virement interne lié."""
-    return (
-        db.query(InvestmentTransaction.amount, Account.currency, InvestmentTransaction.date, Account.name)
-        .join(Account, InvestmentTransaction.account_id == Account.id)
-        .filter(
-            InvestmentTransaction.type == "versement",
-            InvestmentTransaction.date >= start,
-            InvestmentTransaction.date < end,
-            InvestmentTransaction.id.in_(budget_versement_ids(db)),
-            own_account(),
-        )
-        .all()
-    )
 
 
 def sankey_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int]) -> Rows:

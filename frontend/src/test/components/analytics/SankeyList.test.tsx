@@ -50,6 +50,18 @@ describe("SankeyList", () => {
     expect(screen.queryByRole("button", { name: /^Fixe/ })).not.toBeInTheDocument()
   })
 
+  it("épargne reprise et autres comptes : lus comme des sources, montants de l'API", () => {
+    const nodes = ["Budget", "Salaire", "Repris sur l'épargne", "Autres comptes", "Mis de côté", "Reste sur le compte"].map((name) => ({ name }))
+    const links = [{ source: 1, target: 0, value: 1000 }, { source: 2, target: 0, value: 250 }, { source: 3, target: 0, value: 40 }, { source: 0, target: 4, value: 150 }, { source: 0, target: 5, value: 1140 }]
+    render(<SankeyList data={{ nodes, links }} />)
+
+    expect(within(screen.getByRole("region", { name: "Repris sur l'épargne" })).getByRole("listitem")).toHaveTextContent(/^Budget.*250,00/)
+    expect(within(screen.getByRole("region", { name: "Autres comptes" })).getByRole("listitem")).toHaveTextContent(/^Budget.*40,00/)
+    const budget = within(screen.getByRole("region", { name: "Budget" })).getAllByRole("listitem").map((li) => li.textContent)
+    expect(budget[0]).toMatch(/^Reste sur le compte.*140,00/)
+    expect(budget[1]).toMatch(/^Mis de côté.*150,00/)
+  })
+
   it("sans réponse ou sans flux : message de chargement / d'absence de données", () => {
     const { rerender } = render(<SankeyList data={null} />)
     expect(screen.queryByRole("heading")).not.toBeInTheDocument()

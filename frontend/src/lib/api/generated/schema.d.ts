@@ -8251,10 +8251,15 @@ export interface components {
             fixed_charges: components["schemas"]["MoneyFlowBlock"];
             /** Income */
             income: number;
+            /** @description Investi (comptes titres, assurance-vie), net des retours */
             investments: components["schemas"]["MoneyFlowBlock"];
             /** Month */
             month: number;
+            /** @description Vue d'un compte courant : virements nets vers un autre compte courant, un tiers ou sans contrepartie liée ; 0 en vue globale */
+            other_accounts: components["schemas"]["MoneyFlowBlock"];
+            /** @description Reste sur le compte une fois dépenses, épargne et investissements sortis */
             remainder: components["schemas"]["MoneyFlowBlock"];
+            /** @description Mis de côté sur les livrets, net des retours (négatif : épargne reprise) */
             savings: components["schemas"]["MoneyFlowBlock"];
             /** Top Fixed */
             top_fixed: components["schemas"]["MoneyFlowItem"][];
