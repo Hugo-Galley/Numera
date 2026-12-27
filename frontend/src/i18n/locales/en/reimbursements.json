@@ -3,29 +3,22 @@
     "erreurLorsDeLaRecherche": "Error searching for reimbursements",
     "remboursementLie": "Reimbursement linked",
     "echecDeLaLiaison": "Linking failed",
-    "lierUnRemboursement": "Link a reimbursement",
     "recherche": "Searching…",
     "debiteurReconnu": "Debtor recognized",
     "lier": "Link",
     "aucuneEntreeDisponibleEntre7": "No income available between 7 days before and 180 days after the expense."
   },
   "reimbursementDialog": {
-    "erreurLorsDuChargementDes": "Error loading reimbursements",
     "indiquezUnDebiteurEtUn": "Enter a debtor and an amount",
     "creanceAjoutee": "Claim added",
     "impossibleDAjouterLaCreance": "Couldn't add the claim",
     "indiquezAuMoins2Personnes": "Enter at least 2 people (including you)",
     "impossibleDeRepartirLaDepense": "Couldn't split the expense",
-    "creanceSupprimee": "Claim deleted",
-    "echecDeLaSuppression": "Deletion failed",
     "debiteurRenomme": "Debtor renamed",
-    "echecDeLaModification": "Edit failed",
     "echecDeLAffectation": "Assignment failed",
     "affectationRetiree": "Assignment removed",
     "echecDeLAction": "Action failed",
-    "onMeDoit": "Someone owes me",
     "affecterUnRemboursement": "Assign a reimbursement",
-    "supprimerLaCreance": "Delete the claim",
     "aucuneCreanceSurCetteDepense": "No claim on this expense.",
     "declare": "Declared:",
     "quiMeDoit": "Who owes me",
@@ -44,23 +37,16 @@
     "splitHint": "Between several people"
   },
   "reimbursements": {
-    "erreurLorsDuChargementDes": "Error loading reimbursements",
     "leMontantDoitEtreUn": "The amount must be a number greater than 0",
     "creanceModifiee": "Claim updated",
-    "echecDeLaModification": "Edit failed",
-    "creanceSupprimee": "Claim deleted",
-    "echecDeLaSuppression": "Deletion failed",
     "remboursements": "Reimbursements",
     "depensesAvanceesPourDAutres": "Expenses you advanced for others and what you're still owed. Linked reimbursements are deducted from your expenses, in the month of the expense.",
-    "onMeDoit": "Someone owes me",
     "aRecevoir": "To receive",
     "soldees": "Settled",
     "retirerLeFiltre": "Remove filter",
     "personneNeVousDoitRien": "Nobody owes you anything. Declare a claim from an expense (“Someone owes me” icon in an account's details).",
     "aucuneCreanceSoldee": "No settled claim.",
-    "lierUnRemboursement": "Link a reimbursement",
     "modifierLeMontantAttendu": "Edit the expected amount",
-    "supprimerLaCreance": "Delete the claim",
     "montantAttendu": "Expected amount",
     "annuler": "Cancel",
     "enregistrer": "Save"
@@ -77,5 +63,14 @@
     "debtorClaims_one": "{{amount}} · {{count}} claim",
     "debtorClaims_other": "{{amount}} · {{count}} claims",
     "receivedOf": "{{received}} received of {{expected}}"
+  },
+  "shared": {
+    "creanceSupprimee": "Claim deleted",
+    "erreurLorsDuChargementDes": "Error loading reimbursements",
+    "lierUnRemboursement": "Link a reimbursement",
+    "onMeDoit": "Someone owes me",
+    "supprimerLaCreance": "Delete the claim",
+    "echecDeLaModification": "Edit failed",
+    "echecDeLaSuppression": "Deletion failed"
   }
 }

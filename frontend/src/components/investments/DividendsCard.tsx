@@ -302,7 +302,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("dividendsCard.annuler")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("shared.annuler")}</Button>
             <Button className="h-11 sm:h-10" onClick={applyLink} disabled={applying || !preview || preview.matched.length === 0}>
               {applying ? t("dividendsCard.rattachement") : t("dividendsCard.rattacher")}
             </Button>

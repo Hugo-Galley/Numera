@@ -75,7 +75,7 @@ export function InvestmentTxSecurity({ ctx }: { ctx: AccountDetailView }) {
           </div>
           {invTxType !== "dividende" && (
           <div className="grid gap-1">
-            <Label htmlFor="investment-tx-dialog-4" className="text-xs font-medium">{t("investmentTxDialog.prixUnitaire")}</Label>
+            <Label htmlFor="investment-tx-dialog-4" className="text-xs font-medium">{t("shared.prixUnitaire")}</Label>
             <Input id="investment-tx-dialog-4"
               type="number" inputMode="decimal"
               step="any"

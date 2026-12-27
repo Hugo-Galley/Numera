@@ -81,7 +81,7 @@ export function AssetDialog({ ctx }: { ctx: WealthSimulatorCtx }) {
                 }}
                 className="bg-indigo-600 text-white rounded px-4 py-1.5 text-xs font-semibold hover:bg-indigo-700 h-11 md:h-9 transition-colors"
               >
-                {t("assetDialog.enregistrer")}
+                {t("shared.enregistrer")}
               </button>
             </div>
           </DialogContent>

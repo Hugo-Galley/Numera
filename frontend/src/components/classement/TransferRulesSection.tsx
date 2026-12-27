@@ -129,10 +129,10 @@ export function TransferRulesSection() {
     if (!(await confirm(t("transferRulesSection.supprimerCetteRegleLesVirements")))) return
     try {
       await deleteTransferRulesById(rule.id)
-      toast.success(t("transferRulesSection.regleSupprimee"))
+      toast.success(t("shared.regleSupprimee"))
       loadData()
     } catch {
-      toast.error(t("transferRulesSection.echecDeLaSuppression"))
+      toast.error(t("shared.echecDeLaSuppression"))
     }
   }
 
@@ -161,7 +161,7 @@ export function TransferRulesSection() {
   }
 
   if (loadFailed) return <ErrorState message={t("transferRulesSection.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void loadData() }} />
-  if (loading) return <div className="p-8 text-center text-slate-500">{t("transferRulesSection.chargement")}</div>
+  if (loading) return <div className="p-8 text-center text-slate-500">{t("shared.chargement")}</div>
 
   const accountSelect = (value: string, onChange: (v: string) => void, exclude?: string) => (
     <Select value={value} onValueChange={onChange}>
@@ -200,7 +200,7 @@ export function TransferRulesSection() {
             </Button>
             <Button size="sm" className="h-11 gap-2 bg-indigo-600 px-2 hover:bg-indigo-700 sm:h-9 sm:px-3" onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              {t("transferRulesSection.nouvelleRegle")}
+              {t("shared.nouvelleRegle")}
             </Button>
           </div>
         </div>
@@ -225,7 +225,7 @@ export function TransferRulesSection() {
                   <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-indigo-50 hover:text-indigo-600" onClick={() => openEdit(rule)} aria-label={t("transferRulesSection.modifierLaRegle")}>
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button aria-label={t("transferRulesSection.supprimer")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => deleteRule(rule)}>
+                  <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => deleteRule(rule)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -290,8 +290,8 @@ export function TransferRulesSection() {
             </FormSection>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setFormOpen(false)}>{t("transferRulesSection.annuler")}</Button>
-            <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={saveRule}>{editingId === null ? t("transferRulesSection.creerLaRegle") : t("transferRulesSection.enregistrer")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setFormOpen(false)}>{t("shared.annuler")}</Button>
+            <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={saveRule}>{editingId === null ? t("shared.creerLaRegle") : t("shared.enregistrer")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -319,7 +319,7 @@ export function TransferRulesSection() {
             ))}
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("transferRulesSection.annuler")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("shared.annuler")}</Button>
             <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={applyCatchUp}>{t("transferRulesSection.lierCesVirements")}</Button>
           </DialogFooter>
         </DialogContent>

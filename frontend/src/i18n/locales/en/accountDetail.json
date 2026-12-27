@@ -17,7 +17,6 @@
     "depositsMinusWithdrawals": "Deposits − Withdrawals",
     "totalGain": "Total gain",
     "gainHint": "Value − net invested (details below)",
-    "performance": "Performance",
     "globalReturn": "Overall return",
     "monthlyNetFlow": "Monthly Net Flow",
     "inMinusOut": "Money in − out this month",
@@ -34,24 +33,16 @@
     "history": "Full history in real time.",
     "overview": "Overview",
     "invested": "Invested",
-    "value": "Value",
-    "balance": "Balance",
     "unrealizedTitle": "Unrealized gain (€)",
-    "unrealizedHint": "Change in cumulative gains or losses.",
-    "performance": "Performance"
+    "unrealizedHint": "Change in cumulative gains or losses."
   },
   "snapshots": {
-    "title": "Latest Snapshots",
-    "date": "Date",
-    "value": "Value"
+    "title": "Latest Snapshots"
   },
   "tx": {
     "history": "History",
     "allTypes": "All types",
-    "type": "Type",
-    "category": "Category",
     "allCategories": "All categories",
-    "tags": "Tags",
     "tagsCount": "{{count}} tags",
     "filterByTags": "Filter by tags",
     "clearFilters": "Clear filters",
@@ -65,11 +56,8 @@
     "to": "To",
     "clearDates": "Clear dates",
     "columns": {
-      "date": "Date",
       "merchant": "Merchant",
-      "categoryType": "Category / Type",
-      "amount": "Amount",
-      "balance": "Balance"
+      "categoryType": "Category / Type"
     },
     "upcoming": "Upcoming",
     "split": "Split",
@@ -95,7 +83,6 @@
       "close": "Close",
       "editTitle": "Bulk edit",
       "editHint": "Apply these changes to the {{count}} selected transactions.",
-      "category": "Category",
       "keep": "Don't change",
       "noCategory": "No category",
       "recurring": "Recurring",
@@ -118,18 +105,13 @@
       "edit": "Edit transaction",
       "editHint": "Edit the details. Balances will be recalculated.",
       "newHint": "Enter the transaction details.",
-      "date": "Date",
       "flow": "Direction",
       "incomePlus": "Income (+)",
       "expenseMinus": "Expense (-)",
       "merchant": "Merchant / Label",
       "merchantPlaceholder": "E.g. Carrefour...",
-      "amount": "Amount",
       "amountPlaceholder": "0.00",
-      "currency": "Currency",
-      "categoryField": "Category",
       "choose": "Choose...",
-      "tags": "Tags",
       "recurring": "Recurring transaction",
       "exceptional": "Exceptional expense (one-off purchase)",
       "optionsHint": "Tags, recurring, one-off",
@@ -184,9 +166,7 @@
     "aucunFluxEnregistre": "No flows recorded.",
     "actions": "Actions",
     "reinvesti2": "• reinvested",
-    "colDate": "Date",
-    "colLabelType": "Label / Type",
-    "colAmount": "Amount"
+    "colLabelType": "Label / Type"
   },
   "investmentSection": {
     "valorisationDuCompte": "Account valuation",
@@ -203,16 +183,12 @@
     "modifierLeFlux": "Edit flow",
     "fluxDInvestissement": "Investment flow",
     "enregistrezUnMouvementDeFonds": "Record a movement of funds on this account.",
-    "date": "Date",
-    "type": "Type",
     "versement": "Deposit (+)",
     "retrait": "Withdrawal (-)",
     "dividendeGain": "Dividend (Gain)",
     "achatDeTitres": "Securities purchase",
     "venteDeTitres": "Securities sale",
     "frais": "Fees",
-    "montant": "Amount",
-    "devise": "Currency",
     "eur": "EUR (€)",
     "usd": "USD ($)",
     "gbp": "GBP (£)",
@@ -224,15 +200,12 @@
     "partsRecuesSiReinvesti": "Shares received (if reinvested)",
     "nbDeParts": "No. of shares",
     "ex2": "E.g. 2",
-    "prixUnitaire": "Unit price",
     "cours": "Price...",
     "leMontantSaisiPlusHaut": "The amount entered above is the",
     "netRecu": "net received",
     "commeDansLAppliDe": ", as in your broker's app.",
     "dividendeReinvestiAchatDeParts": "Reinvested dividend (buy shares with this amount)",
     "inclusDansLePruLe": "Included in the average cost. The amount is the total debited (purchase) or credited (sale).",
-    "annuler": "Cancel",
-    "enregistrement": "Saving…",
     "confirmer": "Confirm",
     "referencePrice": "Reference price (optional)",
     "referencePriceHint": "Undiscounted price that day: separates the discount gain from the market gain (employee shares).",
@@ -249,11 +222,8 @@
     "modifierLeSnapshot": "Edit snapshot",
     "mettreAJourLaValeur": "Update value",
     "definissezLaValeurActuelleDe": "Set the current value of your investment vehicle.",
-    "date": "Date",
     "noteOptionnel": "Note (Optional)",
     "exPointMensuel": "E.g. Monthly check-in...",
-    "annuler": "Cancel",
-    "enregistrement": "Saving…",
     "mettreAJour": "Update"
   },
   "zeroPointDialog": {
@@ -262,8 +232,6 @@
     "dateDEffet": "Effective date",
     "motifDuReset": "Reason for the reset",
     "exDebutDeLAnnee": "E.g. Start of 2026...",
-    "annuler": "Cancel",
-    "enregistrement": "Saving…",
     "reinitialiserLaBase": "Reset the baseline",
     "referenceValue": "Reference value ({{currency}})"
   },
@@ -295,7 +263,6 @@
     "position": "{{current}} of {{total}}",
     "description": "This automatic deposit is not linked to any security. Tell us what it bought, or keep it as cash.",
     "quantite": "Quantity",
-    "prixUnitaire": "Unit price",
     "coursDu": "Closing price on {{date}}",
     "coursInconnu": "No price known on that date: enter the quantity and price.",
     "appliquerALaRecurrence": "Use this security for the next “{{name}}” transfers",
@@ -332,5 +299,19 @@
       "ok": "Synced automatically",
       "error": "Last sync failed"
     }
+  },
+  "shared": {
+    "annuler": "Cancel",
+    "category": "Category",
+    "date": "Date",
+    "devise": "Currency",
+    "enregistrement": "Saving…",
+    "amount": "Amount",
+    "performance": "Performance",
+    "prixUnitaire": "Unit price",
+    "balance": "Balance",
+    "tags": "Tags",
+    "type": "Type",
+    "value": "Value"
   }
 }

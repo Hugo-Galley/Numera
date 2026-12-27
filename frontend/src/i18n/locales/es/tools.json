@@ -1,7 +1,6 @@
 {
   "advancedTab": {
     "volatiliteAnnuelle": "Volatilidad anual (%)",
-    "calcule": "Calculado",
     "uneVolatiliteSuperieureA0": "Una volatilidad superior al 0 % activa una simulación de Monte Carlo con 1000 sorteos mensuales aleatorios.",
     "inflationAnnuelle": "Inflación anual (%)",
     "indexationVersements": "Indexación de aportaciones (%)",
@@ -33,31 +32,24 @@
     "rendementMoyen": "Rentabilidad media (%)",
     "volatilite": "Volatilidad (%)",
     "annuler": "Cancelar",
-    "actifMisAJour": "Activo actualizado",
-    "enregistrer": "Guardar"
+    "actifMisAJour": "Activo actualizado"
   },
   "baseTab": {
-    "capitalInitial": "Capital inicial",
     "versementMensuel": "Aportación mensual",
     "dureeAnnees": "Duración (años)",
-    "rendementAnnuel": "Rentabilidad anual (%)",
-    "calcule": "Calculado"
+    "rendementAnnuel": "Rentabilidad anual (%)"
   },
   "detailTable": {
     "tableauAnnuelDetaille": "Tabla anual detallada",
     "montantsNetsDImpots": "Importes netos de impuestos",
-    "annee": "Año",
     "totalNom": "Total (nom.)",
     "totalReel": "Total (real)",
-    "versements": "Aportaciones",
-    "interets": "Intereses",
     "evenement": "Evento"
   },
   "eventsTab": {
     "ajouterUnEvenementAchatHeritage": "Añadir un evento (compra, herencia...)",
     "libelle": "Concepto",
     "achatVoitureAchatRp": "Compra de coche, compra de vivienda...",
-    "annee": "Año",
     "montantNegatifDepense": "Importe (€) (negativo = gasto)",
     "ex25000": "Ej.: -25000",
     "ajouter": "Añadir",
@@ -71,9 +63,6 @@
     "optimisteP90": "Optimista (P90)",
     "medianP50": "Mediana (P50)",
     "pessimisteP10": "Pesimista (P10)",
-    "capitalInitial": "Capital inicial",
-    "versements": "Aportaciones",
-    "interets": "Intereses",
     "totalReelInflation": "Total real (inflación)",
     "calculsFinanciersSousJacentsBases": "Cálculos financieros basados en una capitalización mensual. Las previsiones de Monte Carlo usan desviaciones típicas normales basadas en las clases de activos o en entradas manuales. Estas curvas son informativas y no anticipan la rentabilidad futura de tu capital real."
   },
@@ -171,7 +160,6 @@
     "selectionner": "Seleccionar...",
     "categorieSalaire": "Categoría del salario",
     "aucuneCategorie": "Ninguna categoría",
-    "enregistrement": "Guardando...",
     "sauvegarder": "Guardar"
   },
   "useSalaryData": {
@@ -208,7 +196,6 @@
     "cEstCeQuIl": "Es lo que te queda a final de mes:",
     "revenusDepenses": "ingresos − gastos",
     "montantUtilise": "Importe utilizado:",
-    "mois": "€/mes",
     "calculeAutomatiquementSaisisUnMontant": "calculado automáticamente, introduce un importe para sustituirlo",
     "masquerLeDetailMoisPar": "Ocultar el detalle mes a mes",
     "voirLeDetailMoisPar": "Ver el detalle mes a mes",
@@ -234,7 +221,6 @@
     "jEpargneEnPlus": "Ahorro además:",
     "rien": "Nada",
     "autre": "Otro",
-    "mois2": "€/mes",
     "horizon": "Horizonte:"
   },
   "workTimeSettings": {
@@ -247,9 +233,7 @@
     "heuresParJour": "Horas al día",
     "tauxHoraireNet": "Tarifa por hora neta",
     "h": "/h",
-    "configurezDAbordVotreSalaire": "Configura primero tu salario.",
-    "enregistrement": "Guardando...",
-    "enregistrer": "Guardar"
+    "configurezDAbordVotreSalaire": "Configura primero tu salario."
   },
   "tools": {
     "impossibleDeChargerLAllocation": "No se puede cargar la distribución del patrimonio",
@@ -383,5 +367,15 @@
     "yearLabel": "Año {{year}}",
     "assumptionsTitle": "Hipótesis de esta simulación",
     "assumptions": "Inmueble de {{price}} comprado con {{down}} de entrada y {{notary}} de gastos de notaría, préstamo de {{loan}} al {{rate}} a {{years}} años. IBI {{tax}}/año, gastos {{charges}}/mes, mantenimiento {{maintenance}} del precio al año. Precio del inmueble {{priceGrowth}}/año, alquiler inicial {{rent}}/mes con subida de {{rentGrowth}}/año. El inquilino invierte la entrada, los gastos de notaría y la diferencia mensual entre el coste del propietario y su alquiler al {{ret}} bruto anual, {{gainsTax}} de impuesto sobre la plusvalía. Gastos de venta: {{selling}}. Horizonte de {{horizon}} años; sin inflación, cambios de situación ni fiscalidad inmobiliaria más allá de estos parámetros."
+  },
+  "shared": {
+    "annee": "Año",
+    "calcule": "Calculado",
+    "capitalInitial": "Capital inicial",
+    "enregistrement": "Guardando...",
+    "enregistrer": "Guardar",
+    "interets": "Intereses",
+    "versements": "Aportaciones",
+    "mois": "€/mes"
   }
 }

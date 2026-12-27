@@ -129,7 +129,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
               <Area
                 type="monotone"
                 dataKey="initial_capital"
-                name={t("simulatorChart.capitalInitial")}
+                name={t("shared.capitalInitial")}
                 stackId="1"
                 stroke={CHART_COLORS.muted}
                 fill={CHART_COLORS.grid}
@@ -138,7 +138,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
               <Area
                 type="monotone"
                 dataKey="total_contributions"
-                name={t("simulatorChart.versements")}
+                name={t("shared.versements")}
                 stackId="1"
                 stroke={CHART_COLORS.primary}
                 fill="url(#colorContributions)"
@@ -146,7 +146,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
               <Area
                 type="monotone"
                 dataKey="total_interest"
-                name={t("simulatorChart.interets")}
+                name={t("shared.interets")}
                 stackId="1"
                 stroke={CHART_COLORS.positive}
                 fill="url(#colorInterest)"

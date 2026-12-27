@@ -132,7 +132,7 @@ export function AccountsList({ ctx }: { ctx: AccountsCtx }) {
                   </TableHead>
                   <TableHead className="cursor-pointer hover:bg-slate-50 transition-colors" onClick={() => handleSort("currency")}>
                     <div className="flex items-center gap-2">
-                      {t("list.columns.currency")}
+                      {t("shared.currency")}
                       {sortField === "currency" && (sortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                     </div>
                   </TableHead>

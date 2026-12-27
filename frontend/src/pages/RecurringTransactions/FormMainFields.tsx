@@ -15,7 +15,7 @@ export function FormMainFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   return (
     <>
       <div className="grid gap-2">
-        <Label htmlFor="kind">{t("formMainFields.type")}</Label>
+        <Label htmlFor="kind">{t("shared.type")}</Label>
         <Select
           value={formData.kind}
           onValueChange={(v) => { if (isOneOf(KIND_CHOICES, v)) setFormData((prev) => withKind(prev, v, accounts)) }}
@@ -63,7 +63,7 @@ export function FormMainFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
           </div>
         )}
         <div className="grid content-start gap-2">
-          <Label htmlFor="amount">{t("formMainFields.montant")}</Label>
+          <Label htmlFor="amount">{t("shared.montant")}</Label>
           <Input
             id="amount"
             type="number" inputMode="decimal"

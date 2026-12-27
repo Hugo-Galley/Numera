@@ -74,7 +74,7 @@ export function SalaryConfigCard({ ctx }: { ctx: SalaryManagerCtx }) {
 
             <div className="flex items-end">
               <Button onClick={handleSaveConfig} disabled={saving} className="h-11 w-full md:h-9">
-                {saving ? t("salaryConfigCard.enregistrement") : <><Save className="mr-2 h-4 w-4" /> {t("salaryConfigCard.sauvegarder")}</>}
+                {saving ? t("shared.enregistrement") : <><Save className="mr-2 h-4 w-4" /> {t("salaryConfigCard.sauvegarder")}</>}
               </Button>
             </div>
           </div>

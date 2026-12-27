@@ -98,7 +98,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
             </Card>
             <Card className="shadow-xs">
               <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardDescription className="font-medium">{t("kpi.performance")}</CardDescription>
+                <CardDescription className="font-medium">{t("shared.performance")}</CardDescription>
                 <Percent className="h-4 w-4 text-slate-400" />
               </CardHeader>
               <CardContent>

@@ -41,9 +41,9 @@ export function BudgetStep({ budget, onChanged }: { budget: ReviewBudget; onChan
     <div className="space-y-4">
       <Card>
         <CardContent className="divide-y p-4 md:p-6">
-          <Row label={t("budgetStep.revenus")} value={formatCurrency(budget.income)} />
+          <Row label={t("shared.revenus")} value={formatCurrency(budget.income)} />
           <Row
-            label={t("budgetStep.depensesReelles")}
+            label={t("shared.depensesReelles")}
             value={formatCurrency(budget.real_expenses)}
             extra={i18n.t("misc.vsPrevious", { ns: "month", amount: `${diff >= 0 ? "+" : ""}${formatCurrency(diff)}` })}
           />
@@ -60,7 +60,7 @@ export function BudgetStep({ budget, onChanged }: { budget: ReviewBudget; onChan
             extra={hasExceptional ? `${formatCurrency(budget.savings_excl_exceptional)} hors exceptionnelles` : undefined}
           />
           <Row
-            label={t("budgetStep.tauxDEpargne")}
+            label={t("shared.tauxDEpargne")}
             value={formatRate(budget.savings_rate, 1)}
             extra={hasExceptional ? `${formatRate(budget.savings_rate_excl_exceptional, 1)} hors exceptionnelles` : undefined}
           />

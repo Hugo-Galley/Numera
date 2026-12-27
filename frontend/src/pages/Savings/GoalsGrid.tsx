@@ -37,7 +37,7 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
                 </div>
               </div>
               <div className="-mr-2 -mt-1 flex shrink-0 gap-0 opacity-100 transition-opacity md:mr-0 md:mt-0 md:gap-1 md:opacity-0 md:group-hover:opacity-100">
-                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full md:h-8 md:w-8" onClick={() => openEditDialog(goal)} aria-label={t("goalsGrid.modifierLObjectif")}>
+                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full md:h-8 md:w-8" onClick={() => openEditDialog(goal)} aria-label={t("shared.modifierLObjectif")}>
                   <Pencil className="h-4 w-4 text-slate-400" />
                 </Button>
                 <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:text-rose-600 md:h-8 md:w-8" onClick={() => handleDeleteGoal(goal.id)} aria-label={t("goalsGrid.supprimerLObjectif")}>

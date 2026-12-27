@@ -18,7 +18,6 @@
       "name": "Name",
       "institution": "Institution",
       "type": "Type",
-      "currency": "Currency",
       "balance": "Balance",
       "status": "Status",
       "actions": "Actions"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Select a type",
     "euroFunds": "Euro funds (%)",
     "investedFunds": "Invested funds (%)",
-    "currency": "Currency",
     "valuation": "Account valuation",
     "valuationPositions": "Computed: positions × prices + cash",
     "valuationSnapshot": "From entered statements (snapshots)",
@@ -128,5 +126,8 @@
     "close": "Close",
     "verifying": "Checking…",
     "verify": "Check"
+  },
+  "shared": {
+    "currency": "Currency"
   }
 }

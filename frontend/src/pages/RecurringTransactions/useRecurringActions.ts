@@ -117,7 +117,7 @@ export function useRecurringActions(p: ReturnType<typeof useRecurringState> & Re
       loadData()
     } catch (error) {
       logger.error("Error saving recurring tx:", error)
-      toast.error(errorMessage(error, i18n.t("useRecurringActions.erreurLorsDeLEnregistrement", { ns: "recurring" })))
+      toast.error(errorMessage(error, i18n.t("shared.erreurLorsDeLEnregistrement", { ns: "recurring" })))
     }
   })
 

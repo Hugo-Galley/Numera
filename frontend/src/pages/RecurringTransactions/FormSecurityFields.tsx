@@ -71,7 +71,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   <span>{t("formSecurityFields.calculAutomatiqueDesPartsDca")}</span>
                 </div>
                 <Badge variant="outline" className="text-[11px] bg-white text-blue-700 border-blue-200 font-semibold">
-                  {t("formSecurityFields.auto")}
+                  {t("shared.auto")}
                 </Badge>
               </div>
               <p className="text-[11px] text-blue-800/80 leading-relaxed">

@@ -101,10 +101,10 @@ export function RulesTab() {
     if (!(await confirm(t("rulesTab.supprimerCetteRegle")))) return
     try {
       await deleteCategorizationRulesById(id)
-      toast.success(t("rulesTab.regleSupprimee"))
+      toast.success(t("shared.regleSupprimee"))
       loadData()
     } catch {
-      toast.error(t("rulesTab.echecDeLaSuppression"))
+      toast.error(t("shared.echecDeLaSuppression"))
     }
   }
 
@@ -117,7 +117,7 @@ export function RulesTab() {
     }
   }
 
-  if (loading) return <div className="p-8 text-center text-slate-500">{t("rulesTab.chargement")}</div>
+  if (loading) return <div className="p-8 text-center text-slate-500">{t("shared.chargement")}</div>
   if (loadFailed) return <ErrorState message={t("rulesTab.impossibleDeChargerLesRegles")} onRetry={() => { setLoading(true); loadData() }} />
 
   const options = [
@@ -143,7 +143,7 @@ export function RulesTab() {
              <DialogTrigger asChild>
                <Button size="sm" className="h-11 w-full gap-2 sm:h-9 sm:w-auto">
                  <Plus className="h-4 w-4" />
-                 {t("rulesTab.nouvelleRegle")}
+                 {t("shared.nouvelleRegle")}
                </Button>
              </DialogTrigger>
              <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[425px]">
@@ -217,8 +217,8 @@ export function RulesTab() {
                  </FormSection>
                </div>
                <DialogFooter className="gap-2 sm:gap-0">
-                 <Button variant="outline" className="h-11 sm:h-10" onClick={() => setIsAddOpen(false)}>{t("rulesTab.annuler")}</Button>
-                 <Button className="h-11 sm:h-10" onClick={handleCreate}>{t("rulesTab.creerLaRegle")}</Button>
+                 <Button variant="outline" className="h-11 sm:h-10" onClick={() => setIsAddOpen(false)}>{t("shared.annuler")}</Button>
+                 <Button className="h-11 sm:h-10" onClick={handleCreate}>{t("shared.creerLaRegle")}</Button>
                </DialogFooter>
              </DialogContent>
            </Dialog>
@@ -262,7 +262,7 @@ export function RulesTab() {
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <Button aria-label={t("rulesTab.supprimer")} variant="ghost" size="sm" className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-400 hover:text-red-600 hover:bg-red-50" onClick={() => handleDelete(rule.id)}>
+                    <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-400 hover:text-red-600 hover:bg-red-50" onClick={() => handleDelete(rule.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

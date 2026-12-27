@@ -5,7 +5,6 @@
     "echecDeLaRechercheTolerance": "Search failed (days tolerance ≤ 30, amount ≤ 50%)",
     "transactionsLieesAvecSucces": "Transactions linked successfully",
     "echecDeLaLiaison": "Linking failed",
-    "suggestionIgnoree": "Suggestion ignored",
     "echecDeLAction": "Action failed",
     "voulezVousDelierCesTransactions": "Do you want to unlink these transactions?",
     "transactionsDeliees": "Transactions unlinked",
@@ -20,10 +19,8 @@
     "confianceHaute": "High confidence",
     "moyenne": "Medium",
     "lier": "Link",
-    "ignorer": "Ignore",
     "aucuneSuggestionEnAttente": "No pending suggestion.",
     "virementsLies": "Linked transfers",
-    "delier": "Unlink",
     "aucunVirementLiePourLe": "No linked transfer yet.",
     "lesVirementsLiesSontExclus": "Linked transfers are excluded from the",
     "revenusTotaux": "total income",
@@ -32,12 +29,10 @@
     "pourNePasFausserVotre": "KPIs so they don't skew your savings rate. They remain visible in each account's details."
   },
   "actionDetail": {
-    "retourAuCentreDActions": "Back to the action center",
     "chargementDesDetails": "Loading details...",
     "marquerCommeOk": "Mark as OK",
     "actionRequise": "Action required",
     "rapprocher": "Reconcile",
-    "ignorer": "Ignore",
     "toutEstCorrige": "Everything is fixed!",
     "ilNeRestePlusD": "No items left to handle for this action.",
     "retournerALaListe": "Back to the list"
@@ -78,7 +73,6 @@
     "note": "Note"
   },
   "index": {
-    "retourAuCentreDActions": "Back to the action center",
     "virementsInternes": "Internal transfers",
     "rapprocheLesMouvementsEntreTes": "Match movements between your accounts so they count as neither income nor expenses.",
     "analyseDesActions": "Analyzing actions...",
@@ -87,8 +81,6 @@
     "centreDActions": "Action Center",
     "uneListeCentraliseeDesTaches": "A central to-do list to keep your finances clean and under control.",
     "actualiser": "Refresh",
-    "prioriteHaute": "High priority",
-    "prioriteMoyenne": "Medium priority",
     "suggestions": "Suggestions",
     "toutEstAJour": "All caught up",
     "felicitationsAucuneActionRequisePour": "Congratulations! No action required right now. Your books are spotless."
@@ -100,18 +92,14 @@
     "chargementImpossible": "Couldn't load",
     "transfertRapproche": "Transfer reconciled",
     "rapprochementImpossible": "Couldn't reconcile",
-    "suggestionIgnoree": "Suggestion ignored",
     "actionImpossible": "Action not possible",
     "doublonsIgnores": "Duplicates ignored"
   },
   "misc": {
-    "severityHigh": "High priority",
-    "severityMedium": "Medium priority",
     "severityLow": "Suggestion",
     "originManual": "Manual",
     "originRule": "Rule",
     "unlinkTitle": "Unlink the transfer",
-    "unlinkLabel": "Unlink",
     "identical_one": "{{count}} identical transaction detected",
     "identical_other": "{{count}} identical transactions detected",
     "suggestions_one": "{{count}} suggestion",
@@ -129,5 +117,13 @@
     "keepBoth": "Keep both",
     "merged": "Operations matched",
     "kept": "Both operations are kept"
+  },
+  "shared": {
+    "delier": "Unlink",
+    "ignorer": "Ignore",
+    "severityHigh": "High priority",
+    "severityMedium": "Medium priority",
+    "retourAuCentreDActions": "Back to the action center",
+    "suggestionIgnoree": "Suggestion ignored"
   }
 }

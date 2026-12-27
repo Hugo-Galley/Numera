@@ -37,7 +37,7 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
             </TableHead>
             <TableHead className="w-[150px] cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSort("date")}>
               <div className="flex items-center gap-2">
-                {t("tx.columns.date")}
+                {t("shared.date")}
                 {sortField === "date" && (sortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
               </div>
             </TableHead>
@@ -55,13 +55,13 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
             </TableHead>
             <TableHead className="text-right cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSort("amount")}>
               <div className="flex items-center justify-end gap-2">
-                {t("tx.columns.amount")}
+                {t("shared.amount")}
                 {sortField === "amount" && (sortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
               </div>
             </TableHead>
             <TableHead className="text-right cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSort("running_balance")}>
               <div className="flex items-center justify-end gap-2">
-                {t("tx.columns.balance")}
+                {t("shared.balance")}
                 {sortField === "running_balance" && (sortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
               </div>
             </TableHead>

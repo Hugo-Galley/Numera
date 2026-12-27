@@ -71,20 +71,20 @@ export function BenefitDialog({ open, editing, accounts, onOpenChange, onSaved }
       onOpenChange(false)
       onSaved()
     } catch (error) {
-      toast.error(errorMessage(error, t("benefitDialog.erreurLorsDeLEnregistrement")))
+      toast.error(errorMessage(error, t("shared.erreurLorsDeLEnregistrement")))
     }
   })
 
-  const accountName = accounts.find((a) => String(a.id) === form.account_id)?.name ?? t("benefitDialog.tousLesComptes")
+  const accountName = accounts.find((a) => String(a.id) === form.account_id)?.name ?? t("shared.tousLesComptes")
   const declarations: Record<string, string> = {
-    none: t("benefitDialog.aucune"), "1": t("benefitDialog.mensuelle"), "3": t("benefitDialog.trimestrielle"), "12": t("benefitDialog.annuelle"),
+    none: t("shared.aucune"), "1": t("shared.mensuelle"), "3": t("shared.trimestrielle"), "12": t("shared.annuelle"),
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl sm:max-w-[540px]">
         <DialogHeader>
-          <DialogTitle>{editing ? t("benefitDialog.modifierLAide") : t("benefitDialog.nouvelleAide")}</DialogTitle>
+          <DialogTitle>{editing ? t("benefitDialog.modifierLAide") : t("shared.nouvelleAide")}</DialogTitle>
           <LearnMore short={t("benefitDialog.short")} details={t("benefitDialog.rienNEstAjouteA")} />
         </DialogHeader>
         {editing ? (

@@ -110,7 +110,7 @@ export function TransferReview() {
   async function handleIgnore(p: PotentialTransfer) {
     try {
       await postTransactionsIgnore(p.sortie.id, `?other_id=${p.entree.id}&type=${p.type}`, {})
-      toast.success(t("transferReview.suggestionIgnoree"))
+      toast.success(t("shared.suggestionIgnoree"))
       loadData()
     } catch {
       toast.error(t("transferReview.echecDeLAction"))
@@ -118,7 +118,7 @@ export function TransferReview() {
   }
 
   async function handleUnlink(id: number) {
-    if (!(await confirm(t("transferReview.voulezVousDelierCesTransactions"), { title: i18n.t("misc.unlinkTitle", { ns: "audit" }), confirmLabel: i18n.t("misc.unlinkLabel", { ns: "audit" }), destructive: false }))) return
+    if (!(await confirm(t("transferReview.voulezVousDelierCesTransactions"), { title: i18n.t("misc.unlinkTitle", { ns: "audit" }), confirmLabel: i18n.t("shared.delier", { ns: "audit" }), destructive: false }))) return
     try {
       await postTransactionsUnlink(id, {})
       toast.success(t("transferReview.transactionsDeliees"))
@@ -209,7 +209,7 @@ export function TransferReview() {
                     {t("transferReview.lier")}
                   </Button>
                   <Button variant="outline" size="sm" className="h-11 text-slate-500 hover:text-slate-700 md:h-9 md:border-transparent md:text-slate-400" onClick={() => handleIgnore(pair)}>
-                    {t("transferReview.ignorer")}
+                    {t("shared.ignorer")}
                   </Button>
                 </div>
               </CardContent>
@@ -261,7 +261,7 @@ export function TransferReview() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end md:flex-row md:items-center md:gap-4">
                     <span className="whitespace-nowrap font-bold tabular-nums text-slate-700 amount-blur">{formatCurrency(tx.amount, tx.currency)}</span>
-                    <Button aria-label={t("transferReview.delier")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => handleUnlink(tx.id)}>
+                    <Button aria-label={t("shared.delier")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => handleUnlink(tx.id)}>
                       <Unlink className="h-4 w-4" />
                     </Button>
                   </div>

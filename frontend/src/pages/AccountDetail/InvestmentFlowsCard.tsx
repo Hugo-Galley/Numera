@@ -57,7 +57,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
               <TableRow>
                 <TableHead className="cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleInvSort("date")}>
                   <div className="flex items-center gap-2">
-                    {t("investmentFlowsCard.colDate")}
+                    {t("shared.date")}
                     {invSortField === "date" && (invSortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                   </div>
                 </TableHead>
@@ -69,7 +69,7 @@ export function InvestmentFlowsCard({ ctx }: { ctx: AccountDetailView }) {
                 </TableHead>
                 <TableHead className="text-right cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleInvSort("amount")}>
                   <div className="flex items-center justify-end gap-2">
-                    {t("investmentFlowsCard.colAmount")}
+                    {t("shared.amount")}
                     {invSortField === "amount" && (invSortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                   </div>
                 </TableHead>

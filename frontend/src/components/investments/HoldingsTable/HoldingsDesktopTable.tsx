@@ -24,22 +24,22 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="font-semibold text-slate-600">{t("holdingsDesktopTable.actifSymbole")}</TableHead>
+            <TableHead className="font-semibold text-slate-600">{t("shared.actifSymbole")}</TableHead>
             <TableHead className="font-semibold text-slate-600">{t("holdingsDesktopTable.type")}</TableHead>
-            <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.parts")}</TableHead>
+            <TableHead className="text-right font-semibold text-slate-600">{t("shared.parts")}</TableHead>
             {!hideHoldingValues && (
               <>
-              <TableHead className="text-right font-semibold text-slate-600" title={t("holdingsDesktopTable.prixDeRevientUnitaireMoyen")}>{i18n.t("misc.avgCost", { ns: "investments" })}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.coursActuel")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600" title={t("holdingsDesktopTable.coutDeRevientEnEur")}>{t("holdingsDesktopTable.investi")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.valeurTotale")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.plusValueLatente")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.dividendesRecus")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.rendementTotal")}</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600">{t("holdingsDesktopTable.poids")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600" title={t("holdingsDesktopTable.prixDeRevientUnitaireMoyen")}>{i18n.t("shared.pru", { ns: "investments" })}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.coursActuel")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600" title={t("holdingsDesktopTable.coutDeRevientEnEur")}>{t("shared.investi")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.valeurTotale")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.plusValueLatente")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.dividendesRecus")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.rendementTotal")}</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">{t("shared.poids")}</TableHead>
               </>
             )}
-            <TableHead className="text-right w-[90px] font-semibold text-slate-600">{t("holdingsDesktopTable.actions")}</TableHead>
+            <TableHead className="text-right w-[90px] font-semibold text-slate-600">{t("shared.stocks")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -79,7 +79,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="font-normal text-xs text-slate-600">
-                      {t("holdingsDesktopTable.action")}
+                      {t("shared.action")}
                     </Badge>
                   )}
                 </TableCell>
@@ -94,7 +94,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     {editingCostId === h.id ? (
                       <div className="flex items-center justify-end gap-1">
                         <Input
-                          aria-label={i18n.t("misc.avgCost", { ns: "investments" })}
+                          aria-label={i18n.t("shared.pru", { ns: "investments" })}
                           autoFocus
                           type="text"
                           inputMode="decimal"
@@ -105,12 +105,12 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                             if (e.key === "Escape") setEditingCostId(null)
                           }}
                           className="h-7 w-24 text-right font-mono text-xs"
-                          placeholder={`${i18n.t("misc.avgCost", { ns: "investments" })} (${h.currency})`}
+                          placeholder={`${i18n.t("shared.pru", { ns: "investments" })} (${h.currency})`}
                         />
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-emerald-600" onClick={() => saveCost(h)} title={t("holdingsDesktopTable.enregistrer")}>
+                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-emerald-600" onClick={() => saveCost(h)} title={t("shared.save")}>
                           <Check className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-slate-400" onClick={() => setEditingCostId(null)} title={t("holdingsDesktopTable.annuler")}>
+                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-slate-400" onClick={() => setEditingCostId(null)} title={t("shared.annuler")}>
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
@@ -124,7 +124,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         {h.buy_price_avg ? (
                           <span className="text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                         ) : (
-                          <span className="text-amber-600 italic text-xs">{t("holdingsDesktopTable.aRenseigner")}</span>
+                          <span className="text-amber-600 italic text-xs">{t("shared.aRenseigner")}</span>
                         )}
                         <Pencil className="h-3 w-3 text-slate-300 group-hover:text-slate-600" />
                       </button>
@@ -225,7 +225,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         size="sm"
                         className="h-8 w-8 p-0 text-slate-500 hover:text-emerald-600"
                         onClick={() => onAddDividend(h)}
-                        title={t("holdingsDesktopTable.saisirUnDividende")}
+                        title={t("shared.saisirUnDividende")}
                       >
                         <Coins className="h-4 w-4" />
                       </Button>
@@ -246,7 +246,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         className="h-8 w-8 p-0 text-slate-500 hover:text-slate-900"
                         onClick={() => handleDecompose(h)}
                         disabled={decomposingId === h.id}
-                        title={t("holdingsDesktopTable.decomposerEnLigne")}
+                        title={t("shared.decomposerEnLigne")}
                       >
                         <Globe className="h-4 w-4" />
                       </Button>
@@ -256,7 +256,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                       size="sm"
                       className="h-8 w-8 p-0 text-slate-400 hover:text-rose-600"
                       onClick={() => handleDelete(h.id, h.asset_name)}
-                      title={t("holdingsDesktopTable.supprimerLaPosition")}
+                      title={t("shared.supprimerLaPosition")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

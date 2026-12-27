@@ -28,8 +28,8 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-500">
                 <dt>{t("detailTable.totalReel")}</dt><dd className="text-right tabular-nums">{formatCurrency(item.total_value_real ?? 0)}</dd>
-                <dt>{t("detailTable.versements")}</dt><dd className="text-right tabular-nums">{formatCurrency(item.total_contributions)}</dd>
-                <dt>{t("detailTable.interets")}</dt><dd className="text-right tabular-nums text-emerald-600">{formatCurrency(item.total_interest)}</dd>
+                <dt>{t("shared.versements")}</dt><dd className="text-right tabular-nums">{formatCurrency(item.total_contributions)}</dd>
+                <dt>{t("shared.interets")}</dt><dd className="text-right tabular-nums text-emerald-600">{formatCurrency(item.total_interest)}</dd>
                 {item.event_applied && <><dt>{t("detailTable.evenement")}</dt><dd className="wrap-break-word text-right text-amber-600">{item.event_applied}</dd></>}
               </dl>
             </li>
@@ -39,11 +39,11 @@ export function DetailTable({ ctx }: { ctx: WealthSimulatorCtx }) {
           <Table>
             <TableHeader className="bg-slate-50/90 sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.05)] backdrop-blur-xs">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-16 py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.annee")}</TableHead>
+                <TableHead className="w-16 py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("shared.annee")}</TableHead>
                 <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.totalNom")}</TableHead>
                 <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.totalReel")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.versements")}</TableHead>
-                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.interets")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("shared.versements")}</TableHead>
+                <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("shared.interets")}</TableHead>
                 <TableHead className="text-right py-1.5 text-[11px] font-bold text-slate-500 uppercase">{t("detailTable.evenement")}</TableHead>
               </TableRow>
             </TableHeader>

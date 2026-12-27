@@ -27,10 +27,10 @@ export default function Calendar({ embedded = false, refreshKey }: { embedded?: 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
             <SelectTrigger aria-label={t("index.compteAffiche")} className="h-10 w-full bg-white sm:w-[180px]">
-              <SelectValue placeholder={t("index.tousLesComptes")} />
+              <SelectValue placeholder={t("shared.tousLesComptes")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("index.tousLesComptes")}</SelectItem>
+              <SelectItem value="all">{t("shared.tousLesComptes")}</SelectItem>
               {accounts.map(acc => (
                 <SelectItem key={acc.id} value={acc.id.toString()}>{acc.name}</SelectItem>
               ))}

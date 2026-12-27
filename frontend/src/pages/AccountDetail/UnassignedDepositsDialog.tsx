@@ -176,7 +176,7 @@ export function UnassignedDepositsDialog({ accountId, onDone }: { accountId: num
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="unassigned-price" className="text-xs uppercase tracking-wider font-bold text-slate-500">
-                    {t("unassignedDeposits.prixUnitaire")}{draft.priceCurrency ? ` (${draft.priceCurrency})` : ""}
+                    {t("shared.prixUnitaire")}{draft.priceCurrency ? ` (${draft.priceCurrency})` : ""}
                   </Label>
                   <Input id="unassigned-price" type="number" inputMode="decimal" step="any" value={draft.unitPrice}
                     onChange={e => setDraft(d => ({ ...d, unitPrice: e.target.value }))} className="bg-slate-50 border-slate-200" />

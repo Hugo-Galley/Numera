@@ -195,7 +195,7 @@ export function SecuritySearchInput({
                 setIsOpen(false)
               }}
               className="absolute right-0 top-1/2 flex h-11 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-600 sm:right-2.5 sm:h-auto sm:w-auto"
-              aria-label={t("securitySearchInput.effacerLaRecherche")}
+              aria-label={t("shared.effacerLaRecherche")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -230,7 +230,7 @@ export function SecuritySearchInput({
                 </div>
                 <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
                   <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-5">
-                    {asset.type === "ETF" ? "ETF" : t("securitySearchInput.action")}
+                    {asset.type === "ETF" ? "ETF" : t("shared.action")}
                   </Badge>
                   {asset.exchange && (
                     <span className="text-[11px] text-slate-400 uppercase">{asset.exchange}</span>

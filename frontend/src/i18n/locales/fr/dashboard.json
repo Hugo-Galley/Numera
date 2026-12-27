@@ -118,13 +118,11 @@
     "wealthCenter": "Patrimoine",
     "wealthGroup": {
       "courant": "Comptes courants",
-      "epargne": "Épargne",
       "investissement": "Investissements",
       "otherInstitution": "Autre / non spécifié"
     },
     "accountType": {
       "courant": "Courant",
-      "epargne": "Épargne",
       "investissement": "Investissement"
     },
     "incomePending": "Aucun revenu n'est encore arrivé ce mois-ci : les dépenses à date sont payées par ta trésorerie en attendant ton salaire. Ce n'est pas un déficit du mois."
@@ -184,5 +182,8 @@
   "mainAccount": {
     "label": "Compte principal",
     "open": "Ouvrir le compte principal : {{name}}"
+  },
+  "shared": {
+    "epargne": "Épargne"
   }
 }

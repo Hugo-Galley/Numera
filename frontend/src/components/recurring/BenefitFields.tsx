@@ -32,7 +32,7 @@ export function BenefitWhat({ form, set, presets }: GroupProps & { presets: bool
         </div>
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field id="ben-name" label={t("benefitDialog.nom")} placeholder={t("benefitDialog.exPrimeDActivite")} value={form.name} onChange={(v) => set({ name: v })} />
+        <Field id="ben-name" label={t("shared.nom")} placeholder={t("benefitDialog.exPrimeDActivite")} value={form.name} onChange={(v) => set({ name: v })} />
         <Field id="ben-org" label={t("benefitDialog.organisme")} placeholder={t("benefitDialog.cafCpamMsa")} value={form.organization} onChange={(v) => set({ organization: v })} />
       </div>
       <Field id="ben-amount" label={t("benefitDialog.montantMensuel")} placeholder="250" inputMode="decimal" value={form.amount} onChange={(v) => set({ amount: v })} />
@@ -51,7 +51,7 @@ export function BenefitPayment({ form, set, accounts }: GroupProps & { accounts:
           <Select value={form.account_id} onValueChange={(v) => set({ account_id: v })}>
             <SelectTrigger id="benefit-dialog-1"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">{t("benefitDialog.tousLesComptes")}</SelectItem>
+              <SelectItem value="none">{t("shared.tousLesComptes")}</SelectItem>
               {accounts.map((a) => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -77,10 +77,10 @@ export function BenefitDeclaration({ form, set }: GroupProps) {
         <Select value={form.declaration_interval_months} onValueChange={(v) => set({ declaration_interval_months: v })}>
           <SelectTrigger id="benefit-dialog-2"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">{t("benefitDialog.aucune")}</SelectItem>
-            <SelectItem value="1">{t("benefitDialog.mensuelle")}</SelectItem>
-            <SelectItem value="3">{t("benefitDialog.trimestrielle")}</SelectItem>
-            <SelectItem value="12">{t("benefitDialog.annuelle")}</SelectItem>
+            <SelectItem value="none">{t("shared.aucune")}</SelectItem>
+            <SelectItem value="1">{t("shared.mensuelle")}</SelectItem>
+            <SelectItem value="3">{t("shared.trimestrielle")}</SelectItem>
+            <SelectItem value="12">{t("shared.annuelle")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -97,12 +97,12 @@ export function BenefitExtras({ form, set }: GroupProps) {
   return (
     <>
       <div className="grid gap-2">
-        <Label>{t("benefitDialog.logo")}</Label>
+        <Label>{t("shared.logo")}</Label>
         <LogoPicker value={form.logo} suggestFor={form.organization || form.name} onChange={(logo) => set({ logo })} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="ben-start" label={t("benefitDialog.percueDepuis")} type="date" value={form.start_date} onChange={(v) => set({ start_date: v })} />
-        <Field id="ben-note" label={t("benefitDialog.note")} placeholder={t("benefitDialog.facultatif")} value={form.note} onChange={(v) => set({ note: v })} />
+        <Field id="ben-note" label={t("shared.note")} placeholder={t("benefitDialog.facultatif")} value={form.note} onChange={(v) => set({ note: v })} />
       </div>
     </>
   )

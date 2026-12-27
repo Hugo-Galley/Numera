@@ -89,9 +89,7 @@
     "pourConfirmerLaSuppressionVeuillez": "To confirm deletion, please type",
     "ciDessous": "below:",
     "tapezEffacerIci": "Type EFFACER here...",
-    "motDePasseActuel": "Current password",
     "unInstantaneDeLaBase": "A snapshot of the database is saved before erasing.",
-    "annuler": "Cancel",
     "baseReinitialiseeAvecSucces": "Database reset successfully",
     "erreurLorsDeLaReinitialisation": "Error while resetting",
     "confirmerLaSuppressionTotale": "Confirm total deletion"
@@ -125,8 +123,7 @@
     "chargement": "Loading…",
     "aucuneConnexionEnregistreePourL": "No sign-in recorded yet.",
     "echec": "Failed",
-    "afficherMoins": "Show less",
-    "deconnecterTousLesAppareils": "Sign out all devices"
+    "afficherMoins": "Show less"
   },
   "mcpAccessCard": {
     "impossibleDeChargerLesTokens": "Unable to load MCP tokens",
@@ -144,7 +141,6 @@
     "generation": "Generating...",
     "genererUnToken": "Generate a token",
     "motDePasseActuelRequis": "Current password (required)",
-    "motDePasseActuel": "Current password",
     "copiezLeMaintenantCeToken": "Copy it now: this token will not be shown again.",
     "dansUnTerminalAjoutezNumera": "In a terminal, add Numera to Claude Code:",
     "commande": "Command",
@@ -159,7 +155,6 @@
     "tokensActifs": "Active tokens",
     "aucunTokenGenerezEnUn": "No token: generate one to connect Claude.",
     "lesClientsQuiUtilisentCe": "Clients using this token lose access immediately. This action is permanent.",
-    "annuler": "Cancel",
     "revoquer": "Revoke"
   },
   "notificationsTab": {
@@ -190,9 +185,7 @@
     "adresseDeVotreInstanceNumera": "Address of your Numera instance (optional)",
     "httpsNumeraMondomaineFr": "https://numera.example.com",
     "rendLesNotificationsCliquablesVers": "Makes notifications clickable to the right page.",
-    "enregistrement": "Saving…",
-    "enregistrer": "Save",
-    "annuler": "Cancel"
+    "enregistrement": "Saving…"
   },
   "passkeyCard": {
     "passkeyEnregistree": "Passkey saved",
@@ -201,8 +194,6 @@
     "suppressionImpossible": "Unable to remove",
     "faceIdTouchId": "Face ID / Touch ID",
     "connectezVousAvecLaBiometrie": "Sign in with your device's biometrics. The password remains usable. Register it from the address you actually use (the passkey is tied to the domain).",
-    "enCours": "In progress...",
-    "ajouterUnePasskey": "Add a passkey",
     "passkeysNonPrisesEnCharge": "Passkeys are not supported by this browser."
   },
   "profileForm": {
@@ -215,31 +206,25 @@
     "deconnexionImmediate": "immediate sign-out",
     "tuDevrasTeReconnecterAvec": ". You will need to sign in again with your new credentials.",
     "continuer": "Continue?",
-    "annuler": "Cancel",
     "confirmerEtSeDeconnecter": "Confirm and sign out",
     "enregistrement": "Saving...",
-    "enregistrer": "Save",
     "saisisTonMotDePasse": "Enter your current password to change your username",
     "informationsDuProfil": "Profile information",
     "tonIdentifiantEtTaPhoto": "Your username and photo.",
     "profil": "Profile",
     "changerLaPhoto": "Change photo",
     "nomDUtilisateur": "Username",
-    "motDePasseActuel": "Current password",
     "requisPourChangerDIdentifiant": "Required to change your username",
     "urlDeLaPhotoDe": "Profile photo URL",
     "lesMotsDePasseNe": "Passwords do not match",
     "leMotDePasseDoit": "Password must be at least 8 characters",
     "saisisTonMotDePasse2": "Enter your current password",
-    "motDePasse": "Password",
     "auMoins8CaracteresTu": "At least 8 characters. You will be signed out after the change.",
     "nouveauMotDePasse": "New password",
     "confirmerLeMotDePasse": "Confirm password"
   },
   "reauthDialog": {
-    "motDePasseActuel": "Current password",
     "codeDeDoubleAuthentificationSi": "Two-factor code (if enabled)",
-    "annuler": "Cancel",
     "confirmer": "Confirm"
   },
   "totpCard": {
@@ -249,9 +234,6 @@
     "nouveauxCodesDeSecoursGeneres": "New backup codes generated",
     "codesCopies": "Codes copied",
     "copieImpossible": "Unable to copy",
-    "motDePasseActuel": "Current password",
-    "enCours": "In progress...",
-    "annuler": "Cancel",
     "doubleAuthentification": "Two-factor authentication",
     "activee": "Enabled",
     "unCodeDeGoogleAuthenticator": "A code from Google Authenticator (or equivalent) is requested after the password. Passkey sign-in is not affected: it is enough on its own.",
@@ -261,7 +243,6 @@
     "jeLesAiNotes": "I've noted them",
     "activer": "Enable",
     "nouveauxCodesDeSecours": "New backup codes",
-    "desactiver": "Disable",
     "scanneCeQrCodeAvec": "Scan this QR code with Google Authenticator, then enter the displayed code to confirm.",
     "qrCodeDeConfiguration": "Setup QR code",
     "ouSaisisCetteCleA": "Or enter this key by hand:",
@@ -282,14 +263,12 @@
     "daysAgo": "{{days}} days ago ({{label}})",
     "githubFailed": "Failed: {{error}}",
     "backupLocal": "The backup was created locally (GitHub upload not configured).",
-    "methodPassword": "Password",
     "methodPasswordTotp": "Password + code",
     "reasonInvalidPassword": "wrong username or password",
     "reasonInvalidTotp": "wrong code",
     "reasonInvalidPasskey": "passkey refused",
     "reasonRateLimited": "too many attempts, blocked",
     "reasonFailed": "failed",
-    "signOutAllTitle": "Sign out all devices",
     "failedAttempts_one": "{{count}} failed attempt in the last 7 days.",
     "failedAttempts_other": "{{count}} failed attempts in the last 7 days.",
     "showAllN": "Show all {{count}}",
@@ -314,7 +293,6 @@
     "confirmChange": "Confirm the change",
     "confirmChangeHint": "These settings decide where your alerts go: confirm with your password.",
     "testSent": "Test message sent to {{channel}}",
-    "addPasskeyTitle": "Add a passkey",
     "addPasskeyHint": "Confirm your identity to add a sign-in device.",
     "removePasskeyConfirm": "Remove the passkey \"{{name}}\"? It will no longer be usable to sign in.",
     "removePasskeyTitle": "Remove the passkey",
@@ -328,7 +306,6 @@
     "code6": "6-digit code",
     "codeAppOrBackup": "App code or backup code",
     "codeApp": "App code",
-    "disable": "Disable",
     "generate": "Generate",
     "accountsSelected": "{{count}} account(s) selected",
     "currentPeriod": "Current period: {{range}}",
@@ -401,5 +378,15 @@
       "merchant_aliases": "Merchant label",
       "categorization_rules": "Rule"
     }
+  },
+  "shared": {
+    "addPasskeyTitle": "Add a passkey",
+    "annuler": "Cancel",
+    "signOutAllTitle": "Sign out all devices",
+    "disable": "Disable",
+    "enCours": "In progress...",
+    "enregistrer": "Save",
+    "motDePasse": "Password",
+    "motDePasseActuel": "Current password"
   }
 }

@@ -18,7 +18,6 @@
       "name": "Nom",
       "institution": "Établissement",
       "type": "Type",
-      "currency": "Devise",
       "balance": "Solde",
       "status": "Statut",
       "actions": "Actions"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Sélectionne un type",
     "euroFunds": "Fonds euros (%)",
     "investedFunds": "Fonds investis (%)",
-    "currency": "Devise",
     "valuation": "Valorisation du compte",
     "valuationPositions": "Calculée : positions × cours + espèces",
     "valuationSnapshot": "Par relevés (snapshots) saisis",
@@ -128,5 +126,8 @@
     "close": "Fermer",
     "verifying": "Vérification…",
     "verify": "Vérifier"
+  },
+  "shared": {
+    "currency": "Devise"
   }
 }

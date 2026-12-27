@@ -82,7 +82,7 @@ function LogoutConfirmDialog({
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" className="h-11 sm:h-10" onClick={() => onOpenChange(false)} disabled={loading}>
-            {i18n.t("profileForm.annuler", { ns: "settings" })}
+            {i18n.t("shared.annuler", { ns: "settings" })}
           </Button>
           <Button onClick={onConfirm} disabled={loading} className="h-11 sm:h-10 bg-amber-600 hover:bg-amber-700 text-white">
             {i18n.t("profileForm.confirmerEtSeDeconnecter", { ns: "settings" })}
@@ -98,7 +98,7 @@ function SaveButton({ loading }: { loading: boolean }) {
     <div className="flex justify-end">
       <Button type="submit" disabled={loading} className="h-11 w-full sm:h-10 sm:w-auto bg-slate-900 hover:bg-slate-800 text-white gap-2">
         <Save className="h-4 w-4" />
-        {loading ? i18n.t("profileForm.enregistrement", { ns: "settings" }) : i18n.t("profileForm.enregistrer", { ns: "settings" })}
+        {loading ? i18n.t("profileForm.enregistrement", { ns: "settings" }) : i18n.t("shared.enregistrer", { ns: "settings" })}
       </Button>
     </div>
   )
@@ -187,7 +187,7 @@ export function ProfileInfoCard() {
                 </div>
                 {isUsernameChanged && (
                   <div className="grid gap-2">
-                    <Label htmlFor="profile-current-password">{t("profileForm.motDePasseActuel")}</Label>
+                    <Label htmlFor="profile-current-password">{t("shared.motDePasseActuel")}</Label>
                     <Input
                       id="profile-current-password"
                       type="password"
@@ -268,7 +268,7 @@ export function PasswordCard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5" />
-              {t("profileForm.motDePasse")}
+              {t("shared.motDePasse")}
             </CardTitle>
             <CardDescription>{t("profileForm.auMoins8CaracteresTu")}</CardDescription>
           </CardHeader>
@@ -276,7 +276,7 @@ export function PasswordCard() {
             {/* Identifiant caché : aide le gestionnaire de mots de passe à rattacher le nouveau mot de passe */}
             <input type="text" name="username" autoComplete="username" className="hidden" readOnly />
             <div className="grid gap-2">
-              <Label htmlFor="current-password">{t("profileForm.motDePasseActuel")}</Label>
+              <Label htmlFor="current-password">{t("shared.motDePasseActuel")}</Label>
               <Input
                 id="current-password"
                 type="password"

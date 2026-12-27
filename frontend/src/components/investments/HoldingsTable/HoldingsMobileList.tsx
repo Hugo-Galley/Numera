@@ -37,20 +37,20 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                   </div>
                 </div>
                 <Badge variant={isEtf ? "secondary" : "outline"} className="shrink-0 text-xs font-normal">
-                  {isEtf ? (h.etf_profile_id ? t("holdingsMobileList.etfDecompose") : "ETF") : t("holdingsMobileList.action")}
+                  {isEtf ? (h.etf_profile_id ? t("holdingsMobileList.etfDecompose") : "ETF") : t("shared.action")}
                 </Badge>
               </div>
 
               {hideHoldingValues ? (
                 <div className="flex items-baseline justify-between text-sm">
-                  <span className="text-slate-500">{t("holdingsMobileList.parts")}</span>
+                  <span className="text-slate-500">{t("shared.parts")}</span>
                   <span className="font-mono font-semibold">{Number(h.quantity.toFixed(4))}</span>
                 </div>
               ) : (
                 <>
                   <div className="flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs text-slate-500">{t("holdingsMobileList.valeurTotale")}</div>
+                      <div className="text-xs text-slate-500">{t("shared.valeurTotale")}</div>
                       <div className="whitespace-nowrap font-mono text-xl font-bold tabular-nums text-slate-900">
                         <span className="amount-blur">{formatCurrency(h.current_value_eur || 0)}</span>
                       </div>
@@ -67,15 +67,15 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
 
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-slate-50 p-3 text-xs">
                     <div>
-                      <dt className="text-slate-500">{t("holdingsMobileList.parts")}</dt>
+                      <dt className="text-slate-500">{t("shared.parts")}</dt>
                       <dd className="font-mono text-sm font-medium tabular-nums">{Number(h.quantity.toFixed(4))}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">{t("holdingsMobileList.poids")}</dt>
+                      <dt className="text-slate-500">{t("shared.poids")}</dt>
                       <dd className="font-mono text-sm font-medium tabular-nums">{formatRate(h.weight_pct ?? 0, 1)}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">{t("holdingsMobileList.coursActuel")}</dt>
+                      <dt className="text-slate-500">{t("shared.coursActuel")}</dt>
                       <dd className="font-mono text-sm tabular-nums">
                         {h.current_price ? (
                           <>
@@ -92,7 +92,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">{t("holdingsMobileList.investi")}</dt>
+                      <dt className="text-slate-500">{t("shared.investi")}</dt>
                       <dd className="font-mono text-sm tabular-nums">
                         {h.total_invested_eur != null ? (
                           <span className="amount-blur whitespace-nowrap">{formatCurrency(h.total_invested_eur)}</span>
@@ -102,12 +102,12 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">{i18n.t("misc.avgCost", { ns: "investments" })}</dt>
+                      <dt className="text-slate-500">{i18n.t("shared.pru", { ns: "investments" })}</dt>
                       <dd className="font-mono text-sm">
                         {editingCostId === h.id ? (
                           <div className="flex items-center gap-1">
                             <Input
-                              aria-label={i18n.t("misc.avgCost", { ns: "investments" })}
+                              aria-label={i18n.t("shared.pru", { ns: "investments" })}
                               autoFocus
                               type="text"
                               inputMode="decimal"
@@ -118,12 +118,12 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                                 if (e.key === "Escape") setEditingCostId(null)
                               }}
                               className="h-10 w-full min-w-0 text-base"
-                              placeholder={`${i18n.t("misc.avgCost", { ns: "investments" })} (${h.currency})`}
+                              placeholder={`${i18n.t("shared.pru", { ns: "investments" })} (${h.currency})`}
                             />
-                            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-emerald-600" onClick={() => saveCost(h)} aria-label={t("holdingsMobileList.enregistrer")}>
+                            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-emerald-600" onClick={() => saveCost(h)} aria-label={t("shared.save")}>
                               <Check className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-slate-400" onClick={() => setEditingCostId(null)} aria-label={t("holdingsMobileList.annuler")}>
+                            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-slate-400" onClick={() => setEditingCostId(null)} aria-label={t("shared.annuler")}>
                               <X className="h-4 w-4" />
                             </Button>
                           </div>
@@ -132,7 +132,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                             {h.buy_price_avg ? (
                               <span className="whitespace-nowrap text-slate-700">{formatCurrency(h.buy_price_avg, h.currency)}</span>
                             ) : (
-                              <span className="text-xs italic text-amber-600">{t("holdingsMobileList.aRenseigner")}</span>
+                              <span className="text-xs italic text-amber-600">{t("shared.aRenseigner")}</span>
                             )}
                             <Pencil className="h-3 w-3 text-slate-400" />
                           </button>
@@ -140,7 +140,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">{t("holdingsMobileList.dividendesRecus")}</dt>
+                      <dt className="text-slate-500">{t("shared.dividendesRecus")}</dt>
                       <dd className="font-mono text-sm tabular-nums">
                         {(h.dividends_received_eur ?? 0) > 0 ? (
                           <span className="amount-blur whitespace-nowrap font-semibold">{formatCurrency(h.dividends_received_eur!)}</span>
@@ -151,7 +151,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                     </div>
                     {h.total_return_eur !== undefined && h.total_return_eur !== null && (
                       <div className="col-span-2 flex items-baseline justify-between border-t pt-2.5">
-                        <dt className="text-slate-500">{t("holdingsMobileList.rendementTotal")}</dt>
+                        <dt className="text-slate-500">{t("shared.rendementTotal")}</dt>
                         <dd className={cn("font-mono text-sm font-semibold tabular-nums", h.total_return_eur >= 0 ? "text-emerald-600" : "text-rose-600")}>
                           <span className="amount-blur whitespace-nowrap">{h.total_return_eur >= 0 ? "+" : ""}{formatCurrency(h.total_return_eur)}</span>{" "}
                           <span className="text-xs">({formatRate(h.total_return_pct, 2, true)})</span>
@@ -164,7 +164,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
 
               <div className="flex items-center justify-end gap-1">
                 {onAddDividend && (
-                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-emerald-600" onClick={() => onAddDividend(h)} aria-label={t("holdingsMobileList.saisirUnDividende")}>
+                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-emerald-600" onClick={() => onAddDividend(h)} aria-label={t("shared.saisirUnDividende")}>
                     <Coins className="h-5 w-5" />
                   </Button>
                 )}
@@ -178,11 +178,11 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                   <CalendarCheck className="h-5 w-5" />
                 </Button>
                 {!h.etf_profile_id && (h.is_etf || h.ticker.startsWith("0P")) && (
-                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-slate-900" onClick={() => handleDecompose(h)} disabled={decomposingId === h.id} aria-label={t("holdingsMobileList.decomposerEnLigne")}>
+                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-slate-900" onClick={() => handleDecompose(h)} disabled={decomposingId === h.id} aria-label={t("shared.decomposerEnLigne")}>
                     <Globe className="h-5 w-5" />
                   </Button>
                 )}
-                <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-rose-600" onClick={() => handleDelete(h.id, h.asset_name)} aria-label={t("holdingsMobileList.supprimerLaPosition")}>
+                <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-rose-600" onClick={() => handleDelete(h.id, h.asset_name)} aria-label={t("shared.supprimerLaPosition")}>
                   <Trash2 className="h-5 w-5" />
                 </Button>
               </div>

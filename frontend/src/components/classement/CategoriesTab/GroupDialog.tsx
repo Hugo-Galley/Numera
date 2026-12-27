@@ -53,7 +53,7 @@ export function GroupDialog({ group, onClose, onSave }: Props) {
           </fieldset>
         </form>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="ghost" className="h-11 sm:h-10" onClick={onClose}>{t("newCategoryDialog.annuler")}</Button>
+          <Button variant="ghost" className="h-11 sm:h-10" onClick={onClose}>{t("shared.annuler")}</Button>
           <Button type="submit" form="group-form" disabled={saving || !name.trim()} className="h-11 sm:h-10">{t("categoryGroups.save")}</Button>
         </DialogFooter>
       </DialogContent>

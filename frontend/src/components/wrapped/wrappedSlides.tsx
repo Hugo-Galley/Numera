@@ -178,7 +178,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
                 <Tooltip itemSorter={keepSeriesOrder}
                   cursor={{ fill: "rgba(255,255,255,0.05)" }}
                   labelFormatter={(m) => monthName(Number(m))}
-                  formatter={numberFormatter((v: number) => [formatCurrency(v), t("wrappedSlides.expensesLabel")])}
+                  formatter={numberFormatter((v: number) => [formatCurrency(v), t("shared.depenses")])}
                   contentStyle={TOOLTIP_STYLE}
                 />
                 <Bar dataKey="real_expenses" radius={[4, 4, 0, 0]}>
@@ -210,12 +210,12 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
         </Sub>
         <div className="mt-6 grid grid-cols-2 gap-6 text-left">
           <div>
-            <Eyebrow>{t("wrappedSlides.investiEpargne")}</Eyebrow>
+            <Eyebrow>{t("shared.invested")}</Eyebrow>
             <p className="whitespace-nowrap text-xl font-black text-white min-[400px]:text-2xl amount-blur">{formatCurrency(totals.invested)}</p>
             {prev && <Delta value={prev.invested_change_pct} vsYear={prev.year} />}
           </div>
           <div>
-            <Eyebrow>{t("wrappedSlides.dividendes")}</Eyebrow>
+            <Eyebrow>{t("shared.dividends")}</Eyebrow>
             <p className="whitespace-nowrap text-xl font-black text-white min-[400px]:text-2xl amount-blur">{formatCurrency(totals.dividends)}</p>
           </div>
         </div>
@@ -233,7 +233,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
           <Big>{formatCurrency(totals.subscriptions_cost)}</Big>
           <div className="mt-6 grid w-full max-w-lg grid-cols-1 gap-6 text-left sm:grid-cols-2">
             <div>
-              <Eyebrow>{t("wrappedSlides.nouveaux")}</Eyebrow>
+              <Eyebrow>{t("shared.nouveaux")}</Eyebrow>
               {report.new_subscriptions.length ? (
                 <ul className="mt-2 space-y-1 text-white/80">
                   {report.new_subscriptions.slice(0, 5).map((s) => (
@@ -243,11 +243,11 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-white/50">{t("wrappedSlides.aucun")}</p>
+                <p className="mt-2 text-white/50">{t("shared.aucun")}</p>
               )}
             </div>
             <div>
-              <Eyebrow>{t("wrappedSlides.arretes")}</Eyebrow>
+              <Eyebrow>{t("shared.arretes")}</Eyebrow>
               {report.stopped_subscriptions.length ? (
                 <>
                   <ul className="mt-2 space-y-1 text-white/80">
@@ -260,7 +260,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
                   </p>
                 </>
               ) : (
-                <p className="mt-2 text-white/50">{t("wrappedSlides.aucun")}</p>
+                <p className="mt-2 text-white/50">{t("shared.aucun")}</p>
               )}
             </div>
           </div>
@@ -278,7 +278,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
         <div className="mt-4 grid w-full max-w-lg grid-cols-2 gap-6 text-left">
           {[
             [t("wrapped.revenus"), formatCurrency(totals.income)],
-            [t("wrapped.depenses"), formatCurrency(totals.real_expenses)],
+            [t("shared.depenses"), formatCurrency(totals.real_expenses)],
             [t("wrapped.tauxDEpargne"), `${totals.savings_rate.toLocaleString(appLocale())}${percentSuffix()}`],
             [t("wrapped.patrimoine"), `${totals.net_worth_change >= 0 ? "+" : ""}${formatCurrency(totals.net_worth_change)}`],
           ].map(([label, value]) => (

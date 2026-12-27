@@ -41,7 +41,7 @@ export function GoalsHeader({ ctx }: { ctx: SavingsCtx }) {
           </DialogTrigger>
           <DialogContent className="rounded-2xl sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>{editingGoal ? t("goalsHeader.modifierLObjectif") : t("goalsHeader.creerUnObjectif")}</DialogTitle>
+              <DialogTitle>{editingGoal ? t("shared.modifierLObjectif") : t("goalsHeader.creerUnObjectif")}</DialogTitle>
               <DialogDescription>
                 {t("goalsHeader.liezVotreObjectifAUn")}
               </DialogDescription>

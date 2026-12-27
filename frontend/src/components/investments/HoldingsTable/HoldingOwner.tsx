@@ -70,7 +70,7 @@ export function HoldingOwner({ holding, onSaved }: HoldingOwnerProps) {
         </div>
         <div className="flex justify-between gap-2">
           {holding.held_for ? <Button variant="ghost" size="sm" onClick={() => save(null)}>{t("owner.clear")}</Button> : <span />}
-          <Button size="sm" disabled={!name.trim()} onClick={() => save(name.trim())}>{t("owner.save")}</Button>
+          <Button size="sm" disabled={!name.trim()} onClick={() => save(name.trim())}>{t("shared.save")}</Button>
         </div>
       </PopoverContent>
     </Popover>

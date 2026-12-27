@@ -99,8 +99,8 @@ export interface IssueDetails {
 // Mêmes mots que les compteurs du haut (« Priorité haute / moyenne », « Suggestions »)
 // Getters : traduits à la lecture (jamais figés à l'import)
 export const severityLabel = {
-  get high() { return i18n.t("misc.severityHigh", { ns: "audit" }) },
-  get medium() { return i18n.t("misc.severityMedium", { ns: "audit" }) },
+  get high() { return i18n.t("shared.severityHigh", { ns: "audit" }) },
+  get medium() { return i18n.t("shared.severityMedium", { ns: "audit" }) },
   get low() { return i18n.t("misc.severityLow", { ns: "audit" }) },
 }
 

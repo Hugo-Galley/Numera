@@ -52,7 +52,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
         setEntry(await getReimbursementsEntriesClaims<EntryClaims>(transaction.id))
       }
     } catch {
-      toast.error(t("reimbursementDialog.erreurLorsDuChargementDes"))
+      toast.error(t("shared.erreurLorsDuChargementDes"))
     }
   }, [transaction, t])
 
@@ -117,11 +117,11 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
     if (!(await confirm(i18n.t("misc.deleteClaimConfirm", { ns: "reimbursements", debtor: claim.debtor })))) return
     try {
       await deleteReimbursementsClaimsById(claim.id)
-      toast.success(t("reimbursementDialog.creanceSupprimee"))
+      toast.success(t("shared.creanceSupprimee"))
       load()
       onDone()
     } catch (e) {
-      toast.error(errorMessage(e, t("reimbursementDialog.echecDeLaSuppression")))
+      toast.error(errorMessage(e, t("shared.echecDeLaSuppression")))
     }
   }
 
@@ -132,7 +132,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
       toast.success(t("reimbursementDialog.debiteurRenomme"))
       load()
     } catch (e) {
-      toast.error(errorMessage(e, t("reimbursementDialog.echecDeLaModification")))
+      toast.error(errorMessage(e, t("shared.echecDeLaModification")))
     }
   }
 
@@ -170,7 +170,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <HandCoins className="h-5 w-5 text-emerald-600" />
-            {isSortie ? t("reimbursementDialog.onMeDoit") : t("reimbursementDialog.affecterUnRemboursement")}
+            {isSortie ? t("shared.onMeDoit") : t("reimbursementDialog.affecterUnRemboursement")}
           </DialogTitle>
           <DialogDescription>
             {transaction.merchant} · {format(new Date(transaction.date), "dd/MM/yyyy")} ·{" "}
@@ -190,7 +190,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
                       {" / "}
                       <span className="amount-blur">{formatCurrency(c.expected_amount, c.currency)}</span>
                     </span>
-                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 sm:h-8 sm:w-8" onClick={() => handleDeleteClaim(c)} aria-label={t("reimbursementDialog.supprimerLaCreance")}>
+                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 sm:h-8 sm:w-8" onClick={() => handleDeleteClaim(c)} aria-label={t("shared.supprimerLaCreance")}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

@@ -1,7 +1,6 @@
 {
   "advancedTab": {
     "volatiliteAnnuelle": "Annual volatility (%)",
-    "calcule": "Calculated",
     "uneVolatiliteSuperieureA0": "A volatility above 0% triggers a Monte Carlo simulation with 1,000 random monthly draws.",
     "inflationAnnuelle": "Annual inflation (%)",
     "indexationVersements": "Contribution indexation (%)",
@@ -33,31 +32,24 @@
     "rendementMoyen": "Average return (%)",
     "volatilite": "Volatility (%)",
     "annuler": "Cancel",
-    "actifMisAJour": "Asset updated",
-    "enregistrer": "Save"
+    "actifMisAJour": "Asset updated"
   },
   "baseTab": {
-    "capitalInitial": "Initial capital",
     "versementMensuel": "Monthly contribution",
     "dureeAnnees": "Duration (years)",
-    "rendementAnnuel": "Annual return (%)",
-    "calcule": "Calculated"
+    "rendementAnnuel": "Annual return (%)"
   },
   "detailTable": {
     "tableauAnnuelDetaille": "Detailed annual table",
     "montantsNetsDImpots": "Amounts net of tax",
-    "annee": "Year",
     "totalNom": "Total (nominal)",
     "totalReel": "Total (real)",
-    "versements": "Contributions",
-    "interets": "Interest",
     "evenement": "Event"
   },
   "eventsTab": {
     "ajouterUnEvenementAchatHeritage": "Add an event (purchase, inheritance...)",
     "libelle": "Label",
     "achatVoitureAchatRp": "Car purchase, Home purchase...",
-    "annee": "Year",
     "montantNegatifDepense": "Amount (€) (negative = expense)",
     "ex25000": "E.g. -25000",
     "ajouter": "Add",
@@ -71,9 +63,6 @@
     "optimisteP90": "Optimistic (P90)",
     "medianP50": "Median (P50)",
     "pessimisteP10": "Pessimistic (P10)",
-    "capitalInitial": "Initial capital",
-    "versements": "Contributions",
-    "interets": "Interest",
     "totalReelInflation": "Total real (inflation)",
     "calculsFinanciersSousJacentsBases": "Underlying financial calculations use monthly compounding. Monte Carlo forecasts use normal standard deviations based on asset classes or manual inputs. These curves are for information only and do not predict the future performance of your actual capital."
   },
@@ -171,7 +160,6 @@
     "selectionner": "Select...",
     "categorieSalaire": "Salary category",
     "aucuneCategorie": "No category",
-    "enregistrement": "Saving...",
     "sauvegarder": "Save"
   },
   "useSalaryData": {
@@ -208,7 +196,6 @@
     "cEstCeQuIl": "This is what you have left at the end of the month:",
     "revenusDepenses": "income − expenses",
     "montantUtilise": "Amount used:",
-    "mois": "€/month",
     "calculeAutomatiquementSaisisUnMontant": "calculated automatically, enter an amount to override it",
     "masquerLeDetailMoisPar": "Hide the month-by-month detail",
     "voirLeDetailMoisPar": "Show the month-by-month detail",
@@ -234,7 +221,6 @@
     "jEpargneEnPlus": "I save extra:",
     "rien": "Nothing",
     "autre": "Other",
-    "mois2": "€/month",
     "horizon": "Horizon:"
   },
   "workTimeSettings": {
@@ -247,9 +233,7 @@
     "heuresParJour": "Hours per day",
     "tauxHoraireNet": "Net hourly rate",
     "h": "/h",
-    "configurezDAbordVotreSalaire": "Set up your salary first.",
-    "enregistrement": "Saving...",
-    "enregistrer": "Save"
+    "configurezDAbordVotreSalaire": "Set up your salary first."
   },
   "tools": {
     "impossibleDeChargerLAllocation": "Unable to load the wealth allocation",
@@ -383,5 +367,15 @@
     "yearLabel": "Year {{year}}",
     "assumptionsTitle": "Assumptions of this simulation",
     "assumptions": "Property of {{price}} bought with {{down}} down and {{notary}} closing costs, loan of {{loan}} at {{rate}} over {{years}} years. Property tax {{tax}}/year, charges {{charges}}/month, maintenance {{maintenance}} of the price per year. Property price {{priceGrowth}}/year, starting rent {{rent}}/month growing {{rentGrowth}}/year. The renter invests the down payment, closing costs and the monthly gap between the owner's cost and their rent at {{ret}} gross per year, {{gainsTax}} tax on gains. Selling costs: {{selling}}. Horizon of {{horizon}} years; no inflation, change of circumstances or property taxation beyond these parameters."
+  },
+  "shared": {
+    "annee": "Year",
+    "calcule": "Calculated",
+    "capitalInitial": "Initial capital",
+    "enregistrement": "Saving...",
+    "enregistrer": "Save",
+    "interets": "Interest",
+    "versements": "Contributions",
+    "mois": "€/month"
   }
 }

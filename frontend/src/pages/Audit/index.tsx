@@ -27,7 +27,7 @@ export default function ActionCenter() {
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={() => navigate("/audit")} className="-ml-2 h-10 px-2 text-slate-500 md:h-8">
           <ArrowRight className="mr-2 h-4 w-4 rotate-180" />
-          {t("index.retourAuCentreDActions")}
+          {t("shared.retourAuCentreDActions")}
         </Button>
         <div>
           <div className="mb-1 flex items-center gap-2">
@@ -101,11 +101,11 @@ export default function ActionCenter() {
 
       <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">
-          <p className="text-xs font-medium text-slate-500">{t("index.prioriteHaute")}</p>
+          <p className="text-xs font-medium text-slate-500">{t("shared.severityHigh")}</p>
           <p className="text-xl font-semibold text-rose-600">{data.summary.high_priority}</p>
         </div>
         <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">
-          <p className="text-xs font-medium text-slate-500">{t("index.prioriteMoyenne")}</p>
+          <p className="text-xs font-medium text-slate-500">{t("shared.severityMedium")}</p>
           <p className="text-xl font-semibold text-amber-600">{data.summary.medium_priority}</p>
         </div>
         <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">

@@ -18,7 +18,6 @@
       "name": "Nombre",
       "institution": "Entidad",
       "type": "Tipo",
-      "currency": "Divisa",
       "balance": "Saldo",
       "status": "Estado",
       "actions": "Acciones"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Selecciona un tipo",
     "euroFunds": "Fondos en euros (%)",
     "investedFunds": "Fondos invertidos (%)",
-    "currency": "Divisa",
     "valuation": "Valoración de la cuenta",
     "valuationPositions": "Calculada: posiciones × cotización + efectivo",
     "valuationSnapshot": "Por registros de saldo introducidos",
@@ -128,5 +126,8 @@
     "close": "Cerrar",
     "verifying": "Verificando…",
     "verify": "Verificar"
+  },
+  "shared": {
+    "currency": "Divisa"
   }
 }

@@ -60,7 +60,7 @@ export function ThirdPartyAccounts() {
             </div>
             <div className="flex items-center gap-6 text-right">
               <div>
-                <p className="text-xs text-slate-500">{t("thirdParty.value")}</p>
+                <p className="text-xs text-slate-500">{t("shared.value")}</p>
                 <p className="font-semibold tabular-nums">{formatCurrency(account.value_eur)}</p>
               </div>
               {account.unrealized_eur != null && (
@@ -90,7 +90,7 @@ export function ThirdPartyAccounts() {
             </div>
             <div className="flex items-center gap-6 text-right">
               <div>
-                <p className="text-xs text-slate-500">{t("thirdParty.value")}</p>
+                <p className="text-xs text-slate-500">{t("shared.value")}</p>
                 <p className="font-semibold tabular-nums">{formatCurrency(share.value_eur)}</p>
               </div>
               <div>

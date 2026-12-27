@@ -62,13 +62,13 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid min-w-0 gap-2">
-                <Label htmlFor="date" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.date")}</Label>
+                <Label htmlFor="date" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.date")}</Label>
                 <Input id="date" type="datetime-local" value={txDate} onChange={(e) => setTxDate(e.target.value)} className="min-w-0 bg-slate-50 border-slate-200" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="type" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.flow")}</Label>
                 <Select value={txType} onValueChange={setTxType}>
-                  <SelectTrigger id="type" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.type")} /></SelectTrigger>
+                  <SelectTrigger id="type" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("shared.type")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Entree">{t("tx.dialog.incomePlus")}</SelectItem>
                     <SelectItem value="Sortie">{t("tx.dialog.expenseMinus")}</SelectItem>
@@ -95,13 +95,13 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="amount" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.amount")}</Label>
+                <Label htmlFor="amount" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.amount")}</Label>
                 <Input id="amount" type="text" inputMode="decimal" autoComplete="off" value={txAmount} onChange={(e) => setTxAmount(e.target.value)} placeholder={t("tx.dialog.amountPlaceholder")} className="bg-slate-50 border-slate-200 font-bold" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="currency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.currency")}</Label>
+                <Label htmlFor="currency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.devise")}</Label>
                 <Select value={txCurrency} onValueChange={setTxCurrency}>
-                  <SelectTrigger id="currency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.dialog.currency")} /></SelectTrigger>
+                  <SelectTrigger id="currency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("shared.devise")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="EUR">EUR (€)</SelectItem>
                     <SelectItem value="USD">USD ($)</SelectItem>
@@ -113,7 +113,7 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="category" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.categoryField")}</Label>
+              <Label htmlFor="category" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.category")}</Label>
               <Select value={txCategoryId} onValueChange={setTxCategoryId}>
                 <SelectTrigger id="category" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.dialog.choose")} /></SelectTrigger>
                 <SelectContent>
@@ -126,7 +126,7 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
             <FormSection title={tc("disclosure.options")} summary={options || t("tx.dialog.optionsHint")}>
               {availableTags.length > 0 && (
                 <div className="grid gap-2">
-                  <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.tags")}</Label>
+                  <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.tags")}</Label>
                   <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
                     {availableTags.filter((tag) => !tag.archived || txTagIds.includes(tag.id)).map((tag) => (
                       <div key={tag.id} className="flex items-center space-x-2">

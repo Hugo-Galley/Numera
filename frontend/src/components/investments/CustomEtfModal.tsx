@@ -75,7 +75,7 @@ export function CustomEtfModal({
         onProfileCreated?.(result)
         onOpenChange(false)
       } else {
-        toast.error(t("customEtfModal.impossibleDeDecomposerCeFonds"), { id: toastId })
+        toast.error(t("shared.impossibleDeDecomposerCeFonds"), { id: toastId })
       }
     } catch (err) {
       toast.error(errorMessage(err, t("customEtfModal.erreurLorsDeLaDecomposition")), { id: toastId })
@@ -139,7 +139,7 @@ export function CustomEtfModal({
 
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" className="h-11 sm:h-8" onClick={() => onOpenChange(false)} disabled={analyzing}>
-              {t("customEtfModal.annuler")}
+              {t("shared.annuler")}
             </Button>
             <Button
               type="submit"

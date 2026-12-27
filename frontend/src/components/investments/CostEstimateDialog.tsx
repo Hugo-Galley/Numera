@@ -103,7 +103,7 @@ export function CostEstimateDialog({ open, onOpenChange, accountId, onApplied }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{t("costEstimateDialog.estimerLesPru")}</DialogTitle>
+          <DialogTitle>{t("shared.estimerLesPru")}</DialogTitle>
           <DialogDescription>
             {t("costEstimateDialog.calculeDepuisLesAchatsSaisis")}
           </DialogDescription>
@@ -161,7 +161,7 @@ export function CostEstimateDialog({ open, onOpenChange, accountId, onApplied }:
                   </div>
                   </div>
                   <div className="flex items-center gap-2 pl-10 sm:pl-0">
-                    <Input aria-label={t("costEstimateDialog.pru")}
+                    <Input aria-label={t("shared.pru")}
                       type="number"
                       inputMode="decimal"
                       step="0.0001"
@@ -169,7 +169,7 @@ export function CostEstimateDialog({ open, onOpenChange, accountId, onApplied }:
                       className="h-11 w-full text-right font-mono text-base sm:h-8 sm:w-32 sm:text-sm"
                       value={line?.value ?? ""}
                       onChange={(e) => update(r.ticker, { value: e.target.value, checked: Number(e.target.value) > 0 })}
-                      placeholder={t("costEstimateDialog.pru")}
+                      placeholder={t("shared.pru")}
                     />
                     <span className="w-9 shrink-0 text-xs text-slate-500">{r.currency}</span>
                   </div>
@@ -180,9 +180,9 @@ export function CostEstimateDialog({ open, onOpenChange, accountId, onApplied }:
         )}
 
         <DialogFooter>
-          <Button variant="outline" className="h-11 sm:h-10" onClick={() => onOpenChange(false)}>{t("costEstimateDialog.annuler")}</Button>
+          <Button variant="outline" className="h-11 sm:h-10" onClick={() => onOpenChange(false)}>{t("shared.annuler")}</Button>
           <Button className="h-11 sm:h-10" onClick={apply} disabled={saving || selected.length === 0}>
-            {saving ? t("costEstimateDialog.enregistrement") : `Enregistrer ${selected.length} PRU`}
+            {saving ? t("shared.enregistrement") : `Enregistrer ${selected.length} PRU`}
           </Button>
         </DialogFooter>
       </DialogContent>

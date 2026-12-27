@@ -32,7 +32,7 @@ export function EditSections({ ctx }: { ctx: RecurringTransactionsCtx }) {
           <FormAccountFields ctx={ctx} />
         </FormSection>
         {formView.showSecurities && (
-          <FormSection title={t("formSections.security")} summary={formData.ticker || t("formSections.none")}>
+          <FormSection title={t("formSections.security")} summary={formData.ticker || t("shared.none")}>
             <FormSecurityFields ctx={ctx} />
           </FormSection>
         )}
@@ -48,7 +48,7 @@ export function EditSections({ ctx }: { ctx: RecurringTransactionsCtx }) {
       </div>
 
       <DialogFooter>
-        <Button variant="outline" className="h-11 sm:h-10" onClick={() => setIsFormOpen(false)}>{t("recurringFormDialog.annuler")}</Button>
+        <Button variant="outline" className="h-11 sm:h-10" onClick={() => setIsFormOpen(false)}>{t("shared.cancel")}</Button>
         <Button className="h-11 sm:h-10" onClick={() => handleSubmit()} disabled={handleSubmitBusy}>
           {handleSubmitBusy ? t("recurringFormDialog.enregistrement") : t("recurringFormDialog.enregistrer")}
         </Button>

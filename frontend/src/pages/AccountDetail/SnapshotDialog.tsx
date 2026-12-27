@@ -25,7 +25,7 @@ export function SnapshotDialog({ ctx }: { ctx: AccountDetailView }) {
           </DialogHeader>
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid gap-2">
-              <Label htmlFor="sdate" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("snapshotDialog.date")}</Label>
+              <Label htmlFor="sdate" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.date")}</Label>
               <Input id="sdate" type="date" value={snapDate} onChange={(e) => setSnapDate(e.target.value)} className="bg-slate-50 border-slate-200" />
             </div>
             <div className="grid gap-2">
@@ -38,8 +38,8 @@ export function SnapshotDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setSnapOpen(false); resetSnapForm(); }}>{t("snapshotDialog.annuler")}</Button>
-            <Button onClick={() => handleCreateSnapshot()} disabled={handleCreateSnapshotBusy} className="bg-slate-900 text-white shadow-lg">{handleCreateSnapshotBusy ? t("snapshotDialog.enregistrement") : t("snapshotDialog.mettreAJour")}</Button>
+            <Button variant="ghost" onClick={() => { setSnapOpen(false); resetSnapForm(); }}>{t("shared.annuler")}</Button>
+            <Button onClick={() => handleCreateSnapshot()} disabled={handleCreateSnapshotBusy} className="bg-slate-900 text-white shadow-lg">{handleCreateSnapshotBusy ? t("shared.enregistrement") : t("snapshotDialog.mettreAJour")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

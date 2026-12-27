@@ -108,8 +108,8 @@ export function StockPickingBenchmark() {
             </SelectContent>
           </Select>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) void choose(custom.trim()) }}>
-            <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("benchmark.otherTicker")} className="w-32" aria-label={t("benchmark.otherTicker")} />
-            <Button type="submit" variant="outline" disabled={saving || !custom.trim()}>{t("benchmark.apply")}</Button>
+            <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("shared.other")} className="w-32" aria-label={t("shared.other")} />
+            <Button type="submit" variant="outline" disabled={saving || !custom.trim()}>{t("shared.apply")}</Button>
           </form>
         </div>
       </CardHeader>
@@ -154,8 +154,8 @@ export function StockPickingBenchmark() {
                   <span className={`shrink-0 whitespace-nowrap font-semibold tabular-nums ${tone(line.gap_eur)}`}>{line.gap_eur != null ? signed(line.gap_eur) : "-"}</span>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-slate-500">
-                  <dt>{t("benchmark.invested")}</dt><dd className="text-right tabular-nums">{formatCurrency(line.invested_eur ?? 0)}</dd>
-                  <dt>{t("benchmark.stocks")}</dt><dd className="text-right tabular-nums">{line.stock_total_eur != null ? formatCurrency(line.stock_total_eur) : "-"}</dd>
+                  <dt>{t("shared.investi")}</dt><dd className="text-right tabular-nums">{formatCurrency(line.invested_eur ?? 0)}</dd>
+                  <dt>{t("shared.stocks")}</dt><dd className="text-right tabular-nums">{line.stock_total_eur != null ? formatCurrency(line.stock_total_eur) : "-"}</dd>
                   <dt>{t("benchmark.referenceColumn")}</dt><dd className="text-right tabular-nums">{line.benchmark_total_eur != null ? formatCurrency(line.benchmark_total_eur) : "-"}</dd>
                   <dt>{t("benchmark.xirrColumn")}</dt><dd className="text-right tabular-nums">{formatRate(line.stock_xirr_pct, 1, true)} / {formatRate(line.benchmark_xirr_pct, 1, true)}</dd>
                 </dl>
@@ -166,11 +166,11 @@ export function StockPickingBenchmark() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-slate-500">
-                  <th className="py-2 pr-2 font-medium">{t("benchmark.line")}</th>
-                  <th className="hidden py-2 pr-2 text-right font-medium md:table-cell">{t("benchmark.invested")}</th>
-                  <th className="py-2 pr-2 text-right font-medium">{t("benchmark.stocks")}</th>
+                  <th className="py-2 pr-2 font-medium">{t("shared.line")}</th>
+                  <th className="hidden py-2 pr-2 text-right font-medium md:table-cell">{t("shared.investi")}</th>
+                  <th className="py-2 pr-2 text-right font-medium">{t("shared.stocks")}</th>
                   <th className="py-2 pr-2 text-right font-medium">{t("benchmark.referenceColumn")}</th>
-                  <th className="py-2 pr-2 text-right font-medium">{t("benchmark.gapColumn")}</th>
+                  <th className="py-2 pr-2 text-right font-medium">{t("shared.gap")}</th>
                   <th className="hidden py-2 text-right font-medium sm:table-cell">{t("benchmark.xirrColumn")}</th>
                 </tr>
               </thead>

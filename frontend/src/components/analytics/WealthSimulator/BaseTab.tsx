@@ -18,7 +18,7 @@ export function BaseTab({ ctx }: { ctx: WealthSimulatorCtx }) {
           <div className="space-y-2">
             <Label htmlFor="initial_capital" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
               <Coins className="h-3.5 w-3.5 text-slate-400" />
-              {t("baseTab.capitalInitial")}
+              {t("shared.capitalInitial")}
             </Label>
             <Input
               id="initial_capital"
@@ -66,7 +66,7 @@ export function BaseTab({ ctx }: { ctx: WealthSimulatorCtx }) {
                 {t("baseTab.rendementAnnuel")}
               </span>
               {useAllocation && (
-                <Badge variant="outline" className="text-[11px] text-emerald-600 bg-emerald-50/50 border-emerald-200">{t("baseTab.calcule")}</Badge>
+                <Badge variant="outline" className="text-[11px] text-emerald-600 bg-emerald-50/50 border-emerald-200">{t("shared.calcule")}</Badge>
               )}
             </Label>
             <Input

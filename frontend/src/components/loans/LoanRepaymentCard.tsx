@@ -28,8 +28,8 @@ export function LoanRepaymentCard({ schedule, repaidPct }: { schedule: ScheduleR
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={40} />
               <YAxis tick={{ fontSize: 11 }} width={70} tickFormatter={(v) => formatCompactCurrency(v)} />
-              <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatCurrency(v), t("loanView.remaining")])} labelFormatter={(l) => t("loanView.paymentLabel", { label: l })} />
-              <Area type="monotone" dataKey="remaining" name={t("loanView.remaining")} stroke="#e11d48" fill="#fecdd3" strokeWidth={2} />
+              <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatCurrency(v), t("shared.remaining")])} labelFormatter={(l) => t("loanView.paymentLabel", { label: l })} />
+              <Area type="monotone" dataKey="remaining" name={t("shared.remaining")} stroke="#e11d48" fill="#fecdd3" strokeWidth={2} />
             </AreaChart>
           </ChartContainer>
         </div>

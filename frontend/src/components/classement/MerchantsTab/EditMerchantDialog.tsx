@@ -23,7 +23,7 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
           </DialogHeader>
           <div className="grid gap-5 py-2 sm:gap-6 sm:py-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-m-name" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.nomCanonique")}</Label>
+              <Label htmlFor="edit-m-name" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.nomCanonique")}</Label>
               <Input 
                 id="edit-m-name" 
                 value={editName}
@@ -34,13 +34,13 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
 
             <div className="grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-merchant-dialog-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.categorieParDefaut")}</Label>
+                <Label htmlFor="edit-merchant-dialog-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.categorieParDefaut")}</Label>
                 <Select value={editCategoryId} onValueChange={setEditCategoryId}>
                   <SelectTrigger id="edit-merchant-dialog-1" className="bg-slate-50 border-slate-200">
-                    <SelectValue placeholder={t("editMerchantDialog.aucune")} />
+                    <SelectValue placeholder={t("shared.aucune")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">{t("editMerchantDialog.aucune")}</SelectItem>
+                    <SelectItem value="none">{t("shared.aucune")}</SelectItem>
                     {categories.map(c => (
                       <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
                     ))}
@@ -85,11 +85,11 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
             </FormSection>
 
             <FormSection
-              title={t("editMerchantDialog.couleur")}
+              title={t("shared.couleur")}
               summary={<span aria-hidden className="inline-block h-4 w-4 rounded-full align-middle" style={{ backgroundColor: editColor }} />}
             >
               <div className="grid gap-2">
-                <Label htmlFor="edit-merchant-dialog-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("editMerchantDialog.couleur")}</Label>
+                <Label htmlFor="edit-merchant-dialog-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.couleur")}</Label>
                 <Select value={editColor} onValueChange={setEditColor}>
                   <SelectTrigger id="edit-merchant-dialog-2" className="bg-slate-50 border-slate-200">
                     <SelectValue />
@@ -109,8 +109,8 @@ export function EditMerchantDialog({ ctx }: { ctx: MerchantsTabCtx }) {
             </FormSection>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("editMerchantDialog.annuler")}</Button>
-            <Button onClick={handleUpdateMerchant} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("editMerchantDialog.enregistrer")}</Button>
+            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("shared.annuler")}</Button>
+            <Button onClick={handleUpdateMerchant} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("shared.enregistrer")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

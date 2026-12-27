@@ -74,7 +74,7 @@ export function ForecastSummaryCard({ ctx }: { ctx: WealthForecastView }) {
               value={EXTRA_PRESETS.includes(extra) ? "" : extra}
               onChange={(e) => setExtra(Number(e.target.value) || 0)}
             />
-            <span className="text-sm text-slate-500">{t("forecastSummaryCard.mois2")}</span>
+            <span className="text-sm text-slate-500">{t("shared.mois")}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

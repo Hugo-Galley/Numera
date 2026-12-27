@@ -22,7 +22,6 @@
     "provisionMiseAJour": "Provisión actualizada",
     "provisionCreee": "Provisión creada",
     "erreurLorsDeLEnregistrement": "Error al guardar",
-    "erreurLorsDeLaSuppression": "Error al eliminar",
     "erreurLorsDeLaMise": "Error al actualizar",
     "nouvelleProvision": "Nueva provisión",
     "modifierLaProvision": "Editar la provisión",
@@ -62,9 +61,7 @@
   "flowsSection": {
     "dynamiqueFlux": "Dinámica y flujos",
     "total": "Total",
-    "mensuel": "Mensual",
     "resteEnTresorerie": "Queda en tesorería",
-    "investissements": "Inversiones",
     "cumules": "Acumulados",
     "lArgentQuiTravaillePour": "El dinero que trabaja para ti. Estas ganancias pasivas aumentan tu capital sin esfuerzo adicional.",
     "historiqueDesFluxDEpargne": "Historial de flujos de ahorro",
@@ -74,7 +71,6 @@
     "rateLabel": "Tasa"
   },
   "goalsGrid": {
-    "modifierLObjectif": "Editar el objetivo",
     "supprimerLObjectif": "Eliminar el objetivo",
     "besoinMensuelRecommande": "Necesidad mensual recomendada:",
     "objectifAtteint": "¡Objetivo alcanzado!",
@@ -84,7 +80,6 @@
   "goalsHeader": {
     "mesObjectifs": "Mis objetivos",
     "nouvelObjectif": "Nuevo objetivo",
-    "modifierLObjectif": "Editar el objetivo",
     "creerUnObjectif": "Crear un objetivo",
     "liezVotreObjectifAUn": "Vincula tu objetivo a una palabra clave, una cuenta o una categoría para seguir lo acumulado.",
     "nomDeLObjectif": "Nombre del objetivo",
@@ -108,7 +103,6 @@
   "savingsHeader": {
     "suiviDeLEpargne": "Seguimiento del ahorro",
     "gerezVotreCapaciteDAccumulation": "Gestiona tu capacidad de acumulación y asegura tu futuro.",
-    "mensuel": "Mensual",
     "toutLeTemps": "Todo el tiempo",
     "mois": "Mes",
     "annee": "Año",
@@ -124,8 +118,7 @@
     "objectifCree": "Objetivo creado",
     "uneErreurEstSurvenueLors": "Se ha producido un error al guardar",
     "supprimerCetObjectif": "¿Eliminar este objetivo?",
-    "objectifSupprime": "Objetivo eliminado",
-    "erreurLorsDeLaSuppression": "Error al eliminar"
+    "objectifSupprime": "Objetivo eliminado"
   },
   "misc": {
     "resilienceHint": "Ahorro líquido ÷ gasto medio de los {{count}} últimos meses completos",
@@ -149,12 +142,17 @@
     "ofMonth": "del mes",
     "cash": "Efectivo",
     "cashLeft": "Efectivo restante",
-    "investments": "Inversiones",
     "goalOf": "de {{amount}}",
     "statusCompleted": "Completado",
     "statusAhead": "Adelantado",
     "statusBehind": "Con retraso",
     "statusOnTrack": "En plazo",
     "deleteProvision": "¿Eliminar la provisión «{{name}}»?"
+  },
+  "shared": {
+    "erreurLorsDeLaSuppression": "Error al eliminar",
+    "investments": "Inversiones",
+    "mensuel": "Mensual",
+    "modifierLObjectif": "Editar el objetivo"
   }
 }

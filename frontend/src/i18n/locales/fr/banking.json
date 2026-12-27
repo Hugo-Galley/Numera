@@ -26,7 +26,6 @@
     "copy": "Copier l'URL de retour",
     "copied": "URL copiée",
     "noRedirect": "Renseigne l'adresse de ton instance Numera dans l'onglet Notifications pour obtenir l'URL de retour.",
-    "save": "Enregistrer",
     "saved": "Connexion bancaire enregistrée",
     "reauthTitle": "Confirme ton mot de passe",
     "reauthDescription": "La clé privée donne accès en lecture à tes comptes bancaires."
@@ -65,7 +64,6 @@
     "target": "Compte Numera pour {{name}}",
     "dontLink": "Ne pas lier",
     "noAccounts": "Ta banque n'a renvoyé aucun compte.",
-    "save": "Enregistrer",
     "saved": "Comptes liés et synchronisés"
   },
   "sync": {
@@ -96,5 +94,8 @@
       "bad": "Consentement bancaire expiré"
     },
     "details": "Détails et connexion"
+  },
+  "shared": {
+    "save": "Enregistrer"
   }
 }

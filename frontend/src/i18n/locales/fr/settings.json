@@ -89,9 +89,7 @@
     "pourConfirmerLaSuppressionVeuillez": "Pour confirmer la suppression, tape",
     "ciDessous": "ci-dessous :",
     "tapezEffacerIci": "Tape EFFACER ici...",
-    "motDePasseActuel": "Mot de passe actuel",
     "unInstantaneDeLaBase": "Un instantané de la base est enregistré avant l'effacement.",
-    "annuler": "Annuler",
     "baseReinitialiseeAvecSucces": "Base réinitialisée avec succès",
     "erreurLorsDeLaReinitialisation": "Erreur lors de la réinitialisation",
     "confirmerLaSuppressionTotale": "Confirmer la suppression totale"
@@ -125,8 +123,7 @@
     "chargement": "Chargement…",
     "aucuneConnexionEnregistreePourL": "Aucune connexion enregistrée pour l'instant.",
     "echec": "Échec",
-    "afficherMoins": "Afficher moins",
-    "deconnecterTousLesAppareils": "Déconnecter tous les appareils"
+    "afficherMoins": "Afficher moins"
   },
   "mcpAccessCard": {
     "impossibleDeChargerLesTokens": "Impossible de charger les tokens MCP",
@@ -144,7 +141,6 @@
     "generation": "Génération...",
     "genererUnToken": "Générer un token",
     "motDePasseActuelRequis": "Mot de passe actuel (requis)",
-    "motDePasseActuel": "Mot de passe actuel",
     "copiezLeMaintenantCeToken": "Copie-le maintenant : ce token ne sera plus affiché.",
     "dansUnTerminalAjoutezNumera": "Dans un terminal, ajoute Numera à Claude Code :",
     "commande": "Commande",
@@ -159,7 +155,6 @@
     "tokensActifs": "Tokens actifs",
     "aucunTokenGenerezEnUn": "Aucun token : génères-en un pour connecter Claude.",
     "lesClientsQuiUtilisentCe": "Les clients qui utilisent ce token perdent l'accès immédiatement. Cette action est définitive.",
-    "annuler": "Annuler",
     "revoquer": "Révoquer"
   },
   "notificationsTab": {
@@ -190,9 +185,7 @@
     "adresseDeVotreInstanceNumera": "Adresse de ton instance Numera (facultatif)",
     "httpsNumeraMondomaineFr": "https://numera.mondomaine.fr",
     "rendLesNotificationsCliquablesVers": "Rend les notifications cliquables vers la bonne page.",
-    "enregistrement": "Enregistrement…",
-    "enregistrer": "Enregistrer",
-    "annuler": "Annuler"
+    "enregistrement": "Enregistrement…"
   },
   "passkeyCard": {
     "passkeyEnregistree": "Passkey enregistrée",
@@ -201,8 +194,6 @@
     "suppressionImpossible": "Suppression impossible",
     "faceIdTouchId": "Face ID / Touch ID",
     "connectezVousAvecLaBiometrie": "Connecte-toi avec la biométrie de l'appareil. Le mot de passe reste utilisable. À enregistrer depuis l'adresse réellement utilisée (la passkey est liée au domaine).",
-    "enCours": "En cours...",
-    "ajouterUnePasskey": "Ajouter une passkey",
     "passkeysNonPrisesEnCharge": "Passkeys non prises en charge par ce navigateur."
   },
   "profileForm": {
@@ -215,31 +206,25 @@
     "deconnexionImmediate": "déconnexion immédiate",
     "tuDevrasTeReconnecterAvec": ". Tu devras te reconnecter avec tes nouveaux identifiants.",
     "continuer": "Continuer ?",
-    "annuler": "Annuler",
     "confirmerEtSeDeconnecter": "Confirmer et se déconnecter",
     "enregistrement": "Enregistrement...",
-    "enregistrer": "Enregistrer",
     "saisisTonMotDePasse": "Saisis ton mot de passe actuel pour changer d'identifiant",
     "informationsDuProfil": "Informations du profil",
     "tonIdentifiantEtTaPhoto": "Ton identifiant et ta photo.",
     "profil": "Profil",
     "changerLaPhoto": "Changer la photo",
     "nomDUtilisateur": "Nom d'utilisateur",
-    "motDePasseActuel": "Mot de passe actuel",
     "requisPourChangerDIdentifiant": "Requis pour changer d'identifiant",
     "urlDeLaPhotoDe": "URL de la photo de profil",
     "lesMotsDePasseNe": "Les mots de passe ne correspondent pas",
     "leMotDePasseDoit": "Le mot de passe doit contenir au moins 8 caractères",
     "saisisTonMotDePasse2": "Saisis ton mot de passe actuel",
-    "motDePasse": "Mot de passe",
     "auMoins8CaracteresTu": "Au moins 8 caractères. Tu seras déconnecté après le changement.",
     "nouveauMotDePasse": "Nouveau mot de passe",
     "confirmerLeMotDePasse": "Confirmer le mot de passe"
   },
   "reauthDialog": {
-    "motDePasseActuel": "Mot de passe actuel",
     "codeDeDoubleAuthentificationSi": "Code de double authentification (si activée)",
-    "annuler": "Annuler",
     "confirmer": "Confirmer"
   },
   "totpCard": {
@@ -249,9 +234,6 @@
     "nouveauxCodesDeSecoursGeneres": "Nouveaux codes de secours générés",
     "codesCopies": "Codes copiés",
     "copieImpossible": "Copie impossible",
-    "motDePasseActuel": "Mot de passe actuel",
-    "enCours": "En cours...",
-    "annuler": "Annuler",
     "doubleAuthentification": "Double authentification",
     "activee": "Activée",
     "unCodeDeGoogleAuthenticator": "Un code de Google Authenticator (ou équivalent) est demandé après le mot de passe. La connexion par passkey n'est pas concernée : elle suffit à elle seule.",
@@ -261,7 +243,6 @@
     "jeLesAiNotes": "Je les ai notés",
     "activer": "Activer",
     "nouveauxCodesDeSecours": "Nouveaux codes de secours",
-    "desactiver": "Désactiver",
     "scanneCeQrCodeAvec": "Scanne ce QR code avec Google Authenticator, puis saisis le code affiché pour confirmer.",
     "qrCodeDeConfiguration": "QR code de configuration",
     "ouSaisisCetteCleA": "Ou saisis cette clé à la main :",
@@ -282,14 +263,12 @@
     "daysAgo": "il y a {{days}} jours ({{label}})",
     "githubFailed": "En échec : {{error}}",
     "backupLocal": "La sauvegarde a été créée localement (envoi GitHub non configuré).",
-    "methodPassword": "Mot de passe",
     "methodPasswordTotp": "Mot de passe + code",
     "reasonInvalidPassword": "mauvais identifiant ou mot de passe",
     "reasonInvalidTotp": "code incorrect",
     "reasonInvalidPasskey": "passkey refusée",
     "reasonRateLimited": "trop de tentatives, bloquée",
     "reasonFailed": "échec",
-    "signOutAllTitle": "Déconnecter tous les appareils",
     "failedAttempts_one": "{{count}} tentative échouée ces 7 derniers jours.",
     "failedAttempts_other": "{{count}} tentatives échouées ces 7 derniers jours.",
     "showAllN": "Afficher les {{count}}",
@@ -314,7 +293,6 @@
     "confirmChange": "Confirmer la modification",
     "confirmChangeHint": "Ces réglages décident où partent tes alertes : confirme avec ton mot de passe.",
     "testSent": "Message de test envoyé sur {{channel}}",
-    "addPasskeyTitle": "Ajouter une passkey",
     "addPasskeyHint": "Confirme ton identité pour ajouter un appareil de connexion.",
     "removePasskeyConfirm": "Supprimer la passkey « {{name}} » ? Elle ne pourra plus servir à se connecter.",
     "removePasskeyTitle": "Supprimer la passkey",
@@ -328,7 +306,6 @@
     "code6": "Code à 6 chiffres",
     "codeAppOrBackup": "Code de l'application ou code de secours",
     "codeApp": "Code de l'application",
-    "disable": "Désactiver",
     "generate": "Générer",
     "accountsSelected": "{{count}} compte(s) sélectionné(s)",
     "currentPeriod": "Période en cours : {{range}}",
@@ -401,5 +378,15 @@
       "merchant_aliases": "Libellé de marchand",
       "categorization_rules": "Règle"
     }
+  },
+  "shared": {
+    "addPasskeyTitle": "Ajouter une passkey",
+    "annuler": "Annuler",
+    "signOutAllTitle": "Déconnecter tous les appareils",
+    "disable": "Désactiver",
+    "enCours": "En cours...",
+    "enregistrer": "Enregistrer",
+    "motDePasse": "Mot de passe",
+    "motDePasseActuel": "Mot de passe actuel"
   }
 }

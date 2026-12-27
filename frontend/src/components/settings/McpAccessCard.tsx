@@ -211,7 +211,7 @@ export function McpAccessCard() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("mcpAccessCard.motDePasseActuelRequis")}
-            aria-label={t("mcpAccessCard.motDePasseActuel")}
+            aria-label={t("shared.motDePasseActuel")}
           />
           <select
             value={lifetime}
@@ -300,7 +300,7 @@ export function McpAccessCard() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setToRevoke(null)}>{t("mcpAccessCard.annuler")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setToRevoke(null)}>{t("shared.annuler")}</Button>
             <Button variant="destructive" className="h-11 sm:h-10" onClick={revokeToken}>{t("mcpAccessCard.revoquer")}</Button>
           </DialogFooter>
         </DialogContent>

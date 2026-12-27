@@ -74,7 +74,7 @@ export function WorkTimeSettings() {
             )}
           </div>
           <Button onClick={handleSave} disabled={saving || !workTime}>
-            {saving ? t("workTimeSettings.enregistrement") : <><Save className="mr-2 h-4 w-4" /> {t("workTimeSettings.enregistrer")}</>}
+            {saving ? t("shared.enregistrement") : <><Save className="mr-2 h-4 w-4" /> {t("shared.enregistrer")}</>}
           </Button>
         </div>
       </CardContent>

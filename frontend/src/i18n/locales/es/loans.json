@@ -57,7 +57,6 @@
     "retourAuxComptes": "Volver a las cuentas",
     "modifier": "Editar",
     "supprimerLeCredit": "Eliminar el préstamo",
-    "capitalRestantDu": "Capital pendiente",
     "mensualite": "Cuota mensual",
     "finDuCredit": "Fin del préstamo",
     "coutTotal": "Coste total",
@@ -84,7 +83,6 @@
     "loadError": "No se puede cargar este préstamo.",
     "includesInsurance": "de los cuales {{amount}} de seguro",
     "excludesInsurance": "sin seguro",
-    "remaining": "Capital pendiente",
     "paymentLabel": "Cuota {{label}}",
     "interestSaved": "{{amount}} de intereses ahorrados",
     "endsOn": "Fin del préstamo el {{date}}, es decir {{duration}} antes.",
@@ -97,5 +95,8 @@
     "repaid": "Reembolsado: {{pct}}",
     "remainingChart": "Capital pendiente a lo largo del tiempo",
     "prepaymentBadge": "+ {{amount}} anticipado"
+  },
+  "shared": {
+    "remaining": "Capital pendiente"
   }
 }

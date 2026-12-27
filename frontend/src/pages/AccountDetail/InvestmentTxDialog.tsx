@@ -34,11 +34,11 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid min-w-0 gap-2">
-                <Label htmlFor="investment-tx-dialog-1" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.date")}</Label>
+                <Label htmlFor="investment-tx-dialog-1" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.date")}</Label>
                 <Input id="investment-tx-dialog-1" type="datetime-local" value={invTxDate} onChange={(e) => setInvTxDate(e.target.value)} className="min-w-0 bg-slate-50 border-slate-200" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="investment-tx-dialog-2" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.type")}</Label>
+                <Label htmlFor="investment-tx-dialog-2" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.type")}</Label>
                 <Select value={invTxType} onValueChange={(v) => { if (isOneOf(INV_TX_TYPES, v)) setInvTxType(v) }}>
                   <SelectTrigger id="investment-tx-dialog-2" className="bg-slate-50 border-slate-200"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -54,13 +54,13 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label htmlFor="ival" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.montant")}</Label>
+                <Label htmlFor="ival" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.amount")}</Label>
                 <Input id="ival" type="number" inputMode="decimal" step="0.01" value={invTxAmount} onChange={(e) => setInvTxAmount(e.target.value)} placeholder="0.00" className="bg-slate-50 border-slate-200 font-bold text-lg" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="icurrency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("investmentTxDialog.devise")}</Label>
+                <Label htmlFor="icurrency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.devise")}</Label>
                 <Select value={invTxCurrency} onValueChange={setInvTxCurrency}>
-                  <SelectTrigger id="icurrency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("investmentTxDialog.devise")} /></SelectTrigger>
+                  <SelectTrigger id="icurrency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("shared.devise")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="EUR">{t("investmentTxDialog.eur")}</SelectItem>
                     <SelectItem value="USD">{t("investmentTxDialog.usd")}</SelectItem>
@@ -82,8 +82,8 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
             <InvestmentTxOptions ctx={ctx} />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setInvTxOpen(false); resetInvTxForm(); }}>{t("investmentTxDialog.annuler")}</Button>
-            <Button onClick={() => handleCreateInvestmentTransaction()} disabled={handleCreateInvestmentTransactionBusy} className="bg-slate-900 text-white shadow-lg">{handleCreateInvestmentTransactionBusy ? t("investmentTxDialog.enregistrement") : t("investmentTxDialog.confirmer")}</Button>
+            <Button variant="ghost" onClick={() => { setInvTxOpen(false); resetInvTxForm(); }}>{t("shared.annuler")}</Button>
+            <Button onClick={() => handleCreateInvestmentTransaction()} disabled={handleCreateInvestmentTransactionBusy} className="bg-slate-900 text-white shadow-lg">{handleCreateInvestmentTransactionBusy ? t("shared.enregistrement") : t("investmentTxDialog.confirmer")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

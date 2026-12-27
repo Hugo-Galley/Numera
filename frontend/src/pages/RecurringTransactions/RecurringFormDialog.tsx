@@ -14,7 +14,7 @@ export function RecurringFormDialog({ ctx }: { ctx: RecurringTransactionsCtx }) 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-md max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto max-sm:[&_input]:text-base max-sm:[&_textarea]:text-base">
           <DialogHeader>
-            <DialogTitle>{editingTx ? i18n.t("misc.editRecurrence", { ns: "recurring" }) : i18n.t("misc.newRecurrence", { ns: "recurring" })}</DialogTitle>
+            <DialogTitle>{editingTx ? i18n.t("misc.editRecurrence", { ns: "recurring" }) : i18n.t("shared.newRecurrence", { ns: "recurring" })}</DialogTitle>
             <DialogDescription>
               {t("recurringFormDialog.configurezUneTransactionQuiSe")}
             </DialogDescription>

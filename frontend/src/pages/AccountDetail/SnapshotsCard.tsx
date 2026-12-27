@@ -37,13 +37,13 @@ export function SnapshotsCard({ ctx }: { ctx: AccountDetailView }) {
               <TableRow>
                 <TableHead className="cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSnapSort("date")}>
                   <div className="flex items-center gap-2">
-                    {t("snapshots.date")}
+                    {t("shared.date")}
                     {snapSortField === "date" && (snapSortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                   </div>
                 </TableHead>
                 <TableHead className="text-right cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSnapSort("current_value")}>
                   <div className="flex items-center justify-end gap-2">
-                    {t("snapshots.value")}
+                    {t("shared.value")}
                     {snapSortField === "current_value" && (snapSortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                   </div>
                 </TableHead>

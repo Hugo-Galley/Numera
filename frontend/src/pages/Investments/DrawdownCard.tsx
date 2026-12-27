@@ -42,7 +42,7 @@ export function DrawdownCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <TrendingDown className="h-5 w-5 text-rose-600" />
-          {t("drawdown.title")}
+          {t("shared.max")}
         </CardTitle>
         <CardDescription>{t("drawdown.subtitle")}</CardDescription>
       </CardHeader>
@@ -55,7 +55,7 @@ export function DrawdownCard() {
       ) : (
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-xs text-slate-500">{t("drawdown.max")}</p>
+            <p className="text-xs text-slate-500">{t("shared.max")}</p>
             <p className={`text-2xl font-black tabular-nums ${drawdown.max_drawdown_pct < 0 ? "text-rose-600" : "text-slate-900"}`}>
               {formatRate(drawdown.max_drawdown_pct, 1)}
             </p>

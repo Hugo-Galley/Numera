@@ -22,7 +22,6 @@
     "provisionMiseAJour": "Provision mise à jour",
     "provisionCreee": "Provision créée",
     "erreurLorsDeLEnregistrement": "Erreur lors de l'enregistrement",
-    "erreurLorsDeLaSuppression": "Erreur lors de la suppression",
     "erreurLorsDeLaMise": "Erreur lors de la mise à jour",
     "nouvelleProvision": "Nouvelle provision",
     "modifierLaProvision": "Modifier la provision",
@@ -62,9 +61,7 @@
   "flowsSection": {
     "dynamiqueFlux": "Dynamique et flux",
     "total": "Total",
-    "mensuel": "Mensuel",
     "resteEnTresorerie": "Reste en trésorerie",
-    "investissements": "Investissements",
     "cumules": "Cumulés",
     "lArgentQuiTravaillePour": "L'argent qui travaille pour toi. Ces gains passifs augmentent ton capital sans effort supplémentaire.",
     "historiqueDesFluxDEpargne": "Historique des flux d'épargne",
@@ -74,7 +71,6 @@
     "rateLabel": "Taux"
   },
   "goalsGrid": {
-    "modifierLObjectif": "Modifier l'objectif",
     "supprimerLObjectif": "Supprimer l'objectif",
     "besoinMensuelRecommande": "Besoin mensuel recommandé:",
     "objectifAtteint": "Objectif atteint !",
@@ -84,7 +80,6 @@
   "goalsHeader": {
     "mesObjectifs": "Mes objectifs",
     "nouvelObjectif": "Nouvel objectif",
-    "modifierLObjectif": "Modifier l'objectif",
     "creerUnObjectif": "Créer un objectif",
     "liezVotreObjectifAUn": "Lie ton objectif à un mot-clé, un compte ou une catégorie pour suivre l'accumulation.",
     "nomDeLObjectif": "Nom de l'objectif",
@@ -108,7 +103,6 @@
   "savingsHeader": {
     "suiviDeLEpargne": "Suivi de l'Épargne",
     "gerezVotreCapaciteDAccumulation": "Gère ta capacité d'épargne et sécurise ton avenir.",
-    "mensuel": "Mensuel",
     "toutLeTemps": "Tout le temps",
     "mois": "Mois",
     "annee": "Année",
@@ -124,8 +118,7 @@
     "objectifCree": "Objectif créé",
     "uneErreurEstSurvenueLors": "Une erreur est survenue lors de l'enregistrement",
     "supprimerCetObjectif": "Supprimer cet objectif ?",
-    "objectifSupprime": "Objectif supprimé",
-    "erreurLorsDeLaSuppression": "Erreur lors de la suppression"
+    "objectifSupprime": "Objectif supprimé"
   },
   "misc": {
     "resilienceHint": "Épargne liquide ÷ dépenses moyennes des {{count}} derniers mois complets",
@@ -149,12 +142,17 @@
     "ofMonth": "du mois",
     "cash": "Cash",
     "cashLeft": "Reste en espèces",
-    "investments": "Investissements",
     "goalOf": "sur {{amount}}",
     "statusCompleted": "Terminé",
     "statusAhead": "En avance",
     "statusBehind": "En retard",
     "statusOnTrack": "Dans les temps",
     "deleteProvision": "Supprimer la provision « {{name}} » ?"
+  },
+  "shared": {
+    "erreurLorsDeLaSuppression": "Erreur lors de la suppression",
+    "investments": "Investissements",
+    "mensuel": "Mensuel",
+    "modifierLObjectif": "Modifier l'objectif"
   }
 }

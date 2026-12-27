@@ -139,7 +139,7 @@ export function ProvisionsSection() {
       toast.success(t("provisionsSection.provisionSupprimee"))
       load()
     } catch (error) {
-      toast.error(errorMessage(error, t("provisionsSection.erreurLorsDeLaSuppression")))
+      toast.error(errorMessage(error, t("shared.erreurLorsDeLaSuppression")))
     }
   }
 

@@ -46,7 +46,7 @@ export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
             createGroup={ctx.createGroup}
           />
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("newCategoryDialog.annuler")}</Button>
+            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("shared.annuler")}</Button>
             <Button onClick={() => handleAddCategory()} disabled={handleAddCategoryBusy} className="h-11 bg-slate-900 text-white shadow-lg sm:h-10">{t("newCategoryDialog.creerLaCategorie")}</Button>
           </DialogFooter>
         </DialogContent>

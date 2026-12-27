@@ -23,7 +23,7 @@ export async function answerExpected(question: ExpectedOperation, answer: Answer
     toast.success(i18n.t(NOTED[answer], { ns: "recurring" }))
     return updated
   } catch (error) {
-    toast.error(errorMessage(error, i18n.t("expected.actionFailed", { ns: "recurring" })))
+    toast.error(errorMessage(error, i18n.t("shared.actionFailed", { ns: "recurring" })))
     return null
   }
 }

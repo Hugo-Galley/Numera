@@ -38,8 +38,8 @@ export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
             createGroup={ctx.createGroup}
           />
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("editCategoryDialog.annuler")}</Button>
-            <Button onClick={() => handleUpdateCategory()} disabled={handleUpdateCategoryBusy} className="h-11 bg-slate-900 text-white shadow-lg sm:h-10">{t("editCategoryDialog.enregistrerLesModifications")}</Button>
+            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("shared.annuler")}</Button>
+            <Button onClick={() => handleUpdateCategory()} disabled={handleUpdateCategoryBusy} className="h-11 bg-slate-900 text-white shadow-lg sm:h-10">{t("shared.enregistrerLesModifications")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

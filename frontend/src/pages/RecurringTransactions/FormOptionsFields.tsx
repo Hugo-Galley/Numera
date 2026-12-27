@@ -14,7 +14,7 @@ export function FormOptionsFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   return (
     <>
       <div className="grid gap-2">
-        <Label>{t("formMainFields.logo")}</Label>
+        <Label>{t("shared.logo")}</Label>
         <LogoPicker
           value={formData.logo}
           suggestFor={formData.name}
@@ -72,7 +72,7 @@ export function FormOptionsFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
       )}
 
       <div className="grid gap-2">
-        <Label htmlFor="note">{t("formScheduleFields.note")}</Label>
+        <Label htmlFor="note">{t("shared.note")}</Label>
         <Input
           id="note"
           value={formData.note}

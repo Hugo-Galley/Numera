@@ -40,8 +40,8 @@ export function ZeroPointDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setZeroOpen(false); resetZeroForm(); }}>{t("zeroPointDialog.annuler")}</Button>
-            <Button onClick={() => handleSetZeroPoint()} disabled={handleSetZeroPointBusy} className="bg-rose-600 text-white hover:bg-rose-700 shadow-lg">{handleSetZeroPointBusy ? t("zeroPointDialog.enregistrement") : t("zeroPointDialog.reinitialiserLaBase")}</Button>
+            <Button variant="ghost" onClick={() => { setZeroOpen(false); resetZeroForm(); }}>{t("shared.annuler")}</Button>
+            <Button onClick={() => handleSetZeroPoint()} disabled={handleSetZeroPointBusy} className="bg-rose-600 text-white hover:bg-rose-700 shadow-lg">{handleSetZeroPointBusy ? t("shared.enregistrement") : t("zeroPointDialog.reinitialiserLaBase")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

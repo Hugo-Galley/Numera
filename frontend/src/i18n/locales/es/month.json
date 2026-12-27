@@ -25,11 +25,8 @@
     "marqueeExceptionnelle": "Marcado como excepcional",
     "marquageRetire": "Marca quitada",
     "echecDeLaMiseA": "Error al actualizar",
-    "revenus": "Ingresos",
-    "depensesReelles": "Gastos reales",
     "depensesHorsExceptionnelles": "Gastos sin excepcionales",
     "epargneDuMois": "Ahorro del mes",
-    "tauxDEpargne": "Tasa de ahorro",
     "burnRateParJour": "Ritmo de gasto (por día)",
     "budgetsDepasses": "Presupuestos superados",
     "plusGrossesDepensesDuMois": "Mayores gastos del mes. Marca una compra puntual como",
@@ -48,8 +45,6 @@
     "desTransactionsOntChangeDepuis": "Algunas transacciones han cambiado desde el cierre. Puedes volver a cerrar para actualizar la foto.",
     "depensesSansCategorie": "Gastos sin categoría",
     "comptesAValider": "Cuentas por validar",
-    "depensesReelles": "Gastos reales",
-    "epargne": "Ahorro",
     "faitMarquant": "Hecho destacado",
     "reCloturerLeMois": "Volver a cerrar el mes",
     "cloturerLeMois": "Cerrar el mes",
@@ -67,17 +62,13 @@
     "tousLesBudgetsRespectes": "Todos los presupuestos cumplidos"
   },
   "savingsSection": {
-    "misDeCote": "Apartado",
-    "epargne": "Ahorro",
     "investi": "Invertido",
-    "tauxDEpargne": "Tasa de ahorro",
     "variationDuPatrimoine": "Variación del patrimonio"
   },
   "spendingSection": {
     "ouEstPasseLArgent": "¿Adónde ha ido el dinero?",
     "principalesCategories": "Principales categorías",
     "aucuneDepenseCategoriseeCeMois": "Ningún gasto categorizado este mes.",
-    "voirLesTransactions": "Ver las transacciones",
     "parts": {
       "fixed_charges": "Gastos fijos",
       "variable_expenses": "Gastos variables",
@@ -91,7 +82,6 @@
     "rienDAnormalCeMois": "Nada anormal este mes."
   },
   "comparison": {
-    "voirLesTransactions": "Ver las transacciones",
     "erreurLorsDuChargementDe": "Error al cargar la comparación",
     "comparaisonMensuelle": "Comparación mensual",
     "comparezVosRevenusEtDepenses": "Compara tus ingresos y gastos entre dos periodos.",
@@ -119,14 +109,11 @@
   },
   "monthReview": {
     "impossibleDeChargerLaRevue": "No se puede cargar la revisión del mes",
-    "moisCloture": "Mes cerrado",
     "echecDeLaCloture": "Error al cerrar",
     "moisRouvert": "Mes reabierto",
     "echecDeLaReouverture": "Error al reabrir",
     "revueDeMois": "Revisión del mes",
     "passezLeMoisEnRevue": "Revisa el mes paso a paso y después ciérralo.",
-    "moisPrecedent": "Mes anterior",
-    "moisSuivant": "Mes siguiente",
     "laRevueDuMoisN": "No se ha podido cargar la revisión del mes.",
     "unFaitMarquantARetenir": "Un hecho destacado de este mes (opcional): cancelación, gasto grande, cambio en el ahorro…",
     "steps": {
@@ -151,21 +138,14 @@
     "closedHint": "Listo. Si una transacción llega tarde, siempre podrás reabrir el mes.",
     "closedUnresolved_one": "Quedaba {{count}} punto por resolver",
     "closedUnresolved_other": "Quedaban {{count}} puntos por resolver",
-    "revenus": "Ingresos",
     "voirLeBilan": "Ver el balance"
   },
   "monthlyReport": {
     "bilanDuMois": "Balance del mes",
-    "moisCloture": "Mes cerrado",
     "revueDeFinDeMois": "Revisión de fin de mes pendiente",
-    "moisPrecedent": "Mes anterior",
-    "moisSuivant": "Mes siguiente",
     "exporterEnPdf": "Exportar a PDF",
     "impossibleDeChargerLeBilan": "No se puede cargar el balance.",
     "reessayer": "Reintentar",
-    "revenus": "Ingresos",
-    "depensesReelles": "Gastos reales",
-    "misDeCote": "Apartado",
     "epargneInvesti": "ahorro + invertido",
     "unresolvedPoints_one": " · {{count}} punto sin resolver",
     "unresolvedPoints_other": " · {{count}} puntos sin resolver",
@@ -191,5 +171,16 @@
     "lastValidation": "Última validación: {{date}}",
     "closedOn": "Cerrado el {{date}}",
     "unresolved": "Quedan {{count}} punto(s) por tratar; aun así puedes cerrar, quedarán anotados."
+  },
+  "shared": {
+    "depensesReelles": "Gastos reales",
+    "misDeCote": "Apartado",
+    "moisCloture": "Mes cerrado",
+    "moisPrecedent": "Mes anterior",
+    "moisSuivant": "Mes siguiente",
+    "revenus": "Ingresos",
+    "tauxDEpargne": "Tasa de ahorro",
+    "voirLesTransactions": "Ver las transacciones",
+    "epargne": "Ahorro"
   }
 }

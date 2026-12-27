@@ -149,7 +149,7 @@ export function AccountFields({ idPrefix, values, onChange, currencies, suggesti
           <LogoPicker value={values.logo} onChange={(logo) => onChange({ logo })} suggestFor={values.institution || values.name} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor={id("currency")}>{t("form.currency")}</Label>
+          <Label htmlFor={id("currency")}>{t("shared.currency")}</Label>
           <Select value={values.currency} onValueChange={(v) => onChange({ currency: v })}>
             <SelectTrigger id={id("currency")}><SelectValue /></SelectTrigger>
             <SelectContent>{currencies.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>

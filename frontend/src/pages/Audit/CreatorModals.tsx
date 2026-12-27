@@ -88,7 +88,7 @@ export function RuleCreatorModal({
           <Button variant="outline" className="h-11 sm:h-10" onClick={onClose}>{t("creatorModals.annuler")}</Button>
           <Button className="h-11 sm:h-10" onClick={create} disabled={saving}>
             {saving ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            {tRule("rulesTab.creerLaRegle")}
+            {tRule("shared.creerLaRegle")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -189,7 +189,7 @@ export function LoanView({ accountId }: { accountId: number }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("loanView.capitalRestantDu")} value={formatCurrency(loan.remaining_principal)} hint={i18n.t("loanView.principalOf", { ns: "loans", amount: formatCurrency(loan.principal) })} />
+        <Stat label={t("shared.remaining")} value={formatCurrency(loan.remaining_principal)} hint={i18n.t("loanView.principalOf", { ns: "loans", amount: formatCurrency(loan.principal) })} />
         <Stat
           label={t("loanView.mensualite")}
           value={formatCurrency(loan.monthly_total)}
