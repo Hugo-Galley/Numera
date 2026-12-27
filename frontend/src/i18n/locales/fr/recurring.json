@@ -162,6 +162,7 @@
     "choisirUneDate": "Choisir une date...",
     "generationAutomatique": "Génération automatique",
     "creerLesTransactionsSansIntervention": "Créer les transactions sans intervention.",
+    "paused": "En pause : ce compte est relié à ta banque, les opérations reçues sont rattachées à la récurrence. Ton choix s'appliquera si tu délies le compte.",
     "note": "Note",
     "noteFacultative": "Note facultative..."
   },
@@ -204,6 +205,8 @@
     "nouvelleRecurrence": "Nouvelle récurrence"
   },
   "recurringListTab": {
+    "paused": "En pause",
+    "pausedHint": "Compte relié à ta banque : rien n'est généré, l'opération reçue est rattachée",
     "toutesLesRecurrences": "Toutes les récurrences",
     "chargementDesRecurrences": "Chargement des récurrences...",
     "aucuneTransactionRecurrenteConfiguree": "Aucune transaction récurrente configurée.",

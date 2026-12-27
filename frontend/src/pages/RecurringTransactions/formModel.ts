@@ -121,6 +121,16 @@ export function describeForm(form: RecurringForm, accounts: Account[]) {
 }
 
 export type FormView = ReturnType<typeof describeForm>
+
+/**
+ * Compte relié à une banque : l'opération reçue fait foi, rien n'est généré (affichage seulement, la règle est celle du
+ * backend, `tracked_rules`). La banque ne dit rien des titres achetés : sans virement, ils restent générés.
+ */
+export function isGenerationPaused(form: RecurringForm, view: FormView, linkedAccountIds: number[]): boolean {
+  if (!view.account || !linkedAccountIds.includes(view.account.id) || isOneOf(SECURITY_TYPES, view.type)) return false
+  return !(view.showSecurities && form.ticker.trim()) || !!view.destination
+}
+
 export type FormField = "name" | "amount" | "account" | "day"
 
 /** Champs manquants ou invalides. */
