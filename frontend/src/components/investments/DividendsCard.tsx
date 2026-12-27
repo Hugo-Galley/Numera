@@ -1,7 +1,7 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { RichText } from "@/components/ui/rich-text"
 import { CHART_COLORS } from "@/lib/chartPalette"
 import i18n from "i18next"
-import { Trans } from "react-i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useState } from "react"
@@ -144,7 +144,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
           {unlinked.count > 0 && (
             <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-amber-900">
-                <Trans i18n={i18n} ns="investments" i18nKey="misc.unlinked" count={unlinked.count} values={{ total: formatCurrency(unlinked.total_eur) }} components={{ strong: <strong />, amount: <span className="amount-blur" /> }} />
+                <RichText text={t("misc.unlinked", { count: unlinked.count, total: formatCurrency(unlinked.total_eur) })} components={{ strong: <strong />, amount: <span className="amount-blur" /> }} />
               </p>
               <Button size="sm" variant="outline" className="h-10 gap-2 shrink-0 md:h-9" onClick={openLinkPreview}>
                 <Link2 className="h-4 w-4" /> {t("dividendsCard.rattacherAutomatiquement")}

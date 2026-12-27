@@ -1,4 +1,5 @@
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
+import { RichText } from "@/components/ui/rich-text"
 import { Crosshair } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { StockPickingLine } from "@/types/diversity"
@@ -23,7 +24,7 @@ export function PicksList({ picks }: { picks: StockPickingLine[] }) {
                 <p className="font-medium text-slate-900">{pick.name}</p>
                 <p className="text-xs text-slate-500">
                   {pick.indirect_value_eur > 0 ? (
-                    <Trans t={t} i18nKey="concentration.picks.indirect" values={{ amount: formatCurrency(pick.indirect_value_eur) }} components={{ amount: <span className="amount-blur" /> }} />
+                    <RichText text={t("concentration.picks.indirect", { amount: formatCurrency(pick.indirect_value_eur) })} components={{ amount: <span className="amount-blur" /> }} />
                   ) : t("concentration.picks.noIndirect")}
                   {" · "}
                   {pick.correlation_with_core == null

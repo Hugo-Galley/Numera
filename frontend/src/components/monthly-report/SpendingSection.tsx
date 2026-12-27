@@ -1,5 +1,6 @@
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router-dom"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { IconComponent } from "@/components/dashboard/IconComponent"
 import { formatCurrency, formatRate } from "@/lib/utils"
@@ -65,10 +66,13 @@ export function SpendingSection({ data, month, year }: { data: MonthlyReportData
           )}
 
           <div>
-            <CardHeader className="p-0 pb-2">
+            <CardHeader className="flex-row items-center justify-between space-y-0 p-0 pb-2">
               <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {t("spendingSection.principalesCategories")}
               </CardTitle>
+              <Link to={`/month/categories?year=${year}`} className="inline-flex min-h-8 items-center text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
+                {t("spendingSection.toutesLesCategories")}
+              </Link>
             </CardHeader>
             {data.top_categories.length === 0 ? (
               <p className="py-4 text-sm italic text-slate-400">{t("spendingSection.aucuneDepenseCategoriseeCeMois")}</p>

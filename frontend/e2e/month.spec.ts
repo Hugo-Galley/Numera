@@ -39,3 +39,13 @@ test("revue de fin de mois : parcours des étapes puis clôture (marquer, pas ve
   await page.getByRole("button", { name: "Rouvrir le mois" }).click()
   await expect(page.getByRole("button", { name: "Clôturer le mois" })).toBeVisible()
 })
+
+test("dépenses par catégorie : mois, années et transactions d'un montant", async ({ page }) => {
+  await page.goto("/month/categories")
+  await expect(page.getByRole("heading", { level: 1, name: "Dépenses par catégorie" })).toBeVisible()
+  await page.getByRole("button", { name: "Par année" }).click()
+  await expect(page).toHaveURL(/vue=annees/)
+  await page.getByRole("button", { name: "Par mois" }).click()
+  await page.getByRole("table").getByRole("button").first().click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+})

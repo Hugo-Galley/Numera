@@ -68,6 +68,11 @@ def build_periods(db: Session) -> list[Period]:
     return periods_from_salary_dates(salary_dates(db), now_local())
 
 
+def periods_in_use(db: Session) -> list[Period]:
+    """Périodes de paie à appliquer : aucune en mois civil."""
+    return [] if get_mode(db) == MODE_CIVIL else build_periods(db)
+
+
 def period_window(db: Session, year: int, month: int) -> tuple[datetime, datetime]:
     """Fenêtre complète [début, fin[ du mois budgétaire `year`/`month` (affichage, dates de la période)."""
     if get_mode(db) == MODE_CIVIL:
@@ -149,6 +154,7 @@ __all__ = [
     "period_info",
     "period_key_expr",
     "period_window",
+    "periods_in_use",
     "salary_dates",
     "set_mode",
     "update_mode",

@@ -107,6 +107,9 @@ export const getAnalyticsFire = <T = ApiResponse<"/analytics/fire", "get">>(quer
 /** GET /analytics/month-comparison */
 export const getAnalyticsMonthComparison = <T = ApiResponse<"/analytics/month-comparison", "get">>(query = "") => api.get<T>(`/analytics/month-comparison${query}`)
 
+/** GET /analytics/category-spending */
+export const getAnalyticsCategorySpending = <T = ApiResponse<"/analytics/category-spending", "get">>(query = "") => api.get<T>(`/analytics/category-spending${query}`)
+
 /** GET /analytics/expenses-by-category */
 export const getAnalyticsExpensesByCategory = <T = ApiResponse<"/analytics/expenses-by-category", "get">>(query = "") => api.get<T>(`/analytics/expenses-by-category${query}`)
 

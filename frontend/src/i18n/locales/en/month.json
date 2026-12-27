@@ -75,7 +75,8 @@
       "savings": "Savings",
       "investments": "Invested",
       "remainder": "Left in the account"
-    }
+    },
+    "toutesLesCategories": "See all categories"
   },
   "watchSection": {
     "aRegarder": "Worth a look",
@@ -101,8 +102,32 @@
     "monthOf": "Month – {{period}}",
     "yearOf": "Year – {{period}}"
   },
+  "categorySpending": {
+    "title": "Spending by category",
+    "description": "What you spend in each category, month by month or year by year, excluding savings and investments.",
+    "viewLabel": "Column period",
+    "views": {
+      "mois": "By month",
+      "annees": "By year"
+    },
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "category": "Category",
+    "total": "Total",
+    "totalOf": "Total {{year}}",
+    "average": "Avg / month",
+    "averageHint_one": "Average over {{count}} finished month",
+    "averageHint_other": "Average over {{count}} finished months",
+    "perMonth": "Avg {{amount}} / month",
+    "empty": "No expense over this period.",
+    "showEmpty_one": "Show {{count}} category without expenses",
+    "showEmpty_other": "Show {{count}} categories without expenses",
+    "hideEmpty": "Hide categories without expenses",
+    "loadError": "Spending by category could not be loaded."
+  },
   "monthHub": {
     "bilan": "Report",
+    "categories": "Categories",
     "revue": "Review",
     "comparaison": "Comparison",
     "label": "Month"

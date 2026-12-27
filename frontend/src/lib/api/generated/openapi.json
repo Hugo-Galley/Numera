@@ -6074,6 +6074,148 @@
     "title": "CategoryRef",
     "type": "object"
    },
+   "CategorySpending": {
+    "description": "Dépenses réelles par catégorie : chaque mois de `year` et le total de chaque année suivie.",
+    "properties": {
+     "average_months": {
+      "title": "Average Months",
+      "type": "integer"
+     },
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
+     "current": {
+      "$ref": "#/components/schemas/SpendingMonth"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CategorySpendingRow"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "month_totals": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Month Totals",
+      "type": "array"
+     },
+     "monthly_average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Average"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     },
+     "year_totals": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Year Totals",
+      "type": "array"
+     },
+     "years": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Years",
+      "type": "array"
+     }
+    },
+    "required": [
+     "year",
+     "base_currency",
+     "current",
+     "years",
+     "average_months",
+     "items",
+     "month_totals",
+     "year_totals",
+     "total",
+     "monthly_average"
+    ],
+    "title": "CategorySpending",
+    "type": "object"
+   },
+   "CategorySpendingRow": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/CategoryRef"
+     },
+     "monthly_average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Average"
+     },
+     "months": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Months",
+      "type": "array"
+     },
+     "percentage": {
+      "title": "Percentage",
+      "type": "number"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     },
+     "years": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Years",
+      "type": "array"
+     }
+    },
+    "required": [
+     "category",
+     "months",
+     "years",
+     "total",
+     "monthly_average",
+     "percentage"
+    ],
+    "title": "CategorySpendingRow",
+    "type": "object"
+   },
    "CategoryUpdate": {
     "properties": {
      "annual_limit": {
@@ -18693,6 +18835,24 @@
     "title": "SnapshotRef",
     "type": "object"
    },
+   "SpendingMonth": {
+    "properties": {
+     "month": {
+      "title": "Month",
+      "type": "integer"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "year",
+     "month"
+    ],
+    "title": "SpendingMonth",
+    "type": "object"
+   },
    "StatusResponse": {
     "properties": {
      "status": {
@@ -25124,6 +25284,62 @@
      }
     ],
     "summary": "Get Cashflow Projection",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/category-spending": {
+   "get": {
+    "operationId": "category_spending_analytics_category_spending_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "year",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 2200,
+         "minimum": 2000,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Year"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CategorySpending"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Category Spending",
     "tags": [
      "analytics"
     ]

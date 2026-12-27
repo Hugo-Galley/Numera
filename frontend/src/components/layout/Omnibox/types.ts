@@ -5,6 +5,7 @@ import { ArrowLeftRight, Bell, Calculator, CalendarDays, ClipboardCheck, Gift, H
 export const NAVIGATION = [
   { key: "dashboard" as const, href: "/", icon: LayoutDashboard },
   { key: "monthReport" as const, href: "/month/bilan", icon: Sparkles },
+  { key: "categorySpending" as const, href: "/month/categories", icon: Tags },
   { key: "monthReview" as const, href: "/month/revue", icon: ClipboardCheck },
   { key: "monthComparison" as const, href: "/month/comparaison", icon: ArrowLeftRight },
   { key: "wrapped" as const, href: "/wrapped", icon: Gift },

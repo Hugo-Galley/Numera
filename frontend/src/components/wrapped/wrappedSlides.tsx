@@ -1,6 +1,6 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { RichText } from "@/components/ui/rich-text"
 import i18n from "i18next"
-import { Trans } from "react-i18next"
 import { appLocale, percentSuffix } from "@/i18n/locale"
 import { Bar, BarChart, Cell, Tooltip, XAxis } from "recharts"
 import { keepSeriesOrder, numberFormatter, TOOLTIP_STYLE } from "@/lib/chartTooltip"
@@ -205,7 +205,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
           {formatCurrency(totals.net_worth_change)}
         </Big>
         <Sub>
-          <Trans t={t} i18nKey="wrappedSlides.wealthFromTo" values={{ start: formatCurrency(totals.net_worth_start), end: formatCurrency(totals.net_worth_end) }} components={{ start: <span className="amount-blur" />, end: <span className="font-bold text-white amount-blur" /> }} />
+          <RichText text={t("wrappedSlides.wealthFromTo", { start: formatCurrency(totals.net_worth_start), end: formatCurrency(totals.net_worth_end) })} components={{ start: <span className="amount-blur" />, end: <span className="font-bold text-white amount-blur" /> }} />
           {report.net_worth_change_pct !== null && ` (${report.net_worth_change_pct > 0 ? "+" : ""}${report.net_worth_change_pct.toLocaleString(appLocale())}${percentSuffix()})`}.
         </Sub>
         <div className="mt-6 grid grid-cols-2 gap-6 text-left">

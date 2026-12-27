@@ -149,6 +149,10 @@ Table `financial_events` (`/financial-events`) : notes datées sans effet sur au
 - Impôt par défaut des simulateurs (acheter ou louer, rembourser ou investir) : `tax_rules.py::default_gains_tax_pct` (PFU de l'année), jamais un taux en dur, frontend et serveur MCP compris.
 - Réglages (`system_settings`) : `tax_tmi_pct`, `tax_prior_year_pro_income`, `tax_household`, `tax_gross_annual_salary`.
 
+## Dépenses par catégorie (`/analytics/category-spending`, page `CategorySpending.tsx`)
+
+Dépenses réelles (hors rôles épargne / investissement) par catégorie : chaque mois d'une année et total de chaque année. Mois budgétaires : chaque colonne égale `depenses_reelles` du mois. L'année est donc la somme de douze mois budgétaires, et peut différer du bilan annuel (`/wrapped`), forcé en mois civil. Moyenne mensuelle = mois terminés seulement, depuis le premier mois suivi. Un mois à venir vaut `null`, jamais 0.
+
 ## Comparaison de deux mois (`/analytics/month-comparison`, page `Comparison.tsx`)
 
 Chiffres de chaque mois repris tels quels de `compute_budget` (revenus, dépenses réelles, épargne réalisée) et `compute_expenses_by_category` ; écart = A − B, variation en % de |B| (`domain/metrics.py::variation_pct`, `null` sans montant en B : le frontend écrit « nouveau » ou « — ») ; catégories appariées par id puis nom, absentes = 0, triées par écart décroissant (`domain/reports.py::compare_categories`). Le frontend ne fait aucune soustraction.
