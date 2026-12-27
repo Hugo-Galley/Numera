@@ -1,6 +1,10 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.core.i18n import tr
+
+MAX_WRITE_TOKEN_DAYS = 90
 
 
 class AdminProfile(BaseModel):
@@ -26,6 +30,14 @@ class McpTokenCreate(BaseModel):
     current_password: str | None = None
     # Durée de vie en jours (90 par défaut) ; null : sans échéance, à choisir explicitement
     expires_in_days: int | None = Field(default=90, ge=1, le=3650)
+    # Autorise les modifications par `/agent-edits/` ; un tel token a toujours une échéance proche
+    can_write: bool = False
+
+    @model_validator(mode="after")
+    def _write_token_expires(self) -> "McpTokenCreate":
+        if self.can_write and (self.expires_in_days is None or self.expires_in_days > MAX_WRITE_TOKEN_DAYS):
+            raise ValueError(tr("validation.write_token_lifetime", days=MAX_WRITE_TOKEN_DAYS))
+        return self
 
 
 class McpTokenRead(BaseModel):
@@ -37,6 +49,7 @@ class McpTokenRead(BaseModel):
     created_at: datetime
     last_used_at: datetime | None = None
     expires_at: datetime | None = None
+    can_write: bool = False
 
 
 class McpTokenCreated(McpTokenRead):

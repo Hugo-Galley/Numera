@@ -12,7 +12,7 @@ Seule la **dernière version publiée** reçoit des correctifs de sécurité (vo
 
 ## Périmètre
 
-Numera est une application **self-hostée, mono-utilisateur**, destinée à tourner derrière ton propre réseau ou un reverse proxy. Sont dans le périmètre : authentification (JWT, TOTP, passkeys), jetons MCP (lecture seule), import de fichiers, chiffrement des sauvegardes, images Docker. L'instance de démo publique ne contient que des données fictives.
+Numera est une application **self-hostée, mono-utilisateur**, destinée à tourner derrière ton propre réseau ou un reverse proxy. Sont dans le périmètre : authentification (JWT, TOTP, passkeys), jetons MCP (lecture seule par défaut, écriture limitée à `/agent-edits/` sur option), import de fichiers, chiffrement des sauvegardes, images Docker. L'instance de démo publique ne contient que des données fictives.
 
 ## Ce qui est en place
 

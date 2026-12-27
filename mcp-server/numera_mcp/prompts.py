@@ -80,8 +80,8 @@ def categorize_uncategorized() -> str:
 3. Groupe-les par marchand et propose une catégorie existante pour chaque marchand
 4. Présente le résultat en tableau (marchand, nb de transactions, catégorie proposée)
 
-Le serveur MCP est en lecture seule : l'utilisateur applique les catégories dans Numera
-(Paramètres → Règles, pour une règle d'auto-catégorisation par marchand).
+Ne modifie rien sans l'accord de l'utilisateur. S'il accepte et que `update_transactions` est disponible (token
+autorisé à modifier), applique-les avec cet outil ; sinon il les applique dans Numera (page Classement).
 """
 
 

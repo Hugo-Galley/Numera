@@ -252,7 +252,7 @@ claude mcp add --transport http --scope user numera https://votre-domaine/mcp \
 
 Pour Claude Desktop, la même page fournit le bloc à coller dans `claude_desktop_config.json`.
 
-🔒 L'accès est **en lecture seule**, et c'est l'API elle-même qui l'impose : toute écriture faite avec un token MCP est refusée, tout comme l'accès aux réglages du compte. Chaque token se révoque depuis l'interface, et un interrupteur coupe tout d'un coup. La liste des outils est dans [mcp-server/README.md](mcp-server/README.md).
+🔒 L'accès est **en lecture seule par défaut**, et c'est l'API elle-même qui l'impose. En option, un token peut autoriser Claude à **corriger et ranger** (transactions, catégories, tags, marchands, règles), sans jamais créer ni supprimer de transaction : chaque modification est inscrite dans un journal avant/après et s'annule depuis Numera. Les réglages du compte restent toujours hors de portée. Chaque token se révoque depuis l'interface, et un interrupteur coupe tout d'un coup. La liste des outils est dans [mcp-server/README.md](mcp-server/README.md).
 
 <br>
 
@@ -289,7 +289,7 @@ Pour un seul fichier de tests : `cd backend && PYTHONPATH=. uv run pytest tests/
 ```
  Navigateur ──▶ Nginx ──┬── /       appli React (Vite, Tailwind, shadcn/ui, Recharts)
                         ├── /api ──▶ FastAPI ──▶ SQLite
- Claude ──────▶         └── /mcp ──▶ serveur MCP ──▶ FastAPI (lecture seule)
+ Claude ──────▶         └── /mcp ──▶ serveur MCP ──▶ FastAPI (lecture, corrections en option)
 ```
 
 Le backend utilise FastAPI, SQLAlchemy 2, Alembic et Pydantic v2. Une règle tient l'ensemble : **tous les calculs sont faits par le backend** (`backend/app/services/`, exposés par `backend/app/controllers/`), le frontend se contente d'afficher. C'est ce qui garantit que l'appli et Claude voient les mêmes chiffres.

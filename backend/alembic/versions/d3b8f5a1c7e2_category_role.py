@@ -1,7 +1,7 @@
 """categories.role : rôle explicite d'une catégorie, repris des noms que les calculs reconnaissaient
 
 Revision ID: d3b8f5a1c7e2
-Revises: a4e7c1d95b30
+Revises: c9e2a7f4d1b6
 Create Date: 2026-12-27 10:00:00
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "d3b8f5a1c7e2"
-down_revision: str | Sequence[str] | None = "a4e7c1d95b30"
+down_revision: str | Sequence[str] | None = "c9e2a7f4d1b6"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

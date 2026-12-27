@@ -568,7 +568,7 @@ def test_last_activity_migration_starts_from_the_verification_date(tmp_path):
 
 def test_category_role_migration_fills_roles_from_the_old_names(tmp_path):
     url = f"sqlite:///{tmp_path / 'roles.db'}"
-    assert _alembic(url, "upgrade", "a4e7c1d95b30").returncode == 0
+    assert _alembic(url, "upgrade", "c9e2a7f4d1b6").returncode == 0
     expected = {
         "Investissement": "investissement", "Epargne": "epargne", "Épargne": "epargne", "Abonnement": "abonnement",
         "SALAIRE": "salaire", "Intérêts": "interets", "Dividendes": "interets", "remboursement (reçu)": "remboursement",
@@ -587,7 +587,7 @@ def test_category_role_migration_fills_roles_from_the_old_names(tmp_path):
         assert {row.name: row.role for row in conn.execute(text("SELECT name, role FROM categories"))} == expected
     engine.dispose()
 
-    assert _alembic(url, "downgrade", "a4e7c1d95b30").returncode == 0
+    assert _alembic(url, "downgrade", "c9e2a7f4d1b6").returncode == 0
     engine = create_engine(url)
     with engine.connect() as conn:
         assert "role" not in {row[1] for row in conn.execute(text("PRAGMA table_info(categories)"))}

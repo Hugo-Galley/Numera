@@ -1,9 +1,12 @@
 """Description sérialisable de la surface MCP exposée (outils, ressources, prompts)."""
 import asyncio
 
+from numera_mcp.auth import current_can_write
+
 
 def describe(mcp) -> dict:
     async def collect():
+        current_can_write.set(True)  # surface complète, outils d'écriture compris
         return await mcp.list_tools(), await mcp.list_resources(), await mcp.list_prompts()
 
     tools, resources, prompts = asyncio.run(collect())

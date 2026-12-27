@@ -46,6 +46,8 @@ from app.controllers.investissement.investment_transactions import router as inv
 from app.controllers.investissement.market import router as market_router
 from app.controllers.investissement.tax import router as tax_router
 from app.controllers.systeme.admin import router as admin_router
+from app.controllers.systeme.agent_edits import router as agent_edits_router
+from app.controllers.systeme.agent_history import router as agent_history_router
 from app.controllers.systeme.auth import router as auth_router
 from app.controllers.systeme.health import router as health_router
 from app.controllers.systeme.logos import public_router as logos_public_router
@@ -76,6 +78,7 @@ from app.services.investissement.etf_profiles import refresh_held_etf_profiles
 from app.services.investissement.holdings.rebuild import rebuild_due_holdings
 from app.services.investissement.isin_resolution import resolve_missing_isins
 from app.services.investissement.market.quotes import refresh_held_prices
+from app.services.systeme.agent_edits.history import purge_old_edits
 from app.services.systeme.demo import demo_write_allowed, ensure_demo_data, is_blocked_in_demo
 from app.services.systeme.notifications import run_notifications
 from app.services.systeme.seeds import seed_all
@@ -135,6 +138,7 @@ async def _background_cycle() -> None:
             await _run_step(db, "diversification", enrich_diversity)
             # Composition des ETF détenus et de leurs indices (émetteurs), au plus une fois par jour et par profil
             await _run_step(db, "profils ETF", refresh_held_etf_profiles)
+            await _run_step(db, "journal MCP", purge_old_edits)
             # Alertes du Centre d'Actions et résumé hebdo vers ntfy / Telegram (si activés)
             await _run_step(db, "notifications", run_notifications)
     finally:
@@ -329,6 +333,8 @@ protected_routers = [
     loans_router,
     notifications_router,
     onboarding_router,
+    agent_edits_router,
+    agent_history_router,
 ]
 
 for router in protected_routers:

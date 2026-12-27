@@ -38,6 +38,15 @@ export const postAdminMcpTokens = <T = ApiResponse<"/admin/mcp-tokens", "post">>
 /** DELETE /admin/mcp-tokens/:id */
 export const deleteAdminMcpTokensById = <T = void>(id: Id) => api.delete<T>(`/admin/mcp-tokens/${id}`)
 
+/** GET /admin/agent-edits */
+export const getAdminAgentEdits = <T = ApiResponse<"/admin/agent-edits", "get">>(query = "") => api.get<T>(`/admin/agent-edits${query}`)
+
+/** GET /admin/agent-edits/:id */
+export const getAdminAgentEditsById = <T = ApiResponse<"/admin/agent-edits/{edit_id}", "get">>(id: Id) => api.get<T>(`/admin/agent-edits/${id}`)
+
+/** POST /admin/agent-edits/undo */
+export const postAdminAgentEditsUndo = <T = ApiResponse<"/admin/agent-edits/undo", "post">>(body?: ApiBody<"/admin/agent-edits/undo", "post">) => api.post<T>(`/admin/agent-edits/undo`, body)
+
 /** GET /notifications/settings */
 export const getNotificationsSettings = <T = ApiResponse<"/notifications/settings", "get">>() => api.get<T>(`/notifications/settings`)
 
