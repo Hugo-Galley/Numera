@@ -26,7 +26,6 @@
     "copy": "Copiar la URL de retorno",
     "copied": "URL copiada",
     "noRedirect": "Indica la dirección de tu instancia de Numera en la pestaña Notificaciones para obtener la URL de retorno.",
-    "save": "Guardar",
     "saved": "Conexión bancaria guardada",
     "reauthTitle": "Confirma tu contraseña",
     "reauthDescription": "La clave privada da acceso de lectura a tus cuentas bancarias."
@@ -65,7 +64,6 @@
     "target": "Cuenta de Numera para {{name}}",
     "dontLink": "No vincular",
     "noAccounts": "Tu banco no devolvió ninguna cuenta.",
-    "save": "Guardar",
     "saved": "Cuentas vinculadas y sincronizadas"
   },
   "sync": {
@@ -94,6 +92,10 @@
       "ok": "Sincronizado con tu banco",
       "warn": "Revisar la sincronización bancaria",
       "bad": "Consentimiento bancario caducado"
-    }
+    },
+    "details": "Detalles y conexión"
+  },
+  "shared": {
+    "save": "Guardar"
   }
 }

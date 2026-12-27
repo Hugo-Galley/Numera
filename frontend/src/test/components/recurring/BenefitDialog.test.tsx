@@ -7,6 +7,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { BenefitDialog } from "@/components/recurring/BenefitDialog"
 import type { Benefit } from "@/components/recurring/BenefitsSection"
+import { nextStep, openSection } from "@/test/support/sections"
 
 const accounts = [{ id: 1, name: "Courant" }, { id: 2, name: "Livret A" }]
 
@@ -34,7 +35,12 @@ describe("BenefitDialog", () => {
 
     expect(dialog().getByLabelText("Nom")).toHaveValue("APL")
     expect(dialog().getByLabelText("Organisme")).toHaveValue("CAF")
+    await user.type(dialog().getByLabelText("Montant mensuel (€)"), "250")
+    await nextStep(user)
     expect(dialog().getByLabelText("Texte du libellé bancaire")).toHaveValue("CAF")
+    await user.click(dialog().getByLabelText(/Ajouter l'entrée chaque mois/))
+    await nextStep(user)
+    expect(dialog().getByLabelText("Déclaration")).toHaveTextContent("Aucune")
     expect(dialog().queryByLabelText("Prochaine déclaration")).not.toBeInTheDocument()
   })
 
@@ -42,11 +48,20 @@ describe("BenefitDialog", () => {
     const { user, dialog } = setup()
 
     await user.click(dialog().getByRole("button", { name: "Prime d'activité" }))
-    expect(dialog().getByLabelText("Prochaine déclaration")).toBeInTheDocument() // trimestrielle
+    expect(dialog().getByLabelText("Nom")).toHaveValue("Prime d'activité")
     await user.click(dialog().getByRole("button", { name: "Autre aide" }))
 
     expect(dialog().getByLabelText("Nom")).toHaveValue("")
     expect(dialog().getByLabelText("Organisme")).toHaveValue("")
+
+    await user.type(dialog().getByLabelText("Nom"), "Bourse")
+    await user.type(dialog().getByLabelText("Organisme"), "Crous")
+    await user.type(dialog().getByLabelText("Montant mensuel (€)"), "100")
+    await nextStep(user)
+    expect(dialog().getByLabelText("Texte du libellé bancaire")).toHaveValue("")
+    await user.type(dialog().getByLabelText("Texte du libellé bancaire"), "CROUS")
+    await user.click(dialog().getByLabelText(/Ajouter l'entrée chaque mois/))
+    await nextStep(user)
     expect(dialog().queryByLabelText("Prochaine déclaration")).not.toBeInTheDocument()
   })
 
@@ -58,6 +73,10 @@ describe("BenefitDialog", () => {
     expect(screen.getByRole("dialog", { name: "Modifier l'aide" })).toBeInTheDocument()
     expect(dialog().queryByRole("button", { name: "APL" })).not.toBeInTheDocument()
     expect(dialog().getByLabelText("Montant mensuel (€)")).toHaveValue("180.5")
+    expect(dialog().getByRole("button", { name: /^Versement/ })).toHaveTextContent("Courant · le 6")
+    expect(dialog().queryByLabelText("Prochaine déclaration")).not.toBeInTheDocument()
+    await openSection(user, "Déclaration", screen.getByRole("dialog"))
+    await openSection(user, "Plus d'options", screen.getByRole("dialog"))
     expect(dialog().getByLabelText("Prochaine déclaration")).toHaveValue("2026-12-01")
     expect(dialog().getByLabelText("Note")).toHaveValue("Trimestre 4")
 
@@ -71,6 +90,17 @@ describe("BenefitDialog", () => {
     expect(await screen.findByText("Aide mise à jour")).toBeInTheDocument()
   })
 
+  it("en modification, une section repliée qui bloque l'enregistrement se déplie", async () => {
+    const { user, dialog, onSaved } = setup({ ...existing, account_id: null })
+    expect(dialog().queryByLabelText("Compte de réception")).not.toBeInTheDocument()
+
+    await user.click(dialog().getByRole("button", { name: "Enregistrer" }))
+
+    expect(await screen.findByText("Choisis le compte de réception pour générer les versements")).toBeInTheDocument()
+    expect(dialog().getByLabelText("Compte de réception")).toBeInTheDocument()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
   it("Annuler ferme sans rien envoyer", async () => {
     const requests = recordRequests()
     const { user, dialog, onOpenChange, onSaved } = setup()
@@ -82,9 +112,11 @@ describe("BenefitDialog", () => {
     expect(requests.filter((r) => r.method !== "GET")).toEqual([])
   })
 
-  it("prévient que rien n'est ajouté sur un compte relié à une banque", () => {
-    setup()
+  it("prévient que rien n'est ajouté sur un compte relié à une banque, le détail derrière « En savoir plus »", async () => {
+    const { user } = setup()
 
-    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/Sur un compte relié à ta banque, rien n'est ajouté : le vrai versement est reconnu/)
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/sauf sur un compte relié à ta banque/)
+    await openSection(user, "En savoir plus")
+    expect(screen.getByText(/Sur un compte relié à ta banque, rien n'est ajouté : le vrai versement est reconnu/)).toBeInTheDocument()
   })
 })

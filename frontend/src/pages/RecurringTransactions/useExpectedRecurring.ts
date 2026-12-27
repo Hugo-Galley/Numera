@@ -64,7 +64,7 @@ export function useLinkedAccounts() {
 /** Réponses aux questions, échéances écartées, opérations détachées ; `reload` relit la page (montants, dernière date). */
 export function useExpectedActions({ applyExpected, loadExpected }: ReturnType<typeof useExpectedData>, reload: () => Promise<void>) {
   const confirm = useConfirm()
-  const failed = (error: unknown) => toast.error(errorMessage(error, i18n.t("expected.actionFailed", { ns: "recurring" })))
+  const failed = (error: unknown) => toast.error(errorMessage(error, i18n.t("shared.actionFailed", { ns: "recurring" })))
 
   const [answerQuestion, answering] = useSubmit(async (question: ExpectedOperation, answer: Answer) => {
     const updated = await answerExpected(question, answer)
@@ -86,7 +86,7 @@ export function useExpectedActions({ applyExpected, loadExpected }: ReturnType<t
     const confirmed = await confirm(i18n.t("expected.detachConfirm", { ns: "recurring", label: operation.label, name: operation.recurring_name }), {
       title: i18n.t("expected.detachTitle", { ns: "recurring" }),
       confirmLabel: i18n.t("expected.detach", { ns: "recurring" }),
-      cancelLabel: i18n.t("expected.cancel", { ns: "recurring" }),
+      cancelLabel: i18n.t("shared.cancel", { ns: "recurring" }),
       destructive: false,
     })
     if (!confirmed) return

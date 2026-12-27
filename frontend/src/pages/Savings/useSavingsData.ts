@@ -132,7 +132,7 @@ export function useSavingsData() {
       toast.success(i18n.t("useSavingsData.objectifSupprime", { ns: "savings" }))
       loadData()
     } catch {
-      toast.error(i18n.t("useSavingsData.erreurLorsDeLaSuppression", { ns: "savings" }))
+      toast.error(i18n.t("shared.erreurLorsDeLaSuppression", { ns: "savings" }))
     }
   }
 

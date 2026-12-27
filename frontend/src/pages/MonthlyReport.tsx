@@ -122,7 +122,7 @@ export default function IntelligentReport() {
             {closure ? (
               <Link to={reviewLink} className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-emerald-600 hover:underline md:min-h-0">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {t("monthlyReport.moisCloture")}
+                {t("shared.moisCloture")}
                 {closure.unresolved_count > 0 && t("monthlyReport.unresolvedPoints", { count: closure.unresolved_count })}
               </Link>
             ) : (
@@ -135,13 +135,13 @@ export default function IntelligentReport() {
         </div>
         <div className="no-print flex items-center gap-2">
           <div className="flex flex-1 items-center justify-between rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(-1)} aria-label={t("monthlyReport.moisPrecedent")} disabled={loading}>
+            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(-1)} aria-label={t("shared.moisPrecedent")} disabled={loading}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <span className="min-w-[150px] flex-1 text-center md:flex-none text-sm font-bold">
               {monthName(date.month)} {date.year}
             </span>
-            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(1)} aria-label={t("monthlyReport.moisSuivant")} disabled={loading || atLatest}>
+            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(1)} aria-label={t("shared.moisSuivant")} disabled={loading || atLatest}>
               <ChevronRight className="h-5 w-5" />
             </Button>
           </div>
@@ -167,10 +167,10 @@ export default function IntelligentReport() {
         <div className={`space-y-8 transition-opacity ${loading ? "opacity-60" : ""}`}>
           <Card>
             <CardContent className="grid grid-cols-1 gap-4 divide-y divide-slate-100 p-5 sm:grid-cols-3 sm:gap-6 sm:divide-y-0 [&>div:not(:first-child)]:pt-4 sm:[&>div:not(:first-child)]:pt-0">
-              <Headline label={t("monthlyReport.revenus")} value={formatCurrency(data.income)}>
+              <Headline label={t("shared.revenus")} value={formatCurrency(data.income)}>
                 <Delta diff={data.comparison.income_diff} pct={data.comparison.income_diff_pct} upIsBad={false} />
               </Headline>
-              <Headline label={t("monthlyReport.depensesReelles")} value={formatCurrency(data.real_expenses)}>
+              <Headline label={t("shared.depensesReelles")} value={formatCurrency(data.real_expenses)}>
                 <Delta diff={data.comparison.expenses_diff} pct={data.comparison.expenses_diff_pct} />
                 {hasExceptional && (
                   <div className="amount-blur text-[11px] text-slate-400">
@@ -179,7 +179,7 @@ export default function IntelligentReport() {
                 )}
               </Headline>
               <Headline
-                label={t("monthlyReport.misDeCote")}
+                label={t("shared.misDeCote")}
                 value={formatCurrency(data.set_aside)}
               >
                 <span className="text-xs text-slate-400">{t("monthlyReport.epargneInvesti")}</span>

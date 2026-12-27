@@ -17,8 +17,8 @@ export function ExpectedQuestion({ question, busy, onAnswer }: Props) {
     <div role="group" aria-label={question.recurring_name} className="space-y-3">
       <ExpectedOperationLine operation={question} />
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Button className={button} disabled={busy} onClick={() => onAnswer("yes")}>{t("expected.yes")}</Button>
-        <Button variant="outline" className={button} disabled={busy} onClick={() => onAnswer("no")}>{t("expected.no")}</Button>
+        <Button className={button} disabled={busy} onClick={() => onAnswer("yes")}>{t("shared.yes")}</Button>
+        <Button variant="outline" className={button} disabled={busy} onClick={() => onAnswer("no")}>{t("shared.no")}</Button>
         {question.amount_changed && question.can_update_amount && (
           <Button variant="outline" className={`${button} col-span-2`} disabled={busy} onClick={() => onAnswer("yesNewAmount")}>{t("expected.yesNewAmount")}</Button>
         )}

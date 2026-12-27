@@ -2,20 +2,15 @@
   "costEstimateDialog": {
     "impossibleDEstimerLesPru": "Couldn't estimate the average costs",
     "erreurLorsDeLEnregistrement": "Error while saving",
-    "estimerLesPru": "Estimate average costs",
     "calculeDepuisLesAchatsSaisis": "Computed from the purchases entered before your Zero Point (price × quantity + fees, weighted average). Compare with your broker and correct if needed: nothing is saved until you confirm.",
     "aucuneLigneDansLInventaire": "No line in the Zero Point inventory.",
     "aucunAchatSaisiARenseigner": "No purchase entered: fill in by hand",
     "tesAnciensVersementsNOnt": "Your older deposits have no quantity: average cost = total paid ÷ shares held. Exact if all your purchases of this security are entered.",
     "estimeTotalVerseParts": "Estimated: total paid ÷ shares",
-    "desPartsDetenuesAvantLe": "Shares held before the first purchase entered are not taken into account",
-    "pru": "Avg. cost",
-    "annuler": "Cancel",
-    "enregistrement": "Saving..."
+    "desPartsDetenuesAvantLe": "Shares held before the first purchase entered are not taken into account"
   },
   "customEtfModal": {
     "veuillezRenseignerLeSymboleYahoo": "Enter the fund's Yahoo symbol",
-    "impossibleDeDecomposerCeFonds": "Couldn't break this fund down online",
     "erreurLorsDeLaDecomposition": "Error during the online breakdown",
     "definirUnProfilDEtf": "Define an ETF profile",
     "laCompositionSecteursEtTop": "The composition is read from the fund issuer (failing that, from justETF or Yahoo Finance), then refreshed daily.",
@@ -25,9 +20,9 @@
     "exAmundiPrimeGlobal": "E.g. Amundi Prime Global",
     "codeIsinOptionnel": "ISIN code (Optional)",
     "exFr0014001fd5": "E.g. FR0014001FD5",
-    "annuler": "Cancel",
     "recuperation": "Fetching...",
-    "creerDepuisYahoo": "Create online"
+    "creerDepuisYahoo": "Create online",
+    "optionsHint": "Name, ISIN code"
   },
   "dividendsCard": {
     "impossibleDeChargerLesDividendes": "Couldn't load dividends",
@@ -53,69 +48,34 @@
     "dividendesDes12DerniersMois2": "Dividends of the last 12 months ÷ current value",
     "rattacherLesDividendesALeur": "Link dividends to their security",
     "leTitreEstDeduitDu": "The security is inferred from the label (“Dividende Apple” → AAPL). Nothing is changed until you confirm.",
-    "annuler": "Cancel",
     "rattachement": "Linking...",
     "rattacher": "Link"
   },
   "holdingsDesktopTable": {
-    "actifSymbole": "Asset / Symbol",
     "type": "Type",
-    "parts": "Shares",
     "prixDeRevientUnitaireMoyen": "Average unit cost, fees included",
-    "coursActuel": "Current price",
     "coutDeRevientEnEur": "Cost basis in EUR (exchange rate at purchase)",
-    "investi": "Invested",
-    "valeurTotale": "Total value",
-    "plusValueLatente": "Unrealized gain",
-    "dividendesRecus": "Dividends received",
-    "rendementTotal": "Total return",
-    "poids": "Weight",
-    "actions": "Stocks",
     "etfDecompose": "ETF (broken down)",
-    "action": "Stock",
-    "enregistrer": "Save",
-    "annuler": "Cancel",
     "modifierLePru": "Edit average cost",
-    "aRenseigner": "to be filled in",
     "coursNonRafraichiDernierCours": "Price not refreshed: last known price",
     "coursDuMarche": "Market price",
-    "saisirUnDividende": "Enter a dividend",
     "titreDistribuantCliquerPourDesactiver": "Distributing security: click to turn off the reminder",
-    "marquerCommeTitreDistribuantRappel": "Mark as distributing security (dividend reminder)",
-    "decomposerEnLigne": "Break down online",
-    "supprimerLaPosition": "Delete position"
+    "marquerCommeTitreDistribuantRappel": "Mark as distributing security (dividend reminder)"
   },
   "holdingsHeader": {
     "positionsActuellesActionsEtfs": "Current Positions (Stocks & ETFs)",
     "titresDetenusEtNombreDe": "Securities held and number of shares.",
     "valorisationEnDirectDeVos": "Live valuation of your market holdings at market prices.",
-    "estimerLesPru": "Estimate average costs",
     "pointZeroEtatDesLieux": "Zero Point / Holdings Inventory",
     "nomTickerIsin": "Name, ticker, ISIN…",
-    "effacerLaRecherche": "Clear search",
     "tous": "All",
-    "actions": "Stocks",
     "etfs": "ETFs",
     "reinitialiser": "Reset"
   },
   "holdingsMobileList": {
     "etfDecompose": "ETF broken down",
-    "action": "Stock",
-    "parts": "Shares",
-    "valeurTotale": "Total value",
-    "poids": "Weight",
-    "coursActuel": "Current price",
-    "investi": "Invested",
-    "enregistrer": "Save",
-    "annuler": "Cancel",
-    "aRenseigner": "to be filled in",
-    "dividendesRecus": "Dividends received",
-    "rendementTotal": "Total return",
-    "saisirUnDividende": "Enter a dividend",
     "titreDistribuantDesactiverLeRappel": "Distributing security: turn off the reminder",
-    "marquerCommeTitreDistribuant": "Mark as distributing security",
-    "decomposerEnLigne": "Break down online",
-    "supprimerLaPosition": "Delete position"
+    "marquerCommeTitreDistribuant": "Mark as distributing security"
   },
   "index": {
     "aucunePositionActiveRenseignee": "No active position entered",
@@ -138,7 +98,6 @@
     "exposureUnavailable": "The exposure analysis is unavailable for now."
   },
   "useHoldingsState": {
-    "impossibleDeDecomposerCeFonds": "Couldn't break this fund down online",
     "erreurDeDecomposition": "Breakdown error",
     "positionSupprimee": "Position deleted",
     "erreurLorsDeLaSuppression": "Error while deleting",
@@ -148,32 +107,25 @@
   },
   "pointZeroFooter": {
     "valeurTotaleEstimee": "Estimated total value:",
-    "annuler": "Cancel",
-    "enregistrement": "Saving...",
     "enregistrerLEtatDesLieux": "Save the inventory"
   },
   "pointZeroRows": {
     "detectionAutomatiqueDeVosActifs": "Detecting your assets automatically...",
     "aucunActifDansCetEtat": "No asset in this inventory.",
     "recherchezVosActionsEtEtfs": "Search your stocks and ETFs above to add them.",
-    "actifSymbole": "Asset / Symbol",
     "coursReel": "Real Price",
     "nombreDeParts": "Number of shares",
     "valeurEstimee": "Estimated Value",
-    "action": "Stock",
     "suggere": "Suggested",
     "retirerCetteLigne": "Remove this line",
     "cours": "Price:",
     "valeur": "Value:",
-    "parts": "Shares",
     "supprimer": "Delete"
   },
   "pointZeroSearch": {
     "isinTickerCw8PaOu": "ISIN, ticker (CW8.PA) or name…",
-    "effacerLaRecherche": "Clear search",
     "creerUnEtf": "Create an ETF",
     "rechercheSurLesMarchesEn": "Searching the markets...",
-    "action": "Stock",
     "profilEtfInclus": "ETF profile included",
     "definirCetEtfPersonnalise": "Define this custom ETF",
     "ajouterUnTitre": "Add a security"
@@ -187,10 +139,8 @@
     "impossibleDeCalculerLaValeur": "Couldn't compute the portfolio value",
     "valeurCalculee": "Computed value",
     "positionsDerniersCoursEspecesTes": "Positions × latest prices + cash. Your statements are used to cross-check this calculation, not to replace it.",
-    "valeur": "Value",
     "montantInvesti": "Amount invested",
     "gainTotal": "Total gain",
-    "plusValueLatente": "Unrealized gain",
     "pruInconnu": "Average cost unknown",
     "plusValueRealisee": "Realized gain",
     "ventesCumulees": "Cumulative sales",
@@ -200,7 +150,6 @@
     "coherent": "Consistent",
     "releve": "Statement",
     "releveDu": "Statement of",
-    "ecart": "Gap",
     "unEcartDePlusDe": "A gap of more than 2% usually points to a missing transaction, dividend or fee in the history.",
     "discountSplit": "of which discount {{discount}} · market {{market}}"
   },
@@ -208,15 +157,14 @@
     "rechercheParTitreTickerOu": "Search by Name, Ticker or ISIN",
     "recherche": "Searching...",
     "appleAaplCw8PaFr0010315770": "Apple, AAPL, CW8.PA, FR0010315770…",
-    "effacerLaRecherche": "Clear search",
-    "action": "Stock",
     "tickerCode": "Ticker / Code",
     "exCw8Pa": "E.g. CW8.PA",
     "codeIsin": "ISIN code",
     "exFr0010315770": "E.g. FR0010315770",
     "verificationDeLActifSur": "Checking the asset on the markets...",
     "reconnu": "Recognized",
-    "actifNonCoteEnDirect": "Asset not quoted live (custom or off-market security). Manual entry is kept."
+    "actifNonCoteEnDirect": "Asset not quoted live (custom or off-market security). Manual entry is kept.",
+    "saisieManuelle": "Enter the ticker or ISIN"
   },
   "accountsAllocation": {
     "repartitionParCompte": "Breakdown by account",
@@ -310,7 +258,6 @@
       "yahoo": "Yahoo",
       "manual": "Manual"
     },
-    "avgCost": "Avg. cost",
     "applyAvgCost": "Apply the average cost of {{ticker}}",
     "deletePosition": "Delete the position in {{name}}?",
     "includingCash": "incl. cash {{amount}}",
@@ -324,7 +271,6 @@
     "title": "Held for someone else",
     "subtitle": "These accounts are not yours: they count in none of the totals above.",
     "heldFor": "For {{name}}",
-    "value": "Value",
     "unrealized": "Unrealised gain",
     "inAccount": "In {{account}}",
     "positionsSubtitle": "Positions held for others in your accounts: left out of your totals."
@@ -334,19 +280,13 @@
     "subtitle": "Your stocks (ETFs excluded) against the same money invested on the same dates in the reference, since {{date}}.",
     "reference": "Reference index",
     "auto": "Auto (largest ETF)",
-    "otherTicker": "Other ticker",
-    "apply": "Apply",
     "saveError": "Could not save the reference",
     "gap": "Gap (stocks − reference)",
     "stocksSide": "Your stocks",
     "referenceSide": "Shadow {{ticker}}",
     "xirr": "Annualised return: {{rate}}",
     "empty": "No stock outside ETFs to compare.",
-    "line": "Line",
-    "invested": "Invested",
-    "stocks": "Stocks",
     "referenceColumn": "Reference",
-    "gapColumn": "Gap",
     "xirrColumn": "Return / ref.",
     "missingPrice": "Missing price",
     "subtitleNoDate": "Your stocks (ETFs excluded) against the same money invested on the same dates in the reference.",
@@ -354,9 +294,7 @@
     "linesList": "Breakdown by stock"
   },
   "drawdown": {
-    "title": "Worst drawdown",
     "subtitle": "Largest fall from a peak to a trough, deposits neutralised.",
-    "max": "Worst drawdown",
     "period": "Peak to trough",
     "fromTo": "{{peak}} → {{trough}}",
     "none": "No drawdown",
@@ -453,10 +391,8 @@
     "table": {
       "title": "You vs the market",
       "dimension": "Compared dimension",
-      "line": "Line",
       "you": "You",
       "market": "Market",
-      "gap": "Gap",
       "gapPts": "{{value}} pts",
       "upperBound": "At most: the company is not among the reference's main holdings",
       "empty": "Nothing to compare.",
@@ -486,8 +422,6 @@
     "reference": {
       "label": "Market reference",
       "default": "Default (MSCI ACWI)",
-      "other": "Other ticker",
-      "apply": "Apply",
       "saved": "Market reference saved",
       "error": "Could not save the market reference"
     }
@@ -500,7 +434,6 @@
     "namePlaceholder": "Mum",
     "quantity": "Units (of {{total}}, empty = all)",
     "quantityPlaceholder": "All",
-    "save": "Save",
     "clear": "It's mine",
     "saved": "Position assigned to {{name}}",
     "cleared": "The position is yours again",
@@ -508,5 +441,45 @@
     "invalidQuantity": "The number of units must be positive",
     "badge": "{{name}}",
     "badgePartial": "{{name}} · {{quantity}}"
+  },
+  "assetAllocation": {
+    "title": "Asset Allocation",
+    "assetClass": "Asset class",
+    "assetClassPlaceholder": "E.g. Stocks...",
+    "sector": "Sector",
+    "sectorPlaceholder": "E.g. Tech...",
+    "zone": "Region / Country",
+    "pickCountry": "Select a country...",
+    "hint": "Class, sector, region"
+  },
+  "shared": {
+    "actifSymbole": "Asset / Symbol",
+    "action": "Stock",
+    "stocks": "Stocks",
+    "annuler": "Cancel",
+    "apply": "Apply",
+    "other": "Other ticker",
+    "coursActuel": "Current price",
+    "dividendesRecus": "Dividends received",
+    "decomposerEnLigne": "Break down online",
+    "effacerLaRecherche": "Clear search",
+    "enregistrement": "Saving...",
+    "save": "Save",
+    "estimerLesPru": "Estimate average costs",
+    "impossibleDeDecomposerCeFonds": "Couldn't break this fund down online",
+    "investi": "Invested",
+    "line": "Line",
+    "pru": "Avg. cost",
+    "parts": "Shares",
+    "max": "Worst drawdown",
+    "plusValueLatente": "Unrealized gain",
+    "poids": "Weight",
+    "rendementTotal": "Total return",
+    "saisirUnDividende": "Enter a dividend",
+    "supprimerLaPosition": "Delete position",
+    "value": "Value",
+    "valeurTotale": "Total value",
+    "gap": "Gap",
+    "aRenseigner": "to be filled in"
   }
 }

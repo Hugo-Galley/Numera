@@ -76,7 +76,7 @@ export function PortfolioSummary({ accountId, reloadKey }: PortfolioSummaryProps
         )}
 
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <Kpi label={t("portfolioSummary.valeur")} value={formatCurrency(data.value, data.currency)} hint={i18n.t("misc.includingCash", { ns: "investments", amount: formatCurrency(data.cash, data.currency) })} />
+          <Kpi label={t("shared.value")} value={formatCurrency(data.value, data.currency)} hint={i18n.t("misc.includingCash", { ns: "investments", amount: formatCurrency(data.cash, data.currency) })} />
           <Kpi label={t("portfolioSummary.montantInvesti")} value={formatCurrency(data.net_invested, data.currency)} hint={i18n.t("misc.netInvestedHint", { ns: "investments" })} />
           <Kpi
             label={t("portfolioSummary.gainTotal")}
@@ -85,7 +85,7 @@ export function PortfolioSummary({ accountId, reloadKey }: PortfolioSummaryProps
             className={tone(data.gain)}
           />
           <Kpi
-            label={t("portfolioSummary.plusValueLatente")}
+            label={t("shared.plusValueLatente")}
             value={data.unrealized_eur === null ? "-" : signed(data.unrealized_eur)}
             hint={
               data.unrealized_eur === null
@@ -163,7 +163,7 @@ export function PortfolioSummary({ accountId, reloadKey }: PortfolioSummaryProps
                     <TableHead>{t("portfolioSummary.releveDu")}</TableHead>
                     <TableHead className="text-right">{t("portfolioSummary.releve")}</TableHead>
                     <TableHead className="text-right">Numera</TableHead>
-                    <TableHead className="text-right">{t("portfolioSummary.ecart")}</TableHead>
+                    <TableHead className="text-right">{t("shared.gap")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

@@ -5,7 +5,6 @@
     "echecDeLaRechercheTolerance": "Échec de la recherche (tolérance jours ≤ 30, montant ≤ 50 %)",
     "transactionsLieesAvecSucces": "Transactions liées avec succès",
     "echecDeLaLiaison": "Échec de la liaison",
-    "suggestionIgnoree": "Suggestion ignorée",
     "echecDeLAction": "Échec de l'action",
     "voulezVousDelierCesTransactions": "Délier ces transactions ?",
     "transactionsDeliees": "Transactions déliées",
@@ -20,10 +19,8 @@
     "confianceHaute": "Confiance haute",
     "moyenne": "Moyenne",
     "lier": "Lier",
-    "ignorer": "Ignorer",
     "aucuneSuggestionEnAttente": "Aucune suggestion en attente.",
     "virementsLies": "Virements liés",
-    "delier": "Délier",
     "aucunVirementLiePourLe": "Aucun virement lié pour le moment.",
     "lesVirementsLiesSontExclus": "Les virements liés sont exclus des KPI de",
     "revenusTotaux": "revenus totaux",
@@ -32,12 +29,10 @@
     "pourNePasFausserVotre": "pour ne pas fausser ton taux d'épargne. Ils restent visibles dans le détail de chaque compte."
   },
   "actionDetail": {
-    "retourAuCentreDActions": "Retour au centre d'actions",
     "chargementDesDetails": "Chargement des détails...",
     "marquerCommeOk": "Marquer comme OK",
     "actionRequise": "Action requise",
     "rapprocher": "Rapprocher",
-    "ignorer": "Ignorer",
     "toutEstCorrige": "Tout est corrigé !",
     "ilNeRestePlusD": "Il ne reste plus d'éléments à traiter pour cette action.",
     "retournerALaListe": "Retourner à la liste"
@@ -78,7 +73,6 @@
     "note": "Note"
   },
   "index": {
-    "retourAuCentreDActions": "Retour au centre d'actions",
     "virementsInternes": "Virements internes",
     "rapprocheLesMouvementsEntreTes": "Rapproche les mouvements entre tes comptes pour qu'ils ne comptent ni en revenus ni en dépenses.",
     "analyseDesActions": "Analyse des actions...",
@@ -87,8 +81,6 @@
     "centreDActions": "Centre d'actions",
     "uneListeCentraliseeDesTaches": "Une liste centralisée des tâches pour garder tes finances propres et sous contrôle.",
     "actualiser": "Actualiser",
-    "prioriteHaute": "Priorité haute",
-    "prioriteMoyenne": "Priorité moyenne",
     "suggestions": "Suggestions",
     "toutEstAJour": "Tout est à jour",
     "felicitationsAucuneActionRequisePour": "Félicitations ! Aucune action requise pour le moment. Ta comptabilité est impeccable."
@@ -100,18 +92,14 @@
     "chargementImpossible": "Chargement impossible",
     "transfertRapproche": "Transfert rapproché",
     "rapprochementImpossible": "Rapprochement impossible",
-    "suggestionIgnoree": "Suggestion ignorée",
     "actionImpossible": "Action impossible",
     "doublonsIgnores": "Doublons ignorés"
   },
   "misc": {
-    "severityHigh": "Priorité haute",
-    "severityMedium": "Priorité moyenne",
     "severityLow": "Suggestion",
     "originManual": "Manuel",
     "originRule": "Règle",
     "unlinkTitle": "Délier le virement",
-    "unlinkLabel": "Délier",
     "identical_one": "{{count}} transaction identique détectée",
     "identical_other": "{{count}} transactions identiques détectées",
     "suggestions_one": "{{count}} suggestion",
@@ -129,5 +117,13 @@
     "keepBoth": "Garder les deux",
     "merged": "Opérations rapprochées",
     "kept": "Les deux opérations sont gardées"
+  },
+  "shared": {
+    "delier": "Délier",
+    "ignorer": "Ignorer",
+    "severityHigh": "Priorité haute",
+    "severityMedium": "Priorité moyenne",
+    "retourAuCentreDActions": "Retour au centre d'actions",
+    "suggestionIgnoree": "Suggestion ignorée"
   }
 }

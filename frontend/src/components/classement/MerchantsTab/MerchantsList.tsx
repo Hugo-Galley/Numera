@@ -29,7 +29,7 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
         {loadFailed ? (
           <ErrorState message={t("useMerchantsData.erreurChargementDonnees")} onRetry={retryLoad} />
         ) : loading ? (
-          <div className="text-center py-20 text-slate-400">{t("merchantsList.chargement")}</div>
+          <div className="text-center py-20 text-slate-400">{t("shared.chargement")}</div>
         ) : (
           <div className="grid gap-4">
             {filteredMerchants.map(m => (
@@ -56,10 +56,10 @@ export function MerchantsList({ ctx }: { ctx: MerchantsTabCtx }) {
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-1 md:gap-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                      <Button aria-label={t("merchantsList.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(m)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
+                      <Button aria-label={t("shared.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(m)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button aria-label={t("merchantsList.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteMerchant(m.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
+                      <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteMerchant(m.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

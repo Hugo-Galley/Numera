@@ -108,7 +108,7 @@ export default function MonthReview() {
         highlight: highlight.trim() || null,
       })
       setReview(data)
-      toast.success(t("monthReview.moisCloture"))
+      toast.success(t("shared.moisCloture"))
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch {
       toast.error(t("monthReview.echecDeLaCloture"))
@@ -168,11 +168,11 @@ export default function MonthReview() {
           {reviewContext && <p className="mt-1 text-sm font-medium text-slate-700">{reviewContext}</p>}
         </div>
         <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-1 md:justify-start md:border-0 md:bg-transparent md:p-0">
-          <Button variant="outline" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => go(-1)} aria-label={t("monthReview.moisPrecedent")}>
+          <Button variant="outline" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => go(-1)} aria-label={t("shared.moisPrecedent")}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="min-w-36 flex-1 text-center font-semibold capitalize md:flex-none">{label}</span>
-          <Button variant="outline" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => go(1)} aria-label={t("monthReview.moisSuivant")} disabled={atLatest}>
+          <Button variant="outline" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => go(1)} aria-label={t("shared.moisSuivant")} disabled={atLatest}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>

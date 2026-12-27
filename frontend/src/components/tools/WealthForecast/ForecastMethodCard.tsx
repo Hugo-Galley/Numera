@@ -52,7 +52,7 @@ export function ForecastMethodCard({ ctx }: { ctx: WealthForecastView }) {
                   value={savingsInput}
                   onChange={(e) => setSavingsInput(e.target.value)}
                 />
-                <span className="text-slate-500">{t("forecastMethodCard.mois")}</span>
+                <span className="text-slate-500">{t("shared.mois")}</span>
                 {data.savings_overridden ? (
                   <Button size="sm" variant="ghost" onClick={() => setSavingsInput("")}>
                     {t("misc.backToCalc", { amount: formatCurrency(data.computed_monthly_savings, "EUR") })}

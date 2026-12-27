@@ -6,6 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import Accounts from "@/pages/Accounts/index"
+import { openSection } from "@/test/support/sections"
 
 type Row = ReturnType<typeof makeAccount> & { active: boolean; held_for?: string | null; third_party_balance?: number }
 const row = (overrides: Partial<Row>): Row => ({ ...makeAccount(), active: true, ...overrides })
@@ -55,6 +56,7 @@ describe("page Comptes : compte détenu pour un tiers", () => {
     const dialog = await screen.findByRole("dialog", { name: "Nouveau compte" })
 
     await user.type(within(dialog).getByLabelText("Nom du compte"), "AXA Maman")
+    await openSection(user, "Plus d'options", dialog)
     await user.type(within(dialog).getByLabelText("Détenu pour (optionnel)"), "Maman")
     await user.click(within(dialog).getByRole("button", { name: "Créer" }))
 
@@ -70,6 +72,7 @@ describe("page Comptes : compte détenu pour un tiers", () => {
     await user.click(within(target).getByRole("button", { name: "Modifier" }))
     const dialog = await screen.findByRole("dialog", { name: "Modifier le compte" })
 
+    await openSection(user, "Plus d'options", dialog)
     const field = within(dialog).getByLabelText("Détenu pour (optionnel)")
     expect(field).toHaveValue("Maman")
     await user.clear(field)

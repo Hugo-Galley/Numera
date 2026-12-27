@@ -73,13 +73,13 @@ export function DangerZoneCard() {
                     autoComplete="current-password"
                     value={resetPassword}
                     onChange={(e) => setResetPassword(e.target.value)}
-                    placeholder={t("dangerZoneCard.motDePasseActuel")}
-                    aria-label={t("dangerZoneCard.motDePasseActuel")}
+                    placeholder={t("shared.motDePasseActuel")}
+                    aria-label={t("shared.motDePasseActuel")}
                   />
                   <p className="text-xs text-slate-500">{t("dangerZoneCard.unInstantaneDeLaBase")}</p>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" className="h-11 sm:h-10" onClick={() => { setResetOpen(false); setResetConfirmText(""); setResetPassword(""); }}>{t("dangerZoneCard.annuler")}</Button>
+                  <Button variant="ghost" className="h-11 sm:h-10" onClick={() => { setResetOpen(false); setResetConfirmText(""); setResetPassword(""); }}>{t("shared.annuler")}</Button>
                   <Button
                     variant="destructive"
                     className="h-11 sm:h-10"

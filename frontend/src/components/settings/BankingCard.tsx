@@ -110,7 +110,7 @@ function BankingCardContent() {
                   <p className="text-xs text-amber-700">{t("settings.noRedirect")}</p>
                 )}
               </div>
-              <Button type="submit" className="h-11 w-full sm:h-10 sm:w-auto" disabled={saving || !appId.trim()}>{t("settings.save")}</Button>
+              <Button type="submit" className="h-11 w-full sm:h-10 sm:w-auto" disabled={saving || !appId.trim()}>{t("shared.save")}</Button>
             </form>
             {data.settings.configured && (
               <BankSessionsList sessions={data.sessions} accountNames={data.accountNames} onChanged={() => void load()} onConnect={() => setPickerOpen(true)} />

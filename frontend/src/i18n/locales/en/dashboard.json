@@ -118,13 +118,11 @@
     "wealthCenter": "Wealth",
     "wealthGroup": {
       "courant": "Checking Accounts",
-      "epargne": "Savings",
       "investissement": "Investments",
       "otherInstitution": "Other / Unspecified"
     },
     "accountType": {
       "courant": "Checking",
-      "epargne": "Savings",
       "investissement": "Investment"
     },
     "incomePending": "No income has arrived yet this month: spending to date is covered by your cash while you wait for your salary. It isn't a deficit for the month."
@@ -184,5 +182,8 @@
   "mainAccount": {
     "label": "Main account",
     "open": "Open the main account: {{name}}"
+  },
+  "shared": {
+    "epargne": "Savings"
   }
 }

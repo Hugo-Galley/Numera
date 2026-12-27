@@ -17,12 +17,7 @@
     "tonMoisLePlusCher": "Tu mes más caro",
     "contre": ", frente a",
     "tonPatrimoine": "Tu patrimonio",
-    "investiEpargne": "Invertido / ahorrado",
-    "dividendes": "Dividendos",
     "tesAbonnementsTOntCoute": "Tus suscripciones te han costado",
-    "nouveaux": "Nuevas",
-    "aucun": "Ninguna",
-    "arretes": "Canceladas",
     "laSuiteAuProchainBilan": "Continuará en el próximo resumen.",
     "periodPartial": "de enero a {{month}}",
     "periodFull": "de enero a diciembre",
@@ -35,7 +30,6 @@
     "savedPerYear": "{{amount}} ahorrados al año",
     "outroTitle": "{{year}} de un vistazo",
     "outroNext": "Hasta el año que viene para {{next}}.",
-    "expensesLabel": "Gastos",
     "perMonth": "/mes",
     "monthsChart": "Gastos mes a mes"
   },
@@ -51,7 +45,6 @@
     "tauxDEpargne": "Tasa de ahorro",
     "patrimoine": "Patrimonio",
     "moisParMois": "Mes a mes",
-    "depenses": "Gastos",
     "moisLePlusCher": "Mes más caro:",
     "moisLePlusSobre": "Mes más austero:",
     "plusGrosPostes": "Mayores partidas",
@@ -60,9 +53,6 @@
     "patrimoineInvestissements": "Patrimonio e inversiones",
     "aujourdHui": "Hoy",
     "abonnements": "Suscripciones",
-    "nouveaux": "Nuevas",
-    "aucun": "Ninguna",
-    "arretes": "Canceladas",
     "annee": "Año"
   },
   "format": {
@@ -80,9 +70,15 @@
     "onDate": "el {{date}}",
     "startOfYear": "Inicio de año",
     "endOfYear": "Fin de año",
-    "invested": "Invertido / ahorrado",
-    "dividends": "Dividendos",
     "paidPeriod": "{{amount}} cobrados en el periodo",
     "savedPerYear": "{{amount}} / año ahorrados"
+  },
+  "shared": {
+    "arretes": "Canceladas",
+    "aucun": "Ninguna",
+    "dividends": "Dividendos",
+    "depenses": "Gastos",
+    "invested": "Invertido / ahorrado",
+    "nouveaux": "Nuevas"
   }
 }

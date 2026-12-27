@@ -51,6 +51,10 @@ test("virement interne : le panneau propose de créer la contrepartie", async ({
   await page.getByRole("menuitem", { name: /Virement interne/ }).click()
   const dialog = page.getByRole("dialog", { name: "Virement interne" })
   await expect(dialog).toBeVisible()
+  // Dépliée d'office quand aucune candidate n'est proposée, sinon à la demande
+  const section = dialog.getByRole("button", { name: /^Créer la contrepartie/ })
+  await expect(dialog.getByRole("button", { name: "Lier", exact: true }).first().or(dialog.getByText(/Aucune candidate/))).toBeVisible()
+  if ((await section.getAttribute("aria-expanded")) === "false") await section.click()
   await expect(dialog.getByRole("button", { name: "Créer et lier" })).toBeDisabled()
   // La croix du dialogue (dernier bouton « Fermer », traduit depuis la PR des textes)
   await dialog.getByRole("button", { name: "Fermer" }).last().click()

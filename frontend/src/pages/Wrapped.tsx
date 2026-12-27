@@ -199,7 +199,7 @@ export default function Wrapped() {
                       />
                       <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
                       <Bar dataKey="income" name={t("wrapped.revenus")} fill={CHART_COLORS.positive} radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="real_expenses" name={t("wrapped.depenses")} fill={CHART_COLORS.negative} radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="real_expenses" name={t("shared.depenses")} fill={CHART_COLORS.negative} radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ChartContainer>
                 </div>
@@ -278,8 +278,8 @@ export default function Wrapped() {
                   {[
                     [t("wrappedPage.startOfYear"), formatCurrency(report.totals.net_worth_start)],
                     [report.is_partial ? t("wrapped.aujourdHui") : t("wrappedPage.endOfYear"), formatCurrency(report.totals.net_worth_end)],
-                    [t("wrappedPage.invested"), formatCurrency(report.totals.invested)],
-                    [t("wrappedPage.dividends"), formatCurrency(report.totals.dividends)],
+                    [t("shared.invested"), formatCurrency(report.totals.invested)],
+                    [t("shared.dividends"), formatCurrency(report.totals.dividends)],
                   ].map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-muted-foreground">{label}</dt>
@@ -297,7 +297,7 @@ export default function Wrapped() {
               >
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("wrapped.nouveaux")}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("shared.nouveaux")}</p>
                     {report.new_subscriptions.length ? (
                       <ul className="mt-1 space-y-0.5">
                         {report.new_subscriptions.map((s) => (
@@ -305,11 +305,11 @@ export default function Wrapped() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-muted-foreground">{t("wrapped.aucun")}</p>
+                      <p className="mt-1 text-muted-foreground">{t("shared.aucun")}</p>
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("wrapped.arretes")}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("shared.arretes")}</p>
                     {report.stopped_subscriptions.length ? (
                       <>
                         <ul className="mt-1 space-y-0.5">
@@ -322,7 +322,7 @@ export default function Wrapped() {
                         </p>
                       </>
                     ) : (
-                      <p className="mt-1 text-muted-foreground">{t("wrapped.aucun")}</p>
+                      <p className="mt-1 text-muted-foreground">{t("shared.aucun")}</p>
                     )}
                   </div>
                 </div>

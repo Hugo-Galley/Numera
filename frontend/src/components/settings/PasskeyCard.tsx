@@ -40,7 +40,7 @@ export function PasskeyCard() {
   }, [load])
 
   const register = async () => {
-    const auth = await ask(t("misc.addPasskeyTitle"), t("misc.addPasskeyHint"))
+    const auth = await ask(t("shared.addPasskeyTitle"), t("misc.addPasskeyHint"))
     if (!auth) return
     setBusy(true)
     try {
@@ -100,7 +100,7 @@ export function PasskeyCard() {
         {passkeySupported() ? (
           <Button type="button" variant="outline" onClick={register} disabled={busy} className="h-11 w-full sm:w-auto">
             <Fingerprint className="mr-2 h-4 w-4" />
-            {busy ? t("passkeyCard.enCours") : t("passkeyCard.ajouterUnePasskey")}
+            {busy ? t("shared.enCours") : t("shared.addPasskeyTitle")}
           </Button>
         ) : (
           <p className="text-sm text-muted-foreground">{t("passkeyCard.passkeysNonPrisesEnCharge")}</p>

@@ -41,6 +41,9 @@ export default defineConfig({
             // Catalogues dont les trois langues se chargent toujours ensemble : un seul fichier compresse les clés communes
             { name: "banking", test: /i18n\/locales\/[a-z]+\/banking\.json$/, priority: 12 },
             { name: "onboarding", test: /i18n\/locales\/[a-z]+\/onboarding\.json$/, priority: 12 },
+            // Champs et sections des formulaires, à la demande sur presque chaque page : un seul fichier au lieu d'une dizaine de
+            // moins de 1 kB, dont les en-têtes et imports pesaient plus que le code. Rien ici ne doit servir au chargement initial.
+            { name: "form-controls", test: /src\/components\/(ui\/(select|checkbox|switch|tabs|popover|table|separator)|forms\/\w+)\.tsx$/, priority: 11 },
             { name: "vendor-ui", test: /node_modules\/(clsx|tailwind-merge|class-variance-authority)\//, priority: 10 },
           ],
         },

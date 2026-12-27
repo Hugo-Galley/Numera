@@ -7,6 +7,7 @@ import { server } from "@/test/support/server"
 import { GoalsGrid } from "@/pages/Savings/GoalsGrid"
 import { GoalsHeader } from "@/pages/Savings/GoalsHeader"
 import { useSavings } from "@/pages/Savings/useSavings"
+import { openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -84,10 +85,12 @@ describe("Objectifs d'épargne", () => {
 
     await user.type(within(dialog).getByLabelText("Nom de l'objectif"), "Voiture")
     await user.type(within(dialog).getByLabelText("Montant cible (€)"), "8000.50")
+    await openSection(user, "Suivi automatique", dialog)
     await user.type(within(dialog).getByLabelText("Mot-clé tag (optionnel)"), "auto")
     await user.type(within(dialog).getByLabelText("Date cible (optionnel)"), "2027-06-30")
     await user.click(within(dialog).getAllByRole("combobox")[0])
     await user.click(await screen.findByRole("option", { name: "Livret A" }))
+    await openSection(user, "Couleur", dialog)
     await user.click(within(dialog).getByRole("button", { name: "Couleur #8b5cf6" }))
     await user.click(within(dialog).getByRole("button", { name: "Créer l'objectif" }))
 

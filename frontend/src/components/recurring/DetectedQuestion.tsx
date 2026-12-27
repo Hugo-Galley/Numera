@@ -34,8 +34,8 @@ export function DetectedQuestion({ detected, onAnswered }: Props) {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Button className={button} disabled={busy} onClick={() => void answer("subscription")}>{t("detected.yes")}</Button>
-        <Button variant="outline" className={`${button} sm:order-last`} disabled={busy} onClick={() => void answer("no")}>{t("detected.no")}</Button>
+        <Button className={button} disabled={busy} onClick={() => void answer("subscription")}>{t("shared.yes")}</Button>
+        <Button variant="outline" className={`${button} sm:order-last`} disabled={busy} onClick={() => void answer("no")}>{t("shared.no")}</Button>
         <Button variant="outline" className={`${button} col-span-2`} disabled={busy} onClick={() => void answer("recurring")}>{t("detected.recurring")}</Button>
       </div>
     </div>

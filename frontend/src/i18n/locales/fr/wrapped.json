@@ -17,12 +17,7 @@
     "tonMoisLePlusCher": "Ton mois le plus cher",
     "contre": ", contre",
     "tonPatrimoine": "Ton patrimoine",
-    "investiEpargne": "Investi / épargné",
-    "dividendes": "Dividendes",
     "tesAbonnementsTOntCoute": "Tes abonnements t'ont coûté",
-    "nouveaux": "Nouveaux",
-    "aucun": "Aucun",
-    "arretes": "Arrêtés",
     "laSuiteAuProchainBilan": "La suite au prochain bilan.",
     "periodPartial": "de janvier à {{month}}",
     "periodFull": "de janvier à décembre",
@@ -35,7 +30,6 @@
     "savedPerYear": "{{amount}} économisés par an",
     "outroTitle": "{{year}} en un coup d'œil",
     "outroNext": "À l'année prochaine pour {{next}}.",
-    "expensesLabel": "Dépenses",
     "perMonth": "/mois",
     "monthsChart": "Dépenses mois par mois"
   },
@@ -51,7 +45,6 @@
     "tauxDEpargne": "Taux d'épargne",
     "patrimoine": "Patrimoine",
     "moisParMois": "Mois par mois",
-    "depenses": "Dépenses",
     "moisLePlusCher": "Mois le plus cher :",
     "moisLePlusSobre": "Mois le plus sobre :",
     "plusGrosPostes": "Plus gros postes",
@@ -60,9 +53,6 @@
     "patrimoineInvestissements": "Patrimoine & investissements",
     "aujourdHui": "Aujourd'hui",
     "abonnements": "Abonnements",
-    "nouveaux": "Nouveaux",
-    "aucun": "Aucun",
-    "arretes": "Arrêtés",
     "annee": "Année"
   },
   "format": {
@@ -80,9 +70,15 @@
     "onDate": "le {{date}}",
     "startOfYear": "Début d'année",
     "endOfYear": "Fin d'année",
-    "invested": "Investi / épargné",
-    "dividends": "Dividendes",
     "paidPeriod": "{{amount}} payés sur la période",
     "savedPerYear": "{{amount}} / an économisés"
+  },
+  "shared": {
+    "arretes": "Arrêtés",
+    "aucun": "Aucun",
+    "dividends": "Dividendes",
+    "depenses": "Dépenses",
+    "invested": "Investi / épargné",
+    "nouveaux": "Nouveaux"
   }
 }

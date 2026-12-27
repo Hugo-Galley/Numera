@@ -79,7 +79,7 @@ export function SpendingSection({ data, month, year }: { data: MonthlyReportData
                     key={c.name}
                     role="button"
                     tabIndex={0}
-                    title={t("spendingSection.voirLesTransactions")}
+                    title={t("shared.voirLesTransactions")}
                     onClick={() => openDrilldown({ month, year, label: c.name, categoryId: c.id ?? null })}
                     onKeyDown={(e) => e.key === "Enter" && openDrilldown({ month, year, label: c.name, categoryId: c.id ?? null })}
                     className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg py-2.5 hover:bg-slate-50"

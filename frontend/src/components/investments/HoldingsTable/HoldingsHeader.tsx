@@ -31,7 +31,7 @@ export function HoldingsHeader({ ctx }: { ctx: HoldingsTableCtx }) {
             {!hideHoldingValues && holdings.some((h) => !h.buy_price_avg) && (
               <Button size="sm" variant="outline" onClick={() => setCostEstimateOpen(true)} className="h-10 gap-2 md:h-9">
                 <Calculator className="h-4 w-4" />
-                {t("holdingsHeader.estimerLesPru")}
+                {t("shared.estimerLesPru")}
               </Button>
             )}
             <Button
@@ -61,7 +61,7 @@ export function HoldingsHeader({ ctx }: { ctx: HoldingsTableCtx }) {
                 <button
                   onClick={() => setSearch("")}
                   className="absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-600 md:right-2 md:h-auto md:w-auto"
-                  aria-label={t("holdingsHeader.effacerLaRecherche")}
+                  aria-label={t("shared.effacerLaRecherche")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -81,7 +81,7 @@ export function HoldingsHeader({ ctx }: { ctx: HoldingsTableCtx }) {
                       : "text-slate-500 hover:text-slate-700"
                   )}
                 >
-                  {v === "all" ? t("holdingsHeader.tous") : v === "action" ? t("holdingsHeader.actions") : t("holdingsHeader.etfs")}
+                  {v === "all" ? t("holdingsHeader.tous") : v === "action" ? t("shared.stocks") : t("holdingsHeader.etfs")}
                 </button>
               ))}
             </div>

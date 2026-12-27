@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { LoanDialog } from "@/components/loans/LoanDialog"
 import type { LoanSummary } from "@/components/loans/types"
+import { nextStep, openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -58,6 +59,7 @@ describe("LoanDialog", () => {
     const { user, sent, dialog } = setup()
 
     await user.type(within(dialog).getByLabelText("Nom"), "Prêt auto")
+    await nextStep(user)
     await user.type(within(dialog).getByLabelText("Montant emprunté (€)"), "15000")
     await user.type(within(dialog).getByLabelText("Durée (années)"), "0,02")
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
@@ -69,14 +71,18 @@ describe("LoanDialog", () => {
   it("crée le crédit : virgules et espaces, années converties en mois, taux vide = 0, date du jour par défaut", async () => {
     const { user, sent, onSaved, onOpenChange, dialog } = setup()
 
-    expect(within(dialog).getByLabelText("Première échéance")).toHaveValue("2026-06-15")
+    await nextStep(user) // sans nom : on reste sur la première étape
+    expect(await screen.findByText("Renseigne le nom du crédit.")).toBeInTheDocument()
     await user.type(within(dialog).getByLabelText("Nom"), "  Prêt auto ")
     await user.type(within(dialog).getByLabelText("Banque"), "Crédit Mutuel")
+    await user.click(within(dialog).getByRole("combobox", { name: "Type" }))
+    await user.click(await screen.findByRole("option", { name: "Auto" }))
+    await nextStep(user)
+    expect(within(dialog).getByLabelText("Première échéance")).toHaveValue("2026-06-15")
     await user.type(within(dialog).getByLabelText("Montant emprunté (€)"), "15 000,50")
     await user.type(within(dialog).getByLabelText("Durée (années)"), "4,5")
+    await openSection(user, "Plus d'options", dialog)
     await user.type(within(dialog).getByLabelText("Assurance emprunteur (€ / mois)"), "9,90")
-    await user.click(within(dialog).getAllByRole("combobox")[0])
-    await user.click(await screen.findByRole("option", { name: "Auto" }))
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
 
     expect(await screen.findByText("Crédit ajouté")).toBeInTheDocument()
@@ -104,6 +110,10 @@ describe("LoanDialog", () => {
   it("préremplit un crédit existant et l'enregistre par PATCH", async () => {
     const { user, sent, dialog } = setup(makeLoan())
 
+    const terms = within(dialog).getByRole("button", { name: /Conditions du prêt/ })
+    expect(terms).toHaveTextContent(/200\s000,00\s€ · 3,60\s% · 25 ans/) // résumé de la section repliée
+    await openSection(user, "Conditions du prêt", dialog)
+    await openSection(user, "Plus d'options", dialog)
     expect(within(dialog).getByLabelText("Montant emprunté (€)")).toHaveValue("200000")
     expect(within(dialog).getByLabelText("Taux nominal annuel (%)")).toHaveValue("3,6")
     expect(within(dialog).getByLabelText("Durée (années)")).toHaveValue("25")

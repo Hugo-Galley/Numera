@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import type { Provision } from "@/components/savings/ProvisionCard"
 import { ProvisionsSection } from "@/components/savings/ProvisionsSection"
+import { openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -99,6 +100,7 @@ describe("ProvisionsSection", () => {
 
     await user.type(within(dialog).getByLabelText("Nom"), " Assurance auto ")
     await user.type(within(dialog).getByLabelText("Montant par échéance (€)"), "612,30")
+    await openSection(user, "Plus d'options", dialog)
     const [interval, category, account] = within(dialog).getAllByRole("combobox")
     await user.click(interval)
     await user.click(await screen.findByRole("option", { name: "Semestrielle" }))

@@ -91,7 +91,7 @@ export function useCategoriesData() {
       setNewOpen(false)
       loadCategories()
     } catch {
-      toast.error(i18n.t("useCategoriesData.erreurLorsDeLAjout", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLAjout", { ns: "classement" }))
     }
   })
 
@@ -125,7 +125,7 @@ export function useCategoriesData() {
       setEditOpen(false)
       loadCategories()
     } catch {
-      toast.error(i18n.t("useCategoriesData.erreurLorsDeLaMise", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLaMise", { ns: "classement" }))
     }
   })
 
@@ -137,7 +137,7 @@ export function useCategoriesData() {
       toast.success(cat.archived ? i18n.t("useCategoriesData.categorieReactivee", { ns: "classement" }) : i18n.t("useCategoriesData.categorieArchiveeMasqueeDesSelecteurs", { ns: "classement" }))
       loadCategories()
     } catch {
-      toast.error(i18n.t("useCategoriesData.erreurLorsDeLArchivage", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLArchivage", { ns: "classement" }))
     }
   }
 
@@ -148,7 +148,7 @@ export function useCategoriesData() {
       toast.success(i18n.t("useCategoriesData.categorieSupprimee", { ns: "classement" }))
       loadCategories()
     } catch {
-      toast.error(i18n.t("useCategoriesData.erreurLorsDeLaSuppression", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLaSuppression", { ns: "classement" }))
     }
   }
 

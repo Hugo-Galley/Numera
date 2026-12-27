@@ -18,7 +18,6 @@
       "name": "Nom",
       "institution": "Établissement",
       "type": "Type",
-      "currency": "Devise",
       "balance": "Solde",
       "status": "Statut",
       "actions": "Actions"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Sélectionne un type",
     "euroFunds": "Fonds euros (%)",
     "investedFunds": "Fonds investis (%)",
-    "currency": "Devise",
     "valuation": "Valorisation du compte",
     "valuationPositions": "Calculée : positions × cours + espèces",
     "valuationSnapshot": "Par relevés (snapshots) saisis",
@@ -75,7 +73,12 @@
     "example": "Ex: {{value}}",
     "heldFor": "Détenu pour (optionnel)",
     "heldForPlaceholder": "ex : Maman",
-    "heldForHint": "Compte tenu pour quelqu'un d'autre : il reste consultable, mais ne compte pas dans ton patrimoine, tes gains ni tes dividendes."
+    "heldForHint": "Compte tenu pour quelqu'un d'autre : il reste consultable, mais ne compte pas dans ton patrimoine, tes gains ni tes dividendes.",
+    "sectionTax": "Fiscalité",
+    "sectionTaxValuation": "Fiscalité et valorisation",
+    "fundsHint": "Fonds euros et fonds investis",
+    "allocationHint": "Classe d'actif, secteur, zone",
+    "optionsHint": "Logo, {{currency}}, détenu pour"
   },
   "taxWrapper": {
     "pea": "PEA",
@@ -123,5 +126,8 @@
     "close": "Fermer",
     "verifying": "Vérification…",
     "verify": "Vérifier"
+  },
+  "shared": {
+    "currency": "Devise"
   }
 }

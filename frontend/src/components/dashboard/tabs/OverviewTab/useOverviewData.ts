@@ -22,7 +22,7 @@ interface WealthRow {
 /** Libellés des types de compte, dans la langue courante (lus à l'appel : pas une dépendance de hook). */
 const wealthLabels = (): Record<string, string> => ({
   courant: i18n.t("overview.wealthGroup.courant", { ns: "dashboard" }),
-  epargne: i18n.t("overview.wealthGroup.epargne", { ns: "dashboard" }),
+  epargne: i18n.t("shared.epargne", { ns: "dashboard" }),
   investissement: i18n.t("overview.wealthGroup.investissement", { ns: "dashboard" }),
 })
 

@@ -17,7 +17,7 @@ export async function answerDetected({ account_id, key }: DetectedSubscription, 
     toast.success(i18n.t(NOTED[answer], { ns: "recurring" }))
     return true
   } catch (error) {
-    toast.error(errorMessage(error, i18n.t("detected.actionFailed", { ns: "recurring" })))
+    toast.error(errorMessage(error, i18n.t("shared.actionFailed", { ns: "recurring" })))
     return false
   }
 }

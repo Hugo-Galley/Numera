@@ -238,9 +238,9 @@ export function NotificationsTab() {
 
       <div className="flex gap-2">
         <Button className="h-11 bg-slate-900 text-white hover:bg-slate-800 sm:h-10" disabled={!dirty || saving} onClick={() => handleSave()}>
-          {saving ? t("notificationsTab.enregistrement") : t("notificationsTab.enregistrer")}
+          {saving ? t("notificationsTab.enregistrement") : t("shared.enregistrer")}
         </Button>
-        {dirty && <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setDraft(settings)}>{t("notificationsTab.annuler")}</Button>}
+        {dirty && <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setDraft(settings)}>{t("shared.annuler")}</Button>}
       </div>
       {dialog}
     </div>

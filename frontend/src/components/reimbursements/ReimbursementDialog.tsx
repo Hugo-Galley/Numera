@@ -5,6 +5,7 @@ import { HandCoins, Plus, Trash2, Users } from "lucide-react"
 import { format } from "date-fns"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -51,7 +52,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
         setEntry(await getReimbursementsEntriesClaims<EntryClaims>(transaction.id))
       }
     } catch {
-      toast.error(t("reimbursementDialog.erreurLorsDuChargementDes"))
+      toast.error(t("shared.erreurLorsDuChargementDes"))
     }
   }, [transaction, t])
 
@@ -116,11 +117,11 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
     if (!(await confirm(i18n.t("misc.deleteClaimConfirm", { ns: "reimbursements", debtor: claim.debtor })))) return
     try {
       await deleteReimbursementsClaimsById(claim.id)
-      toast.success(t("reimbursementDialog.creanceSupprimee"))
+      toast.success(t("shared.creanceSupprimee"))
       load()
       onDone()
     } catch (e) {
-      toast.error(errorMessage(e, t("reimbursementDialog.echecDeLaSuppression")))
+      toast.error(errorMessage(e, t("shared.echecDeLaSuppression")))
     }
   }
 
@@ -131,7 +132,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
       toast.success(t("reimbursementDialog.debiteurRenomme"))
       load()
     } catch (e) {
-      toast.error(errorMessage(e, t("reimbursementDialog.echecDeLaModification")))
+      toast.error(errorMessage(e, t("shared.echecDeLaModification")))
     }
   }
 
@@ -169,7 +170,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <HandCoins className="h-5 w-5 text-emerald-600" />
-            {isSortie ? t("reimbursementDialog.onMeDoit") : t("reimbursementDialog.affecterUnRemboursement")}
+            {isSortie ? t("shared.onMeDoit") : t("reimbursementDialog.affecterUnRemboursement")}
           </DialogTitle>
           <DialogDescription>
             {transaction.merchant} · {format(new Date(transaction.date), "dd/MM/yyyy")} ·{" "}
@@ -189,7 +190,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
                       {" / "}
                       <span className="amount-blur">{formatCurrency(c.expected_amount, c.currency)}</span>
                     </span>
-                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 sm:h-8 sm:w-8" onClick={() => handleDeleteClaim(c)} aria-label={t("reimbursementDialog.supprimerLaCreance")}>
+                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 sm:h-8 sm:w-8" onClick={() => handleDeleteClaim(c)} aria-label={t("shared.supprimerLaCreance")}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -222,16 +223,18 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
               </Button>
             </div>
             {claims.length === 0 && (
-              <div className="flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
-                <div className="grid gap-1">
-                  <Label htmlFor="claim-split">{t("reimbursementDialog.partagerAPartsEgalesEntre")}</Label>
-                  <Input id="claim-split" inputMode="numeric" className="h-10 w-24 text-base sm:h-9 sm:text-sm" value={splitCount} onChange={(e) => setSplitCount(e.target.value)} />
+              <FormSection title={t("reimbursementDialog.sectionSplit")} summary={t("reimbursementDialog.splitHint")}>
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor="claim-split">{t("reimbursementDialog.partagerAPartsEgalesEntre")}</Label>
+                    <Input id="claim-split" inputMode="numeric" className="h-10 w-24 text-base sm:h-9 sm:text-sm" value={splitCount} onChange={(e) => setSplitCount(e.target.value)} />
+                  </div>
+                  <Button variant="outline" className="h-10 gap-2 sm:h-9" onClick={() => submit(handleSplit)} disabled={submitting}>
+                    <Users className="h-4 w-4" />
+                    {t("reimbursementDialog.repartir")}
+                  </Button>
                 </div>
-                <Button variant="outline" className="h-10 gap-2 sm:h-9" onClick={() => submit(handleSplit)} disabled={submitting}>
-                  <Users className="h-4 w-4" />
-                  {t("reimbursementDialog.repartir")}
-                </Button>
-              </div>
+              </FormSection>
             )}
           </div>
         ) : (

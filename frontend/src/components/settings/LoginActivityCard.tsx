@@ -24,7 +24,7 @@ interface LoginEvent {
 }
 
 const METHOD_LABEL: Record<string, string> = {
-  get password() { return i18n.t("misc.methodPassword", { ns: "settings" }) },
+  get password() { return i18n.t("shared.motDePasse", { ns: "settings" }) },
   get password_totp() { return i18n.t("misc.methodPasswordTotp", { ns: "settings" }) },
   passkey: "Face ID / Touch ID",
 }
@@ -85,7 +85,7 @@ export function LoginActivityCard() {
   const logoutEverywhere = async () => {
     const ok = await confirm(
       t("loginActivityCard.toutesLesSessionsOuvertesSeront"),
-      { title: t("misc.signOutAllTitle"), confirmLabel: t("loginActivityCard.toutDeconnecter") },
+      { title: t("shared.signOutAllTitle"), confirmLabel: t("loginActivityCard.toutDeconnecter") },
     )
     if (!ok) return
     try {
@@ -166,7 +166,7 @@ export function LoginActivityCard() {
           ) : <span />}
           <Button variant="outline" className="h-11 gap-2 text-rose-600 hover:bg-rose-50 hover:text-rose-700 sm:h-10" onClick={logoutEverywhere}>
             <LogOut className="h-4 w-4" />
-            {t("loginActivityCard.deconnecterTousLesAppareils")}
+            {t("shared.signOutAllTitle")}
           </Button>
         </div>
       </CardContent>

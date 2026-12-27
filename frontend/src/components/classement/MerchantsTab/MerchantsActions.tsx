@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -11,6 +12,7 @@ import type { MerchantsTabCtx } from "./useMerchantsTab"
 /** Boutons d'en-tête : normalisation automatique et dialogue de création. */
 export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
   const { t } = useTranslation("classement")
+  const { t: tc } = useTranslation("common")
   const { categories, handleAddMerchant, handleAutoNormalize, newAliases, newCategoryId, newColor, newName, newOpen, setNewAliases, setNewCategoryId, setNewColor, setNewName, setNewOpen } = ctx
   return (
     <>
@@ -33,7 +35,7 @@ export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
             </DialogHeader>
             <div className="grid gap-5 py-2 sm:gap-6 sm:py-4">
               <div className="grid gap-2">
-                <Label htmlFor="new-m-name" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.nomCanonique")}</Label>
+                <Label htmlFor="new-m-name" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.nomCanonique")}</Label>
                 <Input 
                   id="new-m-name" 
                   placeholder={t("merchantsActions.exAmazonStarbucksNetflix")} 
@@ -43,23 +45,36 @@ export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="merchants-actions-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.categorieParDefaut")}</Label>
+                  <Label htmlFor="merchants-actions-1" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.categorieParDefaut")}</Label>
                   <Select value={newCategoryId} onValueChange={setNewCategoryId}>
                     <SelectTrigger id="merchants-actions-1" className="bg-slate-50 border-slate-200">
-                      <SelectValue placeholder={t("merchantsActions.aucune")} />
+                      <SelectValue placeholder={t("shared.aucune")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">{t("merchantsActions.aucune")}</SelectItem>
+                      <SelectItem value="none">{t("shared.aucune")}</SelectItem>
                       {categories.map(c => (
                         <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <FormSection title={tc("disclosure.options")} summary={newAliases || t("merchantsActions.optionsHint")}>
                 <div className="grid gap-2">
-                  <Label htmlFor="merchants-actions-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.couleur")}</Label>
+                  <Label htmlFor="new-aliases" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.variantesSepareesParDesVirgules")}</Label>
+                  <Input 
+                    id="new-aliases" 
+                    placeholder={t("merchantsActions.exAmznDigitalAmazonFr")} 
+                    value={newAliases}
+                    onChange={(e) => setNewAliases(e.target.value)}
+                    className="bg-slate-50 border-slate-200"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="merchants-actions-2" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.couleur")}</Label>
                   <Select value={newColor} onValueChange={setNewColor}>
                     <SelectTrigger id="merchants-actions-2" className="bg-slate-50 border-slate-200">
                       <SelectValue />
@@ -76,21 +91,10 @@ export function MerchantsActions({ ctx }: { ctx: MerchantsTabCtx }) {
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="new-aliases" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("merchantsActions.variantesSepareesParDesVirgules")}</Label>
-                <Input 
-                  id="new-aliases" 
-                  placeholder={t("merchantsActions.exAmznDigitalAmazonFr")} 
-                  value={newAliases}
-                  onChange={(e) => setNewAliases(e.target.value)}
-                  className="bg-slate-50 border-slate-200"
-                />
-              </div>
+              </FormSection>
             </div>
             <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("merchantsActions.annuler")}</Button>
+              <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("shared.annuler")}</Button>
               <Button onClick={handleAddMerchant} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("merchantsActions.creerLeMarchand")}</Button>
             </DialogFooter>
           </DialogContent>

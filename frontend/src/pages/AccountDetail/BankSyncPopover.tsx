@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Link2, Plus, RefreshCw, Settings, Unlink } from "lucide-react"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { BankPickerDialog, goToBank } from "@/components/banking/BankPickerDialog"
@@ -86,6 +87,12 @@ function BankSyncContent({ accountId, currency, onSynced }: Props) {
     }
   }
 
+  // Consentement à renouveler bientôt : la date et le bouton sortent des détails
+  const expiring = link !== null && daysLeft(link.valid_until) < 7
+  const renewButton = (l: BankLink) => (
+    <Button variant="outline" size="sm" className={expiring ? "w-full" : undefined} disabled={busy} onClick={() => renew(l)}>{t("sessions.renew")}</Button>
+  )
+
   return (
     <>
       <Popover>
@@ -104,21 +111,27 @@ function BankSyncContent({ accountId, currency, onSynced }: Props) {
               <div className="space-y-1 rounded-md bg-slate-50 p-2 text-sm">
                 <p className="font-semibold text-slate-900">{link.aspsp_name} <span className="amount-blur font-mono text-xs text-slate-500">{link.iban_hint}</span></p>
                 <p className="text-xs text-slate-500">{link.last_sync_at ? t("sync.lastSync", { date: parseUtc(link.last_sync_at).toLocaleString(appLocale()) }) : t("sync.never")}</p>
-                {link.last_sync_at && <p className="text-xs text-slate-500">{t("sync.imported", { count: link.last_imported })}</p>}
-                {link.last_sync_at && link.last_merged > 0 && <p className="text-xs text-slate-500">{t("sync.merged", { count: link.last_merged })}</p>}
-                <p className={`text-xs ${daysLeft(link.valid_until) < 7 ? "font-medium text-amber-700" : "text-slate-500"}`}>{t("sync.validUntil", { date: dateOf(link.valid_until) })}</p>
+                {expiring && <p className="text-xs font-medium text-amber-700">{t("sync.validUntil", { date: dateOf(link.valid_until) })}</p>}
                 {link.balance_gap !== null && link.balance_gap !== 0 && (
                   <p className="text-xs font-medium text-amber-700">{t("sync.gap", { amount: formatCurrency(link.balance_gap, currency) })}</p>
                 )}
                 {link.last_error && <p className="text-xs font-medium text-amber-700">{link.last_error}</p>}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" className="flex-1" disabled={busy} onClick={() => run(() => postBankingLinksSync(accountId), t("sync.synced"))}>
-                  <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />{t("sync.syncNow")}
-                </Button>
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => renew(link)}>{t("sessions.renew")}</Button>
-                <Button variant="ghost" size="sm" disabled={busy} className="text-rose-600" onClick={unlink}><Unlink className="h-4 w-4" />{t("sync.unlink")}</Button>
-              </div>
+              <Button size="sm" className="w-full" disabled={busy} onClick={() => run(() => postBankingLinksSync(accountId), t("sync.synced"))}>
+                <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />{t("sync.syncNow")}
+              </Button>
+              {expiring && renewButton(link)}
+              <FormSection title={t("sync.details")}>
+                <div className="space-y-1 text-xs text-slate-500">
+                  {link.last_sync_at && <p>{t("sync.imported", { count: link.last_imported })}</p>}
+                  {link.last_sync_at && link.last_merged > 0 && <p>{t("sync.merged", { count: link.last_merged })}</p>}
+                  {!expiring && <p>{t("sync.validUntil", { date: dateOf(link.valid_until) })}</p>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {!expiring && renewButton(link)}
+                  <Button variant="ghost" size="sm" disabled={busy} className="text-rose-600" onClick={unlink}><Unlink className="h-4 w-4" />{t("sync.unlink")}</Button>
+                </div>
+              </FormSection>
             </div>
           ) : state ? (
             <div className="space-y-3">

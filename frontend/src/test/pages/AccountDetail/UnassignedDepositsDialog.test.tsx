@@ -5,6 +5,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { UnassignedDepositsDialog } from "@/pages/AccountDetail/UnassignedDepositsDialog"
+import { openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -107,6 +108,8 @@ describe("UnassignedDepositsDialog", () => {
     const { user } = renderWithProviders(<UnassignedDepositsDialog accountId={3} onDone={() => undefined} />, { auth: true })
 
     const dialog = await screen.findByRole("dialog", { name: /Versement à relier/ })
+    expect(within(dialog).queryByLabelText("Quantité")).not.toBeInTheDocument() // rien à remplir avant le titre
+    await openSection(user, "Saisir le ticker", dialog)
     await user.type(within(dialog).getByLabelText("Ticker / code"), "aapl")
     await user.type(within(dialog).getByLabelText("Code ISIN"), "us0378331005")
     await user.type(within(dialog).getByLabelText("Quantité"), "1.5")

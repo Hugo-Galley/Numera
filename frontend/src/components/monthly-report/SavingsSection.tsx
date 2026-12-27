@@ -20,13 +20,13 @@ export function SavingsSection({ data }: { data: MonthlyReportData }) {
   const hasExceptional = data.exceptional_expenses > 0
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-black text-slate-900">{t("savingsSection.misDeCote")}</h2>
+      <h2 className="text-lg font-black text-slate-900">{t("shared.misDeCote")}</h2>
       <Card>
         <CardContent className="grid grid-cols-2 gap-x-6 gap-y-5 p-5 sm:grid-cols-4">
-          {flow && <Figure label={t("savingsSection.epargne")} value={formatCurrency(flow.savings.amount)} />}
+          {flow && <Figure label={t("shared.epargne")} value={formatCurrency(flow.savings.amount)} />}
           {flow && <Figure label={t("savingsSection.investi")} value={formatCurrency(flow.investments.amount)} />}
           <Figure
-            label={t("savingsSection.tauxDEpargne")}
+            label={t("shared.tauxDEpargne")}
             value={formatRate(data.savings_rate, 1)}
             hint={hasExceptional
               ? i18n.t("misc.excludingExceptional", { ns: "month", pct: formatRate(data.savings_rate_excl_exceptional, 1) })

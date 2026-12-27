@@ -109,7 +109,7 @@ function CallbackContent() {
             ))}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button asChild variant="ghost" className="h-11 sm:h-10"><Link to="/settings?tab=data">{t("callback.back")}</Link></Button>
-              <Button type="submit" className="h-11 sm:h-10" disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{t("callback.save")}</Button>
+              <Button type="submit" className="h-11 sm:h-10" disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{t("shared.save")}</Button>
             </div>
           </form>
         )}

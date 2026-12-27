@@ -49,8 +49,8 @@ export function ReferenceSelect({ current, candidates, onChange }: {
         </SelectContent>
       </Select>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) void choose(custom.trim()) }}>
-        <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("concentration.reference.other")} className="w-32" aria-label={t("concentration.reference.other")} />
-        <Button type="submit" variant="outline" disabled={saving || !custom.trim()}>{t("concentration.reference.apply")}</Button>
+        <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("shared.other")} className="w-32" aria-label={t("shared.other")} />
+        <Button type="submit" variant="outline" disabled={saving || !custom.trim()}>{t("shared.apply")}</Button>
       </form>
     </div>
   )

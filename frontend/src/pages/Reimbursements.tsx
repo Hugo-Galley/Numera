@@ -88,7 +88,7 @@ export default function Reimbursements() {
       setEditingClaim(null)
       load()
     } catch (e) {
-      toast.error(e instanceof ApiError && e.message ? e.message : t("reimbursements.echecDeLaModification"))
+      toast.error(e instanceof ApiError && e.message ? e.message : t("shared.echecDeLaModification"))
     }
   }
 
@@ -96,10 +96,10 @@ export default function Reimbursements() {
     if (!(await confirm(i18n.t("misc.deleteClaimFull", { ns: "reimbursements", debtor: claim.debtor })))) return
     try {
       await deleteReimbursementsClaimsById(claim.id)
-      toast.success(t("reimbursements.creanceSupprimee"))
+      toast.success(t("shared.creanceSupprimee"))
       load()
     } catch {
-      toast.error(t("reimbursements.echecDeLaSuppression"))
+      toast.error(t("shared.echecDeLaSuppression"))
     }
   }
 
@@ -118,7 +118,7 @@ export default function Reimbursements() {
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Card className="col-span-2 border-slate-100 shadow-xs lg:col-span-1">
           <CardContent className="p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("reimbursements.onMeDoit")}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.onMeDoit")}</p>
             <p className="mt-1 text-2xl font-black text-emerald-600 amount-blur">{formatDues(summary?.total_due)}</p>
           </CardContent>
         </Card>
@@ -158,7 +158,7 @@ export default function Reimbursements() {
       </div>
 
       {loadFailed ? (
-        <ErrorState message={t("reimbursements.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void load() }} />
+        <ErrorState message={t("shared.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void load() }} />
       ) : loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
@@ -195,13 +195,13 @@ export default function Reimbursements() {
                     {c.remaining > 0 && (
                       <Button size="sm" className="h-10 flex-1 gap-2 md:h-9 md:flex-none" onClick={() => setLinking(c)}>
                         <Link className="h-4 w-4" />
-                        {t("reimbursements.lierUnRemboursement")}
+                        {t("shared.lierUnRemboursement")}
                       </Button>
                     )}
                     <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-indigo-600 md:h-8 md:w-8" onClick={() => editExpected(c)} aria-label={t("reimbursements.modifierLeMontantAttendu")}>
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 md:h-8 md:w-8" onClick={() => remove(c)} aria-label={t("reimbursements.supprimerLaCreance")}>
+                    <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 hover:text-red-600 md:h-8 md:w-8" onClick={() => remove(c)} aria-label={t("shared.supprimerLaCreance")}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

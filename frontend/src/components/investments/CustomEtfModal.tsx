@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -36,6 +37,7 @@ export function CustomEtfModal({
   onProfileCreated,
 }: CustomEtfModalProps) {
   const { t } = useTranslation("investments")
+  const { t: tc } = useTranslation("common")
   const [name, setName] = useState(initialName)
   const [ticker, setTicker] = useState(initialTicker)
   const [isin, setIsin] = useState(initialIsin)
@@ -73,7 +75,7 @@ export function CustomEtfModal({
         onProfileCreated?.(result)
         onOpenChange(false)
       } else {
-        toast.error(t("customEtfModal.impossibleDeDecomposerCeFonds"), { id: toastId })
+        toast.error(t("shared.impossibleDeDecomposerCeFonds"), { id: toastId })
       }
     } catch (err) {
       toast.error(errorMessage(err, t("customEtfModal.erreurLorsDeLaDecomposition")), { id: toastId })
@@ -109,33 +111,35 @@ export function CustomEtfModal({
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="etf-name" className="text-xs">{t("customEtfModal.nomOptionnel")}</Label>
-                <Input
-                  id="etf-name"
-                  placeholder={t("customEtfModal.exAmundiPrimeGlobal")}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="h-11 text-base sm:h-8 sm:text-xs"
-                />
+            <FormSection title={tc("disclosure.options")} summary={[name, isin].filter(Boolean).join(" · ") || t("customEtfModal.optionsHint")}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="etf-name" className="text-xs">{t("customEtfModal.nomOptionnel")}</Label>
+                  <Input
+                    id="etf-name"
+                    placeholder={t("customEtfModal.exAmundiPrimeGlobal")}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-11 text-base sm:h-8 sm:text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="etf-isin" className="text-xs">{t("customEtfModal.codeIsinOptionnel")}</Label>
+                  <Input
+                    id="etf-isin"
+                    placeholder={t("customEtfModal.exFr0014001fd5")}
+                    value={isin}
+                    onChange={(e) => setIsin(e.target.value)}
+                    className="h-11 text-base font-mono uppercase sm:h-8 sm:text-xs"
+                  />
+                </div>
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="etf-isin" className="text-xs">{t("customEtfModal.codeIsinOptionnel")}</Label>
-                <Input
-                  id="etf-isin"
-                  placeholder={t("customEtfModal.exFr0014001fd5")}
-                  value={isin}
-                  onChange={(e) => setIsin(e.target.value)}
-                  className="h-11 text-base font-mono uppercase sm:h-8 sm:text-xs"
-                />
-              </div>
-            </div>
+            </FormSection>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" className="h-11 sm:h-8" onClick={() => onOpenChange(false)} disabled={analyzing}>
-              {t("customEtfModal.annuler")}
+              {t("shared.annuler")}
             </Button>
             <Button
               type="submit"

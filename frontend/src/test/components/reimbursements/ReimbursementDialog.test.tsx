@@ -5,6 +5,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { ReimbursementDialog } from "@/components/reimbursements/ReimbursementDialog"
+import { openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -55,6 +56,7 @@ describe("ReimbursementDialog : dépense", () => {
     const { user, posted } = setup()
     await screen.findByText("Aucune créance sur cette dépense.")
 
+    await openSection(user, "Partager à parts égales")
     await user.clear(screen.getByLabelText("Partager à parts égales entre (toi compris)"))
     await user.type(screen.getByLabelText("Partager à parts égales entre (toi compris)"), "3")
     await user.click(screen.getByRole("button", { name: "Répartir" }))
@@ -88,6 +90,7 @@ describe("ReimbursementDialog : dépense", () => {
     await screen.findByText("Aucune créance sur cette dépense.")
 
     await user.type(screen.getByLabelText("Qui me doit"), "Denis")
+    await openSection(user, "Partager à parts égales")
     await user.type(screen.getByLabelText("Montant"), "20")
     const add = screen.getByRole("button", { name: "Ajouter" })
     await user.click(add)

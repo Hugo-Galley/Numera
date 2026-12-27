@@ -136,7 +136,7 @@ export function TotpCard() {
 
   const passwordField = (
     <div className="space-y-2">
-      <Label htmlFor="totp-settings-password">{t("totpCard.motDePasseActuel")}</Label>
+      <Label htmlFor="totp-settings-password">{t("shared.motDePasseActuel")}</Label>
       <Input
         id="totp-settings-password"
         type="password"
@@ -152,10 +152,10 @@ export function TotpCard() {
   const actions = (submitLabel: string) => (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button type="submit" disabled={busy} className="h-11 sm:h-10">
-        {busy ? t("totpCard.enCours") : submitLabel}
+        {busy ? t("shared.enCours") : submitLabel}
       </Button>
       <Button type="button" variant="ghost" onClick={reset} disabled={busy} className="h-11 sm:h-10">
-        {t("totpCard.annuler")}
+        {t("shared.annuler")}
       </Button>
     </div>
   )
@@ -214,7 +214,7 @@ export function TotpCard() {
                 {t("totpCard.nouveauxCodesDeSecours")}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setStep("disable")} className="h-11 text-destructive sm:h-10">
-                {t("totpCard.desactiver")}
+                {t("shared.disable")}
               </Button>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function TotpCard() {
           <form onSubmit={disable} className="space-y-3">
             {passwordField}
             {codeField(t("misc.codeAppOrBackup"))}
-            {actions(t("misc.disable"))}
+            {actions(t("shared.disable"))}
           </form>
         )}
 

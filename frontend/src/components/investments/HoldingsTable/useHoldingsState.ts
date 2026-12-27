@@ -62,7 +62,7 @@ export function useHoldingsState(p: { accountId: HoldingsTableProps["accountId"]
         toast.success(i18n.t("misc.brokenDown", { ns: "investments", name: res.name }), { id: toastId })
         onRefresh()
       } else {
-        toast.error(i18n.t("useHoldingsState.impossibleDeDecomposerCeFonds", { ns: "investments" }), { id: toastId })
+        toast.error(i18n.t("shared.impossibleDeDecomposerCeFonds", { ns: "investments" }), { id: toastId })
       }
     } catch (err) {
       toast.error(errorMessage(err, i18n.t("useHoldingsState.erreurDeDecomposition", { ns: "investments" })), { id: toastId })

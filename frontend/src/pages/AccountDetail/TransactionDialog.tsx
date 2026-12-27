@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { FormSection } from "@/components/forms/FormSection"
 import { Landmark, Plus } from "lucide-react"
 import { appLocale } from "@/i18n/locale"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -28,6 +29,12 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
   const { t: tc } = useTranslation("common")
   const { availableTags, categories, editTxId, handleUnmergeTransaction, transactions, handleCreateTransaction, handleCreateTransactionBusy, handleUpdateTransaction, handleUpdateTransactionBusy, knownMerchants, resetTxForm, setTxAmount, setTxCategoryId, setTxCurrency, setTxDate, setTxIsExceptional, setTxIsRecurring, setTxMerchant, setTxOpen, setTxTagIds, setTxType, txAmount, txCategoryId, txCurrency, txDate, txIsExceptional, txIsRecurring, txMerchant, txOpen, txTagIds, txType } = ctx
   const merged = editTxId ? transactions.find((tx) => tx.id === editTxId) : undefined
+  // Résumé de la section repliée : ce qui est déjà coché reste visible
+  const options = [
+    ...availableTags.filter((tag) => txTagIds.includes(tag.id)).map((tag) => tag.name),
+    txIsRecurring && t("tx.dialog.recurringShort"),
+    txType === "Sortie" && txIsExceptional && t("tx.dialog.exceptionalShort"),
+  ].filter(Boolean).join(" · ")
   return (
     <>
       <Dialog open={txOpen} onOpenChange={(open) => { if (!open) { setTxOpen(false); resetTxForm(); } else { setTxOpen(true); } }}>
@@ -54,14 +61,14 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
           </DialogHeader>
           <div className="grid gap-5 py-4 sm:gap-6 sm:py-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="date" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.date")}</Label>
-                <Input id="date" type="datetime-local" value={txDate} onChange={(e) => setTxDate(e.target.value)} className="bg-slate-50 border-slate-200" />
+              <div className="grid min-w-0 gap-2">
+                <Label htmlFor="date" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.date")}</Label>
+                <Input id="date" type="datetime-local" value={txDate} onChange={(e) => setTxDate(e.target.value)} className="min-w-0 bg-slate-50 border-slate-200" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="type" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.flow")}</Label>
                 <Select value={txType} onValueChange={setTxType}>
-                  <SelectTrigger id="type" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.type")} /></SelectTrigger>
+                  <SelectTrigger id="type" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("shared.type")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Entree">{t("tx.dialog.incomePlus")}</SelectItem>
                     <SelectItem value="Sortie">{t("tx.dialog.expenseMinus")}</SelectItem>
@@ -88,13 +95,13 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="amount" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.amount")}</Label>
+                <Label htmlFor="amount" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.amount")}</Label>
                 <Input id="amount" type="text" inputMode="decimal" autoComplete="off" value={txAmount} onChange={(e) => setTxAmount(e.target.value)} placeholder={t("tx.dialog.amountPlaceholder")} className="bg-slate-50 border-slate-200 font-bold" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="currency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.currency")}</Label>
+                <Label htmlFor="currency" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.devise")}</Label>
                 <Select value={txCurrency} onValueChange={setTxCurrency}>
-                  <SelectTrigger id="currency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.dialog.currency")} /></SelectTrigger>
+                  <SelectTrigger id="currency" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("shared.devise")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="EUR">EUR (€)</SelectItem>
                     <SelectItem value="USD">USD ($)</SelectItem>
@@ -106,7 +113,7 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="category" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.categoryField")}</Label>
+              <Label htmlFor="category" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.category")}</Label>
               <Select value={txCategoryId} onValueChange={setTxCategoryId}>
                 <SelectTrigger id="category" className="bg-slate-50 border-slate-200"><SelectValue placeholder={t("tx.dialog.choose")} /></SelectTrigger>
                 <SelectContent>
@@ -116,53 +123,54 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
               </Select>
             </div>
 
-            {availableTags.length > 0 && (
-              <div className="grid gap-2">
-                <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("tx.dialog.tags")}</Label>
-                <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                  {availableTags.filter((tag) => !tag.archived || txTagIds.includes(tag.id)).map((tag) => (
-                    <div key={tag.id} className="flex items-center space-x-2">
-                      <Checkbox 
-                        id={`tag-${tag.id}`} 
-                        checked={txTagIds.includes(tag.id)}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            setTxTagIds([...txTagIds, tag.id])
-                          } else {
-                            setTxTagIds(txTagIds.filter(tid => tid !== tag.id))
-                          }
-                        }}
-                      />
-                      <label
-                        htmlFor={`tag-${tag.id}`}
-                        className="text-xs font-medium leading-none cursor-pointer"
-                      >
-                        <Badge 
-                          variant="outline" 
-                          className="px-2 py-0 h-5 border-none text-white font-bold text-[11px]"
-                          style={{ backgroundColor: tag.color || "#64748b" }}
+            <FormSection title={tc("disclosure.options")} summary={options || t("tx.dialog.optionsHint")}>
+              {availableTags.length > 0 && (
+                <div className="grid gap-2">
+                  <Label className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("shared.tags")}</Label>
+                  <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    {availableTags.filter((tag) => !tag.archived || txTagIds.includes(tag.id)).map((tag) => (
+                      <div key={tag.id} className="flex items-center space-x-2">
+                        <Checkbox 
+                          id={`tag-${tag.id}`} 
+                          checked={txTagIds.includes(tag.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setTxTagIds([...txTagIds, tag.id])
+                            } else {
+                              setTxTagIds(txTagIds.filter(tid => tid !== tag.id))
+                            }
+                          }}
+                        />
+                        <label
+                          htmlFor={`tag-${tag.id}`}
+                          className="text-xs font-medium leading-none cursor-pointer"
                         >
-                          {tag.name}
-                        </Badge>
-                      </label>
-                    </div>
-                  ))}
+                          <Badge 
+                            variant="outline" 
+                            className="px-2 py-0 h-5 border-none text-white font-bold text-[11px]"
+                            style={{ backgroundColor: tag.color || "#64748b" }}
+                          >
+                            {tag.name}
+                          </Badge>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              )}
+
+              <div className="flex min-h-8 items-center space-x-2">
+                <Checkbox id="recurring" checked={txIsRecurring} onCheckedChange={(checked) => setTxIsRecurring(!!checked)} />
+                <Label htmlFor="recurring" className="text-sm font-medium leading-none cursor-pointer">{t("tx.dialog.recurring")}</Label>
               </div>
-            )}
 
-            <div className="flex items-center space-x-2 py-2">
-              <Checkbox id="recurring" checked={txIsRecurring} onCheckedChange={(checked) => setTxIsRecurring(!!checked)} />
-              <Label htmlFor="recurring" className="text-sm font-medium leading-none cursor-pointer">{t("tx.dialog.recurring")}</Label>
-            </div>
-
-            {txType === "Sortie" && (
-              <div className="flex items-center space-x-2 py-2">
-                <Checkbox id="exceptional" checked={txIsExceptional} onCheckedChange={(checked) => setTxIsExceptional(!!checked)} />
-                <Label htmlFor="exceptional" className="text-sm font-medium leading-none cursor-pointer">{t("tx.dialog.exceptional")}</Label>
-              </div>
-            )}
-
+              {txType === "Sortie" && (
+                <div className="flex min-h-8 items-center space-x-2">
+                  <Checkbox id="exceptional" checked={txIsExceptional} onCheckedChange={(checked) => setTxIsExceptional(!!checked)} />
+                  <Label htmlFor="exceptional" className="text-sm font-medium leading-none cursor-pointer">{t("tx.dialog.exceptional")}</Label>
+                </div>
+              )}
+            </FormSection>
           </div>
           <DialogFooter><Button variant="ghost" onClick={() => { setTxOpen(false); resetTxForm(); }}>{tc("actions.cancel")}</Button><Button onClick={editTxId ? () => handleUpdateTransaction() : () => handleCreateTransaction()} disabled={handleCreateTransactionBusy || handleUpdateTransactionBusy} className="bg-slate-900 text-white shadow-lg">{handleCreateTransactionBusy || handleUpdateTransactionBusy ? tc("actions.saving") : tc("actions.save")}</Button></DialogFooter>
         </DialogContent>

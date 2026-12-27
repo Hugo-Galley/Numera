@@ -79,7 +79,7 @@ export function useMerchantsData() {
       setNewOpen(false)
       loadData()
     } catch {
-      toast.error(i18n.t("useMerchantsData.erreurLorsDeLAjout", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLAjout", { ns: "classement" }))
     }
   }
 
@@ -103,7 +103,7 @@ export function useMerchantsData() {
       setEditOpen(false)
       loadData()
     } catch {
-      toast.error(i18n.t("useMerchantsData.erreurLorsDeLaMise", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLaMise", { ns: "classement" }))
     }
   }
 
@@ -114,7 +114,7 @@ export function useMerchantsData() {
       toast.success(i18n.t("useMerchantsData.marchandSupprime", { ns: "classement" }))
       loadData()
     } catch {
-      toast.error(i18n.t("useMerchantsData.erreurLorsDeLaSuppression", { ns: "classement" }))
+      toast.error(i18n.t("shared.erreurLorsDeLaSuppression", { ns: "classement" }))
     }
   }
 

@@ -7,6 +7,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { MerchantsTab } from "@/components/classement/MerchantsTab"
 import type { Merchant } from "@/components/classement/MerchantsTab/types"
+import { openSection } from "@/test/support/sections"
 
 const amazon: Merchant = { id: 1, name: "Amazon", category_id: 3, icon: null, color: "#f97316", aliases: [{ id: 11, merchant_id: 1, label: "AMZN DIGITAL" }, { id: 12, merchant_id: 1, label: "AMAZON.FR" }] }
 const netflix: Merchant = { id: 2, name: "Netflix", category_id: null, icon: null, color: null, aliases: [] }
@@ -93,6 +94,7 @@ describe("MerchantsTab : création", () => {
     await user.click(screen.getByRole("button", { name: "Nouveau marchand" }))
     const dialog = await screen.findByRole("dialog", { name: "Nouveau marchand canonique" })
     await user.type(within(dialog).getByLabelText("Nom canonique"), "Starbucks")
+    await openSection(user, "Plus d'options", dialog)
     await user.type(within(dialog).getByLabelText("Variantes (séparées par des virgules)"), "STARBUCKS PARIS, SBX ,  ,STARBUCKS FR")
     await user.click(within(dialog).getByRole("button", { name: "Créer le marchand" }))
 
@@ -134,6 +136,7 @@ describe("MerchantsTab : création", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Nouveau marchand canonique" })
     expect(within(dialog).getByLabelText("Nom canonique")).toHaveValue("CB SPOTIFY")
+    await openSection(user, "Plus d'options", dialog)
     expect(within(dialog).getByLabelText("Variantes (séparées par des virgules)")).toHaveValue("CB SPOTIFY")
     expect(screen.getByText("7 occurrences")).toBeInTheDocument()
   })
@@ -160,6 +163,7 @@ describe("MerchantsTab : modification", () => {
     const dialog = await openEdit(user)
     const name = within(dialog).getByLabelText("Nom canonique")
     expect(name).toHaveValue("Amazon")
+    await openSection(user, "Variantes de libellés", dialog)
     expect(within(dialog).getByText("AMZN DIGITAL")).toBeInTheDocument()
 
     await user.clear(name)
@@ -186,6 +190,7 @@ describe("MerchantsTab : modification", () => {
     const { user } = view()
     const dialog = await openEdit(user)
 
+    await openSection(user, "Variantes de libellés", dialog)
     await user.type(within(dialog).getByPlaceholderText("Nouvelle variante..."), "AMZN MKTP")
     await user.click(within(dialog).getByRole("button", { name: "Ajouter" }))
 
@@ -200,6 +205,7 @@ describe("MerchantsTab : modification", () => {
     const { user } = view()
     const dialog = await openEdit(user)
 
+    await openSection(user, "Variantes de libellés", dialog)
     await user.type(within(dialog).getByPlaceholderText("Nouvelle variante..."), "AMZN DIGITAL")
     await user.click(within(dialog).getByRole("button", { name: "Ajouter" }))
 
@@ -211,6 +217,7 @@ describe("MerchantsTab : modification", () => {
     const { user } = view()
     const dialog = await openEdit(user)
 
+    await openSection(user, "Variantes de libellés", dialog)
     const alias = within(dialog).getByText("AMZN DIGITAL").closest("div, span") as HTMLElement
     await user.click(within(alias).getByRole("button", { name: "Fermer" }))
 
@@ -225,6 +232,7 @@ describe("MerchantsTab : modification", () => {
     const { user } = view()
     const dialog = await openEdit(user)
 
+    await openSection(user, "Variantes de libellés", dialog)
     const alias = within(dialog).getByText("AMZN DIGITAL").closest("div, span") as HTMLElement
     await user.click(within(alias).getByRole("button", { name: "Fermer" }))
 

@@ -80,7 +80,7 @@ export function TagsTab() {
       setNewOpen(false)
       loadTags()
     } catch {
-      toast.error(t("tagsTab.erreurLorsDeLAjout"))
+      toast.error(t("shared.erreurLorsDeLAjout"))
     }
   }
 
@@ -102,7 +102,7 @@ export function TagsTab() {
       setEditOpen(false)
       loadTags()
     } catch {
-      toast.error(t("tagsTab.erreurLorsDeLaMise"))
+      toast.error(t("shared.erreurLorsDeLaMise"))
     }
   }
 
@@ -112,7 +112,7 @@ export function TagsTab() {
       toast.success(tag.archived ? t("tagsTab.tagReactive") : t("tagsTab.tagArchiveMasqueDesSelecteurs"))
       loadTags()
     } catch {
-      toast.error(t("tagsTab.erreurLorsDeLArchivage"))
+      toast.error(t("shared.erreurLorsDeLArchivage"))
     }
   }
 
@@ -123,7 +123,7 @@ export function TagsTab() {
       toast.success(t("tagsTab.tagSupprime"))
       loadTags()
     } catch {
-      toast.error(t("tagsTab.erreurLorsDeLaSuppression"))
+      toast.error(t("shared.erreurLorsDeLaSuppression"))
     }
   }
 
@@ -161,7 +161,7 @@ export function TagsTab() {
               </div>
 
               <div className="grid gap-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("tagsTab.couleur")}</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.couleur")}</Label>
                 <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 justify-center sm:justify-start">
                   {COLOR_OPTIONS.map((opt) => (
                     <button
@@ -187,7 +187,7 @@ export function TagsTab() {
               </div>
             </div>
             <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("tagsTab.annuler")}</Button>
+              <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setNewOpen(false)}>{t("shared.annuler")}</Button>
               <Button onClick={handleAddTag} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("tagsTab.creerLeTag")}</Button>
             </DialogFooter>
           </DialogContent>
@@ -212,13 +212,13 @@ export function TagsTab() {
                     {tag.name}
                   </Badge>
                   <div className="flex shrink-0 gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                    <Button aria-label={t("tagsTab.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(tag)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
+                    <Button aria-label={t("shared.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(tag)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button aria-label={tag.archived ? t("tagsTab.reactiver") : t("tagsTab.archiver")} title={tag.archived ? t("tagsTab.reactiver") : t("tagsTab.archiver")} variant="ghost" size="sm" onClick={() => handleToggleArchiveTag(tag)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
+                    <Button aria-label={tag.archived ? t("shared.reactiver") : t("shared.archiver")} title={tag.archived ? t("shared.reactiver") : t("shared.archiver")} variant="ghost" size="sm" onClick={() => handleToggleArchiveTag(tag)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
                       {tag.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                     </Button>
-                    <Button aria-label={t("tagsTab.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteTag(tag.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
+                    <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteTag(tag.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -255,7 +255,7 @@ export function TagsTab() {
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("tagsTab.couleur")}</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("shared.couleur")}</Label>
               <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
                 {COLOR_OPTIONS.map((opt) => (
                   <button
@@ -281,8 +281,8 @@ export function TagsTab() {
             </div>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("tagsTab.annuler")}</Button>
-            <Button onClick={handleUpdateTag} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("tagsTab.enregistrerLesModifications")}</Button>
+            <Button variant="ghost" className="h-11 sm:h-10" onClick={() => setEditOpen(false)}>{t("shared.annuler")}</Button>
+            <Button onClick={handleUpdateTag} className="h-11 sm:h-10 bg-slate-900 text-white shadow-lg">{t("shared.enregistrerLesModifications")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

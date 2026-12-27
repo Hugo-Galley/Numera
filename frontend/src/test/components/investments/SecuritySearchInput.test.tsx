@@ -6,6 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { SecuritySearchInput, type SelectedAsset } from "@/components/investments/SecuritySearchInput"
+import { openSection } from "@/test/support/sections"
 
 /** Réponse retenue jusqu'à `release()`, pour faire arriver les réponses dans le désordre. */
 function held<T>(value: T) {
@@ -81,6 +82,10 @@ describe("SecuritySearchInput : recherche", () => {
       etf_profile_id: 3,
     })
     expect(screen.getByLabelText(/Recherche par titre/)).toHaveValue("")
+    // Codes remplis par la recherche : résumés, sans champ à lire ni à remplir
+    expect(screen.queryByLabelText("Ticker / code")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Saisir le ticker/ })).toHaveTextContent("CW8.PA")
+    await openSection(user, "Saisir le ticker")
     expect(screen.getByLabelText("Ticker / code")).toHaveValue("CW8.PA")
   })
 
@@ -115,6 +120,7 @@ describe("SecuritySearchInput : validation du ticker", () => {
     )
     const { user } = renderWithProviders(<Harness />)
 
+    await openSection(user, "Saisir le ticker")
     await user.type(screen.getByLabelText("Ticker / code"), "aapl")
 
     expect(await screen.findByText("Reconnu")).toBeInTheDocument()
@@ -127,6 +133,7 @@ describe("SecuritySearchInput : validation du ticker", () => {
     server.use(http.get(apiUrl("/market/validate"), () => HttpResponse.json({ detail: "introuvable" }, { status: 404 })))
     const { user } = renderWithProviders(<Harness />)
 
+    await openSection(user, "Saisir le ticker")
     await user.type(screen.getByLabelText("Code ISIN"), "fr0000000000")
 
     expect(await screen.findByText(/Actif non coté en direct/)).toBeInTheDocument()
@@ -143,6 +150,7 @@ describe("SecuritySearchInput : validation du ticker", () => {
     const { user } = renderWithProviders(<Harness initialTicker="AAPL" />)
     await waitFor(() => expect(screen.getByText(/Vérification de l'actif/)).toBeInTheDocument(), { timeout: 2000 })
 
+    await openSection(user, "Saisir le ticker")
     const ticker = screen.getByLabelText("Ticker / code")
     await user.clear(ticker)
     await user.type(ticker, "CW8.PA")

@@ -26,7 +26,6 @@
     "copy": "Copy the redirect URL",
     "copied": "URL copied",
     "noRedirect": "Set your Numera instance address in the Notifications tab to get the redirect URL.",
-    "save": "Save",
     "saved": "Bank connection saved",
     "reauthTitle": "Confirm your password",
     "reauthDescription": "The private key grants read access to your bank accounts."
@@ -65,7 +64,6 @@
     "target": "Numera account for {{name}}",
     "dontLink": "Don't link",
     "noAccounts": "Your bank returned no account.",
-    "save": "Save",
     "saved": "Accounts linked and synced"
   },
   "sync": {
@@ -94,6 +92,10 @@
       "ok": "Synced with your bank",
       "warn": "Bank sync needs a check",
       "bad": "Bank consent expired"
-    }
+    },
+    "details": "Details and connection"
+  },
+  "shared": {
+    "save": "Save"
   }
 }

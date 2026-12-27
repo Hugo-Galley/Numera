@@ -18,7 +18,6 @@
       "name": "Name",
       "institution": "Institution",
       "type": "Type",
-      "currency": "Currency",
       "balance": "Balance",
       "status": "Status",
       "actions": "Actions"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Select a type",
     "euroFunds": "Euro funds (%)",
     "investedFunds": "Invested funds (%)",
-    "currency": "Currency",
     "valuation": "Account valuation",
     "valuationPositions": "Computed: positions × prices + cash",
     "valuationSnapshot": "From entered statements (snapshots)",
@@ -75,7 +73,12 @@
     "example": "E.g. {{value}}",
     "heldFor": "Held for (optional)",
     "heldForPlaceholder": "e.g. Mum",
-    "heldForHint": "Account held for someone else: still viewable, but left out of your net worth, gains and dividends."
+    "heldForHint": "Account held for someone else: still viewable, but left out of your net worth, gains and dividends.",
+    "sectionTax": "Tax",
+    "sectionTaxValuation": "Tax and valuation",
+    "fundsHint": "Euro funds and invested funds",
+    "allocationHint": "Asset class, sector, region",
+    "optionsHint": "Logo, {{currency}}, held for"
   },
   "taxWrapper": {
     "pea": "PEA",
@@ -123,5 +126,8 @@
     "close": "Close",
     "verifying": "Checking…",
     "verify": "Check"
+  },
+  "shared": {
+    "currency": "Currency"
   }
 }

@@ -23,11 +23,11 @@ export function CloseStep({ review, highlight }: { review: MonthReview; highligh
             <dd className="font-semibold">{review.accounts.unverified_count}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">{t("closeStep.depensesReelles")}</dt>
+            <dt className="text-slate-500">{t("shared.depensesReelles")}</dt>
             <dd className="amount-blur font-semibold">{formatCurrency(review.budget.real_expenses)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">{t("closeStep.epargne")}</dt>
+            <dt className="text-slate-500">{t("shared.epargne")}</dt>
             <dd className="amount-blur font-semibold">{formatCurrency(review.budget.savings)}</dd>
           </div>
           <div className="col-span-2">

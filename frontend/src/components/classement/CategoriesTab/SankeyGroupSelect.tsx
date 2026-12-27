@@ -58,7 +58,7 @@ export function SankeyGroupSelect({ id, value, onChange, groups, onCreate }: Pro
         <Button type="button" size="icon" variant="outline" aria-label={t("sankeyGroupSelect.validerLeGroupe")} disabled={confirmBusy} onClick={() => void confirm()}>
           <Check className="h-4 w-4" />
         </Button>
-        <Button type="button" size="icon" variant="ghost" aria-label={t("sankeyGroupSelect.annuler")} onClick={() => { setCreating(false); setDraft("") }}>
+        <Button type="button" size="icon" variant="ghost" aria-label={t("shared.annuler")} onClick={() => { setCreating(false); setDraft("") }}>
           <X className="h-4 w-4" />
         </Button>
       </div>

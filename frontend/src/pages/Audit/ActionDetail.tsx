@@ -19,7 +19,7 @@ export function ActionDetail({ ctx }: { ctx: AuditCtx }) {
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => setActiveActionId(null)} className="-ml-2 h-10 px-2 text-slate-500 md:h-8">
             <ArrowRight className="mr-2 h-4 w-4 rotate-180" />
-            {t("actionDetail.retourAuCentreDActions")}
+            {t("shared.retourAuCentreDActions")}
           </Button>
         </div>
 
@@ -113,7 +113,7 @@ export function ActionDetail({ ctx }: { ctx: AuditCtx }) {
                         {t("actionDetail.rapprocher")}
                       </Button>
                       <Button size="sm" variant="outline" className="h-11 md:h-9" onClick={() => ignoreTransfer(pair.sortie.id)}>
-                        {t("actionDetail.ignorer")}
+                        {t("shared.ignorer")}
                       </Button>
                     </div>
                   </div>

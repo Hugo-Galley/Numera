@@ -26,7 +26,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
 
           <div className="grid gap-6 py-4">
             <div className="space-y-2">
-              <Label htmlFor="bulk-edit-dialog-1">{t("tx.bulk.category")}</Label>
+              <Label htmlFor="bulk-edit-dialog-1">{t("shared.category")}</Label>
               <Select value={bulkCategory} onValueChange={setBulkCategory}>
                 <SelectTrigger id="bulk-edit-dialog-1">
                   <SelectValue />
@@ -62,7 +62,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
 
             <div className="space-y-4 pt-2 border-t">
               <div className="flex items-center justify-between">
-                <Label htmlFor="bulk-edit-dialog-3">{t("tx.tags")}</Label>
+                <Label htmlFor="bulk-edit-dialog-3">{t("shared.tags")}</Label>
                 <Select value={bulkTagAction} onValueChange={(v) => { if (v === "keep" || v === "replace") setBulkTagAction(v) }}>
                   <SelectTrigger id="bulk-edit-dialog-3" className="w-[150px] h-8 text-xs">
                     <SelectValue />

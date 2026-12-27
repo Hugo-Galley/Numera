@@ -25,11 +25,8 @@
     "marqueeExceptionnelle": "Marked as exceptional",
     "marquageRetire": "Mark removed",
     "echecDeLaMiseA": "Update failed",
-    "revenus": "Income",
-    "depensesReelles": "Actual expenses",
     "depensesHorsExceptionnelles": "Expenses excluding exceptional",
     "epargneDuMois": "Savings of the month",
-    "tauxDEpargne": "Savings rate",
     "burnRateParJour": "Burn rate (per day)",
     "budgetsDepasses": "Budgets exceeded",
     "plusGrossesDepensesDuMois": "Biggest expenses of the month. Mark a one-off purchase as",
@@ -48,8 +45,6 @@
     "desTransactionsOntChangeDepuis": "Transactions changed since the month was closed. You can close it again to update the snapshot.",
     "depensesSansCategorie": "Uncategorized expenses",
     "comptesAValider": "Accounts to confirm",
-    "depensesReelles": "Actual expenses",
-    "epargne": "Savings",
     "faitMarquant": "Highlight",
     "reCloturerLeMois": "Close the month again",
     "cloturerLeMois": "Close the month",
@@ -67,17 +62,13 @@
     "tousLesBudgetsRespectes": "All budgets respected"
   },
   "savingsSection": {
-    "misDeCote": "Set aside",
-    "epargne": "Savings",
     "investi": "Invested",
-    "tauxDEpargne": "Savings rate",
     "variationDuPatrimoine": "Change in net worth"
   },
   "spendingSection": {
     "ouEstPasseLArgent": "Where did the money go?",
     "principalesCategories": "Top categories",
     "aucuneDepenseCategoriseeCeMois": "No categorized expense this month.",
-    "voirLesTransactions": "View transactions",
     "parts": {
       "fixed_charges": "Fixed charges",
       "variable_expenses": "Variable expenses",
@@ -91,7 +82,6 @@
     "rienDAnormalCeMois": "Nothing unusual this month."
   },
   "comparison": {
-    "voirLesTransactions": "View transactions",
     "erreurLorsDuChargementDe": "Error loading the comparison",
     "comparaisonMensuelle": "Monthly Comparison",
     "comparezVosRevenusEtDepenses": "Compare your income and expenses between two periods.",
@@ -119,14 +109,11 @@
   },
   "monthReview": {
     "impossibleDeChargerLaRevue": "Couldn't load the month review",
-    "moisCloture": "Month closed",
     "echecDeLaCloture": "Closing failed",
     "moisRouvert": "Month reopened",
     "echecDeLaReouverture": "Reopening failed",
     "revueDeMois": "Month Review",
     "passezLeMoisEnRevue": "Go through the month step by step, then close it.",
-    "moisPrecedent": "Previous month",
-    "moisSuivant": "Next month",
     "laRevueDuMoisN": "The month review couldn't be loaded.",
     "unFaitMarquantARetenir": "A highlight to remember from this month (optional): cancellation, big expense, savings change…",
     "steps": {
@@ -151,21 +138,14 @@
     "closedHint": "All wrapped up. If a transaction comes in late, you can always reopen the month.",
     "closedUnresolved_one": "{{count}} item was still open",
     "closedUnresolved_other": "{{count}} items were still open",
-    "revenus": "Income",
     "voirLeBilan": "See the summary"
   },
   "monthlyReport": {
     "bilanDuMois": "Month Report",
-    "moisCloture": "Month closed",
     "revueDeFinDeMois": "End-of-month review to do",
-    "moisPrecedent": "Previous month",
-    "moisSuivant": "Next month",
     "exporterEnPdf": "Export to PDF",
     "impossibleDeChargerLeBilan": "Couldn't load the report.",
     "reessayer": "Try again",
-    "revenus": "Income",
-    "depensesReelles": "Actual expenses",
-    "misDeCote": "Set aside",
     "epargneInvesti": "savings + invested",
     "unresolvedPoints_one": " · {{count}} unresolved item",
     "unresolvedPoints_other": " · {{count}} unresolved items",
@@ -191,5 +171,16 @@
     "lastValidation": "Last confirmed: {{date}}",
     "closedOn": "Closed on {{date}}",
     "unresolved": "{{count}} item(s) left to handle; you can still close the month, they will be noted."
+  },
+  "shared": {
+    "depensesReelles": "Actual expenses",
+    "misDeCote": "Set aside",
+    "moisCloture": "Month closed",
+    "moisPrecedent": "Previous month",
+    "moisSuivant": "Next month",
+    "revenus": "Income",
+    "tauxDEpargne": "Savings rate",
+    "voirLesTransactions": "View transactions",
+    "epargne": "Savings"
   }
 }

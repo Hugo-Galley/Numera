@@ -14,7 +14,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorState } from "@/components/layout/ErrorState"
 import { errorMessage, formatCurrency } from "@/lib/utils"
 import { useConfirm } from "@/providers/ConfirmProvider"
-import { BenefitDialog, type AccountOption } from "./BenefitDialog"
+import { BenefitDialog } from "./BenefitDialog"
+import type { AccountOption } from "./BenefitFields"
 import { getAccounts } from "@/lib/api/accounts"
 import { deleteBenefitsById, getBenefits, getBenefitsSummary, patchBenefitsById, postBenefitsDeclared } from "@/lib/api/recurring"
 
@@ -133,7 +134,7 @@ export function BenefitsSection() {
         </div>
         <Button className="h-11 w-full rounded-xl shadow-xs sm:h-10 sm:w-auto" onClick={() => openDialog(null)}>
           <Plus className="mr-2 h-4 w-4" />
-          {t("benefitsSection.nouvelleAide")}
+          {t("shared.nouvelleAide")}
         </Button>
       </div>
 
@@ -195,7 +196,7 @@ function BenefitCard({ benefit: b, actions }: { benefit: Benefit; actions: CardA
         <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="text-xs text-slate-500">{t("benefitsSection.dernierVersement")}</p>
-            <p className="font-semibold text-slate-900">{b.last_payment ? formatCurrency(b.last_payment.amount) : t("benefitsSection.aucun")}</p>
+            <p className="font-semibold text-slate-900">{b.last_payment ? formatCurrency(b.last_payment.amount) : t("shared.none")}</p>
             {b.last_payment && <p className="text-xs text-slate-500">{t("benefitsSection.leDate", { date: formatDay(b.last_payment.date) })}</p>}
           </div>
           <div className="rounded-xl bg-slate-50 p-3">
@@ -230,10 +231,10 @@ function BenefitCard({ benefit: b, actions }: { benefit: Benefit; actions: CardA
           <Button variant="ghost" size="sm" className="h-10 md:h-8" onClick={() => actions.toggle(b)}>
             {b.active ? t("benefitsSection.mettreEnPause") : t("benefitsSection.reactiver")}
           </Button>
-          <Button variant="ghost" size="icon" className="h-10 w-10 md:h-8 md:w-8" onClick={() => actions.edit(b)} title={t("benefitsSection.modifier")}>
+          <Button variant="ghost" size="icon" className="h-10 w-10 md:h-8 md:w-8" onClick={() => actions.edit(b)} title={t("shared.modifier")}>
             <Pencil className="h-4 w-4 text-slate-500" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-10 w-10 md:h-8 md:w-8" onClick={() => actions.remove(b)} title={t("benefitsSection.supprimer")}>
+          <Button variant="ghost" size="icon" className="h-10 w-10 md:h-8 md:w-8" onClick={() => actions.remove(b)} title={t("shared.supprimer")}>
             <Trash2 className="h-4 w-4 text-rose-500" />
           </Button>
         </div>

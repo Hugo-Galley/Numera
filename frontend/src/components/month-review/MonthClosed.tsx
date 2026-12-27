@@ -23,9 +23,9 @@ export function MonthClosed({ review, monthName, busy, onReclose, onReopen }: Pr
   const { t } = useTranslation("month")
   const { budget, closure } = review
   const figures = [
-    { label: t("monthReview.revenus"), value: budget.income, tone: "text-emerald-700" },
-    { label: t("closeStep.depensesReelles"), value: budget.real_expenses, tone: "text-rose-700" },
-    { label: t("closeStep.epargne"), value: budget.savings, tone: "text-slate-900" },
+    { label: t("shared.revenus"), value: budget.income, tone: "text-emerald-700" },
+    { label: t("shared.depensesReelles"), value: budget.real_expenses, tone: "text-rose-700" },
+    { label: t("shared.epargne"), value: budget.savings, tone: "text-slate-900" },
   ]
 
   return (

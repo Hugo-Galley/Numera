@@ -22,7 +22,6 @@
     "provisionMiseAJour": "Provision updated",
     "provisionCreee": "Provision created",
     "erreurLorsDeLEnregistrement": "Error while saving",
-    "erreurLorsDeLaSuppression": "Error while deleting",
     "erreurLorsDeLaMise": "Error while updating",
     "nouvelleProvision": "New provision",
     "modifierLaProvision": "Edit provision",
@@ -43,7 +42,9 @@
     "prochaineEcheance": "Next due date",
     "categorieDeLaDepense": "Expense category",
     "compteDeMiseDeCote": "Account where it's set aside",
-    "aucunNonSuivi": "None (not tracked)"
+    "aucunNonSuivi": "None (not tracked)",
+    "optionsHint": "Category, account, note",
+    "short": "Works out how much to set aside each month."
   },
   "balanceSection": {
     "bilanFinancier": "Financial Summary",
@@ -60,9 +61,7 @@
   "flowsSection": {
     "dynamiqueFlux": "Dynamics & Flows",
     "total": "Total",
-    "mensuel": "Monthly",
     "resteEnTresorerie": "Left in cash",
-    "investissements": "Investments",
     "cumules": "Cumulative",
     "lArgentQuiTravaillePour": "Money working for you. These passive gains grow your capital with no extra effort.",
     "historiqueDesFluxDEpargne": "Savings Flow History",
@@ -72,7 +71,6 @@
     "rateLabel": "Rate"
   },
   "goalsGrid": {
-    "modifierLObjectif": "Edit goal",
     "supprimerLObjectif": "Delete goal",
     "besoinMensuelRecommande": "Recommended monthly need:",
     "objectifAtteint": "Goal reached!",
@@ -82,7 +80,6 @@
   "goalsHeader": {
     "mesObjectifs": "My Goals",
     "nouvelObjectif": "New Goal",
-    "modifierLObjectif": "Edit goal",
     "creerUnObjectif": "Create a goal",
     "liezVotreObjectifAUn": "Link your goal to a keyword, an account or a category to track progress.",
     "nomDeLObjectif": "Goal name",
@@ -99,12 +96,13 @@
     "dateCibleOptionnel": "Target date (optional)",
     "couleur": "Color",
     "mettreAJour": "Update",
-    "creerLObjectif": "Create goal"
+    "creerLObjectif": "Create goal",
+    "sectionLink": "Automatic tracking",
+    "linkHint": "Account, category or keyword"
   },
   "savingsHeader": {
     "suiviDeLEpargne": "Savings Tracking",
     "gerezVotreCapaciteDAccumulation": "Manage your ability to save and secure your future.",
-    "mensuel": "Monthly",
     "toutLeTemps": "All time",
     "mois": "Month",
     "annee": "Year",
@@ -120,8 +118,7 @@
     "objectifCree": "Goal created",
     "uneErreurEstSurvenueLors": "An error occurred while saving",
     "supprimerCetObjectif": "Delete this goal?",
-    "objectifSupprime": "Goal deleted",
-    "erreurLorsDeLaSuppression": "Error while deleting"
+    "objectifSupprime": "Goal deleted"
   },
   "misc": {
     "resilienceHint": "Liquid savings ÷ average spending over the last {{count}} full months",
@@ -145,12 +142,17 @@
     "ofMonth": "this Month",
     "cash": "Cash",
     "cashLeft": "Cash Left",
-    "investments": "Investments",
     "goalOf": "of {{amount}}",
     "statusCompleted": "Completed",
     "statusAhead": "Ahead",
     "statusBehind": "Behind",
     "statusOnTrack": "On track",
     "deleteProvision": "Delete the provision “{{name}}”?"
+  },
+  "shared": {
+    "erreurLorsDeLaSuppression": "Error while deleting",
+    "investments": "Investments",
+    "mensuel": "Monthly",
+    "modifierLObjectif": "Edit goal"
   }
 }

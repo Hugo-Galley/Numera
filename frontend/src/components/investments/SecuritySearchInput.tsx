@@ -2,7 +2,7 @@ import type { MarketAsset } from "./types"
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { cn, formatCurrency } from "@/lib/utils"
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useId, useRef } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +10,7 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Search, CheckCircle2, AlertCircle, RefreshCw, X } from "lucide-react"
 import { getMarketSearch, getMarketValidate } from "@/lib/api/investments"
 import { useCombobox } from "@/hooks/useCombobox"
+import { FOCUS_RING } from "@/lib/a11y"
 import { logger } from "@/lib/logger"
 
 export interface SelectedAsset {
@@ -62,6 +63,10 @@ export function SecuritySearchInput({
     currency?: string | null
     type?: string | null
   } | null>(null)
+
+  const [manualOpen, setManualOpen] = useState(false)
+  const manualId = useId()
+  const codes = [ticker, isin].filter(Boolean).join(" · ")
 
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -190,7 +195,7 @@ export function SecuritySearchInput({
                 setIsOpen(false)
               }}
               className="absolute right-0 top-1/2 flex h-11 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-600 sm:right-2.5 sm:h-auto sm:w-auto"
-              aria-label={t("securitySearchInput.effacerLaRecherche")}
+              aria-label={t("shared.effacerLaRecherche")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -225,7 +230,7 @@ export function SecuritySearchInput({
                 </div>
                 <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
                   <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-5">
-                    {asset.type === "ETF" ? "ETF" : t("securitySearchInput.action")}
+                    {asset.type === "ETF" ? "ETF" : t("shared.action")}
                   </Badge>
                   {asset.exchange && (
                     <span className="text-[11px] text-slate-400 uppercase">{asset.exchange}</span>
@@ -237,41 +242,53 @@ export function SecuritySearchInput({
         )}
       </div>
 
-      {/* 2. Direct Ticker & ISIN Inputs */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <Label htmlFor="sec-ticker" className="text-xs text-slate-500 font-medium">
-            {t("securitySearchInput.tickerCode")}
-          </Label>
-          <div className="relative">
+      {/* 2. Ticker et ISIN : remplis par la recherche, saisis à la main seulement si besoin */}
+      <button
+        type="button"
+        aria-expanded={manualOpen}
+        aria-controls={manualId}
+        onClick={() => setManualOpen(!manualOpen)}
+        className={cn("flex max-w-full flex-wrap items-center gap-x-2 rounded-sm text-left text-xs text-slate-600 max-sm:min-h-10", FOCUS_RING)}
+      >
+        <span className="font-medium underline underline-offset-2">{t("securitySearchInput.saisieManuelle")}</span>
+        {!manualOpen && codes && <span className="font-mono text-[11px] text-slate-500">{codes}</span>}
+      </button>
+      {manualOpen && (
+        <div id={manualId} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid gap-1">
+            <Label htmlFor="sec-ticker" className="text-xs text-slate-500 font-medium">
+              {t("securitySearchInput.tickerCode")}
+            </Label>
+            <div className="relative">
+              <Input
+                id="sec-ticker"
+                placeholder={t("securitySearchInput.exCw8Pa")}
+                value={ticker}
+                onChange={(e) => onChangeTicker(e.target.value.toUpperCase())}
+                className="h-11 bg-white uppercase font-mono text-base pr-8 border-slate-200 sm:h-9 sm:text-xs sm:pr-7"
+              />
+              {ticker && (
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                  <CompanyLogo ticker={ticker} name={name} isin={isin} className="h-4 w-4 rounded-xs shrink-0" />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-1">
+            <Label htmlFor="sec-isin" className="text-xs text-slate-500 font-medium">
+              {t("securitySearchInput.codeIsin")}
+            </Label>
             <Input
-              id="sec-ticker"
-              placeholder={t("securitySearchInput.exCw8Pa")}
-              value={ticker}
-              onChange={(e) => onChangeTicker(e.target.value.toUpperCase())}
-              className="h-11 bg-white uppercase font-mono text-base pr-8 border-slate-200 sm:h-9 sm:text-xs sm:pr-7"
+              id="sec-isin"
+              placeholder={t("securitySearchInput.exFr0010315770")}
+              value={isin || ""}
+              onChange={(e) => onChangeIsin && onChangeIsin(e.target.value.toUpperCase())}
+              className="h-11 bg-white uppercase font-mono text-base border-slate-200 sm:h-9 sm:text-xs"
             />
-            {ticker && (
-              <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
-                <CompanyLogo ticker={ticker} name={name} isin={isin} className="h-4 w-4 rounded-xs shrink-0" />
-              </div>
-            )}
           </div>
         </div>
-
-        <div className="grid gap-1">
-          <Label htmlFor="sec-isin" className="text-xs text-slate-500 font-medium">
-            {t("securitySearchInput.codeIsin")}
-          </Label>
-          <Input
-            id="sec-isin"
-            placeholder={t("securitySearchInput.exFr0010315770")}
-            value={isin || ""}
-            onChange={(e) => onChangeIsin && onChangeIsin(e.target.value.toUpperCase())}
-            className="h-11 bg-white uppercase font-mono text-base border-slate-200 sm:h-9 sm:text-xs"
-          />
-        </div>
-      </div>
+      )}
 
       {/* 3. Live Verification Status ("Pour savoir si c'est ok ou pas") */}
       {(ticker || isin) && (

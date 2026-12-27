@@ -22,7 +22,7 @@ export function SavingsHeader({ ctx }: { ctx: SavingsCtx }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="monthly">{t("savingsHeader.mensuel")}</SelectItem>
+              <SelectItem value="monthly">{t("shared.mensuel")}</SelectItem>
               <SelectItem value="all-time">{t("savingsHeader.toutLeTemps")}</SelectItem>
             </SelectContent>
           </Select>

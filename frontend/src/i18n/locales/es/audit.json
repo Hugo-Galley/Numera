@@ -5,7 +5,6 @@
     "echecDeLaRechercheTolerance": "Error en la búsqueda (tolerancia días ≤ 30, importe ≤ 50 %)",
     "transactionsLieesAvecSucces": "Transacciones vinculadas correctamente",
     "echecDeLaLiaison": "Error al vincular",
-    "suggestionIgnoree": "Sugerencia ignorada",
     "echecDeLAction": "Error en la acción",
     "voulezVousDelierCesTransactions": "¿Quieres desvincular estas transacciones?",
     "transactionsDeliees": "Transacciones desvinculadas",
@@ -20,10 +19,8 @@
     "confianceHaute": "Confianza alta",
     "moyenne": "Media",
     "lier": "Vincular",
-    "ignorer": "Ignorar",
     "aucuneSuggestionEnAttente": "Ninguna sugerencia pendiente.",
     "virementsLies": "Transferencias vinculadas",
-    "delier": "Desvincular",
     "aucunVirementLiePourLe": "Ninguna transferencia vinculada por ahora.",
     "lesVirementsLiesSontExclus": "Las transferencias vinculadas se excluyen de los KPI de",
     "revenusTotaux": "ingresos totales",
@@ -32,12 +29,10 @@
     "pourNePasFausserVotre": "para no falsear tu tasa de ahorro. Siguen visibles en el detalle de cada cuenta."
   },
   "actionDetail": {
-    "retourAuCentreDActions": "Volver al centro de acciones",
     "chargementDesDetails": "Cargando los detalles...",
     "marquerCommeOk": "Marcar como OK",
     "actionRequise": "Acción necesaria",
     "rapprocher": "Conciliar",
-    "ignorer": "Ignorar",
     "toutEstCorrige": "¡Todo corregido!",
     "ilNeRestePlusD": "No quedan elementos por tratar para esta acción.",
     "retournerALaListe": "Volver a la lista"
@@ -78,7 +73,6 @@
     "note": "Nota"
   },
   "index": {
-    "retourAuCentreDActions": "Volver al centro de acciones",
     "virementsInternes": "Transferencias internas",
     "rapprocheLesMouvementsEntreTes": "Concilia los movimientos entre tus cuentas para que no cuenten ni como ingresos ni como gastos.",
     "analyseDesActions": "Analizando las acciones...",
@@ -87,8 +81,6 @@
     "centreDActions": "Centro de acciones",
     "uneListeCentraliseeDesTaches": "Una lista centralizada de tareas para mantener tus finanzas en orden y bajo control.",
     "actualiser": "Actualizar",
-    "prioriteHaute": "Prioridad alta",
-    "prioriteMoyenne": "Prioridad media",
     "suggestions": "Sugerencias",
     "toutEstAJour": "Todo está al día",
     "felicitationsAucuneActionRequisePour": "¡Enhorabuena! No hace falta ninguna acción por ahora. Tu contabilidad está impecable."
@@ -100,18 +92,14 @@
     "chargementImpossible": "No se puede cargar",
     "transfertRapproche": "Transferencia conciliada",
     "rapprochementImpossible": "No se puede conciliar",
-    "suggestionIgnoree": "Sugerencia ignorada",
     "actionImpossible": "Acción imposible",
     "doublonsIgnores": "Duplicados ignorados"
   },
   "misc": {
-    "severityHigh": "Prioridad alta",
-    "severityMedium": "Prioridad media",
     "severityLow": "Sugerencia",
     "originManual": "Manual",
     "originRule": "Regla",
     "unlinkTitle": "Desvincular la transferencia",
-    "unlinkLabel": "Desvincular",
     "identical_one": "{{count}} transacción idéntica detectada",
     "identical_other": "{{count}} transacciones idénticas detectadas",
     "suggestions_one": "{{count}} sugerencia",
@@ -129,5 +117,13 @@
     "keepBoth": "Conservar ambas",
     "merged": "Operaciones vinculadas",
     "kept": "Se conservan ambas operaciones"
+  },
+  "shared": {
+    "delier": "Desvincular",
+    "ignorer": "Ignorar",
+    "severityHigh": "Prioridad alta",
+    "severityMedium": "Prioridad media",
+    "retourAuCentreDActions": "Volver al centro de acciones",
+    "suggestionIgnoree": "Sugerencia ignorada"
   }
 }

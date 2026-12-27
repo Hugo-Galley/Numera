@@ -42,6 +42,8 @@
     "noCandidate": "Aucune candidate.",
     "createBelow": "Tu peux créer la contrepartie ci-dessous.",
     "unknownAccount": "Compte inconnu",
-    "filterAccount": "Filtrer par compte"
+    "filterAccount": "Filtrer par compte",
+    "sectionCounterpart": "Créer la contrepartie",
+    "counterpartHint": "Si elle n'existe pas encore"
   }
 }

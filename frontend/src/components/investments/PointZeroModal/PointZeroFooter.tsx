@@ -21,7 +21,7 @@ export function PointZeroFooter({ ctx }: { ctx: PointZeroModalCtx }) {
 
         <div className="flex flex-row-reverse gap-2 sm:items-center">
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={saving} className="h-11 border-slate-200 text-slate-700 sm:h-8">
-            {t("pointZeroFooter.annuler")}
+            {t("shared.annuler")}
           </Button>
           <Button
             type="button"
@@ -31,7 +31,7 @@ export function PointZeroFooter({ ctx }: { ctx: PointZeroModalCtx }) {
             className="h-11 flex-1 gap-2 bg-slate-900 text-white shadow-xs hover:bg-slate-800 sm:h-8 sm:flex-none"
           >
             <CheckCircle2 className="h-4 w-4" />
-            {saving ? t("pointZeroFooter.enregistrement") : t("pointZeroFooter.enregistrerLEtatDesLieux")}
+            {saving ? t("shared.enregistrement") : t("pointZeroFooter.enregistrerLEtatDesLieux")}
           </Button>
         </div>
       </div>

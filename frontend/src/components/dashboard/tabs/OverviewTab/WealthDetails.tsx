@@ -169,7 +169,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-[11px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
-                      {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("overview.accountType.epargne") : t("overview.accountType.investissement")}
+                      {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("shared.epargne") : t("overview.accountType.investissement")}
                     </span>
                     {item.original_item && item.original_item.currency !== "EUR" && (
                       <span className="text-[11px] text-slate-400 font-medium">
@@ -206,7 +206,7 @@ export function WealthDetails({ ctx }: { ctx: OverviewTabCtx }) {
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-[11px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
-                      {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("overview.accountType.epargne") : t("overview.accountType.investissement")}
+                      {item.type === "courant" ? t("overview.accountType.courant") : item.type === "epargne" ? t("shared.epargne") : t("overview.accountType.investissement")}
                     </span>
                     {item.original_item && item.original_item.currency !== "EUR" && (
                       <span className="text-[11px] text-slate-400 font-medium">

@@ -23,7 +23,7 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="frequency">{t("formAmountFields.frequence")}</Label>
+          <Label htmlFor="frequency">{t("shared.frequence")}</Label>
           <Select
             value={formData.frequency}
             onValueChange={(v) => setFormData({ ...formData, frequency: v })}
@@ -33,9 +33,9 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="weekly">{t("formAmountFields.hebdomadaire")}</SelectItem>
-              <SelectItem value="monthly">{t("formAmountFields.mensuelle")}</SelectItem>
-              <SelectItem value="quarterly">{t("formAmountFields.trimestrielle")}</SelectItem>
-              <SelectItem value="yearly">{t("formAmountFields.annuelle")}</SelectItem>
+              <SelectItem value="monthly">{t("shared.mensuelle")}</SelectItem>
+              <SelectItem value="quarterly">{t("shared.trimestrielle")}</SelectItem>
+              <SelectItem value="yearly">{t("shared.annuelle")}</SelectItem>
             </SelectContent>
           </Select>
         </div>

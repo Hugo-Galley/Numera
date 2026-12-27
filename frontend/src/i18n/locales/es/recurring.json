@@ -1,15 +1,11 @@
 {
   "benefitDialog": {
-    "nomOrganismeMontantEtTexte": "El nombre, el organismo, el importe y el texto del concepto son obligatorios",
     "indiquezLaDateDeLa": "Indica la fecha de la próxima declaración",
     "aideMiseAJour": "Ayuda actualizada",
     "aideAjoutee": "Ayuda añadida",
-    "erreurLorsDeLEnregistrement": "Error al guardar",
     "modifierLAide": "Editar la ayuda",
-    "nouvelleAide": "Nueva ayuda",
     "rienNEstAjouteA": "Cada mes se añade un ingreso en la fecha de pago, y el pago real lo sustituye en la importación gracias al texto del concepto bancario. En una cuenta vinculada a tu banco no se añade nada: el pago real se reconoce cuando llega.",
     "autreAide": "Otra ayuda",
-    "nom": "Nombre",
     "exPrimeDActivite": "ej.: Prima de actividad",
     "organisme": "Organismo",
     "cafCpamMsa": "CAF, CPAM, MSA…",
@@ -18,37 +14,32 @@
     "texteDuLibelleBancaire": "Texto del concepto bancario",
     "exCaf": "ej.: CAF",
     "compteDeReception": "Cuenta de recepción",
-    "tousLesComptes": "Todas las cuentas",
     "declaration": "Declaración",
-    "aucune": "Ninguna",
-    "mensuelle": "Mensual",
-    "trimestrielle": "Trimestral",
-    "annuelle": "Anual",
     "prochaineDeclaration": "Próxima declaración",
     "percueDepuis": "Percibida desde",
-    "note": "Nota",
     "facultatif": "opcional",
-    "annuler": "Cancelar",
-    "enregistrer": "Guardar",
     "choisissezLeCompteDeReception": "Elige la cuenta de recepción para generar los pagos",
     "ajouterLEntreeChaqueMois": "Añadir el ingreso cada mes (cuenta de recepción obligatoria)",
-    "logo": "Logo"
+    "short": "Se añade un ingreso cada mes, salvo en una cuenta vinculada a tu banco.",
+    "stepWhat": "¿Qué ayuda?",
+    "stepPayment": "¿Dónde y cuándo llega?",
+    "stepDeclaration": "¿Hay que declararla?",
+    "sectionPayment": "Pago",
+    "optionsHint": "Logo, fecha de inicio, nota",
+    "nomOrganismeEtMontant": "El nombre, el organismo y el importe son obligatorios",
+    "texteDuLibelleRequis": "Indica el texto del concepto bancario (2 caracteres como mínimo)"
   },
   "benefitsSection": {
     "erreurLorsDeLaMise": "Error al actualizar",
     "aideMiseEnPause": "Ayuda en pausa",
     "aideReactivee": "Ayuda reactivada",
     "aidesPercues": "Ayudas percibidas",
-    "nouvelleAide": "Nueva ayuda",
     "primeDActiviteAplDeclarez": "Prima de actividad, APL… Declara tus ayudas para comprobar cada mes que han llegado y recibir un recordatorio antes de cada declaración trimestral.",
     "ajouterUneAide": "Añadir una ayuda",
     "dernierVersement": "Último pago",
-    "aucun": "Ninguno",
     "derniersVersements": "Últimos pagos",
     "mettreEnPause": "Pausar",
     "reactiver": "Reactivar",
-    "modifier": "Editar",
-    "supprimer": "Eliminar",
     "declarationFaite": "Declaración hecha",
     "recue": "Recibida",
     "nonRecue": "No recibida",
@@ -95,7 +86,6 @@
   "index": {
     "calendrierFinancier": "Calendario financiero",
     "visualisezVosFluxReelsEt": "Visualiza tus flujos reales y previstos del mes.",
-    "tousLesComptes": "Todas las cuentas",
     "moisPrecedent": "Mes anterior",
     "moisSuivant": "Mes siguiente",
     "recurrences": "Periódicas",
@@ -127,11 +117,7 @@
     "arriveeSurLeCompteDestination": "Llegada a la cuenta de destino (día del mes)",
     "leJourMeme": "El mismo día",
     "videCrediteLeJourDu": "Vacío: se abona el día del cargo. Indica un día si la transferencia tarda en llegar.",
-    "frequence": "Frecuencia",
     "hebdomadaire": "Semanal",
-    "mensuelle": "Mensual",
-    "trimestrielle": "Trimestral",
-    "annuelle": "Anual",
     "jourDuMois": "Día del mes",
     "operation": "Operación",
     "compteDeDestination": "Cuenta de destino",
@@ -140,15 +126,12 @@
   },
   "formMainFields": {
     "nomMarchand": "Nombre / Comercio",
-    "logo": "Logo",
-    "type": "Tipo",
     "sortie": "Gasto",
     "entree": "Ingreso",
     "interets": "Intereses",
     "versement": "Aportación",
     "retrait": "Retirada",
     "dividende": "Dividendo",
-    "montant": "Importe",
     "sens": "Sentido",
     "exLoyerNetflixSalaire": "Ej.: Alquiler, Netflix, Salario..."
   },
@@ -163,14 +146,12 @@
     "generationAutomatique": "Generación automática",
     "creerLesTransactionsSansIntervention": "Crear las transacciones sin intervención.",
     "paused": "En pausa: esta cuenta está vinculada a tu banco y las operaciones recibidas se asocian a la recurrencia. Tu elección se aplicará si desvinculas la cuenta.",
-    "note": "Nota",
     "noteFacultative": "Nota opcional..."
   },
   "formSecurityFields": {
     "actifBoursierTitreEtfAction": "Activo bursátil / Valor (ETF, acción)",
     "optionnel": "Opcional",
     "calculAutomatiqueDesPartsDca": "Cálculo automático de participaciones (DCA)",
-    "auto": "Auto",
     "leNombreDePartsSera": "El número de participaciones se calculará automáticamente el día de cada transacción a la cotización real de mercado (",
     "partsMontantCours": "Participaciones = Importe / Cotización",
     "partsEntieresPea": "Participaciones enteras (PEA)",
@@ -180,18 +161,10 @@
     "nbDePartsFixe": "N.º fijo de participaciones",
     "ex15LaisserVide": "Ej.: 1.5 (dejar vacío para automático)",
     "coursIndicatif": "Cotización orientativa (€)",
-    "coursIndicatif2": "Cotización orientativa...",
-    "assetAllocation": "Asignación de activos",
-    "classeDActif": "Clase de activo",
-    "exActions": "Ej.: Acciones...",
-    "secteur": "Sector",
-    "exTech": "Ej.: Tecnología...",
-    "zoneGeoPays": "Zona geográfica / País",
-    "selectionnerUnPays": "Seleccionar un país..."
+    "coursIndicatif2": "Cotización orientativa..."
   },
   "recurringFormDialog": {
     "configurezUneTransactionQuiSe": "Configura una transacción que se repite automáticamente.",
-    "annuler": "Cancelar",
     "enregistrement": "Guardando…",
     "enregistrer": "Guardar"
   },
@@ -201,8 +174,7 @@
     "vueDesRecurrences": "Vista de periódicas",
     "analyse": "Análisis",
     "liste": "Lista",
-    "lancerLaGeneration": "Iniciar la generación",
-    "nouvelleRecurrence": "Nueva periódica"
+    "lancerLaGeneration": "Iniciar la generación"
   },
   "recurringListTab": {
     "paused": "En pausa",
@@ -210,18 +182,10 @@
     "toutesLesRecurrences": "Todas las periódicas",
     "chargementDesRecurrences": "Cargando las periódicas...",
     "aucuneTransactionRecurrenteConfiguree": "No hay ninguna transacción periódica configurada.",
-    "auto": "Auto",
-    "modifier": "Editar",
-    "supprimer": "Eliminar",
-    "nom": "Nombre",
-    "type": "Tipo",
-    "montant": "Importe",
-    "frequence": "Frecuencia",
     "derniereGen": "Última gen.",
     "actif": "Activa",
     "actions": "Acciones",
-    "partsAuto": "Participaciones auto",
-    "aucune": "Ninguna"
+    "partsAuto": "Participaciones auto"
   },
   "subscriptionsTab": {
     "abonnements": "Suscripciones",
@@ -261,7 +225,6 @@
     "veuillezRemplirLesChampsObligatoires": "Rellena los campos obligatorios",
     "transactionRecurrenteMiseAJour": "Transacción periódica actualizada",
     "transactionRecurrenteCreee": "Transacción periódica creada",
-    "erreurLorsDeLEnregistrement": "Error al guardar",
     "etesVousSurDeVouloir": "¿Seguro que quieres eliminar esta periódica?",
     "transactionRecurrenteSupprimee": "Transacción periódica eliminada",
     "erreurLorsDeLaSuppression": "Error al eliminar",
@@ -286,7 +249,6 @@
     "pendingDetections_other": "{{count}} detecciones pendientes",
     "shareInMonthly": "{{label}} de los {{amount}} al mes",
     "editRecurrence": "Editar periódica",
-    "newRecurrence": "Nueva periódica",
     "boughtSecurity": "Valor comprado",
     "benefitDeleteConfirm": "¿Eliminar la ayuda «{{name}}»? Los pagos recibidos permanecen en tus transacciones.",
     "benefitDeleted": "Ayuda eliminada",
@@ -354,7 +316,9 @@
       "worth_it_later": "Rentable a partir del segundo año",
       "neutral": "Mismo precio: sin ahorro",
       "not_worth_it": "No rentable: el anual cuesta más"
-    }
+    },
+    "short": "Compara un año de mensualidades con el precio anual.",
+    "sectionRemaining": "Mensualidades pendientes"
   },
   "kind": {
     "subscriptions": "Suscripción",
@@ -369,12 +333,9 @@
     "auto": "Según la categoría y la transferencia."
   },
   "guide": {
-    "progress": "Paso {{step}} de {{total}}",
     "what": "¿Qué es?",
     "where": "¿En qué cuenta?",
-    "when": "¿Cuándo?",
-    "previous": "Anterior",
-    "next": "Siguiente"
+    "when": "¿Cuándo?"
   },
   "formSections": {
     "account": "Cuenta y categoría",
@@ -383,7 +344,7 @@
     "scheduleSummary": "{{frequency}}, día {{day}}",
     "options": "Más opciones",
     "optionsHint": "Logo, meses excluidos, nota",
-    "none": "Ninguno"
+    "day": "el {{day}}"
   },
   "formErrors": {
     "name": "Indica el nombre.",
@@ -397,8 +358,6 @@
     "hint": "Tu respuesta servirá para los próximos meses.",
     "nothingToDo": "Nada que hacer: estas operaciones se han vinculado solas.",
     "insteadOf": "en lugar de {{amount}}",
-    "yes": "Sí",
-    "no": "No",
     "yesNewAmount": "Sí, es el nuevo importe",
     "questions": "Operaciones por confirmar",
     "missing": "Aún no recibidas",
@@ -413,12 +372,10 @@
     "detachTitle": "¿No es la operación correcta?",
     "detachConfirm": "«{{label}}» dejará de estar vinculada a «{{name}}». La operación sigue en tu cuenta.",
     "detach": "Desvincular",
-    "cancel": "Cancelar",
     "detached": "Operación desvinculada",
     "accepted": "Anotado: operación reconocida",
     "amountUpdated": "Anotado: nuevo importe guardado",
     "refused": "Anotado: no es esta operación",
-    "actionFailed": "No se ha podido guardar tu respuesta",
     "loadFailed": "No se ha podido leer lo que ha recibido tu banco",
     "tracked": "Seguida por tu banco"
   },
@@ -427,13 +384,34 @@
     "seen_one": "{{count}} pago detectado, el último el {{date}}",
     "seen_other": "{{count}} pagos detectados, el último el {{date}}",
     "about": "unos {{amount}}",
-    "yes": "Sí",
     "recurring": "Periódico, pero no es una suscripción",
-    "no": "No",
     "yesDone": "Suscripción añadida a tus vencimientos",
     "recurringDone": "Añadido a tus otros pagos periódicos",
     "noDone": "Anotado: no se volverá a preguntar",
-    "actionFailed": "No se ha podido guardar tu respuesta",
     "question": "¿Es una suscripción?"
+  },
+  "shared": {
+    "annuelle": "Anual",
+    "cancel": "Cancelar",
+    "none": "Ninguno",
+    "aucune": "Ninguna",
+    "auto": "Auto",
+    "erreurLorsDeLEnregistrement": "Error al guardar",
+    "frequence": "Frecuencia",
+    "logo": "Logo",
+    "mensuelle": "Mensual",
+    "modifier": "Editar",
+    "montant": "Importe",
+    "nom": "Nombre",
+    "no": "No",
+    "note": "Nota",
+    "nouvelleAide": "Nueva ayuda",
+    "newRecurrence": "Nueva periódica",
+    "yes": "Sí",
+    "supprimer": "Eliminar",
+    "actionFailed": "No se ha podido guardar tu respuesta",
+    "tousLesComptes": "Todas las cuentas",
+    "trimestrielle": "Trimestral",
+    "type": "Tipo"
   }
 }

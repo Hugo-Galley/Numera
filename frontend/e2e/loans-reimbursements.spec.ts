@@ -6,6 +6,7 @@ test("crédit : création depuis la liste des comptes", async ({ page }) => {
   await page.getByRole("button", { name: "Ajouter un crédit" }).click()
   await page.getByRole("textbox", { name: "Nom", exact: true }).fill(name)
   await page.getByRole("textbox", { name: "Banque", exact: true }).fill("Banque E2E")
+  await page.getByRole("dialog").getByRole("button", { name: "Suivant" }).click()
   await page.getByRole("textbox", { name: "Montant emprunté (€)" }).fill("10000")
   await page.getByRole("textbox", { name: "Taux nominal annuel (%)" }).fill("3")
   await page.getByRole("textbox", { name: "Durée (années)" }).fill("5")

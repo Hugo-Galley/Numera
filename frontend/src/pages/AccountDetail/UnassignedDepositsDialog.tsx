@@ -66,6 +66,9 @@ export function UnassignedDepositsDialog({ accountId, onDone }: { accountId: num
   const ruleId = deposit.recurring_transaction_id ?? null
   const ruleName = ruleId !== null ? ruleNames[ruleId] : undefined
 
+  // Quantité, prix et récurrence n'ont de sens qu'une fois le titre choisi
+  const hasSecurity = !!(draft.ticker || draft.isin)
+
   const next = () => {
     setDraft(EMPTY)
     setDeposits(rest => rest.slice(1))
@@ -163,27 +166,31 @@ export function UnassignedDepositsDialog({ accountId, onDone }: { accountId: num
             onChangeIsin={isin => setDraft(d => ({ ...d, isin }))}
           />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="unassigned-quantity" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("unassignedDeposits.quantite")}</Label>
-              <Input id="unassigned-quantity" type="number" inputMode="decimal" step="any" value={draft.quantity}
-                onChange={e => setDraft(d => ({ ...d, quantity: e.target.value }))} className="bg-slate-50 border-slate-200" />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="unassigned-price" className="text-xs uppercase tracking-wider font-bold text-slate-500">
-                {t("unassignedDeposits.prixUnitaire")}{draft.priceCurrency ? ` (${draft.priceCurrency})` : ""}
-              </Label>
-              <Input id="unassigned-price" type="number" inputMode="decimal" step="any" value={draft.unitPrice}
-                onChange={e => setDraft(d => ({ ...d, unitPrice: e.target.value }))} className="bg-slate-50 border-slate-200" />
-            </div>
-          </div>
-          {draft.priceDate !== undefined && (
-            <p className="-mt-3 text-xs text-slate-500">
-              {draft.priceDate ? t("unassignedDeposits.coursDu", { date: day(draft.priceDate) }) : t("unassignedDeposits.coursInconnu")}
-            </p>
+          {hasSecurity && (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="unassigned-quantity" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("unassignedDeposits.quantite")}</Label>
+                  <Input id="unassigned-quantity" type="number" inputMode="decimal" step="any" value={draft.quantity}
+                    onChange={e => setDraft(d => ({ ...d, quantity: e.target.value }))} className="bg-slate-50 border-slate-200" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="unassigned-price" className="text-xs uppercase tracking-wider font-bold text-slate-500">
+                    {t("shared.prixUnitaire")}{draft.priceCurrency ? ` (${draft.priceCurrency})` : ""}
+                  </Label>
+                  <Input id="unassigned-price" type="number" inputMode="decimal" step="any" value={draft.unitPrice}
+                    onChange={e => setDraft(d => ({ ...d, unitPrice: e.target.value }))} className="bg-slate-50 border-slate-200" />
+                </div>
+              </div>
+              {draft.priceDate !== undefined && (
+                <p className="-mt-3 text-xs text-slate-500">
+                  {draft.priceDate ? t("unassignedDeposits.coursDu", { date: day(draft.priceDate) }) : t("unassignedDeposits.coursInconnu")}
+                </p>
+              )}
+            </>
           )}
 
-          {ruleName && (
+          {hasSecurity && ruleName && (
             <label className="flex items-start gap-2 text-sm text-slate-700">
               <Checkbox checked={draft.applyToRule} onCheckedChange={v => setDraft(d => ({ ...d, applyToRule: v === true }))} className="mt-0.5" />
               <span>{t("unassignedDeposits.appliquerALaRecurrence", { name: ruleName })}</span>

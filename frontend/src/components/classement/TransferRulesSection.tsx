@@ -7,6 +7,7 @@ import { ArrowRight, ArrowRightLeft, History, Pencil, Plus, Trash2 } from "lucid
 import { format } from "date-fns"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -21,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, formatRate, parseDecimal } from "@/lib/utils"
 import type { AccountLite, TransferApplyResult, TransferRule } from "@/types/transfers"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { getAccounts } from "@/lib/api/accounts"
@@ -128,10 +129,10 @@ export function TransferRulesSection() {
     if (!(await confirm(t("transferRulesSection.supprimerCetteRegleLesVirements")))) return
     try {
       await deleteTransferRulesById(rule.id)
-      toast.success(t("transferRulesSection.regleSupprimee"))
+      toast.success(t("shared.regleSupprimee"))
       loadData()
     } catch {
-      toast.error(t("transferRulesSection.echecDeLaSuppression"))
+      toast.error(t("shared.echecDeLaSuppression"))
     }
   }
 
@@ -160,7 +161,7 @@ export function TransferRulesSection() {
   }
 
   if (loadFailed) return <ErrorState message={t("transferRulesSection.erreurLorsDuChargementDes")} onRetry={() => { resetApiCache(); void loadData() }} />
-  if (loading) return <div className="p-8 text-center text-slate-500">{t("transferRulesSection.chargement")}</div>
+  if (loading) return <div className="p-8 text-center text-slate-500">{t("shared.chargement")}</div>
 
   const accountSelect = (value: string, onChange: (v: string) => void, exclude?: string) => (
     <Select value={value} onValueChange={onChange}>
@@ -199,7 +200,7 @@ export function TransferRulesSection() {
             </Button>
             <Button size="sm" className="h-11 gap-2 bg-indigo-600 px-2 hover:bg-indigo-700 sm:h-9 sm:px-3" onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              {t("transferRulesSection.nouvelleRegle")}
+              {t("shared.nouvelleRegle")}
             </Button>
           </div>
         </div>
@@ -224,7 +225,7 @@ export function TransferRulesSection() {
                   <Button variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-indigo-50 hover:text-indigo-600" onClick={() => openEdit(rule)} aria-label={t("transferRulesSection.modifierLaRegle")}>
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button aria-label={t("transferRulesSection.supprimer")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => deleteRule(rule)}>
+                  <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" className="h-10 w-10 p-0 text-slate-400 md:h-8 md:w-8 hover:bg-red-50 hover:text-red-600" onClick={() => deleteRule(rule)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -264,24 +265,33 @@ export function TransferRulesSection() {
               <Label htmlFor="rule-pattern">{t("transferRulesSection.leLibelleDeLaSortie")}</Label>
               <Input id="rule-pattern" value={form.pattern} onChange={(e) => setForm({ ...form, pattern: e.target.value })} placeholder={t("transferRulesSection.exLivret")} />
             </div>
-            <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-3">
-              <div className="col-span-2 grid gap-2 sm:col-span-1">
-                <Label htmlFor="rule-amount">{t("transferRulesSection.montantOptionnel")}</Label>
-                <Input id="rule-amount" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="500" />
+            <FormSection
+              title={t("transferRulesSection.sectionAmount")}
+              summary={t("transferRulesSection.amountSummary", {
+                amount: form.amount ? formatCurrency(parseDecimal(form.amount)) : t("transferRulesSection.anyAmount"),
+                tolerance: formatRate(parseDecimal(form.tolerance), 0),
+                days: form.days,
+              })}
+            >
+              <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-3">
+                <div className="col-span-2 grid gap-2 sm:col-span-1">
+                  <Label htmlFor="rule-amount">{t("transferRulesSection.montantOptionnel")}</Label>
+                  <Input id="rule-amount" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="500" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="rule-tol">{t("transferRulesSection.toleranceMontant")}</Label>
+                  <Input id="rule-tol" inputMode="decimal" value={form.tolerance} onChange={(e) => setForm({ ...form, tolerance: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="rule-days">{t("transferRulesSection.toleranceJours")}</Label>
+                  <Input id="rule-days" inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
+                </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="rule-tol">{t("transferRulesSection.toleranceMontant")}</Label>
-                <Input id="rule-tol" inputMode="decimal" value={form.tolerance} onChange={(e) => setForm({ ...form, tolerance: e.target.value })} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="rule-days">{t("transferRulesSection.toleranceJours")}</Label>
-                <Input id="rule-days" inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
-              </div>
-            </div>
+            </FormSection>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setFormOpen(false)}>{t("transferRulesSection.annuler")}</Button>
-            <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={saveRule}>{editingId === null ? t("transferRulesSection.creerLaRegle") : t("transferRulesSection.enregistrer")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setFormOpen(false)}>{t("shared.annuler")}</Button>
+            <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={saveRule}>{editingId === null ? t("shared.creerLaRegle") : t("shared.enregistrer")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -309,7 +319,7 @@ export function TransferRulesSection() {
             ))}
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("transferRulesSection.annuler")}</Button>
+            <Button variant="outline" className="h-11 sm:h-10" onClick={() => setPreview(null)}>{t("shared.annuler")}</Button>
             <Button className="h-11 bg-indigo-600 sm:h-10 hover:bg-indigo-700" onClick={applyCatchUp}>{t("transferRulesSection.lierCesVirements")}</Button>
           </DialogFooter>
         </DialogContent>

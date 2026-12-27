@@ -39,7 +39,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
                   <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.muted }} tickFormatter={(val) => format(new Date(val), "dd/MM")} minTickGap={40} />
                   <YAxis hide domain={['auto', 'auto']} />
-                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number, name: string) => [formatCurrency(val), name === "net_invested" ? t("charts.invested") : t("charts.value")])} contentStyle={TOOLTIP_STYLE} />
+                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number, name: string) => [formatCurrency(val), name === "net_invested" ? t("charts.invested") : t("shared.value")])} contentStyle={TOOLTIP_STYLE} />
                   <Area type="monotone" dataKey="current_value" stroke={CHART_COLORS.ink} fillOpacity={1} fill="url(#colorInv)" strokeWidth={4} />
                   {investmentData?.totals?.value_source === "positions" && (
                     <Area type="stepAfter" dataKey="net_invested" stroke={CHART_COLORS.muted} strokeDasharray="5 4" fill="none" strokeWidth={2} />
@@ -53,7 +53,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
                   <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.muted }} tickFormatter={(val) => format(new Date(val), "dd/MM")} minTickGap={40} />
                   <YAxis hide domain={['auto', 'auto']} />
-                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number) => [formatCurrency(val), t("charts.balance")])} contentStyle={TOOLTIP_STYLE} />
+                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number) => [formatCurrency(val), t("shared.balance")])} contentStyle={TOOLTIP_STYLE} />
                   <Area type="monotone" dataKey="running_balance" stroke={CHART_COLORS.ink} fillOpacity={1} fill="url(#colorBalance)" strokeWidth={4} />
                 </AreaChart>
               )}
@@ -79,7 +79,7 @@ export function AccountCharts({ ctx }: { ctx: AccountDetailView }) {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
                   <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.muted }} tickFormatter={(val) => format(new Date(val), "dd/MM")} minTickGap={40} />
                   <YAxis hide domain={['auto', 'auto']} />
-                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number) => [formatCurrency(val), t("charts.performance")])} contentStyle={TOOLTIP_STYLE} />
+                  <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(val) => format(new Date(String(val)), "PPP", { locale: dateLocale() })} formatter={numberFormatter((val: number) => [formatCurrency(val), t("shared.performance")])} contentStyle={TOOLTIP_STYLE} />
                   <Area type="monotone" dataKey="gain_eur" stroke={CHART_COLORS.positive} fillOpacity={1} fill="url(#colorPerf)" strokeWidth={4} />
                 </AreaChart>
               </ChartContainer>

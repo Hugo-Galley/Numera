@@ -31,7 +31,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                     <Zap className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500">{i18n.t("misc.flowTitle", { ns: "savings", period: period === "all-time" ? t("flowsSection.total") : t("flowsSection.mensuel") })}</p>
+                    <p className="text-sm font-medium text-slate-500">{i18n.t("misc.flowTitle", { ns: "savings", period: period === "all-time" ? t("flowsSection.total") : t("shared.mensuel") })}</p>
                     <p className="whitespace-nowrap text-2xl font-bold tabular-nums text-slate-900">
                       {formatCurrency(analytics?.epargne_realisee || 0)}
                     </p>
@@ -51,7 +51,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                       <Tooltip itemSorter={keepSeriesOrder} cursor={{fill: 'transparent'}} formatter={numberFormatter((v: number, _n: string, item: { payload?: Record<string, unknown> }) => shareLabel(v, item?.payload, ['Cash', 'Investissements']))} contentStyle={TOOLTIP_STYLE} />
                       <ReferenceLine x={0} stroke={CHART_COLORS.gridStrong} />
                       <Bar dataKey="Cash" name={i18n.t("misc.cash", { ns: "savings" })} stackId="a" fill={(analytics?.reste_tresorerie || 0) >= 0 ? "#94a3b8" : "#f43f5e"} radius={[4, 4, 4, 4]} barSize={12} />
-                      <Bar dataKey="Investissements" name={i18n.t("misc.investments", { ns: "savings" })} stackId="a" fill={CHART_COLORS.ink} radius={[4, 4, 4, 4]} barSize={12} />
+                      <Bar dataKey="Investissements" name={i18n.t("shared.investments", { ns: "savings" })} stackId="a" fill={CHART_COLORS.ink} radius={[4, 4, 4, 4]} barSize={12} />
                     </BarChart>
                   </ChartContainer>
                 </div>
@@ -66,7 +66,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-slate-900" />
-                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.investissements")}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("shared.investments")}</p>
                     </div>
                     <p className="font-semibold text-slate-700 text-sm mt-0.5">{formatCurrency(analytics?.investissements_du_mois || 0)}</p>
                   </div>
@@ -114,7 +114,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: CHART_COLORS.hover }} formatter={numberFormatter((v: number, _n: string, item: { payload?: Record<string, unknown> }) => shareLabel(v, item?.payload, ['cash_flow', 'investissements', 'interets']))} contentStyle={TOOLTIP_STYLE} />
                   <Legend itemSorter={null} verticalAlign="top" height={36} wrapperStyle={{ fontSize: '12px', paddingBottom: '20px' }}/>
                   <Bar dataKey="cash_flow" name={i18n.t("misc.cashLeft", { ns: "savings" })} stackId="a" fill={CHART_COLORS.muted} radius={[0, 0, 0, 0]} maxBarSize={40} />
-                  <Bar dataKey="investissements" name={i18n.t("misc.investments", { ns: "savings" })} stackId="a" fill={CHART_COLORS.ink} radius={[0, 0, 0, 0]} maxBarSize={40} />
+                  <Bar dataKey="investissements" name={i18n.t("shared.investments", { ns: "savings" })} stackId="a" fill={CHART_COLORS.ink} radius={[0, 0, 0, 0]} maxBarSize={40} />
                   <Bar dataKey="interets" name={i18n.t("misc.interest", { ns: "savings" })} stackId="a" fill={CHART_COLORS.warning} radius={[4, 4, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ChartContainer>

@@ -43,7 +43,7 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                   setShowSearchDropdown(false)
                 }}
                 className="absolute right-0 top-1/2 flex h-11 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-600 sm:right-2.5 sm:h-auto sm:w-auto sm:p-0.5"
-                aria-label={t("pointZeroSearch.effacerLaRecherche")}
+                aria-label={t("shared.effacerLaRecherche")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -105,7 +105,7 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[38px] sm:pl-0">
                       <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[11px] px-1.5 py-0 font-normal">
-                        {item.type || (item.is_etf ? "ETF" : t("pointZeroSearch.action"))}
+                        {item.type || (item.is_etf ? "ETF" : t("shared.action"))}
                       </Badge>
                       {item.etf_profile_id && (
                         <Badge variant="outline" className="text-[11px] px-1.5 py-0 font-normal text-emerald-700 bg-emerald-50 border-emerald-200">

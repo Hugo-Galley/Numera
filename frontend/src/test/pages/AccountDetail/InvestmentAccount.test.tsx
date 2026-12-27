@@ -133,6 +133,7 @@ describe("Compte titres : historique des flux", () => {
     await user.click(flowRow("Versement mensuel").getByRole("button", { name: "Modifier" }))
     const dialog = await screen.findByRole("dialog", { name: "Modifier le flux" })
     expect(within(dialog).getByDisplayValue("500")).toBeInTheDocument()
+    await openSection(user, "Plus d'options", dialog)
     expect(within(dialog).getByDisplayValue("Versement mensuel")).toBeInTheDocument()
     const amount = within(dialog).getByDisplayValue("500")
     await user.clear(amount)
@@ -150,6 +151,8 @@ describe("Compte titres : historique des flux", () => {
     await user.click(await screen.findByTitle("Saisir un dividende"))
 
     const dialog = await screen.findByRole("dialog", { name: "Flux d'investissement" })
+    await openSection(user, "Saisir le ticker", dialog)
+    await openSection(user, "Plus d'options", dialog)
     expect(within(dialog).getByDisplayValue("AI.PA")).toBeInTheDocument()
     expect(within(dialog).getByDisplayValue("Dividende Air Liquide")).toBeInTheDocument()
   })
@@ -281,6 +284,7 @@ describe("Compte titres : nouveau point zéro", () => {
 
 /** Un champ date se renseigne d'un coup : `userEvent.type` ne sait pas saisir dans `type="date"`. */
 import { fireEvent } from "@testing-library/react"
+import { openSection } from "@/test/support/sections"
 function fireDate(input: HTMLElement, value: string) {
   fireEvent.change(input, { target: { value } })
 }

@@ -30,7 +30,7 @@ export function EventsTab({ ctx }: { ctx: WealthSimulatorCtx }) {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="events-tab-2" className="text-[11px]">{t("eventsTab.annee")}</Label>
+              <Label htmlFor="events-tab-2" className="text-[11px]">{t("shared.annee")}</Label>
               <Input id="events-tab-2"
                 type="number" inputMode="decimal"
                 min={1}

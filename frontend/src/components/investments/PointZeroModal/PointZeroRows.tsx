@@ -29,7 +29,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
         ) : (
           <div className="divide-y divide-slate-100">
             <div className="hidden md:grid grid-cols-12 gap-2 px-3 py-2 text-xs font-semibold text-slate-500 bg-slate-50/80 border-b border-slate-100">
-              <div className="col-span-5">{t("pointZeroRows.actifSymbole")}</div>
+              <div className="col-span-5">{t("shared.actifSymbole")}</div>
               <div className="col-span-2 text-right">{t("pointZeroRows.coursReel")}</div>
               <div className="col-span-2 text-right">{t("pointZeroRows.nombreDeParts")}</div>
               <div className="col-span-2 text-right">{t("pointZeroRows.valeurEstimee")}</div>
@@ -50,7 +50,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                       <div className="wrap-break-word text-sm font-semibold leading-snug text-slate-900">{row.asset_name || row.ticker}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                         <span className="font-mono text-[11px] text-slate-500">{row.ticker}{row.isin ? ` • ${row.isin}` : ""}</span>
-                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[11px] font-normal">{row.is_etf ? "ETF" : t("pointZeroRows.action")}</Badge>
+                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[11px] font-normal">{row.is_etf ? "ETF" : t("shared.action")}</Badge>
                         {row.is_suggestion && row.quantity === 0 && (
                           <Badge variant="outline" className="border-amber-200 bg-amber-50 px-1.5 py-0 text-[11px] font-normal text-amber-700">{t("pointZeroRows.suggere")}</Badge>
                         )}
@@ -66,7 +66,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                       <div className="mt-1">{t("pointZeroRows.valeur")} <span className="whitespace-nowrap font-mono text-sm font-semibold text-slate-900">{formatCurrency(rowVal)}</span></div>
                     </div>
                     <label className="block text-xs text-slate-500">
-                      {t("pointZeroRows.parts")}
+                      {t("shared.parts")}
                       <Input
                         type="number"
                         inputMode="decimal"
@@ -102,7 +102,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-[11px] px-1 py-0 font-normal text-slate-500 border-slate-200">
-                            {t("pointZeroRows.action")}
+                            {t("shared.action")}
                           </Badge>
                         )}
                         {row.is_suggestion && row.quantity === 0 && (
@@ -136,7 +136,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
 
                   <div className="col-span-2 text-right">
                     <Input
-                      aria-label={t("pointZeroRows.parts")}
+                      aria-label={t("shared.parts")}
                       type="number" inputMode="decimal"
                       step="any"
                       min="0"

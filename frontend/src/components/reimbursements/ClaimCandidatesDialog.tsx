@@ -46,7 +46,7 @@ export function ClaimCandidatesDialog({ claim, accountName, onOpenChange, onDone
     <Dialog open={claim !== null} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t("claimCandidatesDialog.lierUnRemboursement")}</DialogTitle>
+          <DialogTitle>{t("shared.lierUnRemboursement")}</DialogTitle>
           <DialogDescription>
             {i18n.t("misc.remainingLine", { ns: "reimbursements", debtor: claim?.debtor ?? "", amount: claim ? formatCurrency(claim.remaining, claim.currency) : "", label: claim?.expense.label ?? "" })}
           </DialogDescription>

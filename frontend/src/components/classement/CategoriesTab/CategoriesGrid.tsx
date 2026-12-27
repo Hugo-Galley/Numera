@@ -51,26 +51,26 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                   {cat.archived && <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{t("categoriesGrid.archivee")}</p>}
                 </div>
                 <div className="flex shrink-0 gap-0 md:hidden">
-                  <Button variant="ghost" size="sm" onClick={() => handleEditClick(cat)} aria-label={t("categoriesGrid.modifier")} className="h-10 w-10 p-0 text-slate-500">
+                  <Button variant="ghost" size="sm" onClick={() => handleEditClick(cat)} aria-label={t("shared.modifier")} className="h-10 w-10 p-0 text-slate-500">
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleToggleArchiveCategory(cat)} aria-label={cat.archived ? t("categoriesGrid.reactiver") : t("categoriesGrid.archiver")} title={cat.archived ? t("categoriesGrid.reactiver") : t("categoriesGrid.archiver")} className="h-10 w-10 p-0 text-slate-500">
+                  <Button variant="ghost" size="sm" onClick={() => handleToggleArchiveCategory(cat)} aria-label={cat.archived ? t("shared.reactiver") : t("shared.archiver")} title={cat.archived ? t("shared.reactiver") : t("shared.archiver")} className="h-10 w-10 p-0 text-slate-500">
                     {cat.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDeleteCategory(cat.id)} aria-label={t("categoriesGrid.supprimer")} className="h-10 w-10 p-0 text-rose-500 hover:bg-rose-50">
+                  <Button variant="ghost" size="sm" onClick={() => handleDeleteCategory(cat.id)} aria-label={t("shared.supprimer")} className="h-10 w-10 p-0 text-rose-500 hover:bg-rose-50">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
               <div className="hidden md:flex px-4 py-3 bg-slate-50/50 border-t justify-end items-center md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                 <div className="flex gap-1">
-                  <Button aria-label={t("categoriesGrid.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(cat)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
+                  <Button aria-label={t("shared.modifier")} variant="ghost" size="sm" onClick={() => handleEditClick(cat)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button aria-label={cat.archived ? t("categoriesGrid.reactiver") : t("categoriesGrid.archiver")} title={cat.archived ? t("categoriesGrid.reactiver") : t("categoriesGrid.archiver")} variant="ghost" size="sm" onClick={() => handleToggleArchiveCategory(cat)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
+                  <Button aria-label={cat.archived ? t("shared.reactiver") : t("shared.archiver")} title={cat.archived ? t("shared.reactiver") : t("shared.archiver")} variant="ghost" size="sm" onClick={() => handleToggleArchiveCategory(cat)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-slate-500 hover:text-slate-900">
                     {cat.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                   </Button>
-                  <Button aria-label={t("categoriesGrid.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteCategory(cat.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
+                  <Button aria-label={t("shared.supprimer")} variant="ghost" size="sm" onClick={() => handleDeleteCategory(cat.id)} className="h-10 w-10 md:h-8 md:w-8 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-50">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

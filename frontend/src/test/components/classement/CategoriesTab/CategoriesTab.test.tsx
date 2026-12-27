@@ -6,6 +6,7 @@ import { makeCategory } from "@/test/support/factories"
 import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
+import { openSection } from "@/test/support/sections"
 
 describe("CategoriesTab : échec de chargement", () => {
   it("état d'erreur, puis Réessayer relit la liste", async () => {
@@ -42,6 +43,7 @@ describe("CategoriesTab : rôle d'une catégorie", () => {
     await user.click(await screen.findByRole("button", { name: "Nouvelle catégorie" }))
     await user.click(screen.getByLabelText("Nom"))
     await user.paste("Épargne")
+    await openSection(user, "Rôle et groupe")
     expect(screen.getByRole("combobox", { name: "Rôle" })).toHaveTextContent("Selon le nom")
     await user.click(screen.getByRole("button", { name: "Créer la catégorie" }))
     await waitFor(() => expect(sent).toHaveLength(1))
@@ -55,6 +57,7 @@ describe("CategoriesTab : rôle d'une catégorie", () => {
     await user.click(await screen.findByRole("button", { name: "Nouvelle catégorie" }))
     await user.click(screen.getByLabelText("Nom"))
     await user.paste("Livrets")
+    await openSection(user, "Rôle et groupe")
     await user.click(screen.getByRole("combobox", { name: "Rôle" }))
     await user.click(await screen.findByRole("option", { name: "Aucun" }))
     await user.click(screen.getByRole("button", { name: "Créer la catégorie" }))
@@ -68,6 +71,7 @@ describe("CategoriesTab : rôle d'une catégorie", () => {
 
     expect(await screen.findByText("Épargne")).toBeInTheDocument()
     await user.click(screen.getAllByRole("button", { name: "Modifier" })[0])
+    await openSection(user, "Rôle et groupe")
     await user.click(screen.getByRole("combobox", { name: "Rôle" }))
     await user.click(await screen.findByRole("option", { name: "Investissement" }))
     expect(screen.getByText("Compté comme investi, jamais comme une dépense.")).toBeInTheDocument()

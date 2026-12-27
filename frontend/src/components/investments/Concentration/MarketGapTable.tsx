@@ -59,11 +59,11 @@ export function MarketGapTable({ market }: { market: MarketComparison }) {
         <table className="hidden w-full text-sm md:table">
           <thead>
             <tr className="border-b text-left text-xs text-slate-500">
-              <th className="py-2 pr-2 font-medium">{t("concentration.table.line")}</th>
+              <th className="py-2 pr-2 font-medium">{t("shared.line")}</th>
               <th className="hidden w-1/3 py-2 pr-2 font-medium sm:table-cell"><span className="sr-only">{t("concentration.table.you")} / {t("concentration.table.market")}</span></th>
               <th className="py-2 pr-2 text-right font-medium">{t("concentration.table.you")}</th>
               <th className="py-2 pr-2 text-right font-medium">{t("concentration.table.market")}</th>
-              <th className="py-2 text-right font-medium">{t("concentration.table.gap")}</th>
+              <th className="py-2 text-right font-medium">{t("shared.gap")}</th>
             </tr>
           </thead>
           <tbody>

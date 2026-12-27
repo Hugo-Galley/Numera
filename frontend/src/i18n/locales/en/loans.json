@@ -35,7 +35,14 @@
     "rate": "Annual nominal rate (%)",
     "duration": "Term (years)",
     "firstPayment": "First payment",
-    "insurance": "Borrower insurance (€ / month)"
+    "insurance": "Borrower insurance (€ / month)",
+    "identity": "Which loan?",
+    "terms": "Loan terms",
+    "missingName": "Enter the loan name.",
+    "optionsHint": "Insurance, logo",
+    "insuranceSummary": "Insurance {{amount}} / month",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years"
   },
   "loanView": {
     "indiquezUnMontantARembourser": "Enter an amount to repay.",
@@ -50,7 +57,6 @@
     "retourAuxComptes": "Back to accounts",
     "modifier": "Edit",
     "supprimerLeCredit": "Delete the loan",
-    "capitalRestantDu": "Remaining balance",
     "mensualite": "Monthly payment",
     "finDuCredit": "Loan end",
     "coutTotal": "Total cost",
@@ -77,7 +83,6 @@
     "loadError": "Couldn't load this loan.",
     "includesInsurance": "including {{amount}} insurance",
     "excludesInsurance": "excluding insurance",
-    "remaining": "Remaining balance",
     "paymentLabel": "Payment {{label}}",
     "interestSaved": "{{amount}} of interest saved",
     "endsOn": "Loan ends on {{date}}, {{duration}} earlier.",
@@ -90,5 +95,8 @@
     "repaid": "Repaid: {{pct}}",
     "remainingChart": "Outstanding principal over time",
     "prepaymentBadge": "+ {{amount}} prepaid"
+  },
+  "shared": {
+    "remaining": "Remaining balance"
   }
 }

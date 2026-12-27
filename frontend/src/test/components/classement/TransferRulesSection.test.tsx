@@ -7,6 +7,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { TransferRulesSection } from "@/components/classement/TransferRulesSection"
 import type { TransferApplyResult, TransferRule } from "@/types/transfers"
+import { openSection } from "@/test/support/sections"
 
 const courant = makeAccount({ id: 1, name: "Compte courant" })
 const livret = makeAccount({ id: 2, name: "Livret A", type: "epargne" })
@@ -105,6 +106,7 @@ describe("TransferRulesSection : création et modification", () => {
     expect(screen.queryByRole("option", { name: "Compte courant" })).not.toBeInTheDocument() // le compte source est exclu de la destination
     await user.click(await screen.findByRole("option", { name: "Livret A" }))
     await user.type(within(dialog).getByLabelText("Le libellé de la sortie contient (optionnel)"), "  EPARGNE  ")
+    await openSection(user, "Montant et tolérances", dialog)
     await user.type(within(dialog).getByLabelText("Montant (optionnel)"), "250,5")
     await user.clear(within(dialog).getByLabelText("Tolérance montant %"))
     await user.type(within(dialog).getByLabelText("Tolérance montant %"), "3")
@@ -143,6 +145,7 @@ describe("TransferRulesSection : création et modification", () => {
     await user.click(ruleCard(/LIVRET/).getByRole("button", { name: "Modifier la règle" }))
     const dialog = await screen.findByRole("dialog", { name: "Modifier la règle de virement" })
     expect(within(dialog).getByLabelText("Le libellé de la sortie contient (optionnel)")).toHaveValue("LIVRET")
+    await openSection(user, "Montant et tolérances", dialog)
     expect(within(dialog).getByLabelText("Montant (optionnel)")).toHaveValue("500")
     expect(dialog).toHaveTextContent("Les virements déjà liés ne changent pas")
     await user.clear(within(dialog).getByLabelText("Montant (optionnel)"))

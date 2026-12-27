@@ -176,7 +176,7 @@ export function useActionCenterData() {
   async function ignoreTransfer(sortieId: number) {
     try {
       await postTransactionsIgnore(sortieId, "", {})
-      toast.success(i18n.t("useActionCenterData.suggestionIgnoree", { ns: "audit" }))
+      toast.success(i18n.t("shared.suggestionIgnoree", { ns: "audit" }))
       if (activeIssueId) await refreshIssue(activeIssueId)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : i18n.t("useActionCenterData.actionImpossible", { ns: "audit" }))

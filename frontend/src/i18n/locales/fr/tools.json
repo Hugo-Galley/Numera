@@ -1,7 +1,6 @@
 {
   "advancedTab": {
     "volatiliteAnnuelle": "Volatilité annuelle (%)",
-    "calcule": "Calculé",
     "uneVolatiliteSuperieureA0": "Une volatilité supérieure à 0 % déclenche une simulation de Monte Carlo avec 1 000 tirages mensuels aléatoires.",
     "inflationAnnuelle": "Inflation annuelle (%)",
     "indexationVersements": "Indexation des versements (%)",
@@ -33,31 +32,24 @@
     "rendementMoyen": "Rendement moyen (%)",
     "volatilite": "Volatilité (%)",
     "annuler": "Annuler",
-    "actifMisAJour": "Actif mis à jour",
-    "enregistrer": "Enregistrer"
+    "actifMisAJour": "Actif mis à jour"
   },
   "baseTab": {
-    "capitalInitial": "Capital initial",
     "versementMensuel": "Versement mensuel",
     "dureeAnnees": "Durée (années)",
-    "rendementAnnuel": "Rendement annuel (%)",
-    "calcule": "Calculé"
+    "rendementAnnuel": "Rendement annuel (%)"
   },
   "detailTable": {
     "tableauAnnuelDetaille": "Tableau annuel détaillé",
     "montantsNetsDImpots": "Montants nets d'impôts",
-    "annee": "Année",
     "totalNom": "Total (nom.)",
     "totalReel": "Total (réel)",
-    "versements": "Versements",
-    "interets": "Intérêts",
     "evenement": "Événement"
   },
   "eventsTab": {
     "ajouterUnEvenementAchatHeritage": "Ajouter un événement (achat, héritage...)",
     "libelle": "Libellé",
     "achatVoitureAchatRp": "Achat voiture, Achat RP...",
-    "annee": "Année",
     "montantNegatifDepense": "Montant (€) (négatif = dépense)",
     "ex25000": "Ex: -25000",
     "ajouter": "Ajouter",
@@ -71,9 +63,6 @@
     "optimisteP90": "Optimiste (P90)",
     "medianP50": "Médian (P50)",
     "pessimisteP10": "Pessimiste (P10)",
-    "capitalInitial": "Capital initial",
-    "versements": "Versements",
-    "interets": "Intérêts",
     "totalReelInflation": "Total réel (inflation)",
     "calculsFinanciersSousJacentsBases": "Calculs financiers sous-jacents basés sur une composition mensuelle. Les prévisions de Monte Carlo utilisent des écarts-types normaux basés sur les classes d'actifs ou entrées manuelles. Ces courbes sont informatives et ne présagent pas de la performance future de tes capitaux réels."
   },
@@ -171,7 +160,6 @@
     "selectionner": "Sélectionner...",
     "categorieSalaire": "Catégorie du salaire",
     "aucuneCategorie": "Aucune catégorie",
-    "enregistrement": "Enregistrement...",
     "sauvegarder": "Sauvegarder"
   },
   "useSalaryData": {
@@ -208,7 +196,6 @@
     "cEstCeQuIl": "C'est ce qu'il te reste en fin de mois :",
     "revenusDepenses": "revenus − dépenses",
     "montantUtilise": "Montant utilisé :",
-    "mois": "€/mois",
     "calculeAutomatiquementSaisisUnMontant": "calculé automatiquement, saisis un montant pour le remplacer",
     "masquerLeDetailMoisPar": "Masquer le détail mois par mois",
     "voirLeDetailMoisPar": "Voir le détail mois par mois",
@@ -234,7 +221,6 @@
     "jEpargneEnPlus": "J'épargne en plus :",
     "rien": "Rien",
     "autre": "Autre",
-    "mois2": "€/mois",
     "horizon": "Horizon :"
   },
   "workTimeSettings": {
@@ -247,9 +233,7 @@
     "heuresParJour": "Heures par jour",
     "tauxHoraireNet": "Taux horaire net",
     "h": "/h",
-    "configurezDAbordVotreSalaire": "Configure d'abord ton salaire.",
-    "enregistrement": "Enregistrement...",
-    "enregistrer": "Enregistrer"
+    "configurezDAbordVotreSalaire": "Configure d'abord ton salaire."
   },
   "tools": {
     "impossibleDeChargerLAllocation": "Impossible de charger l'allocation du patrimoine",
@@ -383,5 +367,15 @@
     "yearLabel": "Année {{year}}",
     "assumptionsTitle": "Hypothèses de cette simulation",
     "assumptions": "Bien de {{price}} acheté avec {{down}} d'apport et {{notary}} de frais de notaire, prêt de {{loan}} à {{rate}} sur {{years}} ans. Taxe foncière {{tax}}/an, charges {{charges}}/mois, entretien {{maintenance}} du prix par an. Prix du bien {{priceGrowth}}/an, loyer de départ {{rent}}/mois en hausse de {{rentGrowth}}/an. Le locataire place l'apport, les frais de notaire et la différence mensuelle entre le coût du propriétaire et son loyer à {{ret}} brut par an, impôt de {{gainsTax}} sur la plus-value. Frais de vente du bien : {{selling}}. Horizon de {{horizon}} ans ; pas d'inflation, de changement de situation ni de fiscalité immobilière au-delà de ces paramètres."
+  },
+  "shared": {
+    "annee": "Année",
+    "calcule": "Calculé",
+    "capitalInitial": "Capital initial",
+    "enregistrement": "Enregistrement...",
+    "enregistrer": "Enregistrer",
+    "interets": "Intérêts",
+    "versements": "Versements",
+    "mois": "€/mois"
   }
 }

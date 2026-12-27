@@ -5,6 +5,7 @@ import { format } from "date-fns"
 import { ArrowRightLeft, Ban, Link as LinkIcon, PlusCircle } from "lucide-react"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -161,27 +162,29 @@ export function TransferLinkDialog({ open, onOpenChange, transaction, accounts, 
         </div>
 
         {isSortie && (
-          <div className="flex flex-col gap-2 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-end">
-            <div className="flex-1">
-              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{t("transferLinkDialog.creerLaContrepartieSur")}</p>
-              <Select value={counterpartAccount} onValueChange={setCounterpartAccount}>
-                <SelectTrigger aria-label={t("transferLinkDialog.creerLaContrepartieSur")} className="h-11 sm:h-10">
-                  <SelectValue placeholder={t("transferLinkDialog.choisirUnCompte")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {otherAccounts.map((a) => (
-                    <SelectItem key={a.id} value={a.id.toString()}>
-                      {a.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <FormSection title={t("transferLinkDialog.sectionCounterpart")} summary={t("transferLinkDialog.counterpartHint")} forceOpen={!loading && candidates.length === 0}>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{t("transferLinkDialog.creerLaContrepartieSur")}</p>
+                <Select value={counterpartAccount} onValueChange={setCounterpartAccount}>
+                  <SelectTrigger aria-label={t("transferLinkDialog.creerLaContrepartieSur")} className="h-11 sm:h-10">
+                    <SelectValue placeholder={t("transferLinkDialog.choisirUnCompte")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {otherAccounts.map((a) => (
+                      <SelectItem key={a.id} value={a.id.toString()}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button variant="outline" className="h-11 gap-1 sm:h-10" disabled={!counterpartAccount} onClick={createCounterpart}>
+                <PlusCircle className="h-4 w-4" />
+                {t("transferLinkDialog.creerEtLier")}
+              </Button>
             </div>
-            <Button variant="outline" className="h-11 gap-1 sm:h-10" disabled={!counterpartAccount} onClick={createCounterpart}>
-              <PlusCircle className="h-4 w-4" />
-              {t("transferLinkDialog.creerEtLier")}
-            </Button>
-          </div>
+          </FormSection>
         )}
 
         <div className="flex justify-end">

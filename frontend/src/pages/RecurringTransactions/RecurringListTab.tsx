@@ -82,14 +82,14 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                           {t("recurringListTab.actif")}
                           {tx.auto_generate && (tracked.has(tx.id)
                             ? <PausedGeneration />
-                            : <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />{t("recurringListTab.auto")}</span>)}
+                            : <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />{t("shared.auto")}</span>)}
                         </label>
                         <div className="flex items-center gap-1">
                           {tx.type === "Sortie" && !tx.transfer_to_account_id && <AnnualSwitchButton sub={{ name: tx.name, recurring_id: tx.id, frequency: tx.frequency }} onSwitched={loadData} compact />}
-                          <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500" onClick={() => handleOpenEdit(tx)} aria-label={t("recurringListTab.modifier")}>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500" onClick={() => handleOpenEdit(tx)} aria-label={t("shared.modifier")}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-red-600" onClick={() => handleDelete(tx.id)} aria-label={t("recurringListTab.supprimer")}>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-red-600" onClick={() => handleDelete(tx.id)} aria-label={t("shared.supprimer")}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
@@ -103,12 +103,12 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow>
-                  <TableHead>{t("recurringListTab.nom")}</TableHead>
-                  <TableHead>{t("recurringListTab.type")}</TableHead>
-                  <TableHead>{t("recurringListTab.montant")}</TableHead>
-                  <TableHead>{t("recurringListTab.frequence")}</TableHead>
+                  <TableHead>{t("shared.nom")}</TableHead>
+                  <TableHead>{t("shared.type")}</TableHead>
+                  <TableHead>{t("shared.montant")}</TableHead>
+                  <TableHead>{t("shared.frequence")}</TableHead>
                   <TableHead>{t("recurringListTab.derniereGen")}</TableHead>
-                  <TableHead className="text-center">{t("recurringListTab.auto")}</TableHead>
+                  <TableHead className="text-center">{t("shared.auto")}</TableHead>
                   <TableHead className="text-center">{t("recurringListTab.actif")}</TableHead>
                   <TableHead className="text-right">{t("recurringListTab.actions")}</TableHead>
                 </TableRow>
@@ -204,7 +204,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         <div className="text-sm text-slate-600">
                           {tx.last_generated_date 
                             ? format(new Date(tx.last_generated_date), "dd MMM yyyy", { locale: dateLocale() })
-                            : t("recurringListTab.aucune")
+                            : t("shared.aucune")
                           }
                         </div>
                       </TableCell>
@@ -228,10 +228,10 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           {tx.type === "Sortie" && !tx.transfer_to_account_id && <AnnualSwitchButton sub={{ name: tx.name, recurring_id: tx.id, frequency: tx.frequency }} onSwitched={loadData} compact />}
-                          <Button aria-label={t("recurringListTab.modifier")} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-900" onClick={() => handleOpenEdit(tx)}>
+                          <Button aria-label={t("shared.modifier")} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-900" onClick={() => handleOpenEdit(tx)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button aria-label={t("recurringListTab.supprimer")} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600" onClick={() => handleDelete(tx.id)}>
+                          <Button aria-label={t("shared.supprimer")} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600" onClick={() => handleDelete(tx.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

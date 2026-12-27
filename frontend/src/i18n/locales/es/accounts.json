@@ -18,7 +18,6 @@
       "name": "Nombre",
       "institution": "Entidad",
       "type": "Tipo",
-      "currency": "Divisa",
       "balance": "Saldo",
       "status": "Estado",
       "actions": "Acciones"
@@ -54,7 +53,6 @@
     "typePlaceholder": "Selecciona un tipo",
     "euroFunds": "Fondos en euros (%)",
     "investedFunds": "Fondos invertidos (%)",
-    "currency": "Divisa",
     "valuation": "Valoración de la cuenta",
     "valuationPositions": "Calculada: posiciones × cotización + efectivo",
     "valuationSnapshot": "Por registros de saldo introducidos",
@@ -75,7 +73,12 @@
     "example": "Ej.: {{value}}",
     "heldFor": "En nombre de (opcional)",
     "heldForPlaceholder": "p. ej. Mamá",
-    "heldForHint": "Cuenta mantenida para otra persona: se puede consultar, pero no cuenta en tu patrimonio, tus ganancias ni tus dividendos."
+    "heldForHint": "Cuenta mantenida para otra persona: se puede consultar, pero no cuenta en tu patrimonio, tus ganancias ni tus dividendos.",
+    "sectionTax": "Fiscalidad",
+    "sectionTaxValuation": "Fiscalidad y valoración",
+    "fundsHint": "Fondos en euros y fondos invertidos",
+    "allocationHint": "Clase de activo, sector, zona",
+    "optionsHint": "Logo, {{currency}}, titular real"
   },
   "taxWrapper": {
     "pea": "PEA",
@@ -123,5 +126,8 @@
     "close": "Cerrar",
     "verifying": "Verificando…",
     "verify": "Verificar"
+  },
+  "shared": {
+    "currency": "Divisa"
   }
 }

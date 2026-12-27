@@ -6,6 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { CustomEtfModal } from "@/components/investments/CustomEtfModal"
+import { openSection } from "@/test/support/sections"
 
 function setup(props: Partial<React.ComponentProps<typeof CustomEtfModal>> = {}) {
   const onOpenChange = vi.fn()
@@ -28,6 +29,7 @@ describe("CustomEtfModal", () => {
     const { user, onProfileCreated, onOpenChange } = setup()
 
     await user.type(screen.getByLabelText("Ticker / symbole"), "PRIW.PA")
+    await openSection(user, "Plus d'options")
     await user.type(screen.getByLabelText("Nom (optionnel)"), "  Amundi Prime ")
     await user.click(submit())
 
@@ -42,6 +44,7 @@ describe("CustomEtfModal", () => {
     let body: unknown
     server.use(http.post(apiUrl("/etf-profiles/auto-decompose"), async ({ request }) => { body = await request.json(); return HttpResponse.json({ id: 8, name: "X", ticker: "PRIW.PA" }) }))
     const { user } = setup({ initialIsin: "IE00BKX55T58" })
+    await openSection(user, "Plus d'options")
     expect(screen.getByLabelText("Code ISIN (optionnel)")).toHaveValue("IE00BKX55T58")
     // Le bouton reste désactivé tant que le ticker est vide, même avec un ISIN
     expect(submit()).toBeDisabled()

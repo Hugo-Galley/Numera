@@ -53,7 +53,7 @@ export default function Comparison() {
   const amountButton = (row: { name: string; id: number | null }, value: number, month: string, year: string, className = "") => (
     <button
       type="button"
-      title={t("comparison.voirLesTransactions")}
+      title={t("shared.voirLesTransactions")}
       disabled={value <= 0}
       onClick={() => openDrilldown({ month: Number(month), year: Number(year), label: row.name, categoryId: row.id })}
       className={`amount-blur rounded tabular-nums underline-offset-2 enabled:hover:underline disabled:cursor-default ${className}`}

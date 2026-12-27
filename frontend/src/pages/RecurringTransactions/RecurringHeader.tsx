@@ -39,7 +39,7 @@ export function RecurringHeader({ ctx }: { ctx: RecurringTransactionsCtx }) {
           )}
           <Button onClick={handleOpenCreate} className="h-11 gap-2 px-3 md:h-9 sm:order-last">
             <Plus className="h-4 w-4" />
-            {t("recurringHeader.nouvelleRecurrence")}
+            {t("shared.newRecurrence")}
           </Button>
           {onRecurrences && (
             // Action d'entretien (la génération tourne seule toutes les heures) : discrète sur mobile
