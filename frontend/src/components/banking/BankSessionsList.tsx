@@ -6,7 +6,10 @@ import { deleteBankingSessionsById, type BankSession } from "@/lib/api/banking"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { errorMessage } from "@/lib/utils"
 import { daysLeft, sessionTone, TONE_TEXT } from "./status"
+import { BankAccountRow } from "./BankAccountRow"
 import { goToBank } from "./BankPickerDialog"
+import type { LinkTarget } from "./linkTargets"
+import { NoSharedAccounts } from "./NoSharedAccounts"
 
 /** Échéance lisible d'un consentement : « expire dans N jours », expiré, révoqué ou en attente. */
 function useDeadline() {
@@ -19,16 +22,21 @@ function useDeadline() {
   }
 }
 
-/** Banques connectées (consentements) : échéance, comptes et compte Numera lié, renouvellement et suppression. */
-export function BankSessionsList({ sessions, accountNames, onChanged, onConnect }: {
+/** Banques connectées (consentements) : échéance, liaison de chaque compte à un compte Numera, renouvellement et suppression.
+ * `targets` : comptes Numera reliables (courant ou épargne, actifs) ; ceux déjà reliés ne sont pas proposés. */
+export function BankSessionsList({ sessions, accountNames, targets, onChanged, onConnect }: {
   sessions: BankSession[]
   accountNames: Map<number, string>
+  targets: LinkTarget[]
   onChanged: () => void
   onConnect: () => void
 }) {
   const { t } = useTranslation("banking")
   const confirm = useConfirm()
   const deadline = useDeadline()
+  const taken = new Set(sessions.flatMap((s) => s.accounts.map((a) => a.linked_account_id)))
+  const free = targets.filter((a) => !taken.has(a.id))
+  const waiting = sessions.some((s) => s.status === "active" && s.accounts.some((a) => a.linked_account_id === null))
 
   const renew = async (session: BankSession) => {
     try {
@@ -60,6 +68,7 @@ export function BankSessionsList({ sessions, accountNames, onChanged, onConnect 
           <Landmark className="h-5 w-5 text-slate-400" />{t("sessions.empty")}
         </p>
       )}
+      {waiting && free.length === 0 && <p className="text-sm text-slate-500">{t("sessions.noTarget")}</p>}
       <ul className="space-y-2">
         {sessions.map((session) => (
           <li key={session.id} className="space-y-2 rounded-md border border-slate-200 p-3">
@@ -75,14 +84,12 @@ export function BankSessionsList({ sessions, accountNames, onChanged, onConnect 
             </div>
             <ul className="space-y-1 text-sm">
               {session.accounts.map((account) => (
-                <li key={account.uid} className="flex flex-wrap justify-between gap-x-3 text-slate-600">
-                  <span>{account.name} <span className="amount-blur font-mono text-xs text-slate-500">{account.iban_hint}</span></span>
-                  <span className="text-slate-500">
-                    {account.linked_account_id !== null ? `→ ${accountNames.get(account.linked_account_id) ?? `#${account.linked_account_id}`}` : t("sessions.notLinked")}
-                  </span>
-                </li>
+                <BankAccountRow key={account.uid} sessionId={session.id} account={account} onChanged={onChanged}
+                  linkedName={account.linked_account_id !== null ? accountNames.get(account.linked_account_id) ?? `#${account.linked_account_id}` : null}
+                  targets={session.status === "active" ? free : []} />
               ))}
             </ul>
+            {session.status === "active" && session.accounts.length === 0 && <NoSharedAccounts bank={session.aspsp_name} />}
           </li>
         ))}
       </ul>

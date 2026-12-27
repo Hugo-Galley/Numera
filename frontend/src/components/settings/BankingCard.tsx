@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorState } from "@/components/layout/ErrorState"
 import { BankPickerDialog } from "@/components/banking/BankPickerDialog"
+import { linkTargets, type LinkTarget } from "@/components/banking/linkTargets"
 import { BankSessionsList } from "@/components/banking/BankSessionsList"
 import { getAccounts } from "@/lib/api/accounts"
 import { getBankingSessions, getBankingSettings, putBankingSettings, type BankingSettings, type BankSession } from "@/lib/api/banking"
@@ -18,7 +19,7 @@ import { useSubmit } from "@/hooks/useSubmit"
 import { errorMessage } from "@/lib/utils"
 import { useReauth } from "./ReauthDialog"
 
-type Loaded = { settings: BankingSettings; sessions: BankSession[]; accountNames: Map<number, string> }
+type Loaded = { settings: BankingSettings; sessions: BankSession[]; accountNames: Map<number, string>; targets: LinkTarget[] }
 
 /** Paramètres → Données : identifiants Enable Banking (clé privée jamais réaffichée) et banques connectées. */
 export function BankingCard() {
@@ -40,7 +41,7 @@ function BankingCardContent() {
       const settings = await getBankingSettings()
       // Banques connectées seulement une fois Enable Banking configuré
       const [sessions, accounts] = settings.configured ? await Promise.all([getBankingSessions(), getAccounts()]) : [[], []]
-      setData({ settings, sessions, accountNames: new Map(accounts.map((a) => [a.id, a.name])) })
+      setData({ settings, sessions, accountNames: new Map(accounts.map((a) => [a.id, a.name])), targets: linkTargets(accounts) })
       setAppId(settings.app_id ?? "")
       setFailed(false)
     } catch {
@@ -113,7 +114,7 @@ function BankingCardContent() {
               <Button type="submit" className="h-11 w-full sm:h-10 sm:w-auto" disabled={saving || !appId.trim()}>{t("shared.save")}</Button>
             </form>
             {data.settings.configured && (
-              <BankSessionsList sessions={data.sessions} accountNames={data.accountNames} onChanged={() => void load()} onConnect={() => setPickerOpen(true)} />
+              <BankSessionsList sessions={data.sessions} accountNames={data.accountNames} targets={data.targets} onChanged={() => void load()} onConnect={() => setPickerOpen(true)} />
             )}
           </>
         )}

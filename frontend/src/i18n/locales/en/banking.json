@@ -43,7 +43,11 @@
     "renew": "Renew",
     "delete": "Delete",
     "deleteConfirm": "Delete the connection to {{bank}}? Its accounts will stop syncing.",
-    "deleted": "Bank deleted"
+    "deleted": "Bank deleted",
+    "chooseTarget": "Choose a Numera account",
+    "linkAccount": "Link {{name}}",
+    "unlinkAccount": "Unlink {{name}}",
+    "noTarget": "No free checking or savings account in Numera: create one, or unlink an account."
   },
   "picker": {
     "title": "Choose your bank",
@@ -63,7 +67,6 @@
     "choose": "Pick the Numera account for each {{bank}} account.",
     "target": "Numera account for {{name}}",
     "dontLink": "Don't link",
-    "noAccounts": "Your bank returned no account.",
     "saved": "Accounts linked and synced"
   },
   "sync": {
@@ -96,6 +99,8 @@
     "details": "Details and connection"
   },
   "shared": {
-    "save": "Save"
+    "save": "Save",
+    "noAccounts": "{{bank}} shared no account with your Enable Banking application. On the free plan, first add this bank account to your application in the Enable Banking control panel, then click “Renew” in Numera's Settings.",
+    "openEnableBanking": "Open Enable Banking"
   }
 }
