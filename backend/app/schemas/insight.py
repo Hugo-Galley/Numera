@@ -259,9 +259,11 @@ class MoneyFlowReport(BaseModel):
     income: float
     fixed_charges: MoneyFlowBlock
     variable_expenses: MoneyFlowBlock
-    savings: MoneyFlowBlock
-    investments: MoneyFlowBlock
-    remainder: MoneyFlowBlock
+    savings: MoneyFlowBlock = Field(description="Mis de côté sur les livrets, net des retours (négatif : épargne reprise)")
+    investments: MoneyFlowBlock = Field(description="Investi (comptes titres, assurance-vie), net des retours")
+    other_accounts: MoneyFlowBlock = Field(
+        description="Vue d'un compte courant : virements nets vers un autre compte courant, un tiers ou sans contrepartie liée ; 0 en vue globale")
+    remainder: MoneyFlowBlock = Field(description="Reste sur le compte une fois dépenses, épargne et investissements sortis")
 
     top_fixed: list[MoneyFlowItem]
     top_variable: list[MoneyFlowItem]

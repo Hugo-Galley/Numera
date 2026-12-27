@@ -83,7 +83,7 @@
       "variable_expenses": "Dépenses variables",
       "savings": "Épargne",
       "investments": "Investi",
-      "remainder": "Reste"
+      "remainder": "Reste sur le compte"
     }
   },
   "watchSection": {
@@ -185,7 +185,7 @@
     "exceededBy": "Dépassé de {{amount}}",
     "remaining": "Reste {{amount}}",
     "ofIncome": "{{pct}} des revenus",
-    "expensesOver": "Dépenses supérieures aux revenus de {{amount}}.",
+    "expensesOver": "Il est sorti {{amount}} de plus que tes revenus.",
     "excludingExceptional": "{{pct}} hors exceptionnel",
     "shareUnspent": "part des revenus non dépensée",
     "lastValidation": "Dernière validation : {{date}}",

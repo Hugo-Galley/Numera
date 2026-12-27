@@ -115,6 +115,10 @@ def get_money_flow(
 ) -> str:
     """Flux d'argent détaillé : d'où vient l'argent et où il va.
 
+    `savings` = mis de côté sur les livrets, `investments` = investi (comptes titres, assurance-vie), `remainder` = resté sur le
+    compte courant ; négatif, l'argent en est revenu ou manque. `other_accounts` (vue d'un compte courant) : virements nets vers
+    d'autres comptes. `investments` peut différer de `investissements_du_mois` de get_budget_summary.
+
     Args:
         month: Mois (1-12, défaut : mois budgétaire en cours)
         year: Année (défaut : année du mois en cours)

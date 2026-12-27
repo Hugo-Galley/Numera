@@ -44,7 +44,7 @@ def _income_and_expenses(client, **view):
     flow = get(client, "/analytics/money-flow", **OCTOBER, **view)
     incoming, outgoing = sankey_sides(client, 10, **view)
     report = get(client, "/analytics/monthly-report", **OCTOBER, **view)
-    saved = outgoing.get("Épargne", 0)
+    saved = outgoing.get("Reste sur le compte", 0) + outgoing.get("Épargne", 0)  # « Épargne » : compte de placement
     seen = {
         "budget": (figures["revenus_totaux"], figures["depenses_totales"]),
         "kpi-history": (history["revenus"], history["depenses"]),
@@ -161,7 +161,7 @@ def test_sankey_shows_uncategorized_expenses(client, month):
     _, outgoing = sankey_sides(client, 10)
 
     assert outgoing["Sans catégorie"] == 45
-    assert outgoing["Épargne"] == budget(client, 10)["solde_du_mois"] == 1385
+    assert outgoing["Reste sur le compte"] == budget(client, 10)["solde_du_mois"] == 1385
 
 
 def test_overdraft_fees_are_not_interest_received(client, db_session):

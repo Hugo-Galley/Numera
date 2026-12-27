@@ -14,6 +14,7 @@ from app.core.i18n import tr
 from app.core.logging import get_logger
 from app.core.time import end_of_today, now_local
 from app.domain.budget import elapsed_days, savings_rate
+from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.currency import FlowRates, convert
 from app.integrations.currency import get_exchange_rates
 from app.models.account import Account
@@ -108,8 +109,9 @@ def _global_flows(db: Session, start: datetime | None, end: datetime, fx: FlowRa
     investments = categorized + fx.total(repo.budget_versements_by_currency(db, start, end))
     real_depenses = depenses - categorized
     # Mis de côté : l'investi du mois + les virements nets du courant vers l'épargne (Livret A, assurance-vie…)
-    to_savings, from_savings = repo.savings_transfers_by_currency(db, start, end)
-    set_aside = investments + fx.total(to_savings) - fx.total(from_savings)
+    transfers = repo.savings_transfers(db, start, end)
+    set_aside = (investments + fx.total(row for row in transfers if row.type == "Entree")
+                 - fx.total(row for row in transfers if row.type == "Sortie"))
     return _Flows(
         revenus=revenus, interets=interets, depenses=depenses, real_depenses=real_depenses,
         investments=investments, remaining=revenus - depenses, set_aside=set_aside,
@@ -125,7 +127,7 @@ def _account_flows(db: Session, account: Account, start: datetime | None, end: d
     revenus += repo.account_investment_sum(db, account_id, start, end, "versement") + dividends
     depenses = repo.account_transactions_sum(db, account_id, start, end, ["Sortie"])
     depenses += repo.account_investment_sum(db, account_id, start, end, "retrait")
-    investments = repo.account_transactions_sum(db, account_id, start, end, ["Sortie"], investment_categories=True)
+    investments = repo.account_transactions_sum(db, account_id, start, end, ["Sortie"], roles=SAVINGS_ROLES)
     investments += repo.account_investment_sum(db, account_id, start, end, "versement")
     # Compte titres : un versement est une entrée du compte, pas une dépense à retrancher
     real_depenses = depenses if account.type in INVESTMENT_ACCOUNT_TYPES else depenses - investments

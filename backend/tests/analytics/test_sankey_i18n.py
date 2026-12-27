@@ -5,6 +5,7 @@ import pytest
 
 from app.core.i18n import set_language
 from app.domain.reports import sankey_graph
+from app.domain.set_aside import SetAside
 from tests.clock import FROZEN_NOW
 
 
@@ -23,23 +24,23 @@ def _graph(total_income, invest, spent, extra_income=0.0):
     cat = SimpleNamespace(id=1, name="Courses", color="#000", category_group=None)
     expenses = {1: {"obj": cat, "total": spent}}
     return sankey_graph([{"name": "Salaire", "total": total_income, "color": "#0f0"}], total_income + extra_income,
-                        invest, expenses)
+                        SetAside(savings=200, invested=invest), expenses)
 
 
 def test_sankey_fixed_nodes_in_french_by_default():
-    assert {"Budget", "Investissements", "Épargne"} <= set(_names(_graph(3000, 500, 1000)))
+    assert {"Budget", "Investissements", "Mis de côté", "Reste sur le compte"} <= set(_names(_graph(3000, 500, 1000)))
     assert "Déficit / Trésorerie" in _names(_graph(1000, 0, 1500))
 
 
 def test_sankey_fixed_nodes_follow_language():
     set_language("en")
     names = _names(_graph(3000, 500, 1000))
-    assert {"Budget", "Investments", "Savings"} <= set(names)
+    assert {"Budget", "Investments", "Set aside", "Left in the account"} <= set(names)
     assert "Deficit / Cash" in _names(_graph(1000, 0, 1500))
     assert "Courses" in names
     assert "Salaire" in names
     set_language("es")
-    assert {"Presupuesto", "Inversiones", "Ahorro"} <= set(_names(_graph(3000, 500, 1000)))
+    assert {"Presupuesto", "Inversiones", "Apartado", "Queda en la cuenta"} <= set(_names(_graph(3000, 500, 1000)))
 
 
 def test_sankey_adjustment_label_follows_language():

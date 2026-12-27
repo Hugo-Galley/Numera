@@ -4,6 +4,7 @@ from typing import Any
 
 from app.core.i18n import tr
 from app.domain.metrics import variation_pct
+from app.domain.set_aside import SetAside
 from app.schemas.insight import MoneyFlowBlock, ProjectionPoint
 
 
@@ -78,25 +79,32 @@ def _group_expenses(cat_expenses: dict[Any, dict[str, Any]]) -> tuple[list[dict[
     return sorted(_by_total(list(groups.values())), key=lambda g: g["position"]), _by_total(ungrouped)
 
 
-def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, invest_total: float,
-                 cat_expenses: dict[Any, dict[str, Any]]) -> dict[str, Any]:
-    """Revenus → Budget → (investissements, épargne, groupes → catégories) ; le nœud Budget est équilibré."""
+def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, aside: SetAside,
+                 cat_expenses: dict[Any, dict[str, Any]], rest_name: str | None = None) -> dict[str, Any]:
+    """Revenus → Budget → (investissements, mis de côté, autres comptes, reste, groupes → catégories).
+
+    Le nœud Budget est équilibré : un poste négatif (épargne reprise, déficit…) y entre au lieu d'en sortir.
+    `rest_name` : nom du reste quand ce n'est pas « Reste sur le compte » (compte d'épargne ou de placement)."""
     g = _Graph()
     budget = g.node(tr("reports.sankey.budget"), "#94a3b8")
     for src in income_sources:
         g.link(g.node(src["name"], src["color"]), budget, src["total"], src["color"])
-    if invest_total > 0:
-        g.link(budget, g.node(tr("reports.sankey.investments"), "#6366f1"), invest_total, "#6366f1")
 
-    # Épargne : ce qui reste une fois dépenses et investissements sortis, sur les mêmes flux que le diagramme
+    def balance(amount: float, spent_name: str, received_name: str, color: str) -> None:
+        if round(amount, 2) > 0:
+            g.link(budget, g.node(spent_name, color), amount, color)
+        elif round(amount, 2) < 0:
+            g.link(g.node(received_name, color), budget, -amount, color)
+
+    balance(aside.invested, tr("reports.sankey.investments"), tr("reports.sankey.divested"), "#6366f1")
+    balance(aside.savings, tr("reports.sankey.set_aside"), tr("reports.sankey.from_savings"), "#10b981")
+    balance(aside.other_accounts, tr("reports.sankey.other_accounts"), tr("reports.sankey.other_accounts"), "#94a3b8")
     spent_total = sum(data["total"] for data in cat_expenses.values() if data["total"] > 0)
-    savings_total = total_income - spent_total - max(invest_total, 0.0)
-    if savings_total > 0:
-        g.link(budget, g.node(tr("reports.sankey.savings"), "#10b981"), savings_total, "#10b981")
-    elif savings_total < 0:
-        # Dépenses supérieures aux revenus : un flux « Déficit » entre dans le Budget
-        g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, abs(savings_total), "#fecdd3")
-        total_income += abs(savings_total)
+    rest = total_income - spent_total - aside.invested - aside.savings - aside.other_accounts
+    if round(rest, 2) < 0:  # sorties supérieures aux entrées : un flux « Déficit » entre dans le Budget
+        g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, -rest, "#fecdd3")
+    else:
+        balance(rest, rest_name or tr("reports.sankey.rest"), "", "#10b981" if rest_name else "#0ea5e9")
 
     groups, ungrouped = _group_expenses(cat_expenses)
     group_nodes = []
@@ -110,8 +118,8 @@ def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, inve
         g.link(budget, g.node(item["name"], item["color"], item["id"]), item["total"], item["color"])
 
     # Reliquat (arrondis, flux non suivis) au-delà d'un euro : nœud d'ajustement
-    total_out = sum(link["value"] for link in g.links if link["source"] == budget)
-    diff = total_income - total_out
+    total_in = sum(link["value"] for link in g.links if link["target"] == budget)
+    diff = total_in - sum(link["value"] for link in g.links if link["source"] == budget)
     if diff > 1.0:
         g.link(budget, g.node(tr("reports.sankey.adjustment"), "#94a3b8"), diff, "#cbd5e1")
     return {"nodes": g.nodes, "links": g.links}

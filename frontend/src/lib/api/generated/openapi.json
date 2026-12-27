@@ -12918,17 +12918,24 @@
       "type": "number"
      },
      "investments": {
-      "$ref": "#/components/schemas/MoneyFlowBlock"
+      "$ref": "#/components/schemas/MoneyFlowBlock",
+      "description": "Investi (comptes titres, assurance-vie), net des retours"
      },
      "month": {
       "title": "Month",
       "type": "integer"
      },
+     "other_accounts": {
+      "$ref": "#/components/schemas/MoneyFlowBlock",
+      "description": "Vue d'un compte courant : virements nets vers un autre compte courant, un tiers ou sans contrepartie liée ; 0 en vue globale"
+     },
      "remainder": {
-      "$ref": "#/components/schemas/MoneyFlowBlock"
+      "$ref": "#/components/schemas/MoneyFlowBlock",
+      "description": "Reste sur le compte une fois dépenses, épargne et investissements sortis"
      },
      "savings": {
-      "$ref": "#/components/schemas/MoneyFlowBlock"
+      "$ref": "#/components/schemas/MoneyFlowBlock",
+      "description": "Mis de côté sur les livrets, net des retours (négatif : épargne reprise)"
      },
      "top_fixed": {
       "items": {
@@ -12975,6 +12982,7 @@
      "variable_expenses",
      "savings",
      "investments",
+     "other_accounts",
      "remainder",
      "top_fixed",
      "top_variable",

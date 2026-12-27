@@ -8,23 +8,29 @@
  },
  "income": 2906.87,
  "investments": {
-  "amount": 300.0,
+  "amount": 400.0,
   "diff_prev_month": 0.0,
   "diff_prev_month_pct": 0.0,
-  "percentage": 10.3
+  "percentage": 13.8
  },
  "month": 5,
- "remainder": {
-  "amount": 522.6,
-  "diff_prev_month": -348.77,
-  "diff_prev_month_pct": -40.0,
-  "percentage": 18.0
- },
- "savings": {
+ "other_accounts": {
   "amount": 0.0,
   "diff_prev_month": 0.0,
   "diff_prev_month_pct": 0.0,
   "percentage": 0.0
+ },
+ "remainder": {
+  "amount": 222.6,
+  "diff_prev_month": -348.77,
+  "diff_prev_month_pct": -61.0,
+  "percentage": 7.7
+ },
+ "savings": {
+  "amount": 200.0,
+  "diff_prev_month": 0.0,
+  "diff_prev_month_pct": 0.0,
+  "percentage": 6.9
  },
  "top_fixed": [
   {
@@ -64,9 +70,22 @@
    "category": null,
    "is_recurring": false,
    "name": "PEA"
+  },
+  {
+   "amount": 100.0,
+   "category": null,
+   "is_recurring": false,
+   "name": "Assurance-vie"
   }
  ],
- "top_savings": [],
+ "top_savings": [
+  {
+   "amount": 200.0,
+   "category": null,
+   "is_recurring": false,
+   "name": "Livret A"
+  }
+ ],
  "top_variable": [
   {
    "amount": 494.41,

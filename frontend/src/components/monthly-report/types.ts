@@ -17,8 +17,10 @@ export interface MoneyFlow {
   income: number
   fixed_charges: FlowBlock
   variable_expenses: FlowBlock
+  /** Mis de côté sur les livrets, net des retours : négatif si l'épargne a servi. */
   savings: FlowBlock
   investments: FlowBlock
+  /** Reste sur le compte. */
   remainder: FlowBlock
 }
 

@@ -3,6 +3,7 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from app.domain.reports import calc_diff, money_flow_block, sankey_graph, simulate_cashflow
+from app.domain.set_aside import SetAside
 
 
 def _group(id_, name, color=None, position=0):
@@ -28,11 +29,11 @@ def test_sankey_graph_balances_budget_node_with_savings():
     graph = sankey_graph(
         income_sources=[{"name": "Salaire", "total": 2000.0, "color": "#0f0"}],
         total_income=2000.0,
-        invest_total=300.0,
+        aside=SetAside(invested=300.0),
         cat_expenses={1: {"obj": food, "total": 400.0}, 2: {"obj": rent, "total": 800.0}},
     )
     names = [n["name"] for n in graph["nodes"]]
-    assert names == ["Budget", "Salaire", "Investissements", "Épargne", "Vie courante", "Courses", "Loyer"]
+    assert names == ["Budget", "Salaire", "Investissements", "Reste sur le compte", "Vie courante", "Courses", "Loyer"]
     out_of_budget = sum(link["value"] for link in graph["links"] if link["source"] == 0)
     assert out_of_budget == 2000.0
     assert graph["nodes"][5]["category_id"] == 1
@@ -40,7 +41,7 @@ def test_sankey_graph_balances_budget_node_with_savings():
 
 def test_sankey_graph_adds_deficit_when_spending_exceeds_income():
     rent = SimpleNamespace(id=2, name="Loyer", color="#00f", category_group=None)
-    graph = sankey_graph([{"name": "Salaire", "total": 500.0, "color": "#0f0"}], 500.0, 0.0, {2: {"obj": rent, "total": 800.0}})
+    graph = sankey_graph([{"name": "Salaire", "total": 500.0, "color": "#0f0"}], 500.0, SetAside(), {2: {"obj": rent, "total": 800.0}})
     deficit = next(link for link in graph["links"] if graph["nodes"][link["source"]]["name"] == "Déficit / Trésorerie")
     assert deficit["value"] == 300.0
 
@@ -63,7 +64,7 @@ def test_sankey_groups_follow_position_then_total_and_keep_their_color():
     }
 
     def groups():
-        nodes = sankey_graph([{"name": "Salaire", "total": 100.0, "color": "#0f0"}], 100.0, 0.0, expenses)["nodes"]
+        nodes = sankey_graph([{"name": "Salaire", "total": 100.0, "color": "#0f0"}], 100.0, SetAside(), expenses)["nodes"]
         return [(n["name"], n["color"]) for n in nodes if n["name"] in ("Petit", "Grand")]
 
     assert groups() == [("Grand", "#64748b"), ("Petit", "#123456")]  # sans ordre choisi : par total décroissant

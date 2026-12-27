@@ -70,7 +70,7 @@ ROUTES = [
     pytest.param("/analytics/budget", {"month": 11, "year": 2026}, marks=N_PLUS_ONE_VALUATION, id="budget"),
     pytest.param("/analytics/kpi-history", {"months_count": 6}, id="kpi-history"),
     pytest.param("/analytics/money-flow", {"month": 11, "year": 2026}, marks=N_PLUS_ONE_VALUATION, id="money-flow"),
-    pytest.param("/analytics/sankey", {"month": 11, "year": 2026}, marks=N_PLUS_ONE_VALUATION, id="sankey"),
+    pytest.param("/analytics/sankey", {"month": 11, "year": 2026}, id="sankey"),
 ]
 
 

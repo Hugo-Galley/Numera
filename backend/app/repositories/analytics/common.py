@@ -145,6 +145,14 @@ def budget_versement_ids(db: Session) -> Query[Any]:
     )
 
 
+def opening_overdraft() -> ColumnElement[bool]:
+    """Découvert de départ d'un compte relié à une banque : une sortie « Solde Initial », enregistrée comme virement sans contrepartie."""
+    return and_(
+        Transaction.type == "Sortie", func.coalesce(Transaction.original_merchant, "") == "Solde Initial",  # jamais NULL : se nie
+        Transaction.is_transfer.is_(True), Transaction.linked_transaction_id.is_(None),
+    )
+
+
 def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dict[str, float]) -> float:
     """Soldes initiaux saisis dans [start, end) sur les comptes actifs à soi, en EUR.
 
@@ -152,10 +160,7 @@ def opening_balances_eur(db: Session, start: datetime, end: datetime, rates: dic
     sans que ce soit un gain : on le retranche des variations de patrimoine. Le découvert de départ d'un compte
     relié à une banque (sortie « Solde Initial », `services/comptes/banking/sync.py`) y compte en négatif.
     """
-    overdraft = and_(
-        Transaction.type == "Sortie", Transaction.original_merchant == "Solde Initial",
-        Transaction.is_transfer.is_(True), Transaction.linked_transaction_id.is_(None),
-    )
+    overdraft = opening_overdraft()
     amount = case((overdraft, -Transaction.amount), else_=Transaction.amount)
     rows = (
         db.query(Account.currency, func.coalesce(func.sum(amount), 0.0))
