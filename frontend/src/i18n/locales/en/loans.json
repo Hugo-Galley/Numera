@@ -35,7 +35,14 @@
     "rate": "Annual nominal rate (%)",
     "duration": "Term (years)",
     "firstPayment": "First payment",
-    "insurance": "Borrower insurance (€ / month)"
+    "insurance": "Borrower insurance (€ / month)",
+    "identity": "Which loan?",
+    "terms": "Loan terms",
+    "missingName": "Enter the loan name.",
+    "optionsHint": "Insurance, logo",
+    "insuranceSummary": "Insurance {{amount}} / month",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years"
   },
   "loanView": {
     "indiquezUnMontantARembourser": "Enter an amount to repay.",

@@ -27,7 +27,8 @@
     "exFr0014001fd5": "E.g. FR0014001FD5",
     "annuler": "Cancel",
     "recuperation": "Fetching...",
-    "creerDepuisYahoo": "Create online"
+    "creerDepuisYahoo": "Create online",
+    "optionsHint": "Name, ISIN code"
   },
   "dividendsCard": {
     "impossibleDeChargerLesDividendes": "Couldn't load dividends",
@@ -216,7 +217,8 @@
     "exFr0010315770": "E.g. FR0010315770",
     "verificationDeLActifSur": "Checking the asset on the markets...",
     "reconnu": "Recognized",
-    "actifNonCoteEnDirect": "Asset not quoted live (custom or off-market security). Manual entry is kept."
+    "actifNonCoteEnDirect": "Asset not quoted live (custom or off-market security). Manual entry is kept.",
+    "saisieManuelle": "Enter the ticker or ISIN"
   },
   "accountsAllocation": {
     "repartitionParCompte": "Breakdown by account",
@@ -508,5 +510,15 @@
     "invalidQuantity": "The number of units must be positive",
     "badge": "{{name}}",
     "badgePartial": "{{name}} · {{quantity}}"
+  },
+  "assetAllocation": {
+    "title": "Asset Allocation",
+    "assetClass": "Asset class",
+    "assetClassPlaceholder": "E.g. Stocks...",
+    "sector": "Sector",
+    "sectorPlaceholder": "E.g. Tech...",
+    "zone": "Region / Country",
+    "pickCountry": "Select a country...",
+    "hint": "Class, sector, region"
   }
 }

@@ -2,6 +2,7 @@
 import { screen, within } from "@testing-library/react"
 import { makeTransaction } from "@/test/support/factories"
 import { renderAccount, serveAccount } from "@/test/support/accountDetail"
+import { openSection } from "@/test/support/sections"
 
 const dialog = () => screen.getByRole("dialog")
 
@@ -90,5 +91,19 @@ describe("TransactionDialog", () => {
       await openNew()
       expect(within(dialog()).getByLabelText("Commerçant / Libellé")).toHaveFocus()
     } finally { restore() }
+  })
+})
+
+describe("TransactionDialog : options repliées", () => {
+  it("cocher une option la résume une fois la section refermée", async () => {
+    serveAccount()
+    const { user } = await openNew()
+    expect(within(dialog()).queryByLabelText("Transaction récurrente")).not.toBeInTheDocument()
+
+    await openSection(user, "Plus d'options", dialog())
+    await user.click(within(dialog()).getByLabelText("Transaction récurrente"))
+    await user.click(within(dialog()).getByRole("button", { name: "Plus d'options" }))
+
+    expect(within(dialog()).getByRole("button", { name: /Plus d'options/ })).toHaveTextContent("Récurrente")
   })
 })

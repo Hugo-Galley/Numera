@@ -9,37 +9,12 @@
   "editCategoryDialog": {
     "modifierLaCategorie": "Modifier la catégorie",
     "mettezAJourLesInformations": "Mets à jour les informations de ta catégorie.",
-    "nom": "Nom",
-    "nature": "Nature",
-    "depense": "Dépense (-)",
-    "revenu": "Revenu (+)",
-    "neutre": "Neutre",
-    "groupePourSankey": "Groupe (pour Sankey)",
-    "icone": "Icône",
-    "couleur": "Couleur",
-    "limiteMensuelle": "Limite mensuelle (€)",
-    "ex200": "Ex: 200",
-    "limiteAnnuelle": "Limite annuelle (€)",
-    "ex2400": "Ex: 2400",
     "annuler": "Annuler",
     "enregistrerLesModifications": "Enregistrer les modifications"
   },
   "newCategoryDialog": {
     "nouvelleCategorie": "Nouvelle catégorie",
     "creezUneCategoriePersonnaliseeAvec": "Crée une catégorie personnalisée avec son icône et sa couleur.",
-    "nom": "Nom",
-    "exStreaming": "Ex: Streaming...",
-    "nature": "Nature",
-    "depense": "Dépense (-)",
-    "revenu": "Revenu (+)",
-    "neutre": "Neutre",
-    "groupePourSankey": "Groupe (pour Sankey)",
-    "icone": "Icône",
-    "couleur": "Couleur",
-    "limiteMensuelle": "Limite mensuelle (€)",
-    "ex200": "Ex: 200",
-    "limiteAnnuelle": "Limite annuelle (€)",
-    "ex2400": "Ex: 2400",
     "annuler": "Annuler",
     "creerLaCategorie": "Créer la catégorie"
   },
@@ -130,7 +105,9 @@
     "nouvelleVariante": "Nouvelle variante...",
     "ajouter": "Ajouter",
     "annuler": "Annuler",
-    "enregistrer": "Enregistrer"
+    "enregistrer": "Enregistrer",
+    "variantCount_one": "{{count}} variante",
+    "variantCount_other": "{{count}} variantes"
   },
   "merchantsActions": {
     "autoNormaliser": "Auto-normaliser",
@@ -145,7 +122,8 @@
     "variantesSepareesParDesVirgules": "Variantes (séparées par des virgules)",
     "exAmznDigitalAmazonFr": "Ex: AMZN Digital, AMAZON.FR, AMZN FR...",
     "annuler": "Annuler",
-    "creerLeMarchand": "Créer le marchand"
+    "creerLeMarchand": "Créer le marchand",
+    "optionsHint": "Variantes, couleur"
   },
   "merchantsList": {
     "rechercherUnMarchandOuUn": "Rechercher un marchand ou un libellé...",
@@ -215,7 +193,8 @@
     "aucuneRegleDefinieAutomatisezVotre": "Aucune règle définie. Automatise ta gestion en créant ta première règle.",
     "lesReglesSontAppliqueesDans": "Les règles sont appliquées dans l'ordre de",
     "priorite2": "priorité",
-    "decroissanteLaPremiereRegleQui": "décroissante. La première règle qui correspond à une transaction arrête le processus pour cette transaction. À priorité égale, une règle qui vise un seul sens passe avant."
+    "decroissanteLaPremiereRegleQui": "décroissante. La première règle qui correspond à une transaction arrête le processus pour cette transaction. À priorité égale, une règle qui vise un seul sens passe avant.",
+    "optionsHint": "Renommer, type, priorité"
   },
   "tagsTab": {
     "tagAjoute": "Tag ajouté",
@@ -288,7 +267,10 @@
     "annuler": "Annuler",
     "creerLaRegle": "Créer la règle",
     "enregistrer": "Enregistrer",
-    "lierCesVirements": "Lier ces virements"
+    "lierCesVirements": "Lier ces virements",
+    "sectionAmount": "Montant et tolérances",
+    "anyAmount": "Tout montant",
+    "amountSummary": "{{amount}} · ± {{tolerance}} · ± {{days}} j"
   },
   "classement": {
     "classement": "Classement",
@@ -320,5 +302,26 @@
     "iconLabel": "Icône {{name}}",
     "categoryNamePreview": "Nom de la catégorie",
     "tagPreview": "Aperçu du tag"
+  },
+  "categoryFields": {
+    "nom": "Nom",
+    "exStreaming": "Ex: Streaming...",
+    "nature": "Nature",
+    "depense": "Dépense (-)",
+    "revenu": "Revenu (+)",
+    "neutre": "Neutre",
+    "groupePourSankey": "Groupe (pour Sankey)",
+    "icone": "Icône",
+    "couleur": "Couleur",
+    "limiteMensuelle": "Limite mensuelle (€)",
+    "ex200": "Ex: 200",
+    "limiteAnnuelle": "Limite annuelle (€)",
+    "ex2400": "Ex: 2400",
+    "appearance": "Icône et couleur",
+    "limits": "Plafond de dépense",
+    "noLimit": "Aucun",
+    "perMonth": "{{amount}} / mois",
+    "perYear": "{{amount}} / an",
+    "roleAndGroup": "Rôle et groupe"
   }
 }

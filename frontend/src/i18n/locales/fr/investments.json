@@ -27,7 +27,8 @@
     "exFr0014001fd5": "Ex: FR0014001FD5",
     "annuler": "Annuler",
     "recuperation": "Récupération...",
-    "creerDepuisYahoo": "Créer en ligne"
+    "creerDepuisYahoo": "Créer en ligne",
+    "optionsHint": "Nom, code ISIN"
   },
   "dividendsCard": {
     "impossibleDeChargerLesDividendes": "Impossible de charger les dividendes",
@@ -216,7 +217,8 @@
     "exFr0010315770": "Ex: FR0010315770",
     "verificationDeLActifSur": "Vérification de l'actif sur les marchés...",
     "reconnu": "Reconnu",
-    "actifNonCoteEnDirect": "Actif non coté en direct (titre personnalisé ou hors marché). La saisie manuelle est conservée."
+    "actifNonCoteEnDirect": "Actif non coté en direct (titre personnalisé ou hors marché). La saisie manuelle est conservée.",
+    "saisieManuelle": "Saisir le ticker ou l'ISIN"
   },
   "accountsAllocation": {
     "repartitionParCompte": "Répartition par compte",
@@ -508,5 +510,15 @@
     "invalidQuantity": "Le nombre de parts doit être positif",
     "badge": "{{name}}",
     "badgePartial": "{{name}} · {{quantity}}"
+  },
+  "assetAllocation": {
+    "title": "Répartition des actifs",
+    "assetClass": "Classe d'actif",
+    "assetClassPlaceholder": "Ex: Actions...",
+    "sector": "Secteur",
+    "sectorPlaceholder": "Ex: Tech...",
+    "zone": "Zone géo / pays",
+    "pickCountry": "Sélectionner un pays...",
+    "hint": "Classe, secteur, zone"
   }
 }

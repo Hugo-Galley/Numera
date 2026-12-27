@@ -76,5 +76,15 @@
   },
   "labels": {
     "companyLogo": "Logo de l’entreprise"
+  },
+  "disclosure": {
+    "options": "Plus d'options",
+    "more": "En savoir plus",
+    "less": "Masquer l'explication"
+  },
+  "guide": {
+    "progress": "Étape {{step}} sur {{total}}",
+    "previous": "Précédent",
+    "next": "Suivant"
   }
 }

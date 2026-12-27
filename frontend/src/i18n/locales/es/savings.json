@@ -43,7 +43,9 @@
     "prochaineEcheance": "Próximo vencimiento",
     "categorieDeLaDepense": "Categoría del gasto",
     "compteDeMiseDeCote": "Cuenta de ahorro asociada",
-    "aucunNonSuivi": "Ninguna (sin seguimiento)"
+    "aucunNonSuivi": "Ninguna (sin seguimiento)",
+    "optionsHint": "Categoría, cuenta, nota",
+    "short": "Calcula cuánto apartar cada mes."
   },
   "balanceSection": {
     "bilanFinancier": "Balance financiero",
@@ -99,7 +101,9 @@
     "dateCibleOptionnel": "Fecha objetivo (opcional)",
     "couleur": "Color",
     "mettreAJour": "Actualizar",
-    "creerLObjectif": "Crear el objetivo"
+    "creerLObjectif": "Crear el objetivo",
+    "sectionLink": "Seguimiento automático",
+    "linkHint": "Cuenta, categoría o palabra clave"
   },
   "savingsHeader": {
     "suiviDeLEpargne": "Seguimiento del ahorro",

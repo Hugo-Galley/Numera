@@ -8,6 +8,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { WorkTimeProvider } from "@/providers/WorkTimeProvider"
 import AccountDetail from "@/pages/AccountDetail/index"
+import { openSection } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -94,11 +95,13 @@ describe("Opération d'investissement", () => {
 
     await chooseType(user, dialog, "Achat de titres")
     fireEvent.change(dialog.querySelector('input[type="datetime-local"]')!, { target: { value: "2026-06-20T23:30" } })
+    await openSection(user, "Saisir le ticker", dialog)
     await user.type(within(dialog).getByLabelText("Ticker / code"), "cw8.pa")
     await user.type(within(dialog).getByPlaceholderText("Ex: 2"), "2")
     await user.type(within(dialog).getByPlaceholderText("Cours..."), "520.5")
     expect(within(dialog).getByLabelText("Montant")).toHaveValue(1041)
-    await user.type(within(dialog).getAllByPlaceholderText("0.00")[1], "1.5")
+    await openSection(user, "Plus d'options", dialog)
+    await user.type(within(dialog).getByLabelText("Frais de courtage (EUR)"), "1.5")
     await user.click(within(dialog).getByRole("button", { name: "Confirmer" }))
 
     expect(await screen.findByText("Opération enregistrée")).toBeInTheDocument()
@@ -133,9 +136,11 @@ describe("Opération d'investissement", () => {
     const dialog = await openDialog(user)
 
     await chooseType(user, dialog, "Achat de titres")
+    await openSection(user, "Saisir le ticker", dialog)
     await user.type(within(dialog).getByLabelText("Ticker / code"), "cs.pa")
     await user.type(within(dialog).getByPlaceholderText("Ex: 2"), "50")
     await user.type(within(dialog).getByPlaceholderText("Cours..."), "15")
+    await openSection(user, "Plus d'options", dialog)
     await user.type(within(dialog).getByLabelText("Cours de référence (optionnel)"), "20")
 
     expect(within(dialog).getByText(/Décote de 25,00\s?%/)).toBeInTheDocument()
@@ -145,11 +150,26 @@ describe("Opération d'investissement", () => {
     expect(posted[0]).toMatchObject({ type: "achat", quantity: 50, unit_price: 15, reference_price: 20 })
   })
 
+  it("un versement ne montre que l'essentiel ; le titre et les options sont repliés, les parts d'un dividende seulement s'il est réinvesti", async () => {
+    const { user } = setup()
+    const dialog = await openDialog(user)
+
+    for (const label of ["Nb de parts", "Note", "Secteur"]) expect(within(dialog).queryByLabelText(label)).not.toBeInTheDocument()
+    await openSection(user, "Titre concerné", dialog)
+    expect(within(dialog).getByLabelText("Nb de parts")).toBeInTheDocument()
+
+    await chooseType(user, dialog, "Dividende (gain)")
+    expect(within(dialog).queryByLabelText("Parts reçues (si réinvesti)")).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole("checkbox", { name: /Dividende réinvesti/ }))
+    expect(within(dialog).getByLabelText("Parts reçues (si réinvesti)")).toBeInTheDocument()
+  })
+
   it("le cours de référence n'existe que pour un achat", async () => {
     const { user } = setup()
     const dialog = await openDialog(user)
 
     await chooseType(user, dialog, "Vente de titres")
+    await openSection(user, "Plus d'options", dialog)
 
     expect(within(dialog).queryByLabelText("Cours de référence (optionnel)")).not.toBeInTheDocument()
   })
@@ -160,8 +180,10 @@ describe("Opération d'investissement", () => {
 
     await chooseType(user, dialog, "Dividende (gain)")
     await user.type(within(dialog).getByLabelText("Montant"), "30")
+    await openSection(user, "Saisir le ticker", dialog)
     await user.type(within(dialog).getByLabelText("Ticker / code"), "CW8.PA")
-    await user.type(within(dialog).getAllByPlaceholderText("0.00")[1], "4.5")
+    await openSection(user, "Plus d'options", dialog)
+    await user.type(within(dialog).getByLabelText(/Retenue à la source/), "4.5")
     await user.click(within(dialog).getByRole("checkbox", { name: /Dividende réinvesti/ }))
     await user.click(within(dialog).getByRole("button", { name: "Confirmer" }))
     expect(await screen.findByText("Indique le nombre de parts reçues pour un dividende réinvesti")).toBeInTheDocument()

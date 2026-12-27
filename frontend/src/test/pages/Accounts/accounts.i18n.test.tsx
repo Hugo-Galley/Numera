@@ -92,8 +92,10 @@ describe("libellés partagés et crédits", () => {
 
   it("dialogue de crédit en anglais", async () => {
     await setLanguage("en")
-    renderWithProviders(<LoanDialog open onOpenChange={() => {}} onSaved={() => {}} />)
+    const { user } = renderWithProviders(<LoanDialog open onOpenChange={() => {}} onSaved={() => {}} />)
     expect(await screen.findByText("New loan")).toBeInTheDocument()
+    await user.type(screen.getByLabelText("Name"), "Car")
+    await user.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByLabelText("Amount borrowed (€)")).toBeInTheDocument()
     expect(screen.getByLabelText("Annual nominal rate (%)")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument()

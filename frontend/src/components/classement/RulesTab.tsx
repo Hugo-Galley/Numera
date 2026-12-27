@@ -12,6 +12,7 @@ import {
   ArrowRight
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -48,6 +49,7 @@ const EMPTY_RULE: { pattern: string; direction: RuleDirection; category_id: stri
 
 export function RulesTab() {
   const { t } = useTranslation("classement")
+  const { t: tc } = useTranslation("common")
   const confirm = useConfirm()
   const [rules, setRules] = useState<ApiResponse<"/categorization-rules/", "get">>([])
   const [categories, setCategories] = useState<ApiResponse<"/categories", "get">>([])
@@ -118,6 +120,13 @@ export function RulesTab() {
   if (loading) return <div className="p-8 text-center text-slate-500">{t("rulesTab.chargement")}</div>
   if (loadFailed) return <ErrorState message={t("rulesTab.impossibleDeChargerLesRegles")} onRetry={() => { setLoading(true); loadData() }} />
 
+  const options = [
+    newRule.merchant_name,
+    newRule.transaction_type === "Sortie" && t("rulesTab.forcerEnSortie"),
+    newRule.transaction_type === "Entree" && t("rulesTab.forcerEnEntree"),
+    newRule.priority !== 0 && `${t("rulesTab.priorite")} ${newRule.priority}`,
+  ].filter(Boolean).join(" · ")
+
   return (
     <div className="space-y-6 [&_input]:text-base md:[&_input]:text-sm">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -170,40 +179,42 @@ export function RulesTab() {
                      </SelectContent>
                    </Select>
                  </div>
-                 <div className="space-y-2">
-                   <label className="text-sm font-bold">{t("rulesTab.renommerLeMarchandOptionnel")}</label>
-                   <Input aria-label={t("rulesTab.nomPropreDuMarchand")} 
-                     placeholder={t("rulesTab.nomPropreDuMarchand")} 
-                     value={newRule.merchant_name}
-                     onChange={e => setNewRule({...newRule, merchant_name: e.target.value})}
-                   />
-                 </div>
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-bold">{t("rulesTab.type")}</label>
-                      <Select 
-                        value={newRule.transaction_type} 
-                        onValueChange={v => setNewRule({...newRule, transaction_type: v})}
-                      >
-                        <SelectTrigger aria-label={t("rulesTab.type")}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">{t("rulesTab.aucunChangement")}</SelectItem>
-                          <SelectItem value="Sortie">{t("rulesTab.forcerEnSortie")}</SelectItem>
-                          <SelectItem value="Entree">{t("rulesTab.forcerEnEntree")}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-bold">{t("rulesTab.priorite")}</label>
-                      <Input aria-label={t("rulesTab.priorite")} 
-                        type="number" inputMode="decimal" 
-                        value={newRule.priority}
-                        onChange={e => setNewRule({...newRule, priority: parseInt(e.target.value) || 0})}
-                      />
-                    </div>
-                 </div>
+                 <FormSection title={tc("disclosure.options")} summary={options || t("rulesTab.optionsHint")}>
+                   <div className="space-y-2">
+                     <label className="text-sm font-bold">{t("rulesTab.renommerLeMarchandOptionnel")}</label>
+                     <Input aria-label={t("rulesTab.nomPropreDuMarchand")} 
+                       placeholder={t("rulesTab.nomPropreDuMarchand")} 
+                       value={newRule.merchant_name}
+                       onChange={e => setNewRule({...newRule, merchant_name: e.target.value})}
+                     />
+                   </div>
+                   <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold">{t("rulesTab.type")}</label>
+                        <Select 
+                          value={newRule.transaction_type} 
+                          onValueChange={v => setNewRule({...newRule, transaction_type: v})}
+                        >
+                          <SelectTrigger aria-label={t("rulesTab.type")}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">{t("rulesTab.aucunChangement")}</SelectItem>
+                            <SelectItem value="Sortie">{t("rulesTab.forcerEnSortie")}</SelectItem>
+                            <SelectItem value="Entree">{t("rulesTab.forcerEnEntree")}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold">{t("rulesTab.priorite")}</label>
+                        <Input aria-label={t("rulesTab.priorite")} 
+                          type="number" inputMode="decimal" 
+                          value={newRule.priority}
+                          onChange={e => setNewRule({...newRule, priority: parseInt(e.target.value) || 0})}
+                        />
+                      </div>
+                   </div>
+                 </FormSection>
                </div>
                <DialogFooter className="gap-2 sm:gap-0">
                  <Button variant="outline" className="h-11 sm:h-10" onClick={() => setIsAddOpen(false)}>{t("rulesTab.annuler")}</Button>

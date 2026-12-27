@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import type { PreviewData } from "@/components/import/ImportFlow/types"
 import { ImportFlow } from "@/components/import/ImportFlow/index"
+import { openSection } from "@/test/support/sections"
 
 const PREVIEW: PreviewData = {
   filename: "releve.csv",
@@ -166,6 +167,7 @@ describe("ImportFlow : commit", () => {
     const { user } = await choosePreview(1)
 
     expect(mappingSelect()).toHaveTextContent("Créer nouvelle")
+    await openSection(user, "Plus d'options")
     await user.click(screen.getByLabelText("Créer les catégories manquantes"))
     await user.click(screen.getByRole("button", { name: "Lancer l'importation" }))
 
@@ -251,7 +253,8 @@ describe("ImportFlow : profils de banque", () => {
     const uploads = serveImport()
     const { user } = await choosePreview(1)
 
-    await user.click(screen.getAllByRole("combobox")[0])
+    await openSection(user, "Plus d'options")
+    await user.click(screen.getByRole("combobox", { name: "Format du fichier" }))
     await user.click(screen.getByRole("option", { name: "Revolut" }))
     await waitFor(() => expect(uploads).toHaveLength(2))
     expect(Object.fromEntries(uploads[1].fields).profile).toBe("revolut")

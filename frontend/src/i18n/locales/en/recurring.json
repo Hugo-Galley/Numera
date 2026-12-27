@@ -1,6 +1,5 @@
 {
   "benefitDialog": {
-    "nomOrganismeMontantEtTexte": "Name, agency, amount and label text are required",
     "indiquezLaDateDeLa": "Enter the date of the next declaration",
     "aideMiseAJour": "Benefit updated",
     "aideAjoutee": "Benefit added",
@@ -28,11 +27,17 @@
     "percueDepuis": "Received since",
     "note": "Note",
     "facultatif": "optional",
-    "annuler": "Cancel",
-    "enregistrer": "Save",
     "choisissezLeCompteDeReception": "Choose the receiving account to generate the payments",
     "ajouterLEntreeChaqueMois": "Add the entry every month (receiving account required)",
-    "logo": "Logo"
+    "logo": "Logo",
+    "short": "An income entry is added each month, except on an account linked to your bank.",
+    "stepWhat": "Which benefit?",
+    "stepPayment": "Where and when does it arrive?",
+    "stepDeclaration": "Does it need declaring?",
+    "sectionPayment": "Payment",
+    "optionsHint": "Logo, start date, note",
+    "nomOrganismeEtMontant": "Name, organisation and amount are required",
+    "texteDuLibelleRequis": "Enter the bank label text (at least 2 characters)"
   },
   "benefitsSection": {
     "erreurLorsDeLaMise": "Error while updating",
@@ -179,14 +184,7 @@
     "nbDePartsFixe": "Fixed no. of shares",
     "ex15LaisserVide": "E.g. 1.5 (leave empty for auto)",
     "coursIndicatif": "Indicative price (€)",
-    "coursIndicatif2": "Indicative price...",
-    "assetAllocation": "Asset Allocation",
-    "classeDActif": "Asset class",
-    "exActions": "E.g. Stocks...",
-    "secteur": "Sector",
-    "exTech": "E.g. Tech...",
-    "zoneGeoPays": "Region / Country",
-    "selectionnerUnPays": "Select a country..."
+    "coursIndicatif2": "Indicative price..."
   },
   "recurringFormDialog": {
     "configurezUneTransactionQuiSe": "Set up a transaction that repeats automatically.",
@@ -351,7 +349,9 @@
       "worth_it_later": "Worth it from the second year",
       "neutral": "Same price: no saving",
       "not_worth_it": "Not worth it: yearly costs more"
-    }
+    },
+    "short": "Compares a year of monthly payments with the yearly price.",
+    "sectionRemaining": "Monthly payments still due"
   },
   "kind": {
     "subscriptions": "Subscription",
@@ -366,12 +366,9 @@
     "auto": "Based on the category and the transfer."
   },
   "guide": {
-    "progress": "Step {{step}} of {{total}}",
     "what": "What is it?",
     "where": "Which account?",
-    "when": "When?",
-    "previous": "Previous",
-    "next": "Next"
+    "when": "When?"
   },
   "formSections": {
     "account": "Account and category",
@@ -380,7 +377,8 @@
     "scheduleSummary": "{{frequency}}, day {{day}}",
     "options": "More options",
     "optionsHint": "Logo, skipped months, note",
-    "none": "None"
+    "none": "None",
+    "day": "day {{day}}"
   },
   "formErrors": {
     "name": "Enter a name.",

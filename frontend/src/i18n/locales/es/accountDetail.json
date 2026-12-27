@@ -131,7 +131,10 @@
       "choose": "Elegir...",
       "tags": "Etiquetas",
       "recurring": "Transacción periódica",
-      "exceptional": "Gasto excepcional (compra puntual)"
+      "exceptional": "Gasto excepcional (compra puntual)",
+      "optionsHint": "Etiquetas, recurrente, excepcional",
+      "recurringShort": "Recurrente",
+      "exceptionalShort": "Excepcional"
     },
     "toast": {
       "needMerchant": "Introduce un comercio o un concepto",
@@ -217,8 +220,6 @@
     "jpy": "JPY (¥)",
     "note": "Nota",
     "optionnel": "Opcional...",
-    "actifBoursierTitreEtfAction": "Activo bursátil / Valor (ETF, acción)",
-    "obligatoire": "Obligatorio",
     "optionnel2": "Opcional",
     "partsRecuesSiReinvesti": "Participaciones recibidas (si se reinvierte)",
     "nbDeParts": "N.º de participaciones",
@@ -230,20 +231,18 @@
     "commeDansLAppliDe": ", como en la app de tu bróker.",
     "dividendeReinvestiAchatDeParts": "Dividendo reinvertido (compra de participaciones con este importe)",
     "inclusDansLePruLe": "Incluido en el PMC. El importe corresponde al total cargado (compra) o abonado (venta).",
-    "assetAllocation": "Asignación de activos",
-    "classeDActif": "Clase de activo",
-    "exActions": "Ej.: Acciones...",
-    "secteur": "Sector",
-    "exTech": "Ej.: Tecnología...",
-    "zoneGeoPays": "Zona geográfica / País",
-    "selectionnerUnPays": "Seleccionar un país...",
     "annuler": "Cancelar",
     "enregistrement": "Guardando…",
     "confirmer": "Confirmar",
     "referencePrice": "Precio de referencia (opcional)",
     "referencePriceHint": "Precio sin descuento ese día: separa la ganancia por descuento de la ganancia de mercado (acciones de empleado).",
     "referencePricePlaceholder": "p. ej. 20.00",
-    "discountPct": "Descuento del {{pct}}"
+    "discountPct": "Descuento del {{pct}}",
+    "sectionSecurity": "Título relacionado",
+    "optionsHintTrade": "Comisiones, nota",
+    "optionsHintDividend": "Retención en origen, nota",
+    "feesSummary": "Comisiones {{amount}}",
+    "withholdingSummary": "Retención {{amount}}"
   },
   "snapshotDialog": {
     "nouveauSnapshot": "Nuevo registro de saldo",

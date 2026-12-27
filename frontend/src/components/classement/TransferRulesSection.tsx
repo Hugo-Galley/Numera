@@ -7,6 +7,7 @@ import { ArrowRight, ArrowRightLeft, History, Pencil, Plus, Trash2 } from "lucid
 import { format } from "date-fns"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -21,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, formatRate, parseDecimal } from "@/lib/utils"
 import type { AccountLite, TransferApplyResult, TransferRule } from "@/types/transfers"
 import { useConfirm } from "@/providers/ConfirmProvider"
 import { getAccounts } from "@/lib/api/accounts"
@@ -264,20 +265,29 @@ export function TransferRulesSection() {
               <Label htmlFor="rule-pattern">{t("transferRulesSection.leLibelleDeLaSortie")}</Label>
               <Input id="rule-pattern" value={form.pattern} onChange={(e) => setForm({ ...form, pattern: e.target.value })} placeholder={t("transferRulesSection.exLivret")} />
             </div>
-            <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-3">
-              <div className="col-span-2 grid gap-2 sm:col-span-1">
-                <Label htmlFor="rule-amount">{t("transferRulesSection.montantOptionnel")}</Label>
-                <Input id="rule-amount" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="500" />
+            <FormSection
+              title={t("transferRulesSection.sectionAmount")}
+              summary={t("transferRulesSection.amountSummary", {
+                amount: form.amount ? formatCurrency(parseDecimal(form.amount)) : t("transferRulesSection.anyAmount"),
+                tolerance: formatRate(parseDecimal(form.tolerance), 0),
+                days: form.days,
+              })}
+            >
+              <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-3">
+                <div className="col-span-2 grid gap-2 sm:col-span-1">
+                  <Label htmlFor="rule-amount">{t("transferRulesSection.montantOptionnel")}</Label>
+                  <Input id="rule-amount" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="500" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="rule-tol">{t("transferRulesSection.toleranceMontant")}</Label>
+                  <Input id="rule-tol" inputMode="decimal" value={form.tolerance} onChange={(e) => setForm({ ...form, tolerance: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="rule-days">{t("transferRulesSection.toleranceJours")}</Label>
+                  <Input id="rule-days" inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
+                </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="rule-tol">{t("transferRulesSection.toleranceMontant")}</Label>
-                <Input id="rule-tol" inputMode="decimal" value={form.tolerance} onChange={(e) => setForm({ ...form, tolerance: e.target.value })} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="rule-days">{t("transferRulesSection.toleranceJours")}</Label>
-                <Input id="rule-days" inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
-              </div>
-            </div>
+            </FormSection>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" className="h-11 sm:h-10" onClick={() => setFormOpen(false)}>{t("transferRulesSection.annuler")}</Button>

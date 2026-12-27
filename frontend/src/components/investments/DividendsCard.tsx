@@ -12,6 +12,7 @@ import { toast } from "sonner"
 
 import { errorMessage, formatCompactCurrency, formatCurrency, formatRate } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -288,8 +289,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
                 </ul>
               </div>
               {preview.unmatched.length > 0 && (
-                <div>
-                  <p className="mb-2 font-semibold text-slate-600">{i18n.t("misc.unmatched", { ns: "investments", count: preview.unmatched.length })}</p>
+                <FormSection title={i18n.t("misc.unmatched", { ns: "investments", count: preview.unmatched.length })}>
                   <ul className="space-y-1">
                     {preview.unmatched.map((u) => (
                       <li key={u.id} className="rounded border border-dashed px-3 py-1.5 text-slate-500">
@@ -297,7 +297,7 @@ export function DividendsCard({ accountId, reloadKey, onChanged }: DividendsCard
                       </li>
                     ))}
                   </ul>
-                </div>
+                </FormSection>
               )}
             </div>
           )}

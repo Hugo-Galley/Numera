@@ -6,6 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import Accounts from "@/pages/Accounts/index"
+import { openSection } from "@/test/support/sections"
 
 type Row = ReturnType<typeof makeAccount> & { active: boolean; is_main?: boolean; institution?: string | null; logo?: string | null }
 const row = (overrides: Partial<Row>): Row => ({ ...makeAccount(), active: true, ...overrides })
@@ -202,9 +203,9 @@ describe("page Comptes : création", () => {
     const { user, dialog } = await openCreate()
 
     await user.type(within(dialog).getByLabelText("Nom du compte"), "AV Linxea")
-    // Le premier combobox est le sélecteur de logo, le deuxième le type
-    await user.click(within(dialog).getAllByRole("combobox")[1])
+    await user.click(within(dialog).getByRole("combobox", { name: "Type de compte" }))
     await user.click(await screen.findByRole("option", { name: "Assurance-vie" }))
+    await openSection(user, "Répartition des actifs", dialog)
     const euros = await within(dialog).findByLabelText("Fonds euros (%)")
     await user.type(euros, "60")
 

@@ -9,37 +9,12 @@
   "editCategoryDialog": {
     "modifierLaCategorie": "Edit category",
     "mettezAJourLesInformations": "Update your category's details.",
-    "nom": "Name",
-    "nature": "Kind",
-    "depense": "Expense (-)",
-    "revenu": "Income (+)",
-    "neutre": "Neutral",
-    "groupePourSankey": "Group (for Sankey)",
-    "icone": "Icon",
-    "couleur": "Color",
-    "limiteMensuelle": "Monthly limit (€)",
-    "ex200": "E.g. 200",
-    "limiteAnnuelle": "Yearly limit (€)",
-    "ex2400": "E.g. 2400",
     "annuler": "Cancel",
     "enregistrerLesModifications": "Save changes"
   },
   "newCategoryDialog": {
     "nouvelleCategorie": "New category",
     "creezUneCategoriePersonnaliseeAvec": "Create a custom category with its own icon and color.",
-    "nom": "Name",
-    "exStreaming": "E.g. Streaming...",
-    "nature": "Kind",
-    "depense": "Expense (-)",
-    "revenu": "Income (+)",
-    "neutre": "Neutral",
-    "groupePourSankey": "Group (for Sankey)",
-    "icone": "Icon",
-    "couleur": "Color",
-    "limiteMensuelle": "Monthly limit (€)",
-    "ex200": "E.g. 200",
-    "limiteAnnuelle": "Yearly limit (€)",
-    "ex2400": "E.g. 2400",
     "annuler": "Cancel",
     "creerLaCategorie": "Create category"
   },
@@ -130,7 +105,9 @@
     "nouvelleVariante": "New variant...",
     "ajouter": "Add",
     "annuler": "Cancel",
-    "enregistrer": "Save"
+    "enregistrer": "Save",
+    "variantCount_one": "{{count}} variant",
+    "variantCount_other": "{{count}} variants"
   },
   "merchantsActions": {
     "autoNormaliser": "Auto-normalize",
@@ -145,7 +122,8 @@
     "variantesSepareesParDesVirgules": "Variants (comma-separated)",
     "exAmznDigitalAmazonFr": "E.g. AMZN Digital, AMAZON.FR, AMZN FR...",
     "annuler": "Cancel",
-    "creerLeMarchand": "Create merchant"
+    "creerLeMarchand": "Create merchant",
+    "optionsHint": "Variants, colour"
   },
   "merchantsList": {
     "rechercherUnMarchandOuUn": "Search a merchant or a label...",
@@ -215,7 +193,8 @@
     "aucuneRegleDefinieAutomatisezVotre": "No rule defined. Automate your management by creating your first rule.",
     "lesReglesSontAppliqueesDans": "Rules are applied in order of",
     "priorite2": "priority",
-    "decroissanteLaPremiereRegleQui": "descending. The first rule matching a transaction stops the process for that transaction. At equal priority, a rule for one direction goes first."
+    "decroissanteLaPremiereRegleQui": "descending. The first rule matching a transaction stops the process for that transaction. At equal priority, a rule for one direction goes first.",
+    "optionsHint": "Rename, type, priority"
   },
   "tagsTab": {
     "tagAjoute": "Tag added",
@@ -288,7 +267,10 @@
     "annuler": "Cancel",
     "creerLaRegle": "Create rule",
     "enregistrer": "Save",
-    "lierCesVirements": "Link these transfers"
+    "lierCesVirements": "Link these transfers",
+    "sectionAmount": "Amount and tolerances",
+    "anyAmount": "Any amount",
+    "amountSummary": "{{amount}} · ± {{tolerance}} · ± {{days}} d"
   },
   "classement": {
     "classement": "Organize",
@@ -320,5 +302,26 @@
     "iconLabel": "Icon {{name}}",
     "categoryNamePreview": "Category name",
     "tagPreview": "Tag preview"
+  },
+  "categoryFields": {
+    "nom": "Name",
+    "exStreaming": "E.g. Streaming...",
+    "nature": "Kind",
+    "depense": "Expense (-)",
+    "revenu": "Income (+)",
+    "neutre": "Neutral",
+    "groupePourSankey": "Group (for Sankey)",
+    "icone": "Icon",
+    "couleur": "Color",
+    "limiteMensuelle": "Monthly limit (€)",
+    "ex200": "E.g. 200",
+    "limiteAnnuelle": "Yearly limit (€)",
+    "ex2400": "E.g. 2400",
+    "appearance": "Icon and colour",
+    "limits": "Spending limit",
+    "noLimit": "None",
+    "perMonth": "{{amount}} / month",
+    "perYear": "{{amount}} / year",
+    "roleAndGroup": "Role and group"
   }
 }

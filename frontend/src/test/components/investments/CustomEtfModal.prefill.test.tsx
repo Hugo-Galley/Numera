@@ -2,16 +2,18 @@
 import { screen } from "@testing-library/react"
 import { renderWithProviders } from "@/test/support/render"
 import { CustomEtfModal } from "@/components/investments/CustomEtfModal"
+import { openSection } from "@/test/support/sections"
 
 const noop = () => {}
 
 describe("CustomEtfModal : préremplissage", () => {
-  it("à l'ouverture, ticker et nom reprennent le texte cherché", () => {
-    const { rerender } = renderWithProviders(<CustomEtfModal open={false} onOpenChange={noop} initialTicker="" initialName="" />, { auth: true })
+  it("à l'ouverture, ticker et nom reprennent le texte cherché", async () => {
+    const { rerender, user } = renderWithProviders(<CustomEtfModal open={false} onOpenChange={noop} initialTicker="" initialName="" />, { auth: true })
 
     rerender(<CustomEtfModal open onOpenChange={noop} initialTicker="PRIW.PA" initialName="PRIW.PA" />)
 
     expect(screen.getByLabelText("Ticker / symbole")).toHaveValue("PRIW.PA")
+    await openSection(user, "Plus d'options")
     expect(screen.getByLabelText("Nom (optionnel)")).toHaveValue("PRIW.PA")
   })
 

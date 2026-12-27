@@ -35,7 +35,14 @@
     "rate": "Tipo nominal anual (%)",
     "duration": "Plazo (años)",
     "firstPayment": "Primera cuota",
-    "insurance": "Seguro del préstamo (€ / mes)"
+    "insurance": "Seguro del préstamo (€ / mes)",
+    "identity": "¿Qué préstamo?",
+    "terms": "Condiciones del préstamo",
+    "missingName": "Indica el nombre del préstamo.",
+    "optionsHint": "Seguro, logo",
+    "insuranceSummary": "Seguro {{amount}} / mes",
+    "years_one": "{{count}} año",
+    "years_other": "{{count}} años"
   },
   "loanView": {
     "indiquezUnMontantARembourser": "Indica un importe a amortizar.",

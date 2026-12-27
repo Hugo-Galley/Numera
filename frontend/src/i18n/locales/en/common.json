@@ -76,5 +76,15 @@
   },
   "labels": {
     "companyLogo": "Company logo"
+  },
+  "disclosure": {
+    "options": "More options",
+    "more": "Learn more",
+    "less": "Hide explanation"
+  },
+  "guide": {
+    "progress": "Step {{step}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

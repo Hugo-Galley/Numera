@@ -94,6 +94,7 @@
       "ok": "Synced with your bank",
       "warn": "Bank sync needs a check",
       "bad": "Bank consent expired"
-    }
+    },
+    "details": "Details and connection"
   }
 }

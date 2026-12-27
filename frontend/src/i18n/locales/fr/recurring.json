@@ -1,6 +1,5 @@
 {
   "benefitDialog": {
-    "nomOrganismeMontantEtTexte": "Nom, organisme, montant et texte du libellé sont requis",
     "indiquezLaDateDeLa": "Indique la date de la prochaine déclaration",
     "aideMiseAJour": "Aide mise à jour",
     "aideAjoutee": "Aide ajoutée",
@@ -28,11 +27,17 @@
     "percueDepuis": "Perçue depuis",
     "note": "Note",
     "facultatif": "facultatif",
-    "annuler": "Annuler",
-    "enregistrer": "Enregistrer",
     "choisissezLeCompteDeReception": "Choisis le compte de réception pour générer les versements",
     "ajouterLEntreeChaqueMois": "Ajouter l'entrée chaque mois (compte de réception requis)",
-    "logo": "Logo"
+    "logo": "Logo",
+    "short": "Une entrée est ajoutée chaque mois, sauf sur un compte relié à ta banque.",
+    "stepWhat": "Quelle aide ?",
+    "stepPayment": "Où et quand arrive-t-elle ?",
+    "stepDeclaration": "Faut-il la déclarer ?",
+    "sectionPayment": "Versement",
+    "optionsHint": "Logo, date de début, note",
+    "nomOrganismeEtMontant": "Nom, organisme et montant sont requis",
+    "texteDuLibelleRequis": "Indique le texte du libellé bancaire (2 caractères au moins)"
   },
   "benefitsSection": {
     "erreurLorsDeLaMise": "Erreur lors de la mise à jour",
@@ -179,14 +184,7 @@
     "nbDePartsFixe": "Nb de parts fixe",
     "ex15LaisserVide": "Ex : 1,5 (laisser vide pour auto)",
     "coursIndicatif": "Cours indicatif (€)",
-    "coursIndicatif2": "Cours indicatif...",
-    "assetAllocation": "Répartition des actifs",
-    "classeDActif": "Classe d'actif",
-    "exActions": "Ex: Actions...",
-    "secteur": "Secteur",
-    "exTech": "Ex: Tech...",
-    "zoneGeoPays": "Zone géo / pays",
-    "selectionnerUnPays": "Sélectionner un pays..."
+    "coursIndicatif2": "Cours indicatif..."
   },
   "recurringFormDialog": {
     "configurezUneTransactionQuiSe": "Configure une transaction qui se répète automatiquement.",
@@ -351,7 +349,9 @@
       "worth_it_later": "Rentable à partir de la deuxième année",
       "neutral": "Même prix : aucune économie",
       "not_worth_it": "Pas rentable : l'annuel coûte plus cher"
-    }
+    },
+    "short": "Compare tes mensualités d'une année au prix annuel.",
+    "sectionRemaining": "Mensualités encore dues"
   },
   "kind": {
     "subscriptions": "Abonnement",
@@ -366,12 +366,9 @@
     "auto": "Déduit de la catégorie et du virement."
   },
   "guide": {
-    "progress": "Étape {{step}} sur {{total}}",
     "what": "Quoi ?",
     "where": "Sur quel compte ?",
-    "when": "Quand ?",
-    "previous": "Précédent",
-    "next": "Suivant"
+    "when": "Quand ?"
   },
   "formSections": {
     "account": "Compte et catégorie",
@@ -380,7 +377,8 @@
     "scheduleSummary": "{{frequency}}, le {{day}}",
     "options": "Plus d'options",
     "optionsHint": "Logo, mois exclus, note",
-    "none": "Aucun"
+    "none": "Aucun",
+    "day": "le {{day}}"
   },
   "formErrors": {
     "name": "Renseigne le nom.",

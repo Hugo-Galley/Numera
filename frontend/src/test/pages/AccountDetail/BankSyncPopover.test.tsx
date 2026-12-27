@@ -7,6 +7,7 @@ import { server } from "@/test/support/server"
 import { CONFIGURED, inDays, makeLink, makeSession, stubAssign } from "@/test/support/banking"
 import BankSyncPopover from "@/pages/AccountDetail/BankSyncPopover"
 import type { BankLink } from "@/lib/api/banking"
+import { openSection } from "@/test/support/sections"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -27,6 +28,7 @@ describe("BankSyncPopover", () => {
 
     await user.click(await screen.findByRole("button", { name: "Synchronisé avec ta banque" }))
     const panel = await screen.findByRole("dialog")
+    await openSection(user, "Détails et connexion", panel)
     expect(within(panel).getByText("2 opérations rapprochées de tes saisies")).toBeInTheDocument()
   })
 
@@ -41,6 +43,7 @@ describe("BankSyncPopover", () => {
     await user.click(await screen.findByRole("button", { name: "Synchronisé avec ta banque" }))
     const panel = await screen.findByRole("dialog")
     expect(within(panel).getByText("FR76 •••• 1234")).toHaveClass("amount-blur")
+    await openSection(user, "Détails et connexion", panel)
     expect(within(panel).getByText("4 transactions importées à la dernière synchro")).toBeInTheDocument()
     expect(within(panel).queryByText(/rapprochée/)).not.toBeInTheDocument()
     expect(within(panel).getByText(/Consentement valable jusqu'au/)).toBeInTheDocument()
@@ -87,6 +90,7 @@ describe("BankSyncPopover", () => {
     const { user } = render()
 
     await user.click(await screen.findByRole("button", { name: "Synchronisé avec ta banque" }))
+    await openSection(user, "Détails et connexion", await screen.findByRole("dialog"))
     await user.click(await screen.findByRole("button", { name: "Délier" }))
     await user.click(within(await screen.findByRole("dialog", { name: "Confirmer" })).getByRole("button", { name: "Délier" }))
 

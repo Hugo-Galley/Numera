@@ -1,6 +1,5 @@
 {
   "benefitDialog": {
-    "nomOrganismeMontantEtTexte": "El nombre, el organismo, el importe y el texto del concepto son obligatorios",
     "indiquezLaDateDeLa": "Indica la fecha de la próxima declaración",
     "aideMiseAJour": "Ayuda actualizada",
     "aideAjoutee": "Ayuda añadida",
@@ -28,11 +27,17 @@
     "percueDepuis": "Percibida desde",
     "note": "Nota",
     "facultatif": "opcional",
-    "annuler": "Cancelar",
-    "enregistrer": "Guardar",
     "choisissezLeCompteDeReception": "Elige la cuenta de recepción para generar los pagos",
     "ajouterLEntreeChaqueMois": "Añadir el ingreso cada mes (cuenta de recepción obligatoria)",
-    "logo": "Logo"
+    "logo": "Logo",
+    "short": "Se añade un ingreso cada mes, salvo en una cuenta vinculada a tu banco.",
+    "stepWhat": "¿Qué ayuda?",
+    "stepPayment": "¿Dónde y cuándo llega?",
+    "stepDeclaration": "¿Hay que declararla?",
+    "sectionPayment": "Pago",
+    "optionsHint": "Logo, fecha de inicio, nota",
+    "nomOrganismeEtMontant": "El nombre, el organismo y el importe son obligatorios",
+    "texteDuLibelleRequis": "Indica el texto del concepto bancario (2 caracteres como mínimo)"
   },
   "benefitsSection": {
     "erreurLorsDeLaMise": "Error al actualizar",
@@ -179,14 +184,7 @@
     "nbDePartsFixe": "N.º fijo de participaciones",
     "ex15LaisserVide": "Ej.: 1.5 (dejar vacío para automático)",
     "coursIndicatif": "Cotización orientativa (€)",
-    "coursIndicatif2": "Cotización orientativa...",
-    "assetAllocation": "Asignación de activos",
-    "classeDActif": "Clase de activo",
-    "exActions": "Ej.: Acciones...",
-    "secteur": "Sector",
-    "exTech": "Ej.: Tecnología...",
-    "zoneGeoPays": "Zona geográfica / País",
-    "selectionnerUnPays": "Seleccionar un país..."
+    "coursIndicatif2": "Cotización orientativa..."
   },
   "recurringFormDialog": {
     "configurezUneTransactionQuiSe": "Configura una transacción que se repite automáticamente.",
@@ -351,7 +349,9 @@
       "worth_it_later": "Rentable a partir del segundo año",
       "neutral": "Mismo precio: sin ahorro",
       "not_worth_it": "No rentable: el anual cuesta más"
-    }
+    },
+    "short": "Compara un año de mensualidades con el precio anual.",
+    "sectionRemaining": "Mensualidades pendientes"
   },
   "kind": {
     "subscriptions": "Suscripción",
@@ -366,12 +366,9 @@
     "auto": "Según la categoría y la transferencia."
   },
   "guide": {
-    "progress": "Paso {{step}} de {{total}}",
     "what": "¿Qué es?",
     "where": "¿En qué cuenta?",
-    "when": "¿Cuándo?",
-    "previous": "Anterior",
-    "next": "Siguiente"
+    "when": "¿Cuándo?"
   },
   "formSections": {
     "account": "Cuenta y categoría",
@@ -380,7 +377,8 @@
     "scheduleSummary": "{{frequency}}, día {{day}}",
     "options": "Más opciones",
     "optionsHint": "Logo, meses excluidos, nota",
-    "none": "Ninguno"
+    "none": "Ninguno",
+    "day": "el {{day}}"
   },
   "formErrors": {
     "name": "Indica el nombre.",

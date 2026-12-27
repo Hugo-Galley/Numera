@@ -131,7 +131,10 @@
       "choose": "Choose...",
       "tags": "Tags",
       "recurring": "Recurring transaction",
-      "exceptional": "Exceptional expense (one-off purchase)"
+      "exceptional": "Exceptional expense (one-off purchase)",
+      "optionsHint": "Tags, recurring, one-off",
+      "recurringShort": "Recurring",
+      "exceptionalShort": "One-off"
     },
     "toast": {
       "needMerchant": "Enter a merchant or a label",
@@ -217,8 +220,6 @@
     "jpy": "JPY (¥)",
     "note": "Note",
     "optionnel": "Optional...",
-    "actifBoursierTitreEtfAction": "Security (ETF, Stock)",
-    "obligatoire": "Required",
     "optionnel2": "Optional",
     "partsRecuesSiReinvesti": "Shares received (if reinvested)",
     "nbDeParts": "No. of shares",
@@ -230,20 +231,18 @@
     "commeDansLAppliDe": ", as in your broker's app.",
     "dividendeReinvestiAchatDeParts": "Reinvested dividend (buy shares with this amount)",
     "inclusDansLePruLe": "Included in the average cost. The amount is the total debited (purchase) or credited (sale).",
-    "assetAllocation": "Asset Allocation",
-    "classeDActif": "Asset class",
-    "exActions": "E.g. Stocks...",
-    "secteur": "Sector",
-    "exTech": "E.g. Tech...",
-    "zoneGeoPays": "Region / Country",
-    "selectionnerUnPays": "Select a country...",
     "annuler": "Cancel",
     "enregistrement": "Saving…",
     "confirmer": "Confirm",
     "referencePrice": "Reference price (optional)",
     "referencePriceHint": "Undiscounted price that day: separates the discount gain from the market gain (employee shares).",
     "referencePricePlaceholder": "e.g. 20.00",
-    "discountPct": "Discount of {{pct}}"
+    "discountPct": "Discount of {{pct}}",
+    "sectionSecurity": "Related security",
+    "optionsHintTrade": "Fees, note",
+    "optionsHintDividend": "Withholding tax, note",
+    "feesSummary": "Fees {{amount}}",
+    "withholdingSummary": "Withheld {{amount}}"
   },
   "snapshotDialog": {
     "nouveauSnapshot": "New Snapshot",

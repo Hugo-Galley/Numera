@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -11,6 +12,7 @@ import type { ImportFlowCtx } from "./useImportFlow"
 /** Choix du compte et du fichier. */
 export function ImportSettingsCard({ ctx }: { ctx: ImportFlowCtx }) {
   const { t } = useTranslation("import")
+  const { t: tc } = useTranslation("common")
   const { accountId, accounts, createMissingCategories, file, handleFileChange, handleImport, importing, profile, profiles, selectedAccountId, setProfile, setCreateMissingCategories, setSelectedAccountId } = ctx
   return (
     <>
@@ -64,32 +66,37 @@ export function ImportSettingsCard({ ctx }: { ctx: ImportFlowCtx }) {
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="import-profile" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("profile")}</Label>
-            <Select value={profile} onValueChange={setProfile}>
-              <SelectTrigger id="import-profile" className="h-11 bg-slate-50 border-slate-200 sm:h-10">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="auto">{t("profileAuto")}</SelectItem>
-                <SelectItem value="none">{t("profileNone")}</SelectItem>
-                {profiles.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <FormSection
+            title={tc("disclosure.options")}
+            summary={profiles.find((p) => p.id === profile)?.name ?? (profile === "none" ? t("profileNone") : t("profileAuto"))}
+          >
+            <div className="space-y-2">
+              <Label htmlFor="import-profile" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("profile")}</Label>
+              <Select value={profile} onValueChange={setProfile}>
+                <SelectTrigger id="import-profile" className="h-11 bg-slate-50 border-slate-200 sm:h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">{t("profileAuto")}</SelectItem>
+                  <SelectItem value="none">{t("profileNone")}</SelectItem>
+                  {profiles.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="flex min-h-10 items-center space-x-3 pt-2">
-            <Checkbox 
-              id="categories" 
-              checked={createMissingCategories} 
-              onCheckedChange={(checked) => setCreateMissingCategories(!!checked)} 
-            />
-            <Label htmlFor="categories" className="text-xs font-bold text-slate-700 cursor-pointer">
-              {t("createMissing")}
-            </Label>
-          </div>
+            <div className="flex min-h-10 items-center space-x-3 pt-2">
+              <Checkbox 
+                id="categories" 
+                checked={createMissingCategories} 
+                onCheckedChange={(checked) => setCreateMissingCategories(!!checked)} 
+              />
+              <Label htmlFor="categories" className="text-xs font-bold text-slate-700 cursor-pointer">
+                {t("createMissing")}
+              </Label>
+            </div>
+          </FormSection>
 
           <Button 
             className="w-full bg-slate-900 text-white hover:bg-slate-800 shadow-lg mt-4 h-12 rounded-xl" 

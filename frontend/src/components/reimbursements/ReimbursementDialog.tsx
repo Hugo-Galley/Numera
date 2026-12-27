@@ -5,6 +5,7 @@ import { HandCoins, Plus, Trash2, Users } from "lucide-react"
 import { format } from "date-fns"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -222,16 +223,18 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
               </Button>
             </div>
             {claims.length === 0 && (
-              <div className="flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
-                <div className="grid gap-1">
-                  <Label htmlFor="claim-split">{t("reimbursementDialog.partagerAPartsEgalesEntre")}</Label>
-                  <Input id="claim-split" inputMode="numeric" className="h-10 w-24 text-base sm:h-9 sm:text-sm" value={splitCount} onChange={(e) => setSplitCount(e.target.value)} />
+              <FormSection title={t("reimbursementDialog.sectionSplit")} summary={t("reimbursementDialog.splitHint")}>
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor="claim-split">{t("reimbursementDialog.partagerAPartsEgalesEntre")}</Label>
+                    <Input id="claim-split" inputMode="numeric" className="h-10 w-24 text-base sm:h-9 sm:text-sm" value={splitCount} onChange={(e) => setSplitCount(e.target.value)} />
+                  </div>
+                  <Button variant="outline" className="h-10 gap-2 sm:h-9" onClick={() => submit(handleSplit)} disabled={submitting}>
+                    <Users className="h-4 w-4" />
+                    {t("reimbursementDialog.repartir")}
+                  </Button>
                 </div>
-                <Button variant="outline" className="h-10 gap-2 sm:h-9" onClick={() => submit(handleSplit)} disabled={submitting}>
-                  <Users className="h-4 w-4" />
-                  {t("reimbursementDialog.repartir")}
-                </Button>
-              </div>
+              </FormSection>
             )}
           </div>
         ) : (

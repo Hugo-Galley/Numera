@@ -17,6 +17,7 @@ Esthétique sobre « entreprise légère », Tailwind 4 + shadcn. Palette : Slat
 - Mode confidentialité : automatique (`lib/privacyScanner.ts` masque tout texte, `title` ou `aria-label` qui ressemble à un montant) ; `amount-blur` seulement pour forcer le masquage d'une valeur non détectable (pourcentage, nombre de parts), `data-privacy-ignore` pour exclure une zone.
 - `Card` pour grouper, `Badge` pour statuts/catégories, `Button` variants `default|outline|ghost|destructive`, icônes `lucide-react` (`h-4 w-4` en ligne, `h-5 w-5` en carte).
 - États : `Skeleton` au chargement, état vide (icône + bouton d'action), `toast` (sonner) après chaque mutation.
+- Pop-in légère : essentiel visible, facultatif replié avec son résumé (`components/forms/` : `FormSection`, `StepGuide`, `LearnMore` ; règle complète dans `frontend/src/CLAUDE.md`). Modèles : `pages/Accounts/AccountFields.tsx` (sections), `components/recurring/BenefitDialog.tsx` (étapes à la création, sections à la modification).
 - Mobile-first : masquer/adapter colonnes de tables et grilles avec les classes responsive.
 
 ## Ajouter une page

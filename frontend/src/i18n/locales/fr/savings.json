@@ -43,7 +43,9 @@
     "prochaineEcheance": "Prochaine échéance",
     "categorieDeLaDepense": "Catégorie de la dépense",
     "compteDeMiseDeCote": "Compte de mise de côté",
-    "aucunNonSuivi": "Aucun (non suivi)"
+    "aucunNonSuivi": "Aucun (non suivi)",
+    "optionsHint": "Catégorie, compte, note",
+    "short": "Calcule combien mettre de côté chaque mois."
   },
   "balanceSection": {
     "bilanFinancier": "Bilan financier",
@@ -99,7 +101,9 @@
     "dateCibleOptionnel": "Date cible (optionnel)",
     "couleur": "Couleur",
     "mettreAJour": "Mettre à jour",
-    "creerLObjectif": "Créer l'objectif"
+    "creerLObjectif": "Créer l'objectif",
+    "sectionLink": "Suivi automatique",
+    "linkHint": "Compte, catégorie ou mot-clé"
   },
   "savingsHeader": {
     "suiviDeLEpargne": "Suivi de l'Épargne",

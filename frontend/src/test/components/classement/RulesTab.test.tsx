@@ -6,6 +6,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { RulesTab } from "@/components/classement/RulesTab"
+import { openSection } from "@/test/support/sections"
 
 interface Rule {
   id: number
@@ -84,6 +85,7 @@ describe("RulesTab", () => {
     await user.type(within(dialog).getByPlaceholderText(/Uber, Netflix/), "NETFLIX")
     await user.click(within(dialog).getByRole("combobox", { name: "Choisir une catégorie" }))
     await user.click(screen.getByRole("option", { name: "Transport" }))
+    await openSection(user, "Plus d'options", dialog)
     await user.type(within(dialog).getByPlaceholderText("Nom propre du marchand"), "Netflix")
     await user.clear(within(dialog).getByRole("spinbutton"))
     await user.type(within(dialog).getByRole("spinbutton"), "2")
@@ -109,6 +111,7 @@ describe("RulesTab", () => {
     await user.click(screen.getByRole("button", { name: "Nouvelle règle" }))
     const dialog = screen.getByRole("dialog", { name: "Ajouter une règle" })
     await user.type(within(dialog).getByPlaceholderText(/Uber, Netflix/), "REMB")
+    await openSection(user, "Plus d'options", dialog)
     await user.click(within(dialog).getByRole("combobox", { name: "Type" }))
     await user.click(screen.getByRole("option", { name: "Forcer en entrée" }))
     await user.click(within(dialog).getByRole("button", { name: "Créer la règle" }))

@@ -75,7 +75,12 @@
     "example": "E.g. {{value}}",
     "heldFor": "Held for (optional)",
     "heldForPlaceholder": "e.g. Mum",
-    "heldForHint": "Account held for someone else: still viewable, but left out of your net worth, gains and dividends."
+    "heldForHint": "Account held for someone else: still viewable, but left out of your net worth, gains and dividends.",
+    "sectionTax": "Tax",
+    "sectionTaxValuation": "Tax and valuation",
+    "fundsHint": "Euro funds and invested funds",
+    "allocationHint": "Asset class, sector, region",
+    "optionsHint": "Logo, {{currency}}, held for"
   },
   "taxWrapper": {
     "pea": "PEA",

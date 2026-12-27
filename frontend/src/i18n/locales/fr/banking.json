@@ -94,6 +94,7 @@
       "ok": "Synchronisé avec ta banque",
       "warn": "Synchro bancaire à vérifier",
       "bad": "Consentement bancaire expiré"
-    }
+    },
+    "details": "Détails et connexion"
   }
 }

@@ -43,7 +43,9 @@
     "prochaineEcheance": "Next due date",
     "categorieDeLaDepense": "Expense category",
     "compteDeMiseDeCote": "Account where it's set aside",
-    "aucunNonSuivi": "None (not tracked)"
+    "aucunNonSuivi": "None (not tracked)",
+    "optionsHint": "Category, account, note",
+    "short": "Works out how much to set aside each month."
   },
   "balanceSection": {
     "bilanFinancier": "Financial Summary",
@@ -99,7 +101,9 @@
     "dateCibleOptionnel": "Target date (optional)",
     "couleur": "Color",
     "mettreAJour": "Update",
-    "creerLObjectif": "Create goal"
+    "creerLObjectif": "Create goal",
+    "sectionLink": "Automatic tracking",
+    "linkHint": "Account, category or keyword"
   },
   "savingsHeader": {
     "suiviDeLEpargne": "Savings Tracking",

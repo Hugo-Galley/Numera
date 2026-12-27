@@ -94,6 +94,7 @@
       "ok": "Sincronizado con tu banco",
       "warn": "Revisar la sincronización bancaria",
       "bad": "Consentimiento bancario caducado"
-    }
+    },
+    "details": "Detalles y conexión"
   }
 }

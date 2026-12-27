@@ -1,9 +1,11 @@
 import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { AlertTriangle, CalendarClock, PiggyBank, Plus } from "lucide-react"
+import { FormSection } from "@/components/forms/FormSection"
+import { LearnMore } from "@/components/forms/LearnMore"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ErrorState } from "@/components/layout/ErrorState"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -46,6 +48,7 @@ const emptyForm = () => ({
 
 export function ProvisionsSection() {
   const { t } = useTranslation("savings")
+  const { t: tc } = useTranslation("common")
   const confirm = useConfirm()
   const [provisions, setProvisions] = useState<Provision[]>([])
   const [summary, setSummary] = useState<ProvisionSummary | null>(null)
@@ -149,6 +152,12 @@ export function ProvisionsSection() {
     }
   }
 
+  const options = [
+    categories.find((c) => String(c.id) === form.category_id)?.name,
+    accounts.find((a) => String(a.id) === form.account_id)?.name,
+    form.note,
+  ].filter(Boolean).join(" · ")
+
   return (
     <section className="space-y-4 md:space-y-6">
       <div className="flex flex-col justify-between gap-3 border-b pb-3 sm:flex-row sm:items-center md:pb-2">
@@ -206,9 +215,7 @@ export function ProvisionsSection() {
         <DialogContent className="rounded-2xl sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>{editing ? t("provisionsSection.modifierLaProvision") : t("provisionsSection.nouvelleProvision")}</DialogTitle>
-            <DialogDescription>
-              {t("provisionsSection.rienNEstAjouteA")}
-            </DialogDescription>
+            <LearnMore short={t("provisionsSection.short")} details={t("provisionsSection.rienNEstAjouteA")} />
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -236,32 +243,34 @@ export function ProvisionsSection() {
                 <Input id="prov-due" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="provisions-section-2">{t("provisionsSection.categorieDeLaDepense")}</Label>
-                <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                  <SelectTrigger id="provisions-section-2"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("provisionsSection.aucune")}</SelectItem>
-                    {categories.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+            <FormSection title={tc("disclosure.options")} summary={options || t("provisionsSection.optionsHint")}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="provisions-section-2">{t("provisionsSection.categorieDeLaDepense")}</Label>
+                  <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
+                    <SelectTrigger id="provisions-section-2"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{t("provisionsSection.aucune")}</SelectItem>
+                      {categories.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="provisions-section-3">{t("provisionsSection.compteDeMiseDeCote")}</Label>
+                  <Select value={form.account_id} onValueChange={(v) => setForm({ ...form, account_id: v })}>
+                    <SelectTrigger id="provisions-section-3"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{t("provisionsSection.aucunNonSuivi")}</SelectItem>
+                      {accounts.map((a) => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="provisions-section-3">{t("provisionsSection.compteDeMiseDeCote")}</Label>
-                <Select value={form.account_id} onValueChange={(v) => setForm({ ...form, account_id: v })}>
-                  <SelectTrigger id="provisions-section-3"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("provisionsSection.aucunNonSuivi")}</SelectItem>
-                    {accounts.map((a) => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="prov-note">{t("provisionsSection.note")}</Label>
+                <Input id="prov-note" placeholder={t("provisionsSection.facultatif")} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
               </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="prov-note">{t("provisionsSection.note")}</Label>
-              <Input id="prov-note" placeholder={t("provisionsSection.facultatif")} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-            </div>
+            </FormSection>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("provisionsSection.annuler")}</Button>

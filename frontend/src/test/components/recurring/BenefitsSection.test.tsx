@@ -5,6 +5,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import { BenefitsSection, type Benefit } from "@/components/recurring/BenefitsSection"
+import { nextStep } from "@/test/support/sections"
 
 type Body = Record<string, unknown>
 
@@ -84,11 +85,17 @@ describe("BenefitsSection", () => {
     await user.type(within(dialog).getByLabelText("Nom"), "Prime")
     await user.type(within(dialog).getByLabelText("Organisme"), "CAF")
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "0")
+    await nextStep(user)
+    expect(await screen.findByText("Nom, organisme et montant sont requis")).toBeInTheDocument()
+
+    await user.clear(within(dialog).getByLabelText("Montant mensuel (€)"))
+    await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "80")
+    await nextStep(user)
     await user.type(within(dialog).getByLabelText("Texte du libellé bancaire"), "C")
     await user.click(within(dialog).getByLabelText("Ajouter l'entrée chaque mois (compte de réception requis)"))
-    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
+    await nextStep(user)
 
-    expect(await screen.findByText("Nom, organisme, montant et texte du libellé sont requis")).toBeInTheDocument()
+    expect(await screen.findByText("Indique le texte du libellé bancaire (2 caractères au moins)")).toBeInTheDocument()
     expect(posted).toHaveLength(0)
   })
 
@@ -100,7 +107,9 @@ describe("BenefitsSection", () => {
     expect(within(dialog).getByLabelText("Nom")).toHaveValue("Prime d'activité")
     expect(within(dialog).getByLabelText("Organisme")).toHaveValue("CAF")
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "180")
+    await nextStep(user)
     await user.click(within(dialog).getByLabelText("Ajouter l'entrée chaque mois (compte de réception requis)"))
+    await nextStep(user)
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
 
     expect(await screen.findByText("Indique la date de la prochaine déclaration")).toBeInTheDocument()
@@ -114,10 +123,12 @@ describe("BenefitsSection", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "Prime d'activité" }))
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "182,40")
+    await nextStep(user)
     await user.clear(within(dialog).getByLabelText("Jour de versement"))
     await user.type(within(dialog).getByLabelText("Jour de versement"), "45")
-    await user.type(within(dialog).getByLabelText("Prochaine déclaration"), "2026-07-01")
     await user.click(within(dialog).getByLabelText("Ajouter l'entrée chaque mois (compte de réception requis)"))
+    await nextStep(user)
+    await user.type(within(dialog).getByLabelText("Prochaine déclaration"), "2026-07-01")
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
 
     expect(await screen.findByText("Aide ajoutée")).toBeInTheDocument()
@@ -152,7 +163,9 @@ describe("BenefitsSection", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "APL" }))
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "250")
+    await nextStep(user)
     await user.click(within(dialog).getByLabelText("Ajouter l'entrée chaque mois (compte de réception requis)"))
+    await nextStep(user)
     const save = within(dialog).getByRole("button", { name: "Enregistrer" })
     await user.click(save)
 
@@ -169,7 +182,9 @@ describe("BenefitsSection", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "APL" }))
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "250")
+    await nextStep(user)
     await user.click(within(dialog).getByLabelText("Ajouter l'entrée chaque mois (compte de réception requis)"))
+    await nextStep(user)
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
 
     expect(await screen.findByText("Organisme inconnu")).toBeInTheDocument()
@@ -226,7 +241,8 @@ describe("génération des versements", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "APL" }))
     await user.type(within(dialog).getByLabelText("Montant mensuel (€)"), "250")
-    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
+    await nextStep(user)
+    await nextStep(user)
 
     expect(await screen.findByText("Choisis le compte de réception pour générer les versements")).toBeInTheDocument()
     expect(posted).toHaveLength(0)

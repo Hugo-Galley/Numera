@@ -39,7 +39,9 @@
     "affecter": "Affecter",
     "aucuneCreanceOuverteDeclarezLa": "Aucune créance ouverte. Déclare-la d'abord sur la dépense.",
     "debtorName": "Nom du débiteur",
-    "allocateAmount": "Montant à affecter ({{debtor}})"
+    "allocateAmount": "Montant à affecter ({{debtor}})",
+    "sectionSplit": "Partager à parts égales",
+    "splitHint": "Entre plusieurs personnes"
   },
   "reimbursements": {
     "erreurLorsDuChargementDes": "Erreur lors du chargement des remboursements",

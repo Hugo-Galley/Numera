@@ -35,7 +35,14 @@
     "rate": "Taux nominal annuel (%)",
     "duration": "Durée (années)",
     "firstPayment": "Première échéance",
-    "insurance": "Assurance emprunteur (€ / mois)"
+    "insurance": "Assurance emprunteur (€ / mois)",
+    "identity": "Quel crédit ?",
+    "terms": "Conditions du prêt",
+    "missingName": "Renseigne le nom du crédit.",
+    "optionsHint": "Assurance, logo",
+    "insuranceSummary": "Assurance {{amount}} / mois",
+    "years_one": "{{count}} an",
+    "years_other": "{{count}} ans"
   },
   "loanView": {
     "indiquezUnMontantARembourser": "Indique un montant à rembourser.",

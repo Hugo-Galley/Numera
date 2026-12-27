@@ -131,7 +131,10 @@
       "choose": "Choisir...",
       "tags": "Tags",
       "recurring": "Transaction récurrente",
-      "exceptional": "Dépense exceptionnelle (achat ponctuel)"
+      "exceptional": "Dépense exceptionnelle (achat ponctuel)",
+      "optionsHint": "Tags, récurrente, exceptionnelle",
+      "recurringShort": "Récurrente",
+      "exceptionalShort": "Exceptionnelle"
     },
     "toast": {
       "needMerchant": "Saisis un commerçant ou un libellé",
@@ -217,8 +220,6 @@
     "jpy": "JPY (¥)",
     "note": "Note",
     "optionnel": "Optionnel...",
-    "actifBoursierTitreEtfAction": "Actif boursier / titre (ETF, action)",
-    "obligatoire": "Obligatoire",
     "optionnel2": "Optionnel",
     "partsRecuesSiReinvesti": "Parts reçues (si réinvesti)",
     "nbDeParts": "Nb de parts",
@@ -230,20 +231,18 @@
     "commeDansLAppliDe": ", comme dans l'appli de ton courtier.",
     "dividendeReinvestiAchatDeParts": "Dividende réinvesti (achat de parts avec ce montant)",
     "inclusDansLePruLe": "Inclus dans le PRU. Le montant correspond au total débité (achat) ou crédité (vente).",
-    "assetAllocation": "Répartition des actifs",
-    "classeDActif": "Classe d'actif",
-    "exActions": "Ex: Actions...",
-    "secteur": "Secteur",
-    "exTech": "Ex: Tech...",
-    "zoneGeoPays": "Zone géo / pays",
-    "selectionnerUnPays": "Sélectionner un pays...",
     "annuler": "Annuler",
     "enregistrement": "Enregistrement…",
     "confirmer": "Confirmer",
     "referencePrice": "Cours de référence (optionnel)",
     "referencePriceHint": "Cours non décoté ce jour-là : sépare le gain de décote du gain de marché (actions salarié).",
     "referencePricePlaceholder": "ex : 20.00",
-    "discountPct": "Décote de {{pct}}"
+    "discountPct": "Décote de {{pct}}",
+    "sectionSecurity": "Titre concerné",
+    "optionsHintTrade": "Frais, note",
+    "optionsHintDividend": "Retenue à la source, note",
+    "feesSummary": "Frais {{amount}}",
+    "withholdingSummary": "Retenue {{amount}}"
   },
   "snapshotDialog": {
     "nouveauSnapshot": "Nouveau snapshot",

@@ -39,7 +39,9 @@
     "affecter": "Asignar",
     "aucuneCreanceOuverteDeclarezLa": "No hay ningún crédito abierto. Decláralo primero en el gasto.",
     "debtorName": "Nombre del deudor",
-    "allocateAmount": "Importe a asignar ({{debtor}})"
+    "allocateAmount": "Importe a asignar ({{debtor}})",
+    "sectionSplit": "Repartir a partes iguales",
+    "splitHint": "Entre varias personas"
   },
   "reimbursements": {
     "erreurLorsDuChargementDes": "Error al cargar los reembolsos",

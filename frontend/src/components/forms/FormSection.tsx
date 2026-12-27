@@ -3,10 +3,10 @@ import { ChevronDown } from "lucide-react"
 import { FOCUS_RING } from "@/lib/a11y"
 import { cn } from "@/lib/utils"
 
-/** Section repliable du formulaire : titre, résumé de ce qu'elle contient ; `forceOpen` l'ouvre sur une erreur. */
+/** Section repliable d'une pop-in : titre, résumé de ce qu'elle contient ; `forceOpen` l'ouvre sur une erreur. */
 export function FormSection({ title, summary, forceOpen = false, children }: {
   title: string
-  summary?: string
+  summary?: ReactNode
   forceOpen?: boolean
   children: ReactNode
 }) {

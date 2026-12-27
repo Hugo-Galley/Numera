@@ -3,8 +3,10 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { FormSection } from "@/components/forms/FormSection"
+import { LearnMore } from "@/components/forms/LearnMore"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useSubmit } from "@/hooks/useSubmit"
@@ -109,7 +111,7 @@ function AnnualSwitchDialog({ id, name, onClose, onSwitched }: DialogProps) {
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>{t("annualSwitch.title", { name })}</DialogTitle>
-          <DialogDescription>{t("annualSwitch.description")}</DialogDescription>
+          <LearnMore short={t("annualSwitch.short")} details={t("annualSwitch.description")} />
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
@@ -117,14 +119,20 @@ function AnnualSwitchDialog({ id, name, onClose, onSwitched }: DialogProps) {
             <Input id="annual-switch-amount" inputMode="decimal" autoFocus value={annual} onChange={(e) => setAnnual(e.target.value)} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="annual-switch-remaining">{t("annualSwitch.remaining")}</Label>
-            <Input id="annual-switch-remaining" inputMode="decimal" placeholder="0" value={remaining} onChange={(e) => setRemaining(e.target.value)} />
-            <p className="text-xs text-slate-500">{t("annualSwitch.remainingHint")}</p>
-          </div>
-          <div className="grid gap-2">
             <Label htmlFor="annual-switch-date">{t("annualSwitch.switchDate")}</Label>
             <Input id="annual-switch-date" type="date" value={switchDate} onChange={(e) => setSwitchDate(e.target.value)} />
           </div>
+          <FormSection
+            title={t("annualSwitch.sectionRemaining")}
+            summary={remaining && remainingValid ? formatCurrency(remainingAmount) : tc("actions.none")}
+            forceOpen={!remainingValid}
+          >
+            <div className="grid gap-2">
+              <Label htmlFor="annual-switch-remaining">{t("annualSwitch.remaining")}</Label>
+              <Input id="annual-switch-remaining" inputMode="decimal" placeholder="0" value={remaining} onChange={(e) => setRemaining(e.target.value)} />
+              <p className="text-xs text-slate-500">{t("annualSwitch.remainingHint")}</p>
+            </div>
+          </FormSection>
           {shown && <SimulationResult sim={shown} />}
         </div>
         <DialogFooter className="gap-2">

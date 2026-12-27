@@ -9,37 +9,12 @@
   "editCategoryDialog": {
     "modifierLaCategorie": "Editar la categoría",
     "mettezAJourLesInformations": "Actualiza la información de tu categoría.",
-    "nom": "Nombre",
-    "nature": "Naturaleza",
-    "depense": "Gasto (-)",
-    "revenu": "Ingreso (+)",
-    "neutre": "Neutro",
-    "groupePourSankey": "Grupo (para el Sankey)",
-    "icone": "Icono",
-    "couleur": "Color",
-    "limiteMensuelle": "Límite mensual (€)",
-    "ex200": "Ej.: 200",
-    "limiteAnnuelle": "Límite anual (€)",
-    "ex2400": "Ej.: 2400",
     "annuler": "Cancelar",
     "enregistrerLesModifications": "Guardar los cambios"
   },
   "newCategoryDialog": {
     "nouvelleCategorie": "Nueva categoría",
     "creezUneCategoriePersonnaliseeAvec": "Crea una categoría personalizada con su icono y su color.",
-    "nom": "Nombre",
-    "exStreaming": "Ej.: Streaming...",
-    "nature": "Naturaleza",
-    "depense": "Gasto (-)",
-    "revenu": "Ingreso (+)",
-    "neutre": "Neutro",
-    "groupePourSankey": "Grupo (para el Sankey)",
-    "icone": "Icono",
-    "couleur": "Color",
-    "limiteMensuelle": "Límite mensual (€)",
-    "ex200": "Ej.: 200",
-    "limiteAnnuelle": "Límite anual (€)",
-    "ex2400": "Ej.: 2400",
     "annuler": "Cancelar",
     "creerLaCategorie": "Crear la categoría"
   },
@@ -130,7 +105,9 @@
     "nouvelleVariante": "Nueva variante...",
     "ajouter": "Añadir",
     "annuler": "Cancelar",
-    "enregistrer": "Guardar"
+    "enregistrer": "Guardar",
+    "variantCount_one": "{{count}} variante",
+    "variantCount_other": "{{count}} variantes"
   },
   "merchantsActions": {
     "autoNormaliser": "Normalizar automáticamente",
@@ -145,7 +122,8 @@
     "variantesSepareesParDesVirgules": "Variantes (separadas por comas)",
     "exAmznDigitalAmazonFr": "Ej.: AMZN Digital, AMAZON.ES, AMZN ES...",
     "annuler": "Cancelar",
-    "creerLeMarchand": "Crear el comercio"
+    "creerLeMarchand": "Crear el comercio",
+    "optionsHint": "Variantes, color"
   },
   "merchantsList": {
     "rechercherUnMarchandOuUn": "Buscar un comercio o un concepto...",
@@ -215,7 +193,8 @@
     "aucuneRegleDefinieAutomatisezVotre": "Ninguna regla definida. Automatiza tu gestión creando tu primera regla.",
     "lesReglesSontAppliqueesDans": "Las reglas se aplican por orden de",
     "priorite2": "prioridad",
-    "decroissanteLaPremiereRegleQui": "descendente. La primera regla que coincide con una transacción detiene el proceso para esa transacción. Con la misma prioridad, una regla de un solo sentido pasa antes."
+    "decroissanteLaPremiereRegleQui": "descendente. La primera regla que coincide con una transacción detiene el proceso para esa transacción. Con la misma prioridad, una regla de un solo sentido pasa antes.",
+    "optionsHint": "Renombrar, tipo, prioridad"
   },
   "tagsTab": {
     "tagAjoute": "Etiqueta añadida",
@@ -288,7 +267,10 @@
     "annuler": "Cancelar",
     "creerLaRegle": "Crear la regla",
     "enregistrer": "Guardar",
-    "lierCesVirements": "Vincular estas transferencias"
+    "lierCesVirements": "Vincular estas transferencias",
+    "sectionAmount": "Importe y tolerancias",
+    "anyAmount": "Cualquier importe",
+    "amountSummary": "{{amount}} · ± {{tolerance}} · ± {{days}} d"
   },
   "classement": {
     "classement": "Clasificación",
@@ -320,5 +302,26 @@
     "iconLabel": "Icono {{name}}",
     "categoryNamePreview": "Nombre de la categoría",
     "tagPreview": "Vista previa de la etiqueta"
+  },
+  "categoryFields": {
+    "nom": "Nombre",
+    "exStreaming": "Ej.: Streaming...",
+    "nature": "Naturaleza",
+    "depense": "Gasto (-)",
+    "revenu": "Ingreso (+)",
+    "neutre": "Neutro",
+    "groupePourSankey": "Grupo (para el Sankey)",
+    "icone": "Icono",
+    "couleur": "Color",
+    "limiteMensuelle": "Límite mensual (€)",
+    "ex200": "Ej.: 200",
+    "limiteAnnuelle": "Límite anual (€)",
+    "ex2400": "Ej.: 2400",
+    "appearance": "Icono y color",
+    "limits": "Límite de gasto",
+    "noLimit": "Ninguno",
+    "perMonth": "{{amount}} / mes",
+    "perYear": "{{amount}} / año",
+    "roleAndGroup": "Rol y grupo"
   }
 }

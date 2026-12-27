@@ -32,11 +32,11 @@ export function GroupDialog({ group, onClose, onSave }: Props) {
         </DialogHeader>
         <form id="group-form" className="grid gap-5 py-2" onSubmit={(e) => { e.preventDefault(); void save() }}>
           <div className="grid gap-2">
-            <Label htmlFor="group-name">{t("newCategoryDialog.nom")}</Label>
+            <Label htmlFor="group-name">{t("categoryFields.nom")}</Label>
             <Input id="group-name" maxLength={32} placeholder={t("sankeyGroupSelect.exVieCouranteLoisirs")} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">{t("newCategoryDialog.couleur")}</legend>
+            <legend className="mb-2 text-sm font-medium">{t("categoryFields.couleur")}</legend>
             <div className="flex flex-wrap gap-2">
               {COLOR_OPTIONS.map((option) => (
                 <button

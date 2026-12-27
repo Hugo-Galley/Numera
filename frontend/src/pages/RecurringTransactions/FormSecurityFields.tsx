@@ -3,15 +3,13 @@ import i18n from "i18next"
 import { useTranslation } from "react-i18next"
 import { appLocale } from "@/i18n/locale"
 import { Badge } from "@/components/ui/badge"
-import { COUNTRIES } from "@/lib/countries"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { AssetAllocationFields } from "@/components/investments/AssetAllocationFields"
 import { SecuritySearchInput } from "@/components/investments/SecuritySearchInput"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sparkles } from "lucide-react"
-import { FormSection } from "./FormSection"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
 /** Formulaire : titre investi (DCA) et classification de l'actif. */
@@ -165,54 +163,13 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
         )}
       </div>
 
-      <FormSection
-        title={t("formSecurityFields.assetAllocation")}
-        summary={[formData.asset_class, formData.sector].filter(Boolean).join(" · ") || t("formSecurityFields.optionnel")}
-      >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="aclass" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.classeDActif")}</Label>
-              <Input 
-                id="aclass" 
-                value={formData.asset_class} 
-                onChange={(e) => setFormData({ ...formData, asset_class: e.target.value })} 
-                placeholder={t("formSecurityFields.exActions")} 
-                className="bg-white border-slate-200" 
-                list="classes-list"
-              />
-              <datalist id="classes-list">
-                {suggestions.asset_classes.map(c => <option key={c} value={c} />)}
-              </datalist>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="asector" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.secteur")}</Label>
-              <Input 
-                id="asector" 
-                value={formData.sector} 
-                onChange={(e) => setFormData({ ...formData, sector: e.target.value })} 
-                placeholder={t("formSecurityFields.exTech")} 
-                className="bg-white border-slate-200" 
-                list="sectors-list"
-              />
-              <datalist id="sectors-list">
-                {suggestions.sectors.map(s => <option key={s} value={s} />)}
-              </datalist>
-            </div>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="azone" className="text-xs uppercase tracking-wider font-bold text-slate-500">{t("formSecurityFields.zoneGeoPays")}</Label>
-            <Select value={formData.geographic_zone} onValueChange={(v) => setFormData({ ...formData, geographic_zone: v })}>
-              <SelectTrigger id="azone" className="bg-white border-slate-200">
-                <SelectValue placeholder={t("formSecurityFields.selectionnerUnPays")} />
-              </SelectTrigger>
-              <SelectContent>
-                {COUNTRIES.map((c) => (
-                  <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-      </FormSection>
+      <AssetAllocationFields
+        assetClass={formData.asset_class} sector={formData.sector} zone={formData.geographic_zone}
+        onAssetClass={(v) => setFormData({ ...formData, asset_class: v })}
+        onSector={(v) => setFormData({ ...formData, sector: v })}
+        onZone={(v) => setFormData({ ...formData, geographic_zone: v })}
+        suggestions={suggestions}
+      />
     </>
   )
 }
