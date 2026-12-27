@@ -1,4 +1,5 @@
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
+import { RichText } from "@/components/ui/rich-text"
 import { useCallback, useEffect, useState } from "react"
 import { Bot, Check, Copy, KeyRound, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
@@ -267,7 +268,7 @@ export function McpAccessCard() {
             ) : (
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-slate-700">
-                  <Trans t={t} i18nKey="misc.desktopSteps" components={{ code: <code /> }} />
+                  <RichText text={t("misc.desktopSteps")} components={{ code: <code /> }} />
                 </p>
                 <CopyBlock value={desktopConfig} label={t("mcpAccessCard.configuration")} />
                 <p className="text-xs text-slate-600">

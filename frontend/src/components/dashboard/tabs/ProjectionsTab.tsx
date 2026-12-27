@@ -1,9 +1,10 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { RichText } from "@/components/ui/rich-text"
 import { CHART_COLORS } from "@/lib/chartPalette"
 import { dateLocale } from "@/i18n/locale"
 import { TrendingUp, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react"
 import { format } from "date-fns"
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
 import { 
   Card, 
   CardContent, 
@@ -186,16 +187,16 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
               <CardContent className="space-y-4 p-4 pt-0 md:p-6 md:pt-0">
                 <p className="text-sm text-slate-600 leading-relaxed">
                   {(projection?.low_point || 0) >= 0 ? (
-                    <Trans t={t} i18nKey="projections.staysPositive" components={{ strong: <strong /> }} />
+                    <RichText text={t("projections.staysPositive")} components={{ strong: <strong /> }} />
                   ) : (
-                    <Trans t={t} i18nKey="projections.goesNegative" components={{ negative: <strong className="text-rose-600" /> }} />
+                    <RichText text={t("projections.goesNegative")} components={{ negative: <strong className="text-rose-600" /> }} />
                   )}{" "}
-                  <Trans t={t} i18nKey="projections.lowPointIs" values={{ value: formatCurrency(projection?.low_point || 0, displayCurrency) }} components={{ amount: <span className="font-bold text-slate-900 amount-blur" /> }} />
+                  <RichText text={t("projections.lowPointIs", { value: formatCurrency(projection?.low_point || 0, displayCurrency) })} components={{ amount: <span className="font-bold text-slate-900 amount-blur" /> }} />
                 </p>
                 {change > 0 && (
                   <div className="p-4 bg-white rounded-xl border border-blue-100 shadow-xs">
                      <p className="text-xs font-bold text-blue-800 uppercase mb-2">{t("projections.adviceLabel")}</p>
-                     <p className="text-sm text-slate-700"><Trans t={t} i18nKey="projections.advice" values={{ value: formatCurrency(change, displayCurrency) }} components={{ amount: <span className="font-bold amount-blur" /> }} /></p>
+                     <p className="text-sm text-slate-700"><RichText text={t("projections.advice", { value: formatCurrency(change, displayCurrency) })} components={{ amount: <span className="font-bold amount-blur" /> }} /></p>
                   </div>
                 )}
               </CardContent>

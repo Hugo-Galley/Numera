@@ -1,4 +1,4 @@
-/** Onglets du tableau de bord : textes, pluriels, balises (<Trans>) et formats en anglais comme en français. */
+/** Onglets du tableau de bord : textes, pluriels, balises (`RichText`) et formats en anglais comme en français. */
 import { screen } from "@testing-library/react"
 import { setLanguage } from "@/i18n"
 import { renderWithProviders } from "@/test/support/render"

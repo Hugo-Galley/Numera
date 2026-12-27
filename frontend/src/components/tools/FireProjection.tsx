@@ -1,7 +1,8 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { RichText } from "@/components/ui/rich-text"
 import { CHART_COLORS } from "@/lib/chartPalette"
 import i18n from "i18next"
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
 import { useEffect, useState } from "react"
 import { Flame, Info } from "lucide-react"
 import { Area, CartesianGrid, ComposedChart, Legend, Line, Tooltip, XAxis, YAxis } from "recharts"
@@ -189,19 +190,14 @@ export function FireProjection() {
           <p className="flex items-start gap-2 text-sm text-slate-500">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <Trans
-                t={t}
-                i18nKey="misc.fireNote"
-                values={{
+              <RichText text={t("misc.fireNote", {
                   expenses: data.expenses_overridden ? t("misc.expensesEntered") : t("misc.expensesAvg", { count: data.months_used }),
                   savings: formatCurrency(data.monthly_savings),
                   savingsNote: data.savings_overridden ? t("misc.entered") : "",
                   nominal: formatRate(data.nominal_return_pct, 1),
                   inflation: formatRate(data.inflation_pct, 1),
                   real: formatRate(data.real_return_pct, 1),
-                }}
-                components={{ amount: <b className="amount-blur" />, real: <b /> }}
-              />
+                })} components={{ amount: <b className="amount-blur" />, real: <b /> }} />
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2">

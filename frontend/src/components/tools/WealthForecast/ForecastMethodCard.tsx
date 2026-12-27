@@ -1,4 +1,5 @@
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
+import { RichText } from "@/components/ui/rich-text"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ChevronDown } from "lucide-react"
@@ -31,9 +32,9 @@ export function ForecastMethodCard({ ctx }: { ctx: WealthForecastView }) {
           <CardContent className="space-y-6 pt-0">
             <Step n={1} title={t("forecastMethodCard.tonPointDeDepart")}>
               <p>
-                <Trans t={t} i18nKey="misc.startWealth" values={{ amount: formatCurrency(data.current_wealth, "EUR") }} components={{ b: <b className="text-slate-900 amount-blur" /> }} />
+                <RichText text={t("misc.startWealth", { amount: formatCurrency(data.current_wealth, "EUR") })} components={{ b: <b className="text-slate-900 amount-blur" /> }} />
                 {data.total_debts > 0 && (
-                  <> <Trans t={t} i18nKey="misc.startDebts" values={{ amount: formatCurrency(data.total_debts, "EUR") }} components={{ b: <b className="text-slate-900 amount-blur" /> }} /></>
+                  <> <RichText text={t("misc.startDebts", { amount: formatCurrency(data.total_debts, "EUR") })} components={{ b: <b className="text-slate-900 amount-blur" /> }} /></>
                 )}
               </p>
             </Step>
