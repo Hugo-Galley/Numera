@@ -20,6 +20,15 @@ describe("viewsFor", () => {
     expect(viewsFor(data({ sectors: [{ name: "Crypto-actifs", value_eur: 500 }] }))).toEqual(["sectors"])
     expect(viewsFor(data({ countries: [{ name: "USA", value_eur: 0 }] }))).toEqual(["companies"])
   })
+
+  it("une seule position : proposée quand aucune entreprise n'est connue (Ledger en Bitcoin), sinon redondante", () => {
+    const holdings = [{ ticker: "BTC-EUR", name: "Bitcoin", value_eur: 500 }]
+    const sectors = [{ name: "Crypto-actifs", value_eur: 500 }]
+    expect(viewsFor(data({ holdings, sectors }))).toEqual(["positions", "sectors"])
+
+    const company = { name: "Total", total_value_eur: 500, direct_value_eur: 500, indirect_value_eur: 0, has_overlap: false }
+    expect(viewsFor(data({ holdings, top_underlying_companies: [company] }))).toEqual(["companies"])
+  })
 })
 
 describe("rowsFor", () => {
