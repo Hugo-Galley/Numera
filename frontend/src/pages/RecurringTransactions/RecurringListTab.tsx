@@ -4,7 +4,7 @@ import { appLocale, dateLocale } from "@/i18n/locale"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { CheckCircle2, Landmark, Pencil, Sparkles, Trash2, XCircle } from "lucide-react"
+import { CheckCircle2, CirclePause, Landmark, Pencil, Sparkles, Trash2, XCircle } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CompanyLogo } from "@/components/ui/CompanyLogo"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -80,7 +80,9 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         <label className="flex min-h-10 items-center gap-2 text-sm text-slate-700">
                           <Checkbox checked={tx.is_active} onCheckedChange={() => toggleActive(tx)} className="rounded-md h-5 w-5" />
                           {t("recurringListTab.actif")}
-                          {tx.auto_generate && <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />{t("shared.auto")}</span>}
+                          {tx.auto_generate && (tracked.has(tx.id)
+                            ? <PausedGeneration />
+                            : <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />{t("shared.auto")}</span>)}
                         </label>
                         <div className="flex items-center gap-1">
                           {tx.type === "Sortie" && !tx.transfer_to_account_id && <AnnualSwitchButton sub={{ name: tx.name, recurring_id: tx.id, frequency: tx.frequency }} onSwitched={loadData} compact />}
@@ -207,7 +209,9 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
-                        {tx.auto_generate ? (
+                        {tx.auto_generate && tracked.has(tx.id) ? (
+                          <PausedGeneration />
+                        ) : tx.auto_generate ? (
                           <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
                         ) : (
                           <XCircle className="h-4 w-4 text-slate-200 mx-auto" />
@@ -242,6 +246,17 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
         </Card>
       </TabsContent>
     </>
+  )
+}
+
+/** Génération automatique cochée mais sans effet tant que le compte est relié à une banque. */
+function PausedGeneration() {
+  const { t } = useTranslation("recurring")
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-slate-500" title={t("recurringListTab.pausedHint")}>
+      <CirclePause className="h-3.5 w-3.5" />
+      {t("recurringListTab.paused")}
+    </span>
   )
 }
 

@@ -145,6 +145,7 @@
     "choisirUneDate": "Elegir una fecha...",
     "generationAutomatique": "Generación automática",
     "creerLesTransactionsSansIntervention": "Crear las transacciones sin intervención.",
+    "paused": "En pausa: esta cuenta está vinculada a tu banco y las operaciones recibidas se asocian a la recurrencia. Tu elección se aplicará si desvinculas la cuenta.",
     "noteFacultative": "Nota opcional..."
   },
   "formSecurityFields": {
@@ -176,6 +177,8 @@
     "lancerLaGeneration": "Iniciar la generación"
   },
   "recurringListTab": {
+    "paused": "En pausa",
+    "pausedHint": "Cuenta vinculada a tu banco: no se genera nada, se asocia la operación recibida",
     "toutesLesRecurrences": "Todas las periódicas",
     "chargementDesRecurrences": "Cargando las periódicas...",
     "aucuneTransactionRecurrenteConfiguree": "No hay ninguna transacción periódica configurada.",

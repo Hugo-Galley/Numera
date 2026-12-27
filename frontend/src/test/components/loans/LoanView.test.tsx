@@ -194,7 +194,8 @@ describe("LoanView", () => {
     await user.click(within(await screen.findByRole("dialog", { name: "Confirmer" })).getByRole("button", { name: "Supprimer" }))
 
     expect(await screen.findByText("Crédit supprimé")).toBeInTheDocument()
-    expect(screen.getByRole("status", { name: "adresse" })).toHaveTextContent("/accounts")
+    // Le toast peut s'afficher avant que le routeur ait changé de page
+    expect(await screen.findByRole("status", { name: "adresse" })).toHaveTextContent("/accounts")
   })
 })
 

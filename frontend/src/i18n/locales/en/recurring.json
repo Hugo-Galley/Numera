@@ -145,6 +145,7 @@
     "choisirUneDate": "Pick a date...",
     "generationAutomatique": "Automatic generation",
     "creerLesTransactionsSansIntervention": "Create the transactions automatically.",
+    "paused": "Paused: this account is linked to your bank, so the transactions it receives are matched to the recurrence. Your choice will apply if you unlink the account.",
     "noteFacultative": "Optional note..."
   },
   "formSecurityFields": {
@@ -176,6 +177,8 @@
     "lancerLaGeneration": "Run generation"
   },
   "recurringListTab": {
+    "paused": "Paused",
+    "pausedHint": "Account linked to your bank: nothing is generated, the received transaction is matched",
     "toutesLesRecurrences": "All recurrences",
     "chargementDesRecurrences": "Loading recurrences...",
     "aucuneTransactionRecurrenteConfiguree": "No recurring transaction set up.",

@@ -11,12 +11,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { FieldError } from "./FieldError"
+import { isGenerationPaused } from "./formModel"
 import type { RecurringTransactionsCtx } from "./useRecurringTransactions"
 
 /** Formulaire : fréquence, jour, date de début et génération automatique. */
 export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
   const { t } = useTranslation("recurring")
-  const { formData, setFormData } = ctx
+  const { formData, formView, linkedAccountIds, setFormData } = ctx
+  const paused = isGenerationPaused(formData, formView, linkedAccountIds)
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -78,13 +80,16 @@ export function FormScheduleFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
         </Popover>
       </div>
 
-      <div className="flex items-center justify-between p-3 border rounded-md bg-slate-50">
+      <div className="flex items-center justify-between gap-3 p-3 border rounded-md bg-slate-50">
         <div className="space-y-0.5">
           <Label htmlFor="recurring-auto-generate">{t("formScheduleFields.generationAutomatique")}</Label>
-          <p className="text-xs text-slate-500">{t("formScheduleFields.creerLesTransactionsSansIntervention")}</p>
+          <p id="recurring-auto-generate-hint" className="text-xs text-slate-500">
+            {paused ? t("formScheduleFields.paused") : t("formScheduleFields.creerLesTransactionsSansIntervention")}
+          </p>
         </div>
         <Checkbox 
           id="recurring-auto-generate"
+          aria-describedby="recurring-auto-generate-hint"
           checked={formData.auto_generate}
           onCheckedChange={(checked: boolean | "indeterminate") => setFormData({ ...formData, auto_generate: !!checked })}
         />
