@@ -216,6 +216,8 @@
   "errors.snapshot_not_found": "Relevé de solde introuvable",
   "errors.channel_incomplete": "Canal incomplet : renseigne ses paramètres puis enregistre.",
   "errors.category_exists": "Cette catégorie existe déjà",
+  "errors.category_group_exists": "Un groupe porte déjà ce nom",
+  "errors.category_group_not_found": "Groupe introuvable",
   "errors.category_not_found": "Catégorie introuvable",
   "errors.alias_exists": "Cet alias existe déjà",
   "errors.benefit_no_declaration": "Cette aide n'a pas de déclaration périodique",

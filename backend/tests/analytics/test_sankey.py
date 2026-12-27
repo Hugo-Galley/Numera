@@ -2,6 +2,7 @@ from datetime import datetime
 
 from app.models.account import Account
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.transaction import Transaction
 
 
@@ -27,14 +28,15 @@ def test_sankey_flow_nodes_grouping_and_sorting(client, db_session):  # noqa: PL
     db_session.flush()
 
     # 2. Create Categories with Groups
+    fixe, loisirs = CategoryGroup(name="Fixe"), CategoryGroup(name="Loisirs")
     # Group: Fixe
-    cat_transport = Category(name="Transports", type="depense", group="Fixe", color="#ff0000")
-    cat_abonnement = Category(name="Abonnement", type="depense", group="Fixe", color="#00ff00", role="abonnement")
+    cat_transport = Category(name="Transports", type="depense", category_group=fixe, color="#ff0000")
+    cat_abonnement = Category(name="Abonnement", type="depense", category_group=fixe, color="#00ff00", role="abonnement")
     # Group: Loisirs
-    cat_cadeaux = Category(name="Cadeaux", type="depense", group="Loisirs", color="#0000ff")
-    cat_sortie = Category(name="Sortie", type="depense", group="Loisirs", color="#ffff00")
+    cat_cadeaux = Category(name="Cadeaux", type="depense", category_group=loisirs, color="#0000ff")
+    cat_sortie = Category(name="Sortie", type="depense", category_group=loisirs, color="#ffff00")
     # No Group
-    cat_nourriture = Category(name="Nourriture", type="depense", group=None, color="#ff00ff")
+    cat_nourriture = Category(name="Nourriture", type="depense", color="#ff00ff")
 
     db_session.add_all([cat_transport, cat_abonnement, cat_cadeaux, cat_sortie, cat_nourriture])
     db_session.flush()

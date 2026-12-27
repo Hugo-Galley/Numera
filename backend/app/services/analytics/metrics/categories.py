@@ -15,7 +15,7 @@ from app.services.comptes.exchange_rates import flow_rates
 def uncategorized() -> SimpleNamespace:
     """Bloc des dépenses sans catégorie, nommé dans la langue de la requête."""
     return SimpleNamespace(
-        id=None, name=tr("reports.uncategorized"), icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None, group=None, role=None
+        id=None, name=tr("reports.uncategorized"), icon=None, color="#94a3b8", monthly_limit=None, annual_limit=None, category_group=None, role=None
     )
 
 

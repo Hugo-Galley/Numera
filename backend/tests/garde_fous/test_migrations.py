@@ -593,3 +593,51 @@ def test_category_role_migration_fills_roles_from_the_old_names(tmp_path):
         assert "role" not in {row[1] for row in conn.execute(text("PRAGMA table_info(categories)"))}
         assert conn.execute(text("SELECT count(*) FROM categories")).scalar() == len(expected)
     engine.dispose()
+
+
+def test_category_groups_migration_merges_spellings_and_keeps_links(tmp_path):
+    url = f"sqlite:///{tmp_path / 'groups.db'}"
+    assert _alembic(url, "upgrade", "d3b8f5a1c7e2").returncode == 0
+    old = {"Courses": "Vie courante", "Transport": " Vie Courante ", "Santé": "Vie Courante", "Gaz": "Énergie", "EDF": "énergie",
+           "Bois": "Énergie", "Péage": "Energie", "Don": "", "Divers": "  ", "Sans": None}
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO accounts (id, name, type, currency, active, is_main, created_at) "
+                          "VALUES (1, 'C', 'courant', 'EUR', 1, 0, '2026-01-01')"))
+        for name, group in old.items():
+            conn.execute(text("INSERT INTO categories (name, type, \"group\", role) VALUES (:n, 'depense', :g, 'abonnement')"), {"n": name, "g": group})
+        conn.execute(text("INSERT INTO categorization_rules (pattern, category_id, priority) SELECT name, id, 0 FROM categories"))
+        conn.execute(text("INSERT INTO agent_edits (id, token_id, token_name, action, touched_transactions, created_at) "
+                          "VALUES (1, 1, 'Claude', 'category_updated', 0, '2026-12-27')"))
+        for before, after in (({"group": None, "icon": "Tag"}, {"group": "Vie courante", "icon": "Bus"}), ({"group": "Parti", "icon": "A"}, {"group": None, "icon": "B"}),
+                              (None, {"name": "Gaz", "group": "Énergie"})):
+            conn.execute(text("INSERT INTO agent_edit_changes (edit_id, entity, row_id, before, after) VALUES (1, 'categories', 2, :b, :a)"),
+                         {"b": before and json.dumps(before), "a": json.dumps(after)})
+    engine.dispose()
+
+    result = _alembic(url, "upgrade", "e7a2c9d4f1b8")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        found = {r[0]: r[1] for r in conn.execute(text(
+            "SELECT c.name, g.name FROM categories c LEFT JOIN category_groups g ON g.id = c.group_id"))}
+        groups = conn.execute(text("SELECT name, color, position FROM category_groups ORDER BY name")).all()
+        journal = [(b and json.loads(b), json.loads(a)) for b, a in conn.execute(text("SELECT before, after FROM agent_edit_changes ORDER BY id"))]
+        ids = {r[1]: r[0] for r in conn.execute(text("SELECT id, name FROM category_groups"))}
+        linked = conn.execute(text("SELECT count(*) FROM categorization_rules r JOIN categories c ON c.id = r.category_id AND c.name = r.pattern")).scalar()
+    engine.dispose()
+    # Casse et espaces ignorés, accents distingués ; l'orthographe la plus utilisée l'emporte
+    assert found == {"Courses": "Vie Courante", "Transport": "Vie Courante", "Santé": "Vie Courante", "Gaz": "Énergie", "EDF": "Énergie",
+                     "Bois": "Énergie", "Péage": "Energie", "Don": None, "Divers": None, "Sans": None}
+    assert [tuple(g) for g in groups] == [("Energie", None, 0), ("Vie Courante", None, 0), ("Énergie", None, 0)]
+    assert journal == [({"icon": "Tag", "group_id": None}, {"icon": "Bus", "group_id": ids["Vie Courante"]}), ({"icon": "A"}, {"icon": "B"}),
+                       (None, {"name": "Gaz", "group_id": ids["Énergie"]})]
+    assert linked == len(old)  # la reconstruction de la table n'a détaché aucune règle
+
+    result = _alembic(url, "downgrade", "d3b8f5a1c7e2")
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert {r[0]: r[1] for r in conn.execute(text("SELECT name, \"group\" FROM categories"))} == found
+        assert conn.execute(text("SELECT count(*) FROM sqlite_master WHERE name = 'category_groups'")).scalar() == 0
+    engine.dispose()

@@ -20,7 +20,7 @@ def _names(graph):
 
 
 def _graph(total_income, invest, spent, extra_income=0.0):
-    cat = SimpleNamespace(id=1, name="Courses", color="#000", group=None)
+    cat = SimpleNamespace(id=1, name="Courses", color="#000", category_group=None)
     expenses = {1: {"obj": cat, "total": spent}}
     return sankey_graph([{"name": "Salaire", "total": total_income, "color": "#0f0"}], total_income + extra_income,
                         invest, expenses)

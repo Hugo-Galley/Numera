@@ -14,6 +14,18 @@ export const deleteCategoriesById = <T = void>(id: Id) => api.delete<T>(`/catego
 /** PATCH /categories/:id */
 export const patchCategoriesById = <T = ApiResponse<"/categories/{category_id}", "patch">>(id: Id, body: ApiBody<"/categories/{category_id}", "patch">) => api.patch<T>(`/categories/${id}`, body)
 
+/** GET /category-groups */
+export const getCategoryGroups = <T = ApiResponse<"/category-groups", "get">>() => api.get<T>(`/category-groups`)
+
+/** POST /category-groups */
+export const postCategoryGroups = <T = ApiResponse<"/category-groups", "post">>(body?: ApiBody<"/category-groups", "post">) => api.post<T>(`/category-groups`, body)
+
+/** PATCH /category-groups/:id */
+export const patchCategoryGroupsById = <T = ApiResponse<"/category-groups/{group_id}", "patch">>(id: Id, body: ApiBody<"/category-groups/{group_id}", "patch">) => api.patch<T>(`/category-groups/${id}`, body)
+
+/** DELETE /category-groups/:id */
+export const deleteCategoryGroupsById = <T = void>(id: Id) => api.delete<T>(`/category-groups/${id}`)
+
 /** POST /categorization-rules/ */
 export const postCategorizationRules = <T = ApiResponse<"/categorization-rules/", "post">>(body?: ApiBody<"/categorization-rules/", "post">) => api.post<T>(`/categorization-rules/`, body)
 

@@ -1,11 +1,11 @@
 import i18n from "i18next"
 import { toast } from "sonner"
 import { useConfirm } from "@/providers/ConfirmProvider"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useSubmit } from "@/hooks/useSubmit"
 import { resetApiCache } from "@/lib/apiCache"
 import type { Category, CategoryRole } from "./types"
-import { sankeyGroups } from "./SankeyGroupSelect"
+import { useCategoryGroups } from "./useCategoryGroups"
 import { deleteCategoriesById, getCategories, patchCategoriesById, postCategories } from "@/lib/api/classement"
 
 /** Chargement des catégories, création, modification, archivage et suppression. */
@@ -21,7 +21,7 @@ export function useCategoriesData() {
   const [newCatType, setNewCatType] = useState<"depense" | "revenu" | "neutre">("depense")
   const [newCatIcon, setNewCatIcon] = useState("Tag")
   const [newCatColor, setNewCatColor] = useState("#64748b")
-  const [newCatGroup, setNewCatGroup] = useState("")
+  const [newCatGroup, setNewCatGroup] = useState<number | null>(null)
   // `undefined` : jamais touché, le backend suggère alors le rôle d'après le nom
   const [newCatRole, setNewCatRole] = useState<CategoryRole | null | undefined>(undefined)
   const [newMonthlyLimit, setNewMonthlyLimit] = useState("")
@@ -34,7 +34,7 @@ export function useCategoriesData() {
   const [editCatType, setEditCatType] = useState<"depense" | "revenu" | "neutre">("depense")
   const [editCatIcon, setEditCatIcon] = useState("Tag")
   const [editCatColor, setEditCatColor] = useState("#64748b")
-  const [editCatGroup, setEditCatGroup] = useState("")
+  const [editCatGroup, setEditCatGroup] = useState<number | null>(null)
   const [editCatRole, setEditCatRole] = useState<CategoryRole | null>(null)
   const [editMonthlyLimit, setEditMonthlyLimit] = useState("")
   const [editAnnualLimit, setEditAnnualLimit] = useState("")
@@ -51,11 +51,15 @@ export function useCategoriesData() {
     }
   }
 
+  // Renommer ou supprimer un groupe change le nom affiché sur ses catégories
+  const groupsData = useCategoryGroups(loadCategories)
+
   /** « Réessayer » : relit sans resservir la réponse en cache. */
   const retryLoad = () => {
     resetApiCache()
     setLoading(true)
     void loadCategories()
+    void groupsData.loadGroups()
   }
 
   useEffect(() => {
@@ -70,7 +74,7 @@ export function useCategoriesData() {
         type: newCatType,
         icon: newCatIcon,
         color: newCatColor,
-        group: newCatGroup || null,
+        group_id: newCatGroup,
         ...(newCatRole !== undefined && { role: newCatRole }),
         monthly_limit: newMonthlyLimit ? parseFloat(newMonthlyLimit) : null,
         annual_limit: newAnnualLimit ? parseFloat(newAnnualLimit) : null,
@@ -80,7 +84,7 @@ export function useCategoriesData() {
       setNewCatType("depense")
       setNewCatIcon("Tag")
       setNewCatColor("#64748b")
-      setNewCatGroup("")
+      setNewCatGroup(null)
       setNewCatRole(undefined)
       setNewMonthlyLimit("")
       setNewAnnualLimit("")
@@ -97,7 +101,7 @@ export function useCategoriesData() {
     setEditCatType(cat.type)
     setEditCatIcon(cat.icon || "Tag")
     setEditCatColor(cat.color || "#64748b")
-    setEditCatGroup(cat.group || "")
+    setEditCatGroup(cat.group_id ?? null)
     setEditCatRole(cat.role ?? null)
     setEditMonthlyLimit(cat.monthly_limit != null ? String(cat.monthly_limit) : "")
     setEditAnnualLimit(cat.annual_limit != null ? String(cat.annual_limit) : "")
@@ -112,7 +116,7 @@ export function useCategoriesData() {
         type: editCatType,
         icon: editCatIcon,
         color: editCatColor,
-        group: editCatGroup || null,
+        group_id: editCatGroup,
         role: editCatRole,
         monthly_limit: editMonthlyLimit ? parseFloat(editMonthlyLimit) : null,
         annual_limit: editAnnualLimit ? parseFloat(editAnnualLimit) : null,
@@ -124,8 +128,6 @@ export function useCategoriesData() {
       toast.error(i18n.t("useCategoriesData.erreurLorsDeLaMise", { ns: "classement" }))
     }
   })
-
-  const sankeyGroupOptions = useMemo(() => sankeyGroups(categories), [categories])
 
   const [showArchivedCats, setShowArchivedCats] = useState(false)
 
@@ -150,5 +152,5 @@ export function useCategoriesData() {
     }
   }
 
-  return { confirm, categories, sankeyGroupOptions, setCategories, loading, setLoading, loadFailed, retryLoad, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newCatRole, setNewCatRole, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editCatRole, setEditCatRole, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
+  return { confirm, categories, ...groupsData, setCategories, loading, setLoading, loadFailed, retryLoad, newOpen, setNewOpen, newCatName, setNewCatName, newCatType, setNewCatType, newCatIcon, setNewCatIcon, newCatColor, setNewCatColor, newCatGroup, setNewCatGroup, newCatRole, setNewCatRole, newMonthlyLimit, setNewMonthlyLimit, newAnnualLimit, setNewAnnualLimit, editOpen, setEditOpen, editingCat, setEditingCat, editCatName, setEditCatName, editCatType, setEditCatType, editCatIcon, setEditCatIcon, editCatColor, setEditCatColor, editCatGroup, setEditCatGroup, editCatRole, setEditCatRole, editMonthlyLimit, setEditMonthlyLimit, editAnnualLimit, setEditAnnualLimit, loadCategories, handleAddCategory, handleAddCategoryBusy, handleEditClick, handleUpdateCategory, handleUpdateCategoryBusy, showArchivedCats, setShowArchivedCats, handleToggleArchiveCategory, handleDeleteCategory }
 }

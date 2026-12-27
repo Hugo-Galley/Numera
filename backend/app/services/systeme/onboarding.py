@@ -11,6 +11,7 @@ from app.db.system_settings import get_setting, set_setting
 from app.domain.category_roles import suggested_role
 from app.models.category import Category
 from app.repositories.systeme import onboarding as repo
+from app.services.budget.category_groups import ensure_groups
 from app.services.systeme.onboarding_presets import CATEGORY_PRESETS
 
 STATUS_KEY = "onboarding.status"
@@ -43,11 +44,12 @@ def update_onboarding(db: Session, changes: dict[str, Any]) -> dict[str, Any]:
 
 def apply_category_preset(db: Session, preset: str) -> int:
     existing = repo.category_names(db)
+    groups = ensure_groups(db, (group for name, _, group in CATEGORY_PRESETS[preset] if name not in existing))
     created = 0
     for name, category_type, group in CATEGORY_PRESETS[preset]:
         if name in existing:
             continue
-        db.add(Category(name=name, type=category_type, group=group, role=suggested_role(name)))
+        db.add(Category(name=name, type=category_type, category_group=groups[group], role=suggested_role(name)))
         created += 1
     db.commit()
     return created

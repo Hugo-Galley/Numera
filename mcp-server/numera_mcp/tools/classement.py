@@ -45,7 +45,13 @@ def list_categorization_rules() -> str:
     return _table("/categorization-rules/", "⚙️ Règles", columns)
 
 
-TOOLS = [list_canonical_merchants, list_unnormalized_labels, list_categorization_rules]
+
+def list_category_groups() -> str:
+    """Groupes qui rassemblent les catégories de dépense dans le Sankey, avec leur ID et leur ordre d'affichage."""
+    return _table("/category-groups", "🗂️ Groupes", {"id": "id", "name": "nom", "color": "couleur", "position": "position"})
+
+
+TOOLS = [list_canonical_merchants, list_unnormalized_labels, list_categorization_rules, list_category_groups]
 
 
 def register(mcp) -> None:

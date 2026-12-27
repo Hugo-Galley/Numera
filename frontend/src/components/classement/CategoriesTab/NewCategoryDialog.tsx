@@ -16,7 +16,7 @@ import type { CategoriesTabCtx } from "./useCategoriesTab"
 /** Dialogue de création d'une catégorie. */
 export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
   const { t } = useTranslation("classement")
-  const { sankeyGroupOptions, handleAddCategory, handleAddCategoryBusy, newAnnualLimit, newCatColor, newCatGroup, newCatIcon, newCatName, newCatRole, newCatType, newMonthlyLimit, newOpen, setNewAnnualLimit, setNewCatColor, setNewCatGroup, setNewCatIcon, setNewCatName, setNewCatRole, setNewCatType, setNewMonthlyLimit, setNewOpen } = ctx
+  const { groups, createGroup, handleAddCategory, handleAddCategoryBusy, newAnnualLimit, newCatColor, newCatGroup, newCatIcon, newCatName, newCatRole, newCatType, newMonthlyLimit, newOpen, setNewAnnualLimit, setNewCatColor, setNewCatGroup, setNewCatIcon, setNewCatName, setNewCatRole, setNewCatType, setNewMonthlyLimit, setNewOpen } = ctx
   return (
     <>
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
@@ -63,7 +63,7 @@ export function NewCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
 
             <div className="grid gap-2">
               <Label htmlFor="new-group" className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("newCategoryDialog.groupePourSankey")}</Label>
-              <SankeyGroupSelect id="new-group" value={newCatGroup} onChange={setNewCatGroup} groups={sankeyGroupOptions} />
+              <SankeyGroupSelect id="new-group" value={newCatGroup} onChange={setNewCatGroup} groups={groups} onCreate={createGroup} />
             </div>
 
             <div className="grid gap-2">

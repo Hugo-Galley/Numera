@@ -24,6 +24,7 @@ from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.repositories.budget import categories as categories_repo
 from app.services.budget.balances import recalculate_running_balances
+from app.services.budget.category_groups import ensure_groups
 from app.services.budget.transfers import link_pair
 from app.services.investissement.holdings.rebuild import rebuild_holdings
 from app.services.systeme.demo.data import (
@@ -119,9 +120,10 @@ class DemoBuilder:
             category.name = CATEGORY_RENAMES.get(category.name, category.name)
         self.db.flush()
         self.categories = {c.name: c for c in categories_repo.list_all(self.db, include_archived=True)}
+        groups = ensure_groups(self.db, (group for _, _, group, _ in EXTRA_CATEGORIES))
         for name, ctype, group, limit in EXTRA_CATEGORIES:
             if name not in self.categories:
-                cat = Category(name=name, type=ctype, group=group, monthly_limit=limit, role=suggested_role(name))
+                cat = Category(name=name, type=ctype, category_group=groups[group], monthly_limit=limit, role=suggested_role(name))
                 self.db.add(cat)
                 self.categories[name] = cat
         for name, limit in BUDGETS.items():

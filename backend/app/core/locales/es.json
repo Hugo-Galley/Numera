@@ -216,6 +216,8 @@
   "errors.snapshot_not_found": "Registro de saldo no encontrado",
   "errors.channel_incomplete": "Canal incompleto: completa sus ajustes y guarda.",
   "errors.category_exists": "Esta categoría ya existe",
+  "errors.category_group_exists": "Ya existe un grupo con ese nombre",
+  "errors.category_group_not_found": "Grupo no encontrado",
   "errors.category_not_found": "Categoría no encontrada",
   "errors.alias_exists": "Este alias ya existe",
   "errors.benefit_no_declaration": "Esta ayuda no tiene declaración periódica",

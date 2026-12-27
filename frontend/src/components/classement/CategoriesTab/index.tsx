@@ -7,6 +7,7 @@ import { useCategoriesTab } from "./useCategoriesTab"
 import { NewCategoryDialog } from "./NewCategoryDialog"
 import { CategoriesGrid } from "./CategoriesGrid"
 import { EditCategoryDialog } from "./EditCategoryDialog"
+import { GroupsSection } from "./GroupsSection"
 
 export function CategoriesTab() {
   const { t } = useTranslation("classement")
@@ -33,6 +34,7 @@ export function CategoriesTab() {
             {showArchivedCats ? t("index.masquerLesCategoriesArchivees") : i18n.t("misc.showArchived", { ns: "classement", count: categories.filter((cat) => cat.archived).length })}
           </Button>
         )}
+        <GroupsSection ctx={ctx} />
         </>
       )}
 

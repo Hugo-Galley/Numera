@@ -20,6 +20,7 @@ from app.controllers.analytics.diversity import router as diversity_router
 from app.controllers.budget.benefits import router as benefits_router
 from app.controllers.budget.categories import router as categories_router
 from app.controllers.budget.categorization_rules import router as categorization_rules_router
+from app.controllers.budget.category_groups import router as category_groups_router
 from app.controllers.budget.exports import router as exports_router
 from app.controllers.budget.imports import router as imports_router
 from app.controllers.budget.merchants import router as merchants_router
@@ -301,6 +302,7 @@ app.include_router(logos_public_router)  # <img> ne peut pas envoyer le JWT : le
 protected_routers = [
     accounts_router,
     categories_router,
+    category_groups_router,
     transactions_router,
     recurring_transactions_router,
     imports_router,

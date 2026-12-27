@@ -45,7 +45,7 @@ async def compute_sankey(db: Session, month: int, year: int, account_id: int | N
 
 
 def _withdrawals_node() -> SimpleNamespace:
-    return SimpleNamespace(id=None, name=tr("reports.sankey.withdrawals"), color="#94a3b8", group=None)
+    return SimpleNamespace(id=None, name=tr("reports.sankey.withdrawals"), color="#94a3b8", category_group=None)
 
 
 def _income_sources(db: Session, start: datetime, end: datetime, account_id: int | None, tr_accounts: set[int],

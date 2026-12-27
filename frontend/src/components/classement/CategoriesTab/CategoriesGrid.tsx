@@ -40,7 +40,7 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                       </Badge>
                     )}
                     {cat.role && (
-                      <Badge variant="secondary" title={t("categoryRole.label")} className="text-[11px] h-5 px-1 bg-indigo-50 text-indigo-700 border-none font-bold">
+                      <Badge variant="secondary" title={t("categoryRole.label")} className="text-[11px] min-h-5 px-1 bg-indigo-50 text-indigo-700 border-none font-bold">
                         {t(`categoryRole.names.${cat.role}`)}
                       </Badge>
                     )}

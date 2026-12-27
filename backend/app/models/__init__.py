@@ -6,6 +6,7 @@ from app.models.bank_connection import BankLink, BankSession, DeletedBankOperati
 from app.models.benefit import Benefit
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.dismissed_insight import DismissedInsight
 from app.models.etf_constituent import EtfConstituent
 from app.models.etf_profile import EtfProfile
@@ -48,6 +49,7 @@ __all__ = [
     "Benefit",
     "CategorizationRule",
     "Category",
+    "CategoryGroup",
     "DeletedBankOperation",
     "DismissedInsight",
     "EtfConstituent",

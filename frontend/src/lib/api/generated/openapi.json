@@ -1041,16 +1041,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -1147,16 +1147,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -5613,16 +5613,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -5703,6 +5703,113 @@
      "percentage"
     ],
     "title": "CategoryExpense",
+    "type": "object"
+   },
+   "CategoryGroupCreate": {
+    "properties": {
+     "color": {
+      "anyOf": [
+       {
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "name": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "CategoryGroupCreate",
+    "type": "object"
+   },
+   "CategoryGroupRead": {
+    "properties": {
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "position": {
+      "description": "0 tant qu'aucun ordre n'est choisi : le Sankey trie alors par total",
+      "title": "Position",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "color",
+     "position"
+    ],
+    "title": "CategoryGroupRead",
+    "type": "object"
+   },
+   "CategoryGroupUpdate": {
+    "properties": {
+     "color": {
+      "anyOf": [
+       {
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rang voulu, à partir de 1 : les autres groupes sont renumérotés",
+      "title": "Position"
+     }
+    },
+    "title": "CategoryGroupUpdate",
     "type": "object"
    },
    "CategoryPresetApply": {
@@ -5797,7 +5904,19 @@
         "type": "null"
        }
       ],
+      "description": "Nom du groupe `group_id`, en lecture seule",
       "title": "Group"
+     },
+     "group_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -5990,16 +6109,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -29155,6 +29274,175 @@
     "summary": "Update Rule",
     "tags": [
      "categorization-rules"
+    ]
+   }
+  },
+  "/category-groups": {
+   "get": {
+    "operationId": "list_category_groups_category_groups_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CategoryGroupRead"
+         },
+         "title": "Response List Category Groups Category Groups Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "List Category Groups",
+    "tags": [
+     "categories"
+    ]
+   },
+   "post": {
+    "operationId": "create_category_group_category_groups_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryGroupCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CategoryGroupRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Create Category Group",
+    "tags": [
+     "categories"
+    ]
+   }
+  },
+  "/category-groups/{group_id}": {
+   "delete": {
+    "operationId": "delete_category_group_category_groups__group_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "group_id",
+      "required": true,
+      "schema": {
+       "title": "Group Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Delete Category Group",
+    "tags": [
+     "categories"
+    ]
+   },
+   "patch": {
+    "operationId": "update_category_group_category_groups__group_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "group_id",
+      "required": true,
+      "schema": {
+       "title": "Group Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryGroupUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CategoryGroupRead"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Update Category Group",
+    "tags": [
+     "categories"
     ]
    }
   },

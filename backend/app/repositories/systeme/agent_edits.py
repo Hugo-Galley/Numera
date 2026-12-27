@@ -12,6 +12,7 @@ from app.models.account import Account
 from app.models.agent_edit import AgentEdit, AgentEditChange
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.merchant import Merchant, MerchantAlias
 from app.models.tag import Tag, transaction_tags
@@ -28,6 +29,9 @@ MODELS: dict[str, Any] = {
     TRANSACTIONS: Transaction, INVESTMENTS: InvestmentTransaction, "categories": Category, "tags": Tag, "merchants": Merchant,
     "merchant_aliases": MerchantAlias, "categorization_rules": CategorizationRule,
 }
+
+# Tables citées par leur nom dans le journal, sans qu'un agent puisse les modifier
+_NAMED: dict[str, Any] = {**MODELS, "category_groups": CategoryGroup}
 
 
 def begin_exclusive(connection: Connection) -> None:
@@ -85,7 +89,7 @@ def leg_context(db: Session, entity: str, ids: list[int]) -> dict[int, tuple[str
 
 
 def names(db: Session, entity: str) -> dict[int, str]:
-    model = MODELS[entity]
+    model = _NAMED[entity]
     return {row[0]: row[1] for row in db.execute(select(model.id, model.name))}
 
 
