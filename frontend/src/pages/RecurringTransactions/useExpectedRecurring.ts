@@ -1,11 +1,13 @@
 import i18n from "i18next"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { answerExpected, type Answer, type ExpectedOperation, type ExpectedRecurring } from "@/components/recurring/expected"
 import { useSubmit } from "@/hooks/useSubmit"
 import { postAnalyticsActionsDismiss } from "@/lib/api/analytics"
+import { getBankingLinks } from "@/lib/api/banking"
 import { deleteRecurringTransactionsExpectedById, getRecurringTransactionsExpected } from "@/lib/api/recurring"
 import { resetApiCache } from "@/lib/apiCache"
+import { logger } from "@/lib/logger"
 import { errorMessage } from "@/lib/utils"
 import { useConfirm } from "@/providers/ConfirmProvider"
 
@@ -44,6 +46,19 @@ export function useExpectedData() {
   }
 
   return { expected, expectedFailed, expectedVersion, loadExpected, retryExpected, applyExpected }
+}
+
+/** Comptes reliés à une banque : leurs récurrences ne sont pas générées. Lecture en échec : aucun, l'affichage reste l'habituel. */
+export function useLinkedAccounts() {
+  const [linkedAccountIds, setLinkedAccountIds] = useState<number[]>([])
+  useEffect(() => {
+    let current = true
+    getBankingLinks()
+      .then((links) => { if (current) setLinkedAccountIds(links.map((link) => link.account_id)) })
+      .catch((error: unknown) => logger.error("Error loading bank links:", error))
+    return () => { current = false }
+  }, [])
+  return { linkedAccountIds }
 }
 
 /** Réponses aux questions, échéances écartées, opérations détachées ; `reload` relit la page (montants, dernière date). */

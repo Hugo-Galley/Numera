@@ -254,4 +254,19 @@ describe("Échéances : mention de suivi", () => {
     expect(row("Assurance auto").getByText("Suivie par ta banque")).toBeInTheDocument()
     expect(row("Salle de sport").queryByText("Suivie par ta banque")).not.toBeInTheDocument()
   })
+  it("la génération d'une récurrence suivie s'affiche « En pause », les autres restent automatiques", async () => {
+    const manual = { ...gym, id: 13, name: "Journal", auto_generate: false }
+    const state = serve(makeExpected({ tracked_recurring_ids: [10, 13] }))
+    state.recurrences = [insurance, gym, manual]
+    view()
+
+    const table = within(await screen.findByRole("table"))
+    await table.findAllByText("Suivie par ta banque")
+    const row = (name: string) => within(table.getAllByRole("row").find((r) => within(r).queryByText(name))!)
+    expect(row("Assurance auto").getByText("En pause")).toBeInTheDocument()
+    expect(row("Salle de sport").queryByText("En pause")).not.toBeInTheDocument()
+    expect(row("Journal").queryByText("En pause")).not.toBeInTheDocument()
+    // Carte mobile et ligne du tableau
+    expect(screen.getAllByText("En pause")).toHaveLength(2)
+  })
 })
