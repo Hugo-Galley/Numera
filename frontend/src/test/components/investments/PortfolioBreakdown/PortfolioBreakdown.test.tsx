@@ -136,6 +136,18 @@ describe("PortfolioBreakdown", () => {
     expect(screen.queryByRole("button", { name: "Entreprises" })).not.toBeInTheDocument()
   })
 
+  it("compte d'une seule crypto : ouvre sur Bitcoin, pas sur le secteur « Crypto-actifs »", () => {
+    renderWithProviders(<PortfolioBreakdown scope="account" data={data({
+      sectors: [{ name: "Crypto-actifs", value_eur: 500 }], countries: [],
+      totals: { stocks_eur: 500, direct_eur: 500, etf_eur: 0, holdings_count: 1, etfs_count: 0 },
+      top_underlying_companies: [],
+      holdings: [holding("BTC-EUR", "Bitcoin EUR", 500)],
+    })} />)
+
+    expect(screen.getByText("Bitcoin EUR")).toBeInTheDocument()
+    expect(screen.queryByText("Crypto-actifs")).not.toBeInTheDocument()
+  })
+
   it("sans position valorisée : rien n'est affiché", () => {
     renderWithProviders(<PortfolioBreakdown scope="portfolio" data={data({ totals: { stocks_eur: 0, direct_eur: 0, etf_eur: 0, holdings_count: 0, etfs_count: 0 } })} />)
     expect(screen.queryByText("Répartition du portefeuille")).not.toBeInTheDocument()
