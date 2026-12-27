@@ -56,6 +56,7 @@
      "archived": false,
      "color": null,
      "group": null,
+     "group_id": null,
      "icon": null,
      "id": 20,
      "monthly_limit": 20.0,

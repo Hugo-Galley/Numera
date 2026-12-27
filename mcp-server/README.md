@@ -2,7 +2,7 @@
 
 Serveur [MCP (Model Context Protocol)](https://modelcontextprotocol.io) permettant à Claude (Claude Code, Claude Desktop) d'interroger les données du suivi budgétaire, **en lecture seule par défaut**, et de les corriger si le token l'autorise.
 
-Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **59 outils de lecture, 12 d'écriture, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
+Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **60 outils de lecture, 12 d'écriture, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
 
 > Règle du projet : les KPI sont calculés par le backend. Le serveur MCP n'a pas d'accès direct à la base et ne recalcule rien.
 
@@ -13,7 +13,7 @@ Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token 
 **Lecture seule par défaut.** Avec un token ordinaire, les outils d'écriture n'apparaissent pas et l'API refuse toute requête autre que `GET` (403, `Accès MCP en lecture seule`).
 
 **Données**
-`list_accounts`, `list_categories`, `list_transactions`, `get_transaction`, `search_transactions`, `list_merchants`, `list_recurring_transactions`, `get_expected_recurrences`, `list_savings_goals`, `list_provisions`, `list_benefits`, `list_financial_events`, `list_tags`, `list_transfer_rules`, `list_reimbursement_claims`, `list_canonical_merchants`, `list_unnormalized_labels`, `list_categorization_rules`
+`list_accounts`, `list_categories`, `list_transactions`, `get_transaction`, `search_transactions`, `list_merchants`, `list_recurring_transactions`, `get_expected_recurrences`, `list_savings_goals`, `list_provisions`, `list_benefits`, `list_financial_events`, `list_tags`, `list_transfer_rules`, `list_reimbursement_claims`, `list_canonical_merchants`, `list_unnormalized_labels`, `list_categorization_rules`, `list_category_groups`
 
 **Corrections (token créé avec « Autoriser Claude à modifier mes données »)**
 `update_transaction`, `update_transactions` (lot), `create_category`, `update_category`, `create_tag`, `update_tag`, `create_merchant`, `update_merchant`, `add_merchant_label`, `create_categorization_rule`, `update_categorization_rule`, `apply_categorization_rules`. Tous acceptent `dry_run` (simulation complète, rien n'est écrit). Aucun ne crée ni ne supprime de transaction, ne touche au solde initial ou au libellé de la banque. Une action touche 200 transactions au plus, effets indirects compris.

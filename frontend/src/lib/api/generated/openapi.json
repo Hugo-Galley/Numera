@@ -1041,16 +1041,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [
@@ -1147,16 +1147,16 @@
       ],
       "title": "Color"
      },
-     "group": {
+     "group_id": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "integer"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Group"
+      "title": "Group Id"
      },
      "icon": {
       "anyOf": [

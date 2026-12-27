@@ -380,7 +380,7 @@
       "name": "Nombre",
       "label": "Texto bancario",
       "pattern": "Texto buscado",
-      "group": "Grupo",
+      "group_id": "Grupo",
       "role": "Rol",
       "icon": "Icono",
       "color": "Color",

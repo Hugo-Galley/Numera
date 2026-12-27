@@ -4462,8 +4462,8 @@ export interface components {
             archived?: boolean;
             /** Color */
             color?: string | null;
-            /** Group */
-            group?: string | null;
+            /** Group Id */
+            group_id?: number | null;
             /** Icon */
             icon?: string | null;
             /** Monthly Limit */
@@ -4483,8 +4483,8 @@ export interface components {
             archived?: boolean | null;
             /** Color */
             color?: string | null;
-            /** Group */
-            group?: string | null;
+            /** Group Id */
+            group_id?: number | null;
             /** Icon */
             icon?: string | null;
             /** Monthly Limit */

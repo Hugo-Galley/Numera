@@ -4,6 +4,7 @@ import pytest
 from app.models.agent_edit import AgentEdit, AgentEditChange
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.investment_transaction import InvestmentTransaction
 from app.models.merchant import Merchant, MerchantAlias
 from app.models.tag import Tag
@@ -267,3 +268,17 @@ def test_failed_transfer_matching_does_not_lose_the_correction(client, db_sessio
     with fresh_db() as s:
         assert s.get(Transaction, tx.id).amount == 12.0
         assert s.get(AgentEdit, result["id"]) is not None
+
+
+def test_agent_changes_a_category_group_and_the_journal_shows_its_name(client, db_session, fresh_db, agent):
+    group = CategoryGroup(name="Loisirs")
+    category = _category(db_session)
+    db_session.add(group)
+    db_session.commit()
+    url = f"/agent-edits/categories/{category.id}"
+
+    result = client.patch(url, headers=agent, json={"group_id": group.id}).json()
+    assert [(f["field"], f["before"], f["after"]) for f in result["changes"][0]["fields"]] == [("group_id", None, "Loisirs")]
+    assert client.patch(url, headers=agent, json={"group_id": 99}).status_code == 404
+    with fresh_db() as s:
+        assert s.get(Category, category.id).group == "Loisirs"

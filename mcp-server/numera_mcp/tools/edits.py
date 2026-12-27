@@ -118,7 +118,7 @@ def update_transactions(
 
 
 def create_category(
-    name: str, type: str, group: str | None = None, icon: str | None = None, color: str | None = None,
+    name: str, type: str, group_id: int | None = None, icon: str | None = None, color: str | None = None,
     monthly_limit: float | None = None, annual_limit: float | None = None, dry_run: bool = False,
 ) -> str:
     """Crée une catégorie. Vérifier d'abord avec `list_categories` qu'aucune ne convient.
@@ -126,21 +126,21 @@ def create_category(
     Args:
         name: Nom
         type: Même valeur que les catégories voisines de `list_categories` (depense, revenu…)
-        group: Groupe, comme ceux de `list_categories`
+        group_id: Groupe du Sankey (`list_category_groups`)
         icon: Icône, comme celles de `list_categories`
         color: Couleur
         monthly_limit: Plafond mensuel
         annual_limit: Plafond annuel
         dry_run: Simuler sans écrire
     """
-    body = {"name": name, "type": type, "group": group, "icon": icon, "color": color, "monthly_limit": monthly_limit, "annual_limit": annual_limit}
+    body = {"name": name, "type": type, "group_id": group_id, "icon": icon, "color": color, "monthly_limit": monthly_limit, "annual_limit": annual_limit}
     return _send("POST", "/categories", body, dry_run)
 
 
 def update_category(
-    category_id: int, name: str | None = None, type: str | None = None, group: str | None = None, icon: str | None = None,
+    category_id: int, name: str | None = None, type: str | None = None, group_id: int | None = None, icon: str | None = None,
     color: str | None = None, monthly_limit: float | None = None, annual_limit: float | None = None, archived: bool | None = None,
-    clear_fields: list[Literal["group", "icon", "color", "monthly_limit", "annual_limit"]] | None = None, dry_run: bool = False,
+    clear_fields: list[Literal["group_id", "icon", "color", "monthly_limit", "annual_limit"]] | None = None, dry_run: bool = False,
 ) -> str:
     """Modifie une catégorie pour toutes ses transactions. Changer `type` change les totaux de revenus et de dépenses.
 
@@ -148,7 +148,7 @@ def update_category(
         category_id: ID de la catégorie
         name: Nouveau nom
         type: Nouveau type
-        group: Groupe
+        group_id: Groupe du Sankey (`list_category_groups`)
         icon: Icône
         color: Couleur
         monthly_limit: Plafond mensuel
@@ -158,7 +158,7 @@ def update_category(
         dry_run: Simuler sans écrire
     """
     body = {
-        "name": name, "type": type, "group": group, "icon": icon, "color": color, "monthly_limit": monthly_limit, "annual_limit": annual_limit,
+        "name": name, "type": type, "group_id": group_id, "icon": icon, "color": color, "monthly_limit": monthly_limit, "annual_limit": annual_limit,
         "archived": archived,
     }
     return _send("PATCH", f"/categories/{category_id}", body, dry_run, clear_fields)

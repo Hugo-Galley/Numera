@@ -21,6 +21,8 @@ FK = "fk_categories_group_id_category_groups"
 INDEX = "ix_categories_group_id"
 
 _categories = sa.table("categories", sa.column("id", sa.Integer), sa.column("group", sa.String), sa.column("group_id", sa.Integer))
+_journal = sa.table("agent_edit_changes", sa.column("id", sa.Integer), sa.column("entity", sa.String),
+                    sa.column("before", sa.JSON(none_as_null=True)), sa.column("after", sa.JSON))
 _groups = sa.table("category_groups", sa.column("id", sa.Integer), sa.column("name", sa.String))
 
 
@@ -45,6 +47,26 @@ def _move_names_to_table() -> None:
         bind.execute(_groups.insert().values(name=name))
         group_id = bind.execute(sa.select(_groups.c.id).where(_groups.c.name == name)).scalar_one()
         bind.execute(_categories.update().where(_categories.c.id.in_(members[key])).values(group_id=group_id))
+    _translate_journal({key: bind.execute(sa.select(_groups.c.id).where(_groups.c.name == c.most_common(1)[0][0])).scalar_one()
+                        for key, c in spellings.items()})
+
+
+
+def _translate_journal(ids: dict[str, int]) -> None:
+    """Journal des agents : le champ `group` (texte) devient `group_id`, pour que ces modifications restent annulables.
+    Un nom qui n'existe plus est retiré : le reste de la modification s'annule sans lui."""
+    bind = op.get_bind()
+    rows = bind.execute(sa.select(_journal).where(_journal.c.entity == "categories")).all()
+    for row in rows:
+        values = [dict(v) if v else v for v in (row.before, row.after)]
+        names = [v.pop("group") for v in values if v and "group" in v]
+        keys = [(name or "").strip().casefold() for name in names]
+        if not names:
+            continue
+        if all(not key or key in ids for key in keys):
+            for value, key in zip([v for v in values if v], keys, strict=False):
+                value["group_id"] = ids.get(key)
+        bind.execute(_journal.update().where(_journal.c.id == row.id).values(before=values[0], after=values[1]))
 
 
 def upgrade() -> None:

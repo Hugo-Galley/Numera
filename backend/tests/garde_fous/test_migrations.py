@@ -607,6 +607,12 @@ def test_category_groups_migration_merges_spellings_and_keeps_links(tmp_path):
         for name, group in old.items():
             conn.execute(text("INSERT INTO categories (name, type, \"group\", role) VALUES (:n, 'depense', :g, 'abonnement')"), {"n": name, "g": group})
         conn.execute(text("INSERT INTO categorization_rules (pattern, category_id, priority) SELECT name, id, 0 FROM categories"))
+        conn.execute(text("INSERT INTO agent_edits (id, token_id, token_name, action, touched_transactions, created_at) "
+                          "VALUES (1, 1, 'Claude', 'category_updated', 0, '2026-12-27')"))
+        for before, after in (({"group": None, "icon": "Tag"}, {"group": "Vie courante", "icon": "Bus"}), ({"group": "Parti", "icon": "A"}, {"group": None, "icon": "B"}),
+                              (None, {"name": "Gaz", "group": "Énergie"})):
+            conn.execute(text("INSERT INTO agent_edit_changes (edit_id, entity, row_id, before, after) VALUES (1, 'categories', 2, :b, :a)"),
+                         {"b": before and json.dumps(before), "a": json.dumps(after)})
     engine.dispose()
 
     result = _alembic(url, "upgrade", "e7a2c9d4f1b8")
@@ -616,12 +622,16 @@ def test_category_groups_migration_merges_spellings_and_keeps_links(tmp_path):
         found = {r[0]: r[1] for r in conn.execute(text(
             "SELECT c.name, g.name FROM categories c LEFT JOIN category_groups g ON g.id = c.group_id"))}
         groups = conn.execute(text("SELECT name, color, position FROM category_groups ORDER BY name")).all()
+        journal = [(b and json.loads(b), json.loads(a)) for b, a in conn.execute(text("SELECT before, after FROM agent_edit_changes ORDER BY id"))]
+        ids = {r[1]: r[0] for r in conn.execute(text("SELECT id, name FROM category_groups"))}
         linked = conn.execute(text("SELECT count(*) FROM categorization_rules r JOIN categories c ON c.id = r.category_id AND c.name = r.pattern")).scalar()
     engine.dispose()
     # Casse et espaces ignorés, accents distingués ; l'orthographe la plus utilisée l'emporte
     assert found == {"Courses": "Vie Courante", "Transport": "Vie Courante", "Santé": "Vie Courante", "Gaz": "Énergie", "EDF": "Énergie",
                      "Bois": "Énergie", "Péage": "Energie", "Don": None, "Divers": None, "Sans": None}
     assert [tuple(g) for g in groups] == [("Energie", None, 0), ("Vie Courante", None, 0), ("Énergie", None, 0)]
+    assert journal == [({"icon": "Tag", "group_id": None}, {"icon": "Bus", "group_id": ids["Vie Courante"]}), ({"icon": "A"}, {"icon": "B"}),
+                       (None, {"name": "Gaz", "group_id": ids["Énergie"]})]
     assert linked == len(old)  # la reconstruction de la table n'a détaché aucune règle
 
     result = _alembic(url, "downgrade", "d3b8f5a1c7e2")

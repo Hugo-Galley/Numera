@@ -76,10 +76,10 @@ describe("GroupsSection", () => {
   it("la suppression annonce les catégories concernées avant d'agir", async () => {
     const { user, sent } = await setup()
     await user.click(screen.getByRole("button", { name: "Supprimer le groupe Loisirs" }))
-    const dialog = await screen.findByRole("alertdialog")
+    const dialog = await screen.findByRole("dialog", { name: "Confirmer" })
     expect(dialog).toHaveTextContent("Supprimer le groupe « Loisirs » ? 1 catégorie restera, sans groupe.")
     expect(sent).toEqual([])
-    await user.click(within(dialog).getAllByRole("button").at(-1)!)
+    await user.click(within(dialog).getByRole("button", { name: "Supprimer" }))
     await waitFor(() => expect(sent).toEqual([{ method: "DELETE", path: "/category-groups/2", body: null }]))
   })
 })

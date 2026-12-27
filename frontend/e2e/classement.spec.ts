@@ -23,6 +23,33 @@ test("catégories : création puis suppression", async ({ page }) => {
   await expect(page.getByText(name, { exact: true })).toHaveCount(0)
 })
 
+test("groupes du Sankey : création, rangement en tête, renommage puis suppression", async ({ page }) => {
+  const name = unique("Groupe")
+  await page.goto("/classement?tab=categories")
+  const list = page.getByRole("list", { name: "Groupes du Sankey" })
+  await expect(list.getByRole("listitem").first()).toBeVisible()
+  await page.getByRole("button", { name: "Nouveau groupe" }).click()
+  await page.getByRole("textbox", { name: "Nom", exact: true }).fill(name)
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click()
+  await expect(list.getByText(name, { exact: true })).toBeVisible()
+
+  const up = page.getByRole("button", { name: `Monter ${name}` })
+  while (await up.isEnabled()) {
+    const rank = await list.getByRole("listitem").allInnerTexts().then((rows) => rows.findIndex((row) => row.includes(name)))
+    await up.click()
+    await expect(list.getByRole("listitem").nth(rank - 1)).toContainText(name)
+    await expect(page.getByRole("button", { name: `Descendre ${name}` })).toBeEnabled()
+  }
+  await expect(list.getByRole("listitem").first()).toContainText(name)
+
+  await page.getByRole("button", { name: `Modifier le groupe ${name}` }).click()
+  await page.getByRole("textbox", { name: "Nom", exact: true }).fill(`${name} bis`)
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click()
+  await page.getByRole("button", { name: `Supprimer le groupe ${name} bis` }).click()
+  await confirmDialog(page)
+  await expect(list.getByText(`${name} bis`)).toHaveCount(0)
+})
+
 test("tags : création puis suppression", async ({ page }) => {
   const name = unique("Tag")
   await page.goto("/classement?tab=tags")

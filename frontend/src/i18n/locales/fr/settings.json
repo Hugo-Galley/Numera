@@ -380,7 +380,7 @@
       "name": "Nom",
       "label": "Libellé",
       "pattern": "Texte cherché",
-      "group": "Groupe",
+      "group_id": "Groupe",
       "role": "Rôle",
       "icon": "Icône",
       "color": "Couleur",
