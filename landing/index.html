@@ -6,7 +6,7 @@
 <title>Numera — budget, épargne et investissements, chez vous</title>
 <meta name="description" content="Numera est une application de finances personnelles open source et auto-hébergée : budget, épargne, investissements et ETF décortiqués, dans un fichier SQLite qui reste sur votre machine.">
 <meta property="og:title" content="Numera — vos finances, chez vous">
-<meta property="og:description" content="Budget, épargne et investissements au même endroit. Open source, auto-hébergé, sans connexion bancaire.">
+<meta property="og:description" content="Budget, épargne et investissements au même endroit. Open source et auto-hébergé.">
 <meta property="og:image" content="img/dashboard.jpg">
 <link rel="icon" type="image/svg+xml" href="logo/numera.svg">
 <meta name="theme-color" content="#0f172a">
@@ -194,11 +194,30 @@ h2 em{color:var(--green)}
 .chat .msg,.chat .call{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .chat.play .msg,.chat.play .call{opacity:1;transform:none}
 .chat.play > :nth-child(3){transition-delay:.6s}.chat.play > :nth-child(4){transition-delay:1.2s}
+.chat.play > :nth-child(5){transition-delay:2.8s}.chat.play > :nth-child(6){transition-delay:3.4s}.chat.play > :nth-child(7){transition-delay:4s}
+.chat.play > :nth-child(8){transition-delay:5s}.chat.play > :nth-child(9){transition-delay:5.6s}
 .qs{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px}
 .qs li{list-style:none;font-size:15px;color:var(--ink-2);padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);transition:transform .2s var(--ease),box-shadow .2s}
 .qs li:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow)}
 .ro{margin-top:28px;font-size:15px;color:var(--muted);max-width:52ch}
 .ro b{color:var(--ink)}
+
+/* banque : la carte à gauche sur grand écran, le texte d'abord partout ailleurs */
+.alpha{font-weight:500;letter-spacing:.02em;text-transform:none;color:#b45309;background:var(--amber-soft);box-shadow:inset 0 0 0 1px #fde68a;padding:2px 9px;border-radius:999px}
+.bank{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);padding:22px;display:grid;gap:12px}
+.bank .row{padding:13px 14px;font-size:14.5px}
+.bank .raw{font:12.5px "JetBrains Mono",monospace;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.bank .tag{flex:none}
+.bank .tag.match{background:var(--blue-soft);color:var(--blue)}
+.bank-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+.bank-sum b{color:var(--green);font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bank .row,.bank-sum{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.bank.play .row,.bank.play .bank-sum{opacity:1;transform:none}
+.bank.play > :nth-child(3){transition-delay:.35s}.bank.play > :nth-child(4){transition-delay:.7s}.bank.play > :nth-child(5){transition-delay:1.2s}
+.blist{margin-top:30px;display:grid;gap:14px;max-width:52ch}
+.blist li{list-style:none;color:var(--ink-2);font-size:16.5px}
+.blist b{color:var(--ink);font-weight:600}
+@media (min-width:961px){.bank{order:-1}}
 
 /* bento */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:56px}
@@ -207,6 +226,7 @@ h2 em{color:var(--green)}
 .card h3{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
 .card p{font-size:15px;color:var(--muted);margin-top:6px}
 .span3{grid-column:span 3}.span2{grid-column:span 2}
+@media (min-width:961px){.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:32px}.wide>*{flex:1}}
 .viz{border-radius:14px;padding:16px;min-height:124px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--bg)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:9px 12px;font-size:14px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,23,42,.04)}
 .row b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -293,7 +313,7 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   [data-enter]>*{opacity:1;transform:none}
   .chip{opacity:1;translate:none}
   .c-save path{stroke-dashoffset:0}.c-save .area{opacity:1}
-  .chat .msg,.chat .call{opacity:1;transform:none}
+  .chat .msg,.chat .call,.bank .row,.bank-sum{opacity:1;transform:none}
   .bar i::after{width:var(--w)}
 }
 /* tarif */
@@ -344,7 +364,7 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   <div class="hero">
     <div class="wrap" data-enter>
       <h1 class="disp">Votre argent, <em class="it">enfin</em> lisible.</h1>
-      <p class="lede">Budget, épargne et investissements dans une seule appli que vous hébergez vous-même. Vos relevés vivent dans un fichier SQLite, sur votre machine, et nulle part ailleurs.</p>
+      <p class="lede">Budget, épargne et investissements dans une seule appli que vous hébergez vous-même. Vos relevés vivent dans un fichier SQLite, sur votre machine.</p>
       <div class="cta">
         <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-alt" href="#installer">L'installer chez moi</a>
@@ -405,43 +425,69 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
     </div>
   </section>
 
+  <!-- BANQUE -->
+  <section id="banque" style="padding-top:0;scroll-margin-top:110px">
+    <div class="wrap mcp">
+      <div>
+        <p class="kicker">Votre banque <span class="alpha">Alpha</span></p>
+        <h2 class="disp">Vos relevés arrivent <em class="it">tout seuls.</em></h2>
+        <p class="sub">Reliez votre banque : Numera récupère vos opérations plusieurs fois par jour et les range. Vous préférez le CSV ? Il est toujours là.</p>
+        <ul class="blist">
+          <li><b>Vos identifiants restent chez votre banque.</b> Vous donnez votre accord sur son site, valable 180 jours au plus.</li>
+          <li><b>Moins de doublons.</b> Une dépense déjà saisie est rapprochée ; en cas de doute, Numera vous demande.</li>
+        </ul>
+        <p class="ro"><b>Alpha, en option.</b> Désactivée par défaut. Elle passe par Enable Banking, agrégateur agréé, où vous créez votre propre accès gratuit.</p>
+      </div>
+      <div class="bank" id="bank" role="group" aria-label="Exemple de compte bancaire synchronisé">
+        <div class="chat-top"><span>Banque Démo</span><span class="tool"><span class="dot"></span>synchronisée</span></div>
+        <div class="row"><span class="raw">CB CARREFOUR 1234 PARIS</span><span class="tag">Courses</span></div>
+        <div class="row"><span>Loyer, saisi à la main</span><span class="tag match">rapproché</span></div>
+        <div class="row"><span class="raw">PRLV SEPA FREE MOBILE</span><span class="tag">Abonnement</span></div>
+        <div class="bank-sum"><span>Solde banque = solde Numera</span><b>2 184,30 €</b></div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRIVACY -->
   <section id="confidentialite" class="night">
     <div class="wrap priv">
       <div>
         <p class="kicker">Vos données</p>
-        <h2 class="disp">Vos comptes ne quittent <em class="it">jamais</em> votre machine.</h2>
+        <h2 class="disp">Vos données vivent <em class="it">chez vous.</em></h2>
         <ul class="plist">
-          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span><span><b>Aucun cloud.</b> Pas de compte à créer, pas de serveur tiers qui lit vos dépenses.</span></li>
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span><span><b>Pas de cloud Numera.</b> Aucun compte à créer chez nous. Si vous reliez votre banque, les opérations passent par Enable Banking. Si vous branchez Claude, il lit ce que vous lui demandez.</span></li>
           <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg></span><span><b>Import CSV.</b> De n'importe quelle banque, sans doublon même si vous réimportez le même fichier.</span></li>
           <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span><b>Sauvegardes chiffrées.</b> Une copie toutes les 24 heures, sept jours gardés au chaud.</span></li>
         </ul>
       </div>
-      <svg class="flow" viewBox="0 0 560 440" role="img" aria-label="Schéma : votre serveur contient Numera et sa base SQLite ; seules deux requêtes sortent, vers les taux de change et les cours de bourse.">
-        
+      <svg class="flow" viewBox="0 0 560 440" role="img" aria-label="Schéma : votre serveur contient Numera et sa base SQLite. Numera va chercher les taux de change et les cours de bourse ; la banque et Claude se branchent en option.">
         <rect x="20" y="60" width="300" height="320" rx="24" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="44" y="98" fill="#64748b" font-family="JetBrains Mono" font-size="12" font-weight="600" letter-spacing="1">VOTRE SERVEUR</text>
-        <rect x="44" y="120" width="252" height="72" rx="14" fill="#10b981" stroke="#0b1220" stroke-width="2"/>
-        <text x="66" y="153" fill="#fff" font-family="Fraunces" font-style="italic" font-size="22" font-weight="700">numera</text>
-        <text x="66" y="175" fill="#d1fae5" font-family="JetBrains Mono" font-size="12">React · FastAPI</text>
-        <rect x="44" y="214" width="252" height="72" rx="14" fill="#f8fafc" stroke="#0b1220" stroke-width="2"/>
-        <text x="66" y="246" fill="#14213d" font-family="Schibsted Grotesk" font-size="17" font-weight="700">suivi_budget.db</text>
-        <text x="66" y="268" fill="#64748b" font-family="JetBrains Mono" font-size="12">SQLite · le seul endroit</text>
-        <line x1="170" y1="192" x2="170" y2="214" stroke="#0b1220" stroke-width="2"/>
-        <rect x="44" y="308" width="252" height="48" rx="12" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/>
-        <text x="66" y="337" fill="#64748b" font-family="JetBrains Mono" font-size="12">banque : aucune connexion</text>
-        <path d="M296 150 C 400 150, 400 110, 440 110" fill="none" stroke="#334155" stroke-width="2"/>
-        <path d="M296 170 C 400 170, 400 300, 440 300" fill="none" stroke="#334155" stroke-width="2"/>
-        <path class="pulse" d="M296 150 C 400 150, 400 110, 440 110" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-        <path class="pulse b" d="M296 170 C 400 170, 400 300, 440 300" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-        <rect x="440" y="82" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="492" y="106" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Taux</text>
-        <text x="492" y="124" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de change</text>
-        <rect x="440" y="272" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="492" y="296" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Cours</text>
-        <text x="492" y="314" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de bourse</text>
-        <text x="420" y="206" text-anchor="middle" fill="#34d399" font-family="Fraunces" font-style="italic" font-size="15" font-weight="600">les deux seules</text>
-        <text x="420" y="225" text-anchor="middle" fill="#34d399" font-family="Fraunces" font-style="italic" font-size="15" font-weight="600">sorties</text>
+        <text x="44" y="98" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="600" letter-spacing="1">VOTRE SERVEUR</text>
+        <rect x="44" y="142" width="252" height="72" rx="14" fill="#10b981" stroke="#0b1220" stroke-width="2"/>
+        <text x="66" y="175" fill="#fff" font-family="Fraunces" font-style="italic" font-size="22" font-weight="700">numera</text>
+        <text x="66" y="197" fill="#d1fae5" font-family="JetBrains Mono" font-size="12">React · FastAPI</text>
+        <line x1="170" y1="214" x2="170" y2="250" stroke="#0b1220" stroke-width="2"/>
+        <rect x="44" y="250" width="252" height="72" rx="14" fill="#f8fafc" stroke="#0b1220" stroke-width="2"/>
+        <text x="66" y="282" fill="#14213d" font-family="Schibsted Grotesk" font-size="17" font-weight="700">suivi_budget.db</text>
+        <text x="66" y="304" fill="#64748b" font-family="JetBrains Mono" font-size="12">SQLite · chez vous</text>
+        <path d="M296 154 C 390 154, 360 88, 440 88" fill="none" stroke="#334155" stroke-width="2"/>
+        <path d="M296 170 C 390 170, 360 176, 440 176" fill="none" stroke="#334155" stroke-width="2"/>
+        <path d="M296 186 C 390 186, 360 264, 440 264" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
+        <path d="M296 202 C 390 202, 360 352, 440 352" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
+        <path class="pulse" d="M296 154 C 390 154, 360 88, 440 88" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+        <path class="pulse b" d="M296 170 C 390 170, 360 176, 440 176" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+        <rect x="440" y="60" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
+        <text x="492" y="84" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Taux</text>
+        <text x="492" y="102" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de change</text>
+        <rect x="440" y="148" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
+        <text x="492" y="172" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Cours</text>
+        <text x="492" y="190" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de bourse</text>
+        <rect x="440" y="236" width="104" height="56" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
+        <text x="492" y="260" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Banque</text>
+        <text x="492" y="278" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">en option</text>
+        <rect x="440" y="324" width="104" height="56" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
+        <text x="492" y="348" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Claude</text>
+        <text x="492" y="366" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">en option</text>
       </svg>
     </div>
   </section>
@@ -451,14 +497,15 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
     <div class="wrap mcp">
       <div>
         <p class="kicker">Demander à Claude</p>
-        <h2 class="disp">Posez la question, <em class="it">en français.</em></h2>
+        <h2 class="disp">Posez la question. <em class="it">Ou laissez-le ranger.</em></h2>
         <p class="sub">Numera embarque un serveur MCP. Branchez-le à Claude et parlez de vos finances comme à quelqu'un qui connaît vos comptes par cœur. Les chiffres sont exactement ceux de l'appli.</p>
         <ul class="qs">
           <li>« Fais-moi le bilan de septembre. »</li>
           <li>« Mon portefeuille est trop US ? »</li>
           <li>« Mes abonnements, ça fait combien par an ? »</li>
+          <li>« Range mes dépenses Carrefour dans Courses. »</li>
         </ul>
-        <p class="ro"><b>Lecture seule</b>, imposée par l'API elle-même. Chaque jeton se révoque, et un interrupteur coupe tout d'un coup.</p>
+        <p class="ro"><b>Lecture seule par défaut.</b> Vous pouvez l'autoriser à corriger et ranger. Il ne crée ni ne supprime aucune transaction, et chaque modification s'annule. Chaque jeton se révoque, et un interrupteur coupe tout d'un coup.</p>
       </div>
       <div class="chat" id="chat" aria-label="Exemple de conversation avec Claude">
         <div class="chat-top"><span>Claude</span><span class="tool"><span class="dot"></span>numera · connecté</span></div>
@@ -471,6 +518,11 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
             <div class="bar"><span>Septembre</span><i style="--w:60%"></i><em>107 €</em></div>
           </div>
         </div>
+        <div class="msg me">Range mes dépenses Carrefour dans Courses.</div>
+        <div class="call"><span>update_transactions</span> simulation</div>
+        <div class="msg ai"><b>14 transactions</b> à modifier. Je confirme ?</div>
+        <div class="msg me">Oui.</div>
+        <div class="msg ai">C'est fait. Annulable dans Paramètres → Sécurité.</div>
       </div>
     </div>
   </section>
@@ -524,6 +576,13 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
           </div>
           <div><h3>Salaire et tickets resto</h3><p>Télétravail et part salariale calculés, sans tableur à côté.</p></div>
         </div>
+        <div class="card wide">
+          <div class="viz">
+            <div class="row"><span>Votre logement</span><b>Acheter ou louer ?</b></div>
+            <div class="row"><span>Votre prêt</span><b>Rembourser ou investir ?</b></div>
+          </div>
+          <div><h3>Acheter ou louer ?</h3><p>Deux simulateurs pour trancher : acheter ou louer, rembourser un prêt ou investir.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -549,10 +608,11 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Épargne et objectifs</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Investissements et ETF décortiqués</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Import CSV de toutes les banques</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Connexion bancaire en option (alpha)</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Questions à Claude (MCP)</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Sauvegardes chiffrées</li>
           </ul>
-          <div class="nope"><span>Pas de version Pro</span><span>Pas de publicité</span><span>Pas de connexion bancaire</span><span>Pas de compte à créer</span></div>
+          <div class="nope"><span>Pas de version Pro</span><span>Pas de publicité</span><span>Pas de compte à créer</span></div>
         </div>
       </div>
     </div>
@@ -647,11 +707,12 @@ footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px sol
   });
   select(0);
 
-  // chat plays once in view
+  // la conversation et la carte banque se jouent une fois, à leur arrivée dans l'écran
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
   }), { threshold: .35 });
   io.observe(document.getElementById('chat'));
+  io.observe(document.getElementById('bank'));
 
   const btn = document.getElementById('copy');
   btn.addEventListener('click', async () => {
