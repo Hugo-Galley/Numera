@@ -11,4 +11,9 @@ router = APIRouter(tags=["health"])
 @router.get("/health", response_model=HealthStatus)
 def healthcheck() -> dict[str, Any]:
     # `demo` est public : la page de connexion affiche alors les identifiants de démonstration
-    return {"status": "ok", "demo": settings.DEMO_MODE}
+    # `version` réservée à la démo : route sans authentification, une instance privée n'a pas à la révéler
+    return {
+        "status": "ok",
+        "demo": settings.DEMO_MODE,
+        "version": settings.APP_VERSION if settings.DEMO_MODE else None,
+    }

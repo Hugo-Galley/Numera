@@ -48,6 +48,10 @@ COPY --from=builder /opt/venv /opt/venv
 WORKDIR /app
 COPY --chown=numera:numera . /app
 
+# Après les couches lourdes : une nouvelle version ne les reconstruit pas
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 USER numera
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=5 \

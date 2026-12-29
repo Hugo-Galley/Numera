@@ -16,3 +16,4 @@ class OkResponse(BaseModel):
 class HealthStatus(BaseModel):
     status: str
     demo: bool  # public : la page de connexion affiche alors les identifiants de démonstration
+    version: str | None = None  # version déployée, donnée par la démo seulement (null ailleurs)

@@ -27,6 +27,7 @@ from app.services.budget.balances import recalculate_running_balances
 from app.services.budget.category_groups import ensure_groups
 from app.services.budget.transfers import link_pair
 from app.services.investissement.holdings.rebuild import rebuild_holdings
+from app.services.systeme.demo.closures import close_past_months
 from app.services.systeme.demo.data import (
     BUDGETS,
     CATEGORY_DROPPED,
@@ -288,6 +289,7 @@ class DemoBuilder:
         await load_etf_compositions(self.db)
         await rebuild_holdings(self.db, accounts["pea"].id)
         self.db.commit()
+        await close_past_months(self.db, self.start, self.today)
 
 
 async def generate_demo_data(db: Session, today: date | None = None) -> None:

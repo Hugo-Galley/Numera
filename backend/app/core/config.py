@@ -16,6 +16,7 @@ INSECURE_PASSWORD_HASH_VALUES = {
 class Settings(BaseSettings):
     app_name: str = "Suivi Budget API"
     app_env: str = "dev"
+    APP_VERSION: str = "dev"  # `git describe`, posé à la construction de l'image de démo (`make demo`)
     database_url: str = "sqlite:///./data/suivi_budget.db"
     logos_dir: str = "./data/logos"  # favicons d'entreprises mis en cache localement
 

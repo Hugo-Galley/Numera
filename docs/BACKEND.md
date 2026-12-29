@@ -235,6 +235,17 @@ make demo-down
 ```
 Prérequis dans `.env` : `DEMO_SECRET_KEY` (distincte de `SECRET_KEY`, `openssl rand -hex 32`) et, si le domaine diffère, `DEMO_CORS_ORIGINS`. Publier ensuite le port 8090 sur le domaine voulu (tunnel / reverse proxy, ex. `demo-budget.galleyhugo.com` → `http://localhost:8090`). Identifiants publics : `demo` / `demo`, affichés sur la page de connexion. Changement d'identifiants, 2FA, passkeys, jetons MCP, sauvegardes et notifications y sont désactivés (403). Les IP et navigateurs des visiteurs ne sont pas journalisés ; imports plafonnés à 200 Ko (413), 120 écritures par minute et par IP (429), backend limité à 512 Mo / 1 CPU. Pour régénérer la démo en local : `make backend-seed-demo` (écrit dans `backend/data/demo.db`).
 
+**Mettre la démo à jour**, à chaque release et avant tout déploiement de la landing qui montre un nouvel écran. Sur le serveur, dans le clone qui sert la démo :
+```bash
+git fetch --tags origin
+git switch --detach vX.Y.Z      # la version publiée, ou origin/main
+make demo                       # reconstruit les images et redémarre la démo seule
+curl -s https://demo-budget.galleyhugo.com/api/health
+```
+La dernière commande doit renvoyer `"demo": true` et `"version": "vX.Y.Z"` (`git describe` du clone : `v0.9.0-3-gabc1234` = trois commits après `v0.9.0` ; suffixe `-dirty` = fichiers modifiés). Une instance privée renvoie `"version": null`. Si ce clone sert aussi la prod, revenir ensuite à sa version : `make demo` ne touche pas aux conteneurs de prod, mais un `make prod` ultérieur construirait ce qui est extrait.
+
+Le jeu de données n'est régénéré qu'une fois par jour. Pour voir tout de suite une modification du générateur : `docker compose --env-file .env -p numera-demo -f infra/docker-compose.demo.yml exec -e PYTHONPATH=. backend python scripts/seed_demo.py`.
+
 ---
 
 ## 6. Sauvegardes & Restauration

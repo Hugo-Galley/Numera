@@ -6,6 +6,9 @@ services:
   backend:
     build:
       context: ../backend
+      args:
+        # `git describe`, posé par `make demo` et lu dans /api/health
+        APP_VERSION: ${APP_VERSION:-dev}
     container_name: numera-demo-backend
     user: "${NUMERA_UID:-1000}:${NUMERA_GID:-1000}"
     environment:
