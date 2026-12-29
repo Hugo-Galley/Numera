@@ -12,6 +12,7 @@ from app.schemas.metrics import (
     CategorySpending,
     ExpensesByCategory,
     KpiHistoryPoint,
+    MerchantSpending,
     MonthComparison,
     TagSpending,
     Timeseries,
@@ -51,6 +52,16 @@ def category_spending(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return run_async(service.compute_category_spending(db, year))
+
+
+@router.get("/merchant-spending", response_model=MerchantSpending)
+def merchant_spending(
+    year: int | None = Query(default=None, ge=2000, le=2200),
+    search: str = Query(default="", max_length=120),
+    subscriptions: bool = Query(default=True, description="false : sans les paiements d'abonnement"),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return run_async(service.compute_merchant_spending(db, year, search, subscriptions))
 
 
 @router.get("/month-comparison", response_model=MonthComparison)

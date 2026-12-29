@@ -125,9 +125,33 @@
     "hideEmpty": "Ocultar las categorías sin gastos",
     "loadError": "No se han podido cargar los gastos por categoría."
   },
+  "merchantSpending": {
+    "title": "Gastos por comercio",
+    "description": "Dónde gastas más, mes a mes o año a año, sin contar ahorro ni inversiones.",
+    "merchant": "Comercio",
+    "searchLabel": "Buscar un comercio",
+    "searchPlaceholder": "McDonald's, Amazon…",
+    "withSubscriptions": "Incluir suscripciones y gastos fijos",
+    "hidden": "{{amount}} ocultos en {{year}}",
+    "summary": "Resumen de la búsqueda",
+    "found_one": "{{count}} comercio para «{{search}}»",
+    "found_other": "{{count}} comercios para «{{search}}»",
+    "purchases_one": "{{count}} compra, el {{last}}",
+    "purchases_other": "{{count}} compras, del {{first}} al {{last}}",
+    "inYear": "Gastado en {{year}}",
+    "averagePurchase": "Compra media",
+    "sinceStart": "Desde el principio",
+    "noMatch": "Ningún comercio coincide con «{{search}}».",
+    "noneThisYear": "Nada en «{{search}}» en {{year}}.",
+    "showAll_one": "Mostrar {{count}} comercio más",
+    "showAll_other": "Mostrar {{count}} comercios más",
+    "showTop": "Mostrar solo los {{count}} primeros",
+    "loadError": "No se han podido cargar los gastos por comercio."
+  },
   "monthHub": {
     "bilan": "Balance",
     "categories": "Categorías",
+    "marchands": "Comercios",
     "revue": "Revisión",
     "comparaison": "Comparación",
     "label": "Mes"

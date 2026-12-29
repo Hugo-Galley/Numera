@@ -21,6 +21,7 @@ const Settings = lazy(() => import("@/pages/Settings"))
 const Classement = lazy(() => import("@/pages/Classement"))
 const Savings = lazy(() => import("@/pages/Savings"))
 const CategorySpending = lazy(() => import("@/pages/CategorySpending"))
+const MerchantSpending = lazy(() => import("@/pages/MerchantSpending"))
 const Comparison = lazy(() => import("@/pages/Comparison"))
 const IntelligentReport = lazy(() => import("@/pages/MonthlyReport"))
 const RecurringTransactions = lazy(() => import("@/pages/RecurringTransactions"))
@@ -64,6 +65,7 @@ export function App() {
                 <Route index element={<Navigate to="bilan" replace />} />
                 <Route path="bilan" element={<IntelligentReport />} />
                 <Route path="categories" element={<CategorySpending />} />
+                <Route path="marchands" element={<MerchantSpending />} />
                 <Route path="revue" element={<MonthReview />} />
                 <Route path="comparaison" element={<Comparison />} />
               </Route>

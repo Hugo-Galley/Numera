@@ -43,7 +43,8 @@
   },
   "merchants": {
     "title": "Top 10 des commerçants",
-    "subtitle": "Les établissements où tu dépenses le plus."
+    "subtitle": "Les établissements où tu dépenses le plus.",
+    "all": "Voir tous les marchands"
   },
   "subscriptions": {
     "monthlyTitle": "Abonnements mensuels",

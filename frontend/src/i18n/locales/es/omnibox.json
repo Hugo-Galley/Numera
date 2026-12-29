@@ -3,6 +3,7 @@
     "dashboard": "Panel",
     "monthReport": "Balance del mes",
     "categorySpending": "Gastos por categoría (mes, año)",
+    "merchantSpending": "Gastos por comercio (top, búsqueda)",
     "monthReview": "Revisión del mes",
     "monthComparison": "Comparación mensual",
     "wrapped": "Resumen anual",

@@ -979,6 +979,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/merchant-spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Merchant Spending */
+        get: operations["merchant_spending_analytics_merchant_spending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/money-flow": {
         parameters: {
             query?: never;
@@ -6020,6 +6037,8 @@ export interface components {
             month_totals: (number | null)[];
             /** Monthly Average */
             monthly_average: number | null;
+            /** Overall Total */
+            overall_total: number;
             /** Total */
             total: number;
             /** Year */
@@ -6036,6 +6055,8 @@ export interface components {
             monthly_average: number | null;
             /** Months */
             months: (number | null)[];
+            /** Overall */
+            overall: number;
             /** Percentage */
             percentage: number;
             /** Total */
@@ -8219,6 +8240,60 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * MerchantSpending
+         * @description Dépenses réelles par marchand ; avec une recherche, tout (totaux et résumé compris) porte sur les marchands trouvés.
+         */
+        MerchantSpending: {
+            /** Average Months */
+            average_months: number;
+            /**
+             * Base Currency
+             * @description Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`
+             */
+            base_currency: string;
+            current: components["schemas"]["SpendingMonth"];
+            /** Hidden Subscriptions */
+            hidden_subscriptions: number;
+            /** Items */
+            items: components["schemas"]["MerchantSpendingRow"][];
+            /** Month Totals */
+            month_totals: (number | null)[];
+            /** Monthly Average */
+            monthly_average: number | null;
+            /** Overall Total */
+            overall_total: number;
+            summary: components["schemas"]["PurchaseSummary"];
+            /** Total */
+            total: number;
+            /** Year */
+            year: number;
+            /** Year Totals */
+            year_totals: number[];
+            /** Years */
+            years: number[];
+        };
+        /** MerchantSpendingRow */
+        MerchantSpendingRow: {
+            /** Color */
+            color: string | null;
+            /** Icon */
+            icon: string | null;
+            /** Merchant */
+            merchant: string;
+            /** Monthly Average */
+            monthly_average: number | null;
+            /** Months */
+            months: (number | null)[];
+            /** Overall */
+            overall: number;
+            /** Percentage */
+            percentage: number;
+            /** Total */
+            total: number;
+            /** Years */
+            years: number[];
+        };
         /** MerchantTotal */
         MerchantTotal: {
             /** Merchant */
@@ -9305,6 +9380,22 @@ export interface components {
             name?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * PurchaseSummary
+         * @description Achats retenus depuis le début du suivi, toutes années confondues.
+         */
+        PurchaseSummary: {
+            /** Average Purchase */
+            average_purchase: number | null;
+            /** First Purchase */
+            first_purchase: string | null;
+            /** Last Purchase */
+            last_purchase: string | null;
+            /** Merchants */
+            merchants: number;
+            /** Purchases */
+            purchases: number;
         };
         /** RealizedYear */
         RealizedYear: {
@@ -13277,6 +13368,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiHistoryPoint"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merchant_spending_analytics_merchant_spending_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+                search?: string;
+                /** @description false : sans les paiements d'abonnement */
+                subscriptions?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantSpending"];
                 };
             };
             /** @description Validation Error */
