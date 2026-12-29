@@ -129,10 +129,18 @@ const ROWS = [
   ['VIR INST M MARTIN JULIEN RESTO', '+23,50', 'Julien vous a remboursé', '+23,50 €', "Déduit du restaurant, pas compté comme un revenu.", '#0FA36B']
 ];
 
+/* Ce que la banque envoie, et ce que Numera en fait : brut, montant brut, nom, montant, note, couleur. */
+const SYNC = [
+  ['VIR SEPA LOYER DUPONT IMMO', '-890,00', 'Loyer', '−890,00 €', "Vous l'aviez déjà noté. Une seule ligne.", '#2B3FE0'],
+  ['PRLV NAVIGO ANNUEL IDF 0412', '-90,80', 'Navigo', '−90,80 €', 'Rangé dans Transport.', '#7A45E6'],
+  ['CB MONOPRIX 4417 PARIS 11', '-31,40', 'Monoprix', '−31,40 €', 'Rangé dans Nourriture.', '#FF5A2C'],
+  ['CB SNCF INTERNET', '-64,00', 'SNCF', '−64,00 €', 'Déjà noté ? Numera vous demande.', '#FFC22E']
+];
 const TALK = [
   { ask: "Combien j'ai mis dans les restos cet été ?", tool: 'get_expenses_by_category', panel: 'Dépenses, restaurants', rows: [['Juillet', 177.9], ['Août', 127.8], ['Septembre', 106.9]], c: '#FF5A2C', tl: 'De juillet à septembre', total: '412,60 €', a: "412,60 € entre juillet et septembre, soit 18 % de plus que le trimestre d'avant. Juillet pèse le plus lourd, avec 177,90 €." },
   { ask: 'Mes abonnements me coûtent combien par an ?', tool: 'get_subscriptions', panel: 'Abonnements', rows: SUBS.map((s) => [s.n, s.p]), c: '#FFC22E', tl: 'Sur douze mois', total: '895,08 €', a: '74,59 € par mois, donc 895,08 € par an. Basic-Fit en fait 40 % à lui tout seul.' },
-  { ask: 'Si je perds mon boulot, je tiens combien de temps ?', tool: 'get_resilience', panel: 'Épargne', rows: [['Disponible tout de suite', 8868.4], ['Un mois de dépenses', 2163]], c: '#0FA36B', tl: 'Sans aucun revenu', total: '4,1 mois', a: 'Un peu plus de 4 mois. Vous avez 8 868,40 € disponibles tout de suite et vous dépensez en moyenne 2 163 € par mois.' }
+  { ask: 'Si je perds mon boulot, je tiens combien de temps ?', tool: 'get_resilience', panel: 'Épargne', rows: [['Disponible tout de suite', 8868.4], ['Un mois de dépenses', 2163]], c: '#0FA36B', tl: 'Sans aucun revenu', total: '4,1 mois', a: 'Un peu plus de 4 mois. Vous avez 8 868,40 € disponibles tout de suite et vous dépensez en moyenne 2 163 € par mois.' },
+  { ask: 'Range mes courses Carrefour dans Nourriture.', tool: 'update_transactions', fait: 'Rangé dans Numera', panel: 'Nourriture', rows: [['Avant', 412.3], ['Après', 610]], c: '#0FA36B', tl: '14 opérations rangées', total: '+197,70 €', a: "C'est fait, 14 achats Carrefour sont passés dans Nourriture. Si ça ne vous va pas, tout s'annule d'un clic dans Numera." }
 ];
 const CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hugo-Galley/numera/main/install.sh)"';
 
@@ -179,8 +187,8 @@ function squarify(items, x, y, w, h, out) {
 }
 
 class Landing extends Vue {
-  state = { flow: null, hover: null, mask: false, shot: 0, mode: 0, month: 12, off: {}, read: ROWS.length, talk: 0, ph: 4, typed: 99, words: 99, copied: '' };
-  els = Object.fromEntries(['flowBox', 'flow', 'dots', 'etfBox', 'etf', 'tip', 'ballBox', 'ballTop', 'balls', 'st', 'chat'].map((k) => [k, { current: null }]));
+  state = { flow: null, hover: null, mask: false, shot: 0, mode: 0, month: 12, off: {}, read: ROWS.length, sync: SYNC.length, talk: 0, ph: 4, typed: 99, words: 99, copied: '' };
+  els = Object.fromEntries(['flowBox', 'flow', 'dots', 'etfBox', 'etf', 'tip', 'ballBox', 'ballTop', 'balls', 'st', 'bk', 'chat'].map((k) => [k, { current: null }]));
   timers = {}; rafs = {}; seen = {};
 
   componentDidMount() {
@@ -199,7 +207,7 @@ class Landing extends Vue {
       Object.keys(boites).forEach((k) => this.els[k].current && this.ro.observe(this.els[k].current));
     }
     if (still() || !window.IntersectionObserver) return;
-    this.setState({ month: 0, read: 0, ph: 0, typed: 0, words: 0 });
+    this.setState({ month: 0, read: 0, sync: 0, ph: 0, typed: 0, words: 0 });
     this.world = []; this.drawBalls();
     this.io = new IntersectionObserver((es) => es.forEach((e) => {
       const k = e.target.dataset.k;
@@ -209,9 +217,10 @@ class Landing extends Vue {
       if (k === 'etf') this.timers.etf = setTimeout(() => this.setMode(1), 1100);
       if (k === 'balls') this.pour();
       if (k === 'st') this.timers.st0 = setTimeout(() => this.readAll(), 700);
+      if (k === 'bk') this.timers.bk0 = setTimeout(() => this.syncStep(1), 600);
       if (k === 'chat') this.play(0);
     }), { threshold: 0.3 });
-    [['etf', 'etfBox'], ['balls', 'ballBox'], ['st', 'st'], ['chat', 'chat'], ['flow', 'flowBox']].forEach(([k, r]) => { const n = this.els[r].current; if (n) { n.dataset.k = k; this.io.observe(n); } });
+    [['etf', 'etfBox'], ['balls', 'ballBox'], ['st', 'st'], ['bk', 'bk'], ['chat', 'chat'], ['flow', 'flowBox']].forEach(([k, r]) => { const n = this.els[r].current; if (n) { n.dataset.k = k; this.io.observe(n); } });
     this.runDots();
   }
   componentWillUnmount() {
@@ -517,7 +526,14 @@ class Landing extends Vue {
   }
   readStep(n) { if (this.dead) return; this.setState({ read: n }); if (n < ROWS.length) this.timers.st = setTimeout(() => this.readStep(n + 1), 460); }
 
-  /* ---------- 5. Claude ---------- */
+  /* ---------- 5. La banque ---------- */
+  syncAll() {
+    clearTimeout(this.timers.bk0); clearTimeout(this.timers.bk); if (still()) return this.setState({ sync: SYNC.length });
+    this.setState({ sync: 0 }); this.timers.bk = setTimeout(() => this.syncStep(1), 700);
+  }
+  syncStep(n) { if (this.dead) return; this.setState({ sync: n }); if (n < SYNC.length) this.timers.bk = setTimeout(() => this.syncStep(n + 1), 620); }
+
+  /* ---------- 6. Claude ---------- */
   play(i) {
     clearTimeout(this.timers.talk); const T = TALK[i], go = (ms, fn) => { this.timers.talk = setTimeout(() => !this.dead && fn(), ms); };
     if (still()) return this.setState({ talk: i, ph: 4, typed: 99, words: 99 });
@@ -558,9 +574,12 @@ class Landing extends Vue {
       stTitle: done ? 'Et ça, c\'est le même relevé dans Numera.' : 'Ça, c\'est votre relevé de banque.', readLabel: done ? 'Revoir l\'original' : 'Lire le relevé', replayRead: () => this.readAll(),
       rows: ROWS.map((r, i) => { const d = i < s.read; return { raw: r[0], rawAmt: r[1], name: r[2], amt: r[3], note: r[4], c: r[5], deco: 'none', ord: 3, done: d, ro: d ? 0 : 1, rt: d ? 'translateY(-14px)' : 'none', co: d ? 1 : 0, ct: d ? 'none' : 'translateY(14px)' }; }),
       scanTop: (s.read / ROWS.length) * 100 + '%', scanOp: s.read && !done ? 1 : 0,
+      ops: SYNC.map((r, i) => { const d = i < s.sync; return { raw: r[0], rawAmt: r[1], name: r[2], amt: r[3], note: r[4], c: r[5], rc: d ? '#64748B' : INK, op: d ? 1 : 0, tr: d ? 'none' : 'translateX(-14px)' }; }),
+      bk: { pipe: s.sync ? '100%' : '0%', label: s.sync >= SYNC.length ? 'Revoir l\'arrivée' : 'Relever le compte', etat: s.sync ? s.sync + (s.sync > 1 ? ' opérations reçues' : ' opération reçue') : 'En attente', solde: s.sync >= SYNC.length ? eur(2184.3) : NB, hl: s.sync >= SYNC.length ? '#FFC22E' : 'transparent' },
+      replaySync: () => this.syncAll(),
       asks: TALK.map((t, i) => ({ text: t.ask, on: s.talk === i, pick: () => this.play(i), ...tab(s.talk === i) })),
       c: {
-        q: T.ask, bubble: s.ph > 0 ? 1 : 0, tool: s.ph > 1 ? 1 : 0, dot: s.ph > 2 ? '0' : '50%', toolText: s.ph > 2 ? 'Lu dans Numera' : 'Claude ouvre Numera', toolName: T.tool,
+        q: T.ask, bubble: s.ph > 0 ? 1 : 0, tool: s.ph > 1 ? 1 : 0, dot: s.ph > 2 ? '0' : '50%', toolText: s.ph > 2 ? T.fait || 'Lu dans Numera' : 'Claude ouvre Numera', toolName: T.tool,
         answer: s.ph > 3 ? T.a.split(' ').slice(0, s.words).join(' ') : '', typed: s.ph === 0 && s.typed ? T.ask.slice(0, s.typed) : 'Posez une autre question', inputColor: s.ph === 0 && s.typed ? INK : '#64748B',
         next: () => this.play((s.talk + 1) % TALK.length), pipe: s.ph > 1 ? '100%' : '0%', panel: T.panel, totalLabel: T.tl, total: s.ph > 2 ? T.total : NB, hl: s.ph > 2 ? '#FFC22E' : 'transparent',
         rows: T.rows.map((r) => ({ n: r[0], a: s.ph > 2 ? eur(r[1]) : NB, w: s.ph > 2 ? (r[1] / mx) * 100 + '%' : '0%', c: T.c }))
