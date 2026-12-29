@@ -130,6 +130,10 @@ class TransactionRead(TransactionBase):
     external_ref: str | None = None
     bank_merge: dict[str, Any] | None = None
     possible_duplicate_of_id: int | None = None
+    # `note` garde aussi le libellé recopié par l'import ; `own_note` = seulement ce que l'utilisateur a écrit,
+    # `bank_labels` = libellés bruts du relevé sans répétition (`domain/transaction_labels.py`)
+    own_note: str | None = None
+    bank_labels: list[str] = []
 
     model_config = {"from_attributes": True, "populate_by_name": True}
 

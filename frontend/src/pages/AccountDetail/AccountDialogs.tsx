@@ -2,12 +2,13 @@ import { ImportDialog } from "@/components/import/ImportDialog"
 import { ReconcileDialog } from "@/components/accounts/ReconcileDialog"
 import { ReimbursementDialog } from "@/components/reimbursements/ReimbursementDialog"
 import { SplitTransactionDialog } from "@/components/transactions/SplitTransactionDialog"
+import { TransactionDetailsDialog } from "@/components/transactions/TransactionDetailsDialog"
 import { TransferLinkDialog } from "@/components/transfers/TransferLinkDialog"
 import type { AccountDetailView } from "./useAccountDetail"
 
 /** Dialogues partagés : remboursement, découpage, import, rapprochement, virement. */
 export function AccountDialogs({ ctx }: { ctx: AccountDetailView }) {
-  const { account, allAccounts, categories, importOpen, loadData, loadTransactions, reconcileOpen, reimbursementTx, setImportOpen, setReconcileOpen, setReimbursementTx, setSplitTx, setTransferTx, splitTx, transferTx } = ctx
+  const { account, allAccounts, categories, detailsTx, importOpen, loadData, loadTransactions, reconcileOpen, reimbursementTx, setDetailsTx, setImportOpen, setReconcileOpen, setReimbursementTx, setSplitTx, setTransferTx, splitTx, transferTx } = ctx
   return (
     <>
       <ReimbursementDialog
@@ -24,6 +25,8 @@ export function AccountDialogs({ ctx }: { ctx: AccountDetailView }) {
         categories={categories}
         onDone={loadTransactions}
       />
+
+      <TransactionDetailsDialog transaction={detailsTx} onClose={() => setDetailsTx(null)} />
 
       <ImportDialog
         open={importOpen}

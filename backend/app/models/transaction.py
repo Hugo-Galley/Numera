@@ -5,6 +5,7 @@ from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.domain.transaction_labels import bank_labels, own_note
 from app.models.tag import transaction_tags
 
 if TYPE_CHECKING:
@@ -119,3 +120,13 @@ class Transaction(Base):
     def reimbursement_expected(self) -> float:
         """Total attendu des créances de la dépense (affichage du statut de remboursement)."""
         return round(sum(c.expected_amount for c in self.claims), 2)
+
+    @property
+    def own_note(self) -> str | None:
+        """Note écrite par l'utilisateur, sans la copie du libellé bancaire faite à l'import."""
+        return own_note(self.note, self.original_merchant, self.bank_merge)
+
+    @property
+    def bank_labels(self) -> list[str]:
+        """Libellés bruts du relevé, sans répétition (détail d'une transaction)."""
+        return bank_labels(self.original_merchant, self.bank_merge, self.note)

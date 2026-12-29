@@ -93,12 +93,20 @@
       "apply": "Appliquer"
     },
     "menu": {
+      "details": "Détails",
       "owedToMe": "On me doit…",
       "assignClaim": "Affecter à une créance…",
       "editSplit": "Modifier le découpage…",
       "split": "Découper entre catégories…",
       "transferLinked": "Virement interne lié…",
       "transfer": "Virement interne…"
+    },
+    "details": {
+      "bankLabel_one": "Libellé bancaire",
+      "bankLabel_other": "Libellés bancaires",
+      "typedLabel": "Libellé saisi",
+      "note": "Note",
+      "empty": "Rien de plus à afficher pour cette opération."
     },
     "dialog": {
       "new": "Nouvelle opération",
