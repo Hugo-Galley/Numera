@@ -407,6 +407,7 @@
   "reports.sankey.rest": "Left in the account",
   "reports.sankey.other_accounts": "Other accounts",
   "reports.sankey.deficit": "Deficit / Cash",
+  "reports.sankey.already_there": "Already in the account",
   "reports.sankey.adjustment": "Remainder / Adjustment",
   "reports.sankey.other_income": "Other income",
   "reports.sankey.dividends": "Dividends",

@@ -101,8 +101,11 @@ def sankey_graph(income_sources: list[dict[str, Any]], total_income: float, asid
     balance(aside.other_accounts, tr("reports.sankey.other_accounts"), tr("reports.sankey.other_accounts"), "#94a3b8")
     spent_total = sum(data["total"] for data in cat_expenses.values() if data["total"] > 0)
     rest = total_income - spent_total - aside.invested - aside.savings - aside.other_accounts
-    if round(rest, 2) < 0:  # sorties supérieures aux entrées : un flux « Déficit » entre dans le Budget
-        g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, -rest, "#fecdd3")
+    if round(rest, 2) < 0:  # déficit = dépenses au-delà des revenus ; le surplus déplacé (virement interne) était déjà là
+        deficit = min(-rest, max(spent_total - total_income, 0.0))
+        if round(deficit, 2) > 0:
+            g.link(g.node(tr("reports.sankey.deficit"), "#f43f5e"), budget, deficit, "#fecdd3")
+        balance(rest + deficit, "", tr("reports.sankey.already_there"), "#0ea5e9")
     else:
         balance(rest, rest_name or tr("reports.sankey.rest"), "", "#10b981" if rest_name else "#0ea5e9")
 

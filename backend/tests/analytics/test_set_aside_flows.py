@@ -70,7 +70,8 @@ def _sides(client, **view):
 
     assert flow["savings"]["amount"] == net("Mis de côté", "Repris sur l'épargne")
     assert flow["investments"]["amount"] == net("Investissements", "Retiré des placements")
-    assert flow["remainder"]["amount"] == net("Reste sur le compte", "Déficit / Trésorerie")
+    drawn = incoming.get("Déficit / Trésorerie", 0) + incoming.get("Déjà sur le compte", 0)
+    assert flow["remainder"]["amount"] == pytest.approx(outgoing.get("Reste sur le compte", 0) - drawn)
     assert flow["other_accounts"]["amount"] == net("Autres comptes", "Autres comptes")
     if not view:  # même argent que « Mis de côté » du budget, seulement ventilé
         assert flow["savings"]["amount"] + flow["investments"]["amount"] == pytest.approx(budget(client, 10)["mis_de_cote"], abs=0.01)
@@ -118,7 +119,7 @@ def test_month_without_income_draws_on_the_account(client, bank):
     bank.tx(main, "Sortie", 80, "COURSES")
     bank.transfer(main, livret, 50)
 
-    assert _sides(client) == ({"Déficit / Trésorerie": 130}, {"Sans catégorie": 80, "Mis de côté": 50})
+    assert _sides(client) == ({"Déficit / Trésorerie": 80, "Déjà sur le compte": 50}, {"Sans catégorie": 80, "Mis de côté": 50})
 
 
 def test_foreign_savings_account_is_converted_at_the_rate_of_the_day(client, bank, db_session):
