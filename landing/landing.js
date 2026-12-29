@@ -67,6 +67,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactile = () => window.matchMedia('(hover: none)').matches;
 
 /* Le mois d'exemple, dans l'ordre d'arrivée (à droite). `left` : place dans le salaire, `z` : ordre d'empilement. */
 const FLOWS = [
@@ -557,11 +558,12 @@ class Landing extends Vue {
     return {
       rootClass: s.mask ? 'mask' : '', masked: s.mask,
       maskLabel: s.mask ? 'Afficher les montants' : 'Flouter les montants', toggleMask: () => this.setState({ mask: !s.mask }),
-      flowMove: (e) => { const id = this.flowAt(e); if (id !== this.state.hover) this.setState({ hover: id }); },
+      // Au doigt, le navigateur simule un survol avant le clic : il garderait le détail ouvert au second appui
+      flowMove: (e) => { if (tactile()) return; const id = this.flowAt(e); if (id !== this.state.hover) this.setState({ hover: id }); },
       flowLeave: () => this.setState({ hover: null }),
       flowClick: (e) => { const id = this.flowAt(e); this.setState({ flow: id === s.flow ? null : id }); },
-      flows: FLOWS.map((f) => { const h = Math.max(f.h, 26), dim = active && active !== f.id; return { name: f.name, amount: eur(f.v, 0), on: s.flow === f.id, over: () => this.setState({ flow: f.id }), top: f.yr + f.h / 2 - h / 2 + 'px', h: h + 'px', size: clamp(Math.min(f.h * 0.74, (s.fw || 1440) * (f.v > 500 ? 0.023 : 0.0165)), 11, 40).toFixed(1) + 'px', color: !dim && (f.id === 'logement' || f.id === 'investi') ? '#FFFFFF' : INK }; }),
-      idle: !cur, detailTitle: cur ? cur.name : 'Passez sur un ruban pour voir le détail.',
+      flows: FLOWS.map((f) => { const h = Math.max(f.h, 26), dim = active && active !== f.id; return { name: f.name, amount: eur(f.v, 0), on: s.flow === f.id, over: (e) => { if (e.target.matches(':focus-visible')) this.setState({ flow: f.id }); }, top: f.yr + f.h / 2 - h / 2 + 'px', h: h + 'px', size: clamp(Math.min(f.h * 0.74, (s.fw || 1440) * (f.v > 500 ? 0.023 : 0.0165)), 11, 40).toFixed(1) + 'px', color: !dim && (f.id === 'logement' || f.id === 'investi') ? '#FFFFFF' : INK }; }),
+      idle: !cur, detailTitle: cur ? cur.name : (tactile() ? 'Touchez' : 'Passez sur') + ' un ruban pour voir le détail.',
       lines: cur ? cur.lines.map((l) => ({ n: l[0], a: eur(l[1]) })) : [],
       shots: SHOTS.map((n, i) => ({ name: n, on: s.shot === i, pick: () => this.setState({ shot: i }), ...tab(s.shot === i) })),
       is0: s.shot === 0, is1: s.shot === 1, is2: s.shot === 2, is3: s.shot === 3, is4: s.shot === 4, is5: s.shot === 5,
