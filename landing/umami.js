@@ -101,20 +101,13 @@
       track('text_copy', { zone: zone(e.target.nodeType === 1 ? e.target : e.target.parentElement), texte: String(window.getSelection()).slice(0, 80) });
     });
 
-    // Survols qui montrent de l'intérêt : cartes « Et aussi », mode discret, capture du héros
-    document.querySelectorAll('.bento .card').forEach(function (c) {
-      var timer;
-      c.addEventListener('mouseenter', function () {
-        timer = setTimeout(function () { track('feature_hover', { carte: text(c.querySelector('h3') || c) }); }, 800);
-      });
-      c.addEventListener('mouseleave', function () { clearTimeout(timer); });
+    // Démonstrations jouables : découpage des ETF, boules d'abonnements
+    document.querySelectorAll('.etf-tab').forEach(function (t) {
+      t.addEventListener('click', function () { track('etf_vue', { vue: text(t) }); });
     });
-    var frame = document.getElementById('hero-frame');
-    if (frame) frame.addEventListener('click', function () { track('hero_screenshot_click'); });
-    document.querySelectorAll('.shot-view img').forEach(function (img) {
-      img.addEventListener('click', function () { track('tour_screenshot_click', { image: img.getAttribute('src') }); });
-    });
-    document.querySelectorAll('.qs li').forEach(function (q) {
+    var boules = document.querySelector('[data-ref="ballBox"]');
+    if (boules) boules.addEventListener('click', function () { track('boule_click'); });
+    document.querySelectorAll('.ask').forEach(function (q) {
       q.addEventListener('click', function () { track('claude_question_click', { question: text(q) }); });
     });
 

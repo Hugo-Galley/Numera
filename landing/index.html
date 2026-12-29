@@ -1,727 +1,291 @@
 <!doctype html>
-<html lang="fr">
-<head>
+<html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Numera — budget, épargne et investissements, chez vous</title>
-<meta name="description" content="Numera est une application de finances personnelles open source et auto-hébergée : budget, épargne, investissements et ETF décortiqués, dans un fichier SQLite qui reste sur votre machine.">
-<meta property="og:title" content="Numera — vos finances, chez vous">
-<meta property="og:description" content="Budget, épargne et investissements au même endroit. Open source et auto-hébergé.">
-<meta property="og:image" content="img/dashboard.jpg">
+<title>Numera, suivi de budget gratuit et open source</title>
+<meta name="description" content="Numera suit votre argent du virement de paie jusqu'au dernier café : budget, abonnements, épargne, investissements et ETF décortiqués. Gratuit, open source, installé chez vous.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://numera.galleyhugo.com/">
+<meta property="og:title" content="Le salaire est tombé. Il est passé où ?">
+<meta property="og:description" content="Numera, l'appli gratuite et open source qui suit votre argent, installée chez vous.">
+<meta property="og:image" content="https://numera.galleyhugo.com/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://numera.galleyhugo.com/">
 <link rel="icon" type="image/svg+xml" href="logo/numera.svg">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#F4F5F2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..800,100,1;1,9..144,500..800,100,1&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&amp;family=Special+Gothic:wght@400..700&amp;display=swap">
 <style>
-:root{
-  --bg:#f6f7f9; --paper:#fff; --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0; --line-2:#cbd5e1;
-  --green:#059669; --green-2:#10b981; --green-soft:#ecfdf5;
-  --red:#e11d48; --red-soft:#fff1f2;
-  --blue:#2563eb; --blue-soft:#eff6ff;
-  --amber:#d97706; --amber-soft:#fffbeb;
-  --night:#0f172a; --night-2:#1e293b; --night-line:#1e293b;
-  --r:16px; --wrap:1200px; --pad:clamp(16px,4vw,40px);
-  --ease:cubic-bezier(.2,.7,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
-  --display:"Fraunces",Georgia,serif;
-  --shadow:0 1px 2px rgba(15,23,42,.06),0 12px 32px -12px rgba(15,23,42,.18);
-  --shadow-lg:0 1px 2px rgba(15,23,42,.06),0 40px 80px -30px rgba(15,23,42,.35);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:100}
-.skip:focus{left:16px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
-.disp{font-family:var(--display);font-variation-settings:"SOFT" 50,"WONK" 0;font-weight:600;letter-spacing:-.03em}
-em.it{font-style:italic;font-weight:500;font-variation-settings:"SOFT" 100,"WONK" 1}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border-radius:12px;font-weight:600;font-size:16px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(0) scale(.98)}
-.btn-main{background:var(--ink);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px -10px rgba(15,23,42,.6)}
-.btn-main:hover{background:#1e293b;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 16px 30px -12px rgba(15,23,42,.6)}
-.btn-alt{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2),0 1px 2px rgba(15,23,42,.05)}
-.btn-alt:hover{box-shadow:inset 0 0 0 1px var(--ink-2),0 8px 20px -10px rgba(15,23,42,.25)}
-.btn svg{width:18px;height:18px;transition:transform .25s var(--spring)}
-.btn:hover svg{transform:translateX(4px)}
-
-/* nav */
-header{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s}
-header.scrolled{background:rgba(246,247,249,.94);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 1px 0 var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
-.logo{font-family:var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;font-style:italic;font-weight:600;font-size:27px;letter-spacing:-.03em;display:inline-flex;align-items:baseline}
-.logo i{width:7px;height:7px;border-radius:50%;background:var(--green-2);margin-left:3px;display:inline-block;transition:transform .4s var(--spring)}
-.logo{gap:10px;align-items:center}.logo .mark{border-radius:8px;transition:transform .4s var(--spring)}.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
-.nav-links{display:flex;gap:30px;font-size:15.5px;font-weight:500;color:var(--ink-2)}
-.nav-links a{position:relative;padding:4px 0}
-.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--green-2);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
-.nav-links a:hover::after{transform:scaleX(1)}
-.nav .btn{height:40px;padding:0 16px;font-size:15px;border-radius:10px}
-.gh{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink-2);transition:color .2s}
-.gh:hover{color:var(--ink)}
-
-/* hero : la capture de l'appli, à plat, et trois cartes d'interface posées sur ses bords */
-.hero{padding:clamp(48px,8vh,96px) 0 0;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0 0 auto;height:100%;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:64px 64px;background-position:center -1px;opacity:.55;
-  mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%)}
-h1{font-size:clamp(46px,7vw,96px);line-height:.98;margin:0 auto;max-width:13ch;letter-spacing:-.025em}
-h1 em{color:var(--green)}
-.lede{font-size:clamp(18px,1.6vw,20px);color:var(--ink-2);max-width:56ch;margin:24px auto 0}
-.cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
-.cta-note{margin-top:18px;font-size:14.5px;color:var(--muted)}
-.cta-note code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink);background:var(--paper);padding:2px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
-
-.stage{position:relative;margin:clamp(56px,8vh,84px) auto 0;max-width:1120px}
-.stage::before{content:"";position:absolute;inset:8% 6% auto;height:70%;z-index:-1;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(16,185,129,.18),rgba(37,99,235,.08) 60%,transparent);filter:blur(30px)}
-.frame{position:relative;border-radius:16px 16px 0 0;background:rgba(255,255,255,.7);padding:6px 6px 0;
-  box-shadow:0 0 0 1px rgba(15,23,42,.08),0 30px 80px -30px rgba(15,23,42,.35);overflow:hidden;
-  mask-image:linear-gradient(#000 72%,transparent);-webkit-mask-image:linear-gradient(#000 72%,transparent)}
-.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
-  background:linear-gradient(110deg,transparent 35%,rgba(16,185,129,.9) 50%,transparent 65%) 200% 0/250% 100% no-repeat;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-  animation:sweep 2.2s 1.1s var(--ease) both}
-@keyframes sweep{from{background-position:200% 0}to{background-position:-100% 0}}
-.frame-bar{display:flex;align-items:center;gap:7px;padding:8px 10px 12px}
-.frame-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
-.frame img{display:block;border-radius:10px 10px 0 0;width:100%;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top;background:#f8fafc}
-
-/* cartes d'interface : alignées, sans rotation ni flottement, posées une fois au chargement */
-.chip{position:absolute;z-index:3;width:272px;text-align:left;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.35;box-shadow:0 0 0 1px rgba(15,23,42,.07),0 20px 44px -18px rgba(15,23,42,.32);
-  opacity:0;translate:0 12px;animation:chip .7s var(--ease) forwards;}
-/* survol : un halo suit le pointeur et le bord s'éclaire, la carte ne bouge pas */
-.chip::before,.frame::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
-  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(16,185,129,.10),transparent 70%)}
-.chip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;opacity:0;transition:opacity .3s var(--ease);
-  background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(16,185,129,.75),transparent 70%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.chip:hover::before,.chip:hover::after,.frame:hover::before{opacity:1}
-.frame::before{z-index:2;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(16,185,129,.07),transparent 70%)}
-@keyframes chip{to{opacity:1;translate:0 0}}
-.chip-k{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:8px}
-.chip-k i{font-style:normal;font:500 11px "JetBrains Mono",monospace;color:var(--green);background:var(--green-soft);padding:2px 7px;border-radius:6px}
-.c-sort{left:-56px;top:20%;animation-delay:1s}
-.c-save{right:-56px;top:12%;animation-delay:1.2s}
-.c-sub{right:-40px;top:52%;animation-delay:1.4s}
-
-/* classement : un libellé bancaire devient un marchand, toutes les 3,2 s */
-.sort{position:relative;height:58px}
-.sort-row{position:absolute;inset:0;display:grid;grid-template-rows:auto auto;gap:6px;opacity:0;transition:opacity .45s var(--ease),translate .45s var(--ease);translate:0 6px}
-.sort-row.on{opacity:1;translate:0 0}
-.sort-row .raw{font:12px "JetBrains Mono",monospace;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(225,29,72,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sort-row .to{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
-.sort-row .to img{width:22px;height:22px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
-.sort-row .to em{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;color:var(--ink-2);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);padding:2px 8px;border-radius:999px}
-
-.c-save b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--green);font-variant-numeric:tabular-nums}
-.c-save svg{display:block;width:100%;height:34px;margin-top:6px}
-.c-save path{fill:none;stroke:var(--green-2);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:line 1.4s 1.6s var(--ease) forwards}
-.c-save .area{stroke:none;fill:url(#g-save);opacity:0;animation:fade .8s 2.4s forwards}
-@keyframes line{to{stroke-dashoffset:0}} @keyframes fade{to{opacity:1}}
-
-.c-sub ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.c-sub li{display:flex;align-items:center;gap:9px;font-weight:500}
-.c-sub li img{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1px var(--line)}
-.c-sub li span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-2)}
-.c-sub li.up span{color:var(--amber)}
-
-section{padding:clamp(90px,12vw,150px) 0}
-.kicker{display:inline-flex;align-items:center;gap:10px;font:500 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
-h2{font-size:clamp(38px,4.8vw,62px);line-height:1.02;margin-top:16px;max-width:17ch}
-h2 em{color:var(--green)}
-.sub{color:var(--ink-2);font-size:18.5px;max-width:54ch;margin-top:20px}
-
-/* tour */
-.tour{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:clamp(28px,4vw,60px);margin-top:56px;align-items:start}
-.tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:100px}
-.tab{text-align:left;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;padding:16px 18px;border-radius:14px;transition:background .2s,box-shadow .2s}
-.tab:hover{background:rgba(15,23,42,.035)}
-.tab h3{font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px;color:var(--muted);transition:color .2s}
-.tab h3 .ix{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:500 12px "JetBrains Mono",monospace;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);transition:all .3s var(--spring)}
-.tab p{font-size:15.5px;color:var(--ink-2);max-height:0;overflow:hidden;opacity:0;transition:max-height .45s var(--ease),opacity .3s,margin .3s;padding-left:40px}
-.tab[aria-selected=true]{background:var(--paper);box-shadow:0 0 0 1px var(--line),var(--shadow)}
-.tab[aria-selected=true] h3{color:var(--ink)}
-.tab[aria-selected=true] h3 .ix{background:var(--c);color:#fff;box-shadow:none}
-.tab[aria-selected=true] p{max-height:140px;opacity:1;margin-top:8px}
-.tab:nth-child(1){--c:var(--green)}.tab:nth-child(2){--c:var(--red)}.tab:nth-child(3){--c:var(--amber)}.tab:nth-child(4){--c:var(--blue)}.tab:nth-child(5){--c:var(--ink)}
-.shot{position:relative;border-radius:18px;background:var(--paper);padding:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08),var(--shadow-lg)}
-.shot::before{content:"";position:absolute;inset:auto 10% -14px;height:40px;border-radius:50%;background:var(--shot-c,var(--green));filter:blur(30px);opacity:.28;z-index:-1;transition:background .5s}
-.shot-view{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1920/1200;background:#f8fafc}
-.shot-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.02);transition:opacity .5s var(--ease),transform .7s var(--ease)}
-.shot-view img.on{opacity:1;transform:none}
-
-/* privacy */
-.night{background:var(--night);color:#e2e8f0}
-.night .kicker{color:#34d399}
-.night h2 em{color:#34d399}
-.priv{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,80px);align-items:center}
-.plist{margin-top:40px;display:grid;border-top:1px solid var(--night-line)}
-.plist li{list-style:none;display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;color:#94a3b8;font-size:16.5px;padding:18px 0;border-bottom:1px solid var(--night-line)}
-.plist li b{color:#fff;font-weight:600}
-.plist .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--night-2);color:#34d399}
-.plist .ic svg{width:18px;height:18px}
-.flow{width:100%;height:auto}
-.flow .pulse{stroke-dasharray:8 260;animation:pulse 3.2s linear infinite}
-.flow .pulse.b{animation-delay:1.6s}
-@keyframes pulse{from{stroke-dashoffset:268}to{stroke-dashoffset:0}}
-
-/* claude */
-.mcp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);align-items:center}
-.chat{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);padding:22px;display:grid;gap:14px;min-height:470px;align-content:start}
-.chat-top{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.chat-top .tool{font:500 12px "JetBrains Mono",monospace;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green-2);box-shadow:0 0 0 3px var(--green-soft)}
-.msg{max-width:88%;padding:13px 17px;border-radius:16px;font-size:15.5px;line-height:1.5}
-.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
-.ai{background:var(--bg);border-bottom-left-radius:4px;color:var(--ink-2)}
-.ai b{color:var(--ink);font-weight:700}
-.call{font:12px "JetBrains Mono",monospace;color:var(--muted);display:flex;align-items:center;gap:8px}
-.call span{background:var(--green-soft);color:var(--green);padding:3px 9px;border-radius:7px}
-.bars{display:grid;gap:9px;margin-top:12px}
-.bar{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13.5px}
-.bar i{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;position:relative}
-.bar i::after{content:"";position:absolute;inset:0;width:0;background:var(--ink-2);border-radius:4px;transition:width 1s 1.6s var(--ease)}
-.chat.play .bar i::after{width:var(--w)}
-.bar:first-child i::after{background:var(--red)}
-.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
-.chat .msg,.chat .call{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.chat.play .msg,.chat.play .call{opacity:1;transform:none}
-.chat.play > :nth-child(3){transition-delay:.6s}.chat.play > :nth-child(4){transition-delay:1.2s}
-.chat.play > :nth-child(5){transition-delay:2.8s}.chat.play > :nth-child(6){transition-delay:3.4s}.chat.play > :nth-child(7){transition-delay:4s}
-.chat.play > :nth-child(8){transition-delay:5s}.chat.play > :nth-child(9){transition-delay:5.6s}
-.qs{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px}
-.qs li{list-style:none;font-size:15px;color:var(--ink-2);padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);transition:transform .2s var(--ease),box-shadow .2s}
-.qs li:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow)}
-.ro{margin-top:28px;font-size:15px;color:var(--muted);max-width:52ch}
-.ro b{color:var(--ink)}
-
-/* banque : la carte à gauche sur grand écran, le texte d'abord partout ailleurs */
-.alpha{font-weight:500;letter-spacing:.02em;text-transform:none;color:#b45309;background:var(--amber-soft);box-shadow:inset 0 0 0 1px #fde68a;padding:2px 9px;border-radius:999px}
-.bank{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);padding:22px;display:grid;gap:12px}
-.bank .row{padding:13px 14px;font-size:14.5px}
-.bank .raw{font:12.5px "JetBrains Mono",monospace;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
-.bank .tag{flex:none}
-.bank .tag.match{background:var(--blue-soft);color:var(--blue)}
-.bank-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
-.bank-sum b{color:var(--green);font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bank .row,.bank-sum{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.bank.play .row,.bank.play .bank-sum{opacity:1;transform:none}
-.bank.play > :nth-child(3){transition-delay:.35s}.bank.play > :nth-child(4){transition-delay:.7s}.bank.play > :nth-child(5){transition-delay:1.2s}
-.blist{margin-top:30px;display:grid;gap:14px;max-width:52ch}
-.blist li{list-style:none;color:var(--ink-2);font-size:16.5px}
-.blist b{color:var(--ink);font-weight:600}
-@media (min-width:961px){.bank{order:-1}}
-
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:56px}
-.card{background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 0 0 1px var(--line);transition:transform .25s var(--ease),box-shadow .25s var(--ease);display:flex;flex-direction:column;gap:20px;overflow:hidden}
-.card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line-2),var(--shadow)}
-.card h3{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
-.card p{font-size:15px;color:var(--muted);margin-top:6px}
-.span3{grid-column:span 3}.span2{grid-column:span 2}
-@media (min-width:961px){.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:32px}.wide>*{flex:1}}
-.viz{border-radius:14px;padding:16px;min-height:124px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--bg)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:9px 12px;font-size:14px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,23,42,.04)}
-.row b{font-weight:600;font-variant-numeric:tabular-nums}
-.row .neg{color:var(--red);font-weight:600}
-.tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
-.curr{display:flex;gap:10px;justify-content:center}
-.curr span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:600;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(15,23,42,.15);transition:transform .45s var(--spring)}
-.curr span:nth-child(2){background:var(--ink);color:#fff}
-.card:hover .curr span:nth-child(1){transform:translateX(-6px)}
-.card:hover .curr span:nth-child(3){transform:translateX(6px)}
-.card:hover .curr span:nth-child(2){transform:scale(1.08)}
-.blur{filter:blur(6px);transition:filter .35s var(--ease)}
-.card:hover .blur{filter:none}
-.gauge{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}
-.gauge i{display:block;height:100%;width:var(--w);background:var(--blue);border-radius:4px}
-.wrapped{border-radius:14px;background:var(--ink);color:#fff;padding:18px;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.wrapped::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.55),transparent 70%);transition:transform .8s var(--ease)}
-.card:hover .wrapped::after{transform:translate(-20px,20px) scale(1.2)}
-.wrapped b{font-family:var(--display);font-style:italic;font-size:34px;font-weight:500;letter-spacing:-.03em;position:relative;z-index:1;line-height:1}
-.wrapped small{font-size:12.5px;color:#94a3b8;position:relative;z-index:1}
-
-/* install */
-.install{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(32px,5vw,80px);align-items:center}
-.term{background:var(--night);border-radius:18px;color:#cbd5e1;box-shadow:var(--shadow-lg);overflow:hidden}
-.term-bar{display:flex;align-items:center;gap:7px;padding:14px 16px;border-bottom:1px solid var(--night-line)}
-.term-bar i{width:11px;height:11px;border-radius:50%;background:#334155}
-.term-bar span{margin-left:auto;font:12px "JetBrains Mono",monospace;color:#64748b}
-.term pre{font:14px/1.75 "JetBrains Mono",monospace;padding:22px 22px 26px;white-space:pre-wrap;word-break:break-all}
-.term .p{color:#34d399}.term .c{color:#64748b}.term .ok{color:#34d399}
-.copy{display:inline-flex;align-items:center;gap:8px;margin:0 22px 22px;height:42px;padding:0 16px;border-radius:10px;background:#1e293b;color:#fff;border:0;font:500 14px "Schibsted Grotesk",sans-serif;cursor:pointer;transition:background .2s,transform .15s}
-.copy:hover{background:#334155}.copy:active{transform:scale(.97)}
-.steps{margin-top:36px;display:grid;gap:22px;counter-reset:s}
-.steps li{list-style:none;display:grid;grid-template-columns:42px 1fr;gap:14px;counter-increment:s;align-items:start}
-.steps li::before{content:counter(s);width:32px;height:32px;border-radius:9px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:500 14px "JetBrains Mono",monospace;color:var(--green)}
-.steps b{font-weight:600;display:block;font-size:17.5px}
-.steps span{color:var(--muted);font-size:15.5px}
-
-/* close */
-.close{background:var(--night);color:#fff;padding:clamp(110px,14vw,170px) 0;text-align:center;overflow:hidden;position:relative}
-.close::before{content:"";position:absolute;left:50%;top:-20%;width:900px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(16,185,129,.22),transparent);pointer-events:none}
-.close h2{margin:0 auto;font-size:clamp(52px,9vw,124px);max-width:none;line-height:.94;position:relative}
-.close h2 em{color:#34d399}
-.close .sub{margin:28px auto 0;color:#94a3b8;position:relative}
-.close .cta{margin-top:40px;position:relative}
-.close .btn-main{background:#fff;color:var(--ink)}
-.close .btn-main:hover{background:#ecfdf5}
-.close .btn-alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #334155}
-.close .btn-alt:hover{box-shadow:inset 0 0 0 1px #64748b}
-.coin{display:none}
-footer{background:var(--night);color:#64748b;font-size:14.5px;border-top:1px solid var(--night-line)}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:28px;padding-bottom:28px;flex-wrap:wrap}
-.foot .logo{color:#fff;font-size:22px}.foot .mark{box-shadow:0 0 0 1px #334155}
-.foot a:hover{color:#fff}
-.foot nav{display:flex;gap:24px}
-
-@media (max-width:1180px){.c-sort{left:-12px}.c-save,.c-sub{right:-12px}}
-@media (max-width:960px){
-  .stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .frame{grid-column:1/-1;grid-row:1}
-  .chip{position:relative;inset:auto;width:auto;grid-row:2;margin-top:-90px}
-  .c-sort{grid-column:1}.c-save{grid-column:2}.c-sub{display:none}
-}
-@media (max-width:600px){
-  .stage{grid-template-columns:1fr}
-  .c-save{display:none}.c-sort{grid-column:1;margin:-70px 10px 0}
-}
-@media (max-width:960px){
-  .nav-links{display:none}
-  .tour,.priv,.mcp,.install{grid-template-columns:1fr}
-  .tabs{position:static;flex-direction:row;overflow-x:auto;gap:6px;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 10px}
-  .tab{flex:none;padding:10px 14px}.tab p{display:none}
-  .tab h3{font-size:15px}
-  .bento{grid-template-columns:1fr 1fr}
-  .span3,.span2{grid-column:span 1}
-}
-@media (max-width:600px){
-  .bento{grid-template-columns:1fr}
-  .cta .btn{width:100%;justify-content:center}
-  .gh span{display:none}
-  .chat{min-height:0}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  [data-enter]>*{opacity:1;transform:none}
-  .chip{opacity:1;translate:none}
-  .c-save path{stroke-dashoffset:0}.c-save .area{opacity:1}
-  .chat .msg,.chat .call,.bank .row,.bank-sum{opacity:1;transform:none}
-  .bar i::after{width:var(--w)}
-}
-/* tarif */
-.price-wrap{text-align:center}
-.price-wrap h2{margin-left:auto;margin-right:auto}
-.price{margin:56px auto 0;max-width:980px;display:grid;grid-template-columns:1fr 1.25fr;text-align:left;background:var(--paper);border-radius:24px;box-shadow:0 0 0 1px var(--line),var(--shadow-lg);overflow:hidden}
-.price-l{padding:40px;background:var(--night);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px}
-.price-l::after{content:"";position:absolute;right:-80px;bottom:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(16,185,129,.35),transparent)}
-.price-l .plan{font-size:15px;color:#94a3b8;font-weight:500}
-.price-l .amount{display:flex;align-items:baseline;gap:10px;position:relative;z-index:1}
-.price-l .amount{flex-wrap:wrap}.price-l .amount b{white-space:nowrap;font-family:var(--display);font-size:96px;font-weight:600;letter-spacing:-.05em;line-height:.9}
-.price-l .amount span{color:#94a3b8;font-size:16px}
-.price-l p{color:#cbd5e1;font-size:15.5px;position:relative;z-index:1}
-.price-l .btn{position:relative;z-index:1;align-self:flex-start;background:#fff;color:var(--ink);margin-top:auto}
-.price-r{padding:36px 40px}
-.price-r h3{font-size:15px;font-weight:600;color:var(--muted)}
-.feat{list-style:none;margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
-.feat li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15.5px;align-items:start}
-.feat svg{width:18px;height:18px;color:var(--green);margin-top:2px}
-.nope{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14.5px;color:var(--muted)}
-.nope span{display:inline-flex;align-items:center;gap:8px}
-.nope span::before{content:"";width:12px;height:2px;border-radius:2px;background:var(--line-2)}
-@media (max-width:860px){.price{grid-template-columns:1fr}.feat{grid-template-columns:1fr}.price-l,.price-r{padding:28px}}
+:root{--ec:100svh;--u:min(1vw,1.6svh)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased;background:#F4F5F2}
+.ec{min-height:var(--ec);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.in{flex:1;min-height:0;width:100%;max-width:1440px;margin:0 auto;padding:clamp(24px,calc(3.9*var(--u)),72px) clamp(20px,3vw,40px);box-sizing:border-box;display:flex;flex-direction:column}
+.demo{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,3.4vw,64px);align-items:center}
+a{color:inherit}a:hover{color:inherit}
+button{font-family:inherit}
+.gr{background-image:url(img/grain.png);background-size:400px}
+.gk{background-image:url(img/grain.png),url(img/grain-coin.png);background-size:400px,min(800px,120vw) auto;background-repeat:repeat,no-repeat;background-position:0 0,100% 0}
+.gb{background-image:url(img/grain.png),url(img/grain-bas.png);background-size:400px,625px 300px;background-repeat:repeat,repeat-x;background-position:0 0,0 100%}
+.gt{background-image:url(img/grain.png),url(img/grain-bas.png);background-size:400px,625px 300px;background-repeat:repeat,repeat-x;background-position:0 0,0 100%}
+.btn{transition:transform .12s}.btn:hover{transform:translate(-2px,-2px)}.btn:active{transform:translate(1px,1px)}
+.lk:hover{text-decoration:underline !important;text-underline-offset:5px}
+a:focus-visible,button:focus-visible{outline:3px solid #0F172A;outline-offset:3px}
+.dark a:focus-visible,.dark button:focus-visible{outline-color:#FFC22E}
+.amt{transition:filter .25s}.mask .amt{filter:blur(.32em)}
+.rw{transition:opacity .28s,transform .28s}.bar{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:860px){:root{--u:1vw}.pipe{display:none !important}.pasmob{display:none !important}.rl{min-height:80px !important}.rl:nth-child(n+7){display:none}.nm{flex:1 1 0 !important;font-size:18px !important;line-height:1.15}.nt{flex:1 1 100% !important;order:4 !important;font-size:16px !important;line-height:1.2 !important}.tel h2{font-size:29px !important}.tel p{font-size:17px !important}.demo{grid-template-columns:minmax(0,1fr)}.in{padding-top:32px;padding-bottom:32px}.tel .in{padding-top:24px;padding-bottom:20px}.hero-txt p{font-size:18px !important}.map{min-height:430px}.pile{padding-bottom:330px}.sh{position:static !important;width:900px !important;max-width:none;height:auto !important;margin:auto 0 0 -430px !important}.flux{min-height:290px}}
+@media (prefers-reduced-motion:reduce){.rw,.bar,.amt,.btn{transition:none}}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;padding:10px 14px;background:#0F172A;color:#fff}.skip:focus{left:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (min-width:861px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html{scroll-snap-type:y proximity}.ec{scroll-snap-align:start}}
 </style>
-<script src="umami.js" defer></script>
+<script src="umami.js" defer=""></script>
+<script src="etf.js" defer=""></script>
+<script src="landing.js" defer=""></script>
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
-
-<header id="top-bar">
-  <div class="wrap nav">
-    <a class="logo" href="#" aria-label="Numera, accueil"><img src="logo/numera.svg" width="30" height="30" alt="" class="mark">numera</a>
-    <nav class="nav-links" aria-label="Sections">
-      <a href="#visite">L'appli</a>
-      <a href="#confidentialite">Vos données</a>
-      <a href="#claude">Claude</a>
-      <a href="#installer">Installer</a>
-    </nav>
-    <div style="display:flex;gap:20px;align-items:center">
-      <a class="gh" href="https://github.com/Hugo-Galley/numera"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
-      <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo</a>
-    </div>
-  </div>
+<a class="skip" href="#haut">Aller au contenu</a>
+<div data-b="[[&quot;class&quot;, &quot;{{rootClass}}&quot;]]" style="font-family: 'Special Gothic', 'Helvetica Neue', Arial, sans-serif; font-size: 19px; line-height: 1.45; color: #0F172A; background-color: #F4F5F2; overflow-x: hidden" class="">
+<main id="haut">
+<div class="ec">
+<header style="width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(14px, calc(1.5 * var(--u)), 22px) clamp(20px, 3vw, 40px); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a class="logo" href="#haut" style="display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: 'Special Gothic Expanded One', 'Arial Black', sans-serif; font-size: 22px">
+<svg aria-hidden="true" fill="none" height="38" viewBox="0 0 64 64" width="38"><rect fill="#0F172A" height="64" rx="16" width="64"></rect><path d="M16 50V30c0-8 6-14 14-14s12 6 12 14v4" stroke="#fff" stroke-linecap="round" stroke-width="7"></path><path d="M42 36c0 8 2 14 8 14" stroke="#10B981" stroke-linecap="round" stroke-width="7"></path></svg>
+Numera</a>
+<a class="btn" href="https://demo-budget.galleyhugo.com" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; background: #0F172A; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px; white-space: nowrap">Ouvrir la démo</a>
 </header>
-
-<main id="main">
-  <!-- HERO -->
-  <div class="hero">
-    <div class="wrap" data-enter>
-      <h1 class="disp">Votre argent, <em class="it">enfin</em> lisible.</h1>
-      <p class="lede">Budget, épargne et investissements dans une seule appli que vous hébergez vous-même. Vos relevés vivent dans un fichier SQLite, sur votre machine.</p>
-      <div class="cta">
-        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-alt" href="#installer">L'installer chez moi</a>
-      </div>
-      <div class="stage">
-        <div class="chip c-sort" aria-hidden="true">
-          <div class="chip-k">Classement automatique <i>auto</i></div>
-          <div class="sort" id="sort">
-            <div class="sort-row on"><span class="raw">PRLV SEPA FREE MOBILE 06XXXX</span><span class="to"><img src="img/logos/free.fr.png" alt="">Free Mobile<em>Abonnement</em></span></div>
-            <div class="sort-row"><span class="raw">PRLV NAVIGO ANNUEL IDF 0412</span><span class="to"><img src="img/logos/iledefrance-mobilites.fr.png" alt="">Navigo<em>Transport</em></span></div>
-            <div class="sort-row"><span class="raw">PRLV EDF CLIENTS PARTICULIERS</span><span class="to"><img src="img/logos/particulier.edf.fr.png" alt="">EDF<em>Énergie</em></span></div>
-          </div>
-        </div>
-        <div class="chip c-save" aria-hidden="true">
-          <div class="chip-k">Épargné en novembre</div>
-          <b>+839 €</b>
-          <svg viewBox="0 0 240 34" preserveAspectRatio="none"><defs><linearGradient id="g-save" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".22"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs><path class="area" d="M2 28 C 30 26, 50 22, 80 24 S 130 14, 160 16 S 210 6, 238 4 L238 34 L2 34Z"/><path d="M2 28 C 30 26, 50 22, 80 24 S 130 14, 160 16 S 210 6, 238 4"/></svg>
-        </div>
-        <div class="chip c-sub" aria-hidden="true">
-          <div class="chip-k">Prochains prélèvements</div>
-          <ul>
-            <li><img src="img/logos/iledefrance-mobilites.fr.png" alt="">Navigo<span>86,40 €</span></li>
-            <li><img src="img/logos/free.fr.png" alt="">Free Mobile<span>19,99 €</span></li>
-            <li class="up"><img src="img/logos/particulier.edf.fr.png" alt="">EDF<span>96,00 €</span></li>
-          </ul>
-        </div>
-        <div class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="img/dashboard.webp" width="2880" height="1800" alt="Tableau de bord de Numera : revenus, dépenses et solde du mois, puis le diagramme des flux du salaire vers les postes de dépense et l'épargne" fetchpriority="high">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOUR -->
-  <section id="visite">
-    <div class="wrap">
-      <p class="kicker">Ce que fait Numera</p>
-      <h2 class="disp">Un tableur de moins, <em class="it">une vue d'ensemble</em> de plus.</h2>
-      <div class="tour">
-        <div class="tabs" role="tablist" aria-label="Écrans de Numera">
-          <button class="tab" role="tab" aria-selected="true" aria-controls="shot" data-c="var(--green)"><h3><span class="ix">01</span>Le bilan du mois</h3><p>Ce qui est entré, ce qui est sorti, ce qui a été mis de côté, et les catégories qui ont bougé depuis le mois dernier.</p></button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--amber)"><h3><span class="ix">02</span>Abonnements et échéances</h3><p>Loyer, forfait, streaming, salaire : Numera repère ce qui revient et vous dit ce que ça coûte sur l'année.</p></button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--ink)"><h3><span class="ix">03</span>Les ETF, décortiqués</h3><p>Positions, prix de revient et performance au cours du jour. Vos ETF ouverts ligne à ligne, pour voir votre exposition réelle.</p></button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--blue)"><h3><span class="ix">04</span>L'épargne qui grossit</h3><p>Patrimoine net, taux d'épargne, nombre de mois tenables sans revenus, objectifs et leur avancement.</p></button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-c="var(--red)"><h3><span class="ix">05</span>Le centre d'actions</h3><p>Budgets dépassés, transactions sans catégorie, soldes à vérifier : une liste à traiter, puis c'est fini.</p></button>
-        </div>
-        <div class="shot" id="shot" role="tabpanel">
-          <div class="shot-view">
-            <img class="on" src="img/bilan-mois.webp" width="2880" height="1800" alt="Bilan du mois avec revenus, dépenses, épargne et principales catégories">
-            <img src="img/abonnements.webp" width="2880" height="1800" alt="Abonnements confirmés, chacun avec son logo, son montant et sa prochaine échéance" loading="lazy">
-            <img src="img/etf.webp" width="2880" height="1800" alt="ETF décortiqués : composition ligne à ligne et exposition réelle" loading="lazy">
-            <img src="img/epargne.webp" width="2880" height="1800" alt="Suivi de l'épargne : patrimoine net, taux d'épargne et indice de résilience" loading="lazy">
-            <img src="img/centre-actions.webp" width="2880" height="1800" alt="Centre d'actions listant les budgets dépassés et les soldes à mettre à jour" loading="lazy">
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BANQUE -->
-  <section id="banque" style="padding-top:0;scroll-margin-top:110px">
-    <div class="wrap mcp">
-      <div>
-        <p class="kicker">Votre banque <span class="alpha">Alpha</span></p>
-        <h2 class="disp">Vos relevés arrivent <em class="it">tout seuls.</em></h2>
-        <p class="sub">Reliez votre banque : Numera récupère vos opérations plusieurs fois par jour et les range. Vous préférez le CSV ? Il est toujours là.</p>
-        <ul class="blist">
-          <li><b>Vos identifiants restent chez votre banque.</b> Vous donnez votre accord sur son site, valable 180 jours au plus.</li>
-          <li><b>Moins de doublons.</b> Une dépense déjà saisie est rapprochée ; en cas de doute, Numera vous demande.</li>
-        </ul>
-        <p class="ro"><b>Alpha, en option.</b> Désactivée par défaut. Elle passe par Enable Banking, agrégateur agréé, où vous créez votre propre accès gratuit.</p>
-      </div>
-      <div class="bank" id="bank" role="group" aria-label="Exemple de compte bancaire synchronisé">
-        <div class="chat-top"><span>Banque Démo</span><span class="tool"><span class="dot"></span>synchronisée</span></div>
-        <div class="row"><span class="raw">CB CARREFOUR 1234 PARIS</span><span class="tag">Courses</span></div>
-        <div class="row"><span>Loyer, saisi à la main</span><span class="tag match">rapproché</span></div>
-        <div class="row"><span class="raw">PRLV SEPA FREE MOBILE</span><span class="tag">Abonnement</span></div>
-        <div class="bank-sum"><span>Solde banque = solde Numera</span><b>2 184,30 €</b></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRIVACY -->
-  <section id="confidentialite" class="night">
-    <div class="wrap priv">
-      <div>
-        <p class="kicker">Vos données</p>
-        <h2 class="disp">Vos données vivent <em class="it">chez vous.</em></h2>
-        <ul class="plist">
-          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span><span><b>Pas de cloud Numera.</b> Aucun compte à créer chez nous. Si vous reliez votre banque, les opérations passent par Enable Banking. Si vous branchez Claude, il lit ce que vous lui demandez.</span></li>
-          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg></span><span><b>Import CSV.</b> De n'importe quelle banque, sans doublon même si vous réimportez le même fichier.</span></li>
-          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span><b>Sauvegardes chiffrées.</b> Une copie toutes les 24 heures, sept jours gardés au chaud.</span></li>
-        </ul>
-      </div>
-      <svg class="flow" viewBox="0 0 560 440" role="img" aria-label="Schéma : votre serveur contient Numera et sa base SQLite. Numera va chercher les taux de change et les cours de bourse ; la banque et Claude se branchent en option.">
-        <rect x="20" y="60" width="300" height="320" rx="24" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="44" y="98" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="600" letter-spacing="1">VOTRE SERVEUR</text>
-        <rect x="44" y="142" width="252" height="72" rx="14" fill="#10b981" stroke="#0b1220" stroke-width="2"/>
-        <text x="66" y="175" fill="#fff" font-family="Fraunces" font-style="italic" font-size="22" font-weight="700">numera</text>
-        <text x="66" y="197" fill="#d1fae5" font-family="JetBrains Mono" font-size="12">React · FastAPI</text>
-        <line x1="170" y1="214" x2="170" y2="250" stroke="#0b1220" stroke-width="2"/>
-        <rect x="44" y="250" width="252" height="72" rx="14" fill="#f8fafc" stroke="#0b1220" stroke-width="2"/>
-        <text x="66" y="282" fill="#14213d" font-family="Schibsted Grotesk" font-size="17" font-weight="700">suivi_budget.db</text>
-        <text x="66" y="304" fill="#64748b" font-family="JetBrains Mono" font-size="12">SQLite · chez vous</text>
-        <path d="M296 154 C 390 154, 360 88, 440 88" fill="none" stroke="#334155" stroke-width="2"/>
-        <path d="M296 170 C 390 170, 360 176, 440 176" fill="none" stroke="#334155" stroke-width="2"/>
-        <path d="M296 186 C 390 186, 360 264, 440 264" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
-        <path d="M296 202 C 390 202, 360 352, 440 352" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
-        <path class="pulse" d="M296 154 C 390 154, 360 88, 440 88" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-        <path class="pulse b" d="M296 170 C 390 170, 360 176, 440 176" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-        <rect x="440" y="60" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="492" y="84" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Taux</text>
-        <text x="492" y="102" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de change</text>
-        <rect x="440" y="148" width="104" height="56" rx="12" fill="#1e293b" stroke="#0b1220" stroke-width="2"/>
-        <text x="492" y="172" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Cours</text>
-        <text x="492" y="190" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">de bourse</text>
-        <rect x="440" y="236" width="104" height="56" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
-        <text x="492" y="260" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Banque</text>
-        <text x="492" y="278" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">en option</text>
-        <rect x="440" y="324" width="104" height="56" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6"/>
-        <text x="492" y="348" text-anchor="middle" fill="#fff" font-family="Schibsted Grotesk" font-size="14" font-weight="700">Claude</text>
-        <text x="492" y="366" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">en option</text>
-      </svg>
-    </div>
-  </section>
-
-  <!-- CLAUDE -->
-  <section id="claude">
-    <div class="wrap mcp">
-      <div>
-        <p class="kicker">Demander à Claude</p>
-        <h2 class="disp">Posez la question. <em class="it">Ou laissez-le ranger.</em></h2>
-        <p class="sub">Numera embarque un serveur MCP. Branchez-le à Claude et parlez de vos finances comme à quelqu'un qui connaît vos comptes par cœur. Les chiffres sont exactement ceux de l'appli.</p>
-        <ul class="qs">
-          <li>« Fais-moi le bilan de septembre. »</li>
-          <li>« Mon portefeuille est trop US ? »</li>
-          <li>« Mes abonnements, ça fait combien par an ? »</li>
-          <li>« Range mes dépenses Carrefour dans Courses. »</li>
-        </ul>
-        <p class="ro"><b>Lecture seule par défaut.</b> Vous pouvez l'autoriser à corriger et ranger. Il ne crée ni ne supprime aucune transaction, et chaque modification s'annule. Chaque jeton se révoque, et un interrupteur coupe tout d'un coup.</p>
-      </div>
-      <div class="chat" id="chat" aria-label="Exemple de conversation avec Claude">
-        <div class="chat-top"><span>Claude</span><span class="tool"><span class="dot"></span>numera · connecté</span></div>
-        <div class="msg me">Combien j'ai dépensé en restaurants ce trimestre ?</div>
-        <div class="call"><span>get_expenses_by_category</span> T3 2026</div>
-        <div class="msg ai"><b>412,60 €</b> en restaurants de juillet à septembre, soit 18 % de plus qu'au trimestre précédent. Juillet pèse le plus lourd
-          <div class="bars">
-            <div class="bar"><span>Juillet</span><i style="--w:100%"></i><em>178 €</em></div>
-            <div class="bar"><span>Août</span><i style="--w:72%"></i><em>128 €</em></div>
-            <div class="bar"><span>Septembre</span><i style="--w:60%"></i><em>107 €</em></div>
-          </div>
-        </div>
-        <div class="msg me">Range mes dépenses Carrefour dans Courses.</div>
-        <div class="call"><span>update_transactions</span> simulation</div>
-        <div class="msg ai"><b>14 transactions</b> à modifier. Je confirme ?</div>
-        <div class="msg me">Oui.</div>
-        <div class="msg ai">C'est fait. Annulable dans Paramètres → Sécurité.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BENTO -->
-  <section id="aussi" style="padding-top:0">
-    <div class="wrap">
-      <p class="kicker">Et aussi</p>
-      <h2 class="disp">Les petits détails <em class="it">qu'un tableur oublie.</em></h2>
-      <div class="bento">
-        <div class="card span3">
-          <div class="viz">
-            <div class="row"><span class="raw">CB CARREFOUR 1234 PARIS</span><span class="tag">Courses</span></div>
-            <div class="row"><b>Carrefour</b><span class="neg">− 54,20 €</span></div>
-          </div>
-          <div><h3>Classement automatique</h3><p>Les libellés illisibles de la banque deviennent des noms, rangés dans la bonne catégorie.</p></div>
-        </div>
-        <div class="card span3">
-          <div class="viz">
-            <div class="row"><span>Compte courant → Livret A</span><b>500 €</b></div>
-            <div class="row" style="opacity:.6"><span>Compté en dépense ?</span><b>Non</b></div>
-          </div>
-          <div><h3>Virements internes</h3><p>Repérés tout seuls, ils ne gonflent ni vos revenus ni vos dépenses.</p></div>
-        </div>
-        <div class="card span2">
-          <div class="viz">
-            <div class="row"><span>PEA</span><b>62 %</b></div>
-            <div class="gauge"><i style="--w:62%"></i></div>
-          </div>
-          <div><h3>Fiscalité</h3><p>PEA, PER, assurance-vie, livrets : plafonds et avantages.</p></div>
-        </div>
-        <div class="card span2">
-          <div class="viz"><div class="curr"><span>$</span><span>€</span><span>£</span></div></div>
-          <div><h3>Multi-devises</h3><p>Dollars, livres ou francs suisses, convertis au taux du jour.</p></div>
-        </div>
-        <div class="card span2">
-          <div class="viz">
-            <div class="row"><span>Solde</span><b class="blur">3 482,10 €</b></div>
-            <div class="row"><span>Épargne</span><b class="blur">12 940 €</b></div>
-          </div>
-          <div><h3>Mode discret</h3><p>Un bouton floute tous les montants. Survolez pour voir.</p></div>
-        </div>
-        <div class="card span3">
-          <div class="wrapped"><small>Votre année 2026</small><b>214 cafés.</b><small>Et 31 % de taux d'épargne.</small></div>
-          <div><h3>Bilan annuel</h3><p>Votre année en un coup d'œil, façon Wrapped.</p></div>
-        </div>
-        <div class="card span3">
-          <div class="viz">
-            <div class="row"><span>Salaire d'octobre</span><b>2 822 €</b></div>
-            <div class="row"><span>12 jours de télétravail</span><span class="tag">pris en compte</span></div>
-          </div>
-          <div><h3>Salaire et tickets resto</h3><p>Télétravail et part salariale calculés, sans tableur à côté.</p></div>
-        </div>
-        <div class="card wide">
-          <div class="viz">
-            <div class="row"><span>Votre logement</span><b>Acheter ou louer ?</b></div>
-            <div class="row"><span>Votre prêt</span><b>Rembourser ou investir ?</b></div>
-          </div>
-          <div><h3>Acheter ou louer ?</h3><p>Deux simulateurs pour trancher : acheter ou louer, rembourser un prêt ou investir.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TARIF -->
-  <section id="tarif" style="padding-top:0">
-    <div class="wrap price-wrap">
-      <p class="kicker">Tarif</p>
-      <h2 class="disp">Tout ce qu'on attend d'une appli payante. <em class="it">Pour 0 €.</em></h2>
-      <div class="price">
-        <div class="price-l">
-          <span class="plan">Numera, version complète</span>
-          <div class="amount"><b>0 €</b><span>par mois, pour toujours</span></div>
-          <p>Licence MIT. Le code est public, vous l'hébergez où vous voulez et personne ne peut vous le retirer.</p>
-          <a class="btn btn-main" href="#installer">L'installer gratuitement <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-        <div class="price-r">
-          <h3>Tout est inclus</h3>
-          <ul class="feat">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Bilan et revue du mois</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Centre d'actions</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Abonnements et échéances</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Épargne et objectifs</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Investissements et ETF décortiqués</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Import CSV de toutes les banques</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Connexion bancaire en option (alpha)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Questions à Claude (MCP)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Sauvegardes chiffrées</li>
-          </ul>
-          <div class="nope"><span>Pas de version Pro</span><span>Pas de publicité</span><span>Pas de compte à créer</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- INSTALL -->
-  <section id="installer" style="padding-top:0">
-    <div class="wrap install">
-      <div>
-        <p class="kicker">Installer</p>
-        <h2 class="disp">Une commande, <em class="it">une minute.</em></h2>
-        <ol class="steps">
-          <li><div><b>Lancez le script</b><span>Il télécharge les images prêtes à l'emploi, Raspberry Pi et NAS compris.</span></div></li>
-          <li><div><b>Choisissez un mot de passe</b><span>Le script s'occupe des clés et de la configuration.</span></div></li>
-          <li><div><b>Importez un premier relevé</b><span>Numera tourne sur localhost:8082. Le reste se range tout seul.</span></div></li>
-        </ol>
-      </div>
-      <div class="term">
-        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
-<pre><span class="c"># Docker et curl suffisent</span>
-<span class="p">$</span> <span id="cmd">bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hugo-Galley/numera/main/install.sh)"</span>
-
-<span class="c">  Mode : 1) Docker</span>
-<span class="ok">✓</span> Images téléchargées
-<span class="ok">✓</span> Sauvegardes chiffrées activées
-<span class="ok">✓</span> Numera tourne sur http://localhost:8082</pre>
-        <button class="copy" id="copy" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copier la commande</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- CLOSE -->
-  <section class="close" id="fin">
-    
-    <div class="wrap">
-      <h2 class="disp">Reprenez la main<br>sur vos <em class="it">chiffres.</em></h2>
-      <p class="sub">Gratuit, open source, et pensé pour une seule personne : vous.</p>
-      <div class="cta">
-        <a class="btn btn-main" href="https://demo-budget.galleyhugo.com">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-alt" href="https://github.com/Hugo-Galley/numera">Lire le code sur GitHub</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <span class="logo"><img src="logo/numera.svg" width="30" height="30" alt="" class="mark">numera</span>
-    <nav aria-label="Pied de page">
-      <a href="https://github.com/Hugo-Galley/numera">GitHub</a>
-      <a href="https://github.com/Hugo-Galley/numera/releases">Versions</a>
-      <a href="https://github.com/Hugo-Galley/numera/blob/main/LICENSE">Licence MIT</a>
-    </nav>
-  </div>
+<section class="hero hero-txt" style="width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(10px, calc(1.6 * var(--u)), 30px) clamp(20px, 3vw, 40px) clamp(18px, calc(1.9 * var(--u)), 32px); box-sizing: border-box">
+<h1 style="margin: 0; font-family: 'Special Gothic Expanded One', 'Arial Black', sans-serif; font-weight: 400; font-size: clamp(37px, calc(5.9 * var(--u)), 110px); line-height: 0.98; letter-spacing: -0.025em"><span style="display: block">Le salaire est tombé.</span><span style="display: block">Il est passé où&nbsp;?</span></h1>
+<div style="margin-top: clamp(14px, calc(1.6 * var(--u)), 30px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 56px">
+<p style="margin: 0; flex: 1 1 420px; max-width: 40em; font-size: clamp(17px, calc(1.42 * var(--u)), 24px); line-height: 1.38; text-wrap: pretty">Numera suit votre argent du virement de paie jusqu'au dernier café. L'appli est gratuite, open source, et elle tourne chez vous.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a class="btn" href="https://demo-budget.galleyhugo.com" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; background: #0F172A; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 20px">Ouvrir la démo</a>
+<a class="btn" href="#installer" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 24px; box-shadow: inset 0 0 0 2px #0F172A; text-decoration: none; font-weight: 600; font-size: 20px">L'installer</a>
+</div>
+</div>
+</section>
+<section aria-label="Un mois de salaire, dépense par dépense" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<div class="flux" data-on="mousemove:flowMove mouseleave:flowLeave click:flowClick" data-ref="flowBox" style="position: relative; flex: 1; min-height: 220px; cursor: pointer">
+<canvas aria-hidden="true" data-ref="flow" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block"></canvas>
+<canvas aria-hidden="true" data-ref="dots" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none"></canvas>
+<div style="position: absolute; left: 0; bottom: calc(7.5% + 14px); width: 17%; box-sizing: border-box; padding-left: clamp(8px, calc(3 * var(--u)), 40px); display: flex; flex-direction: column; color: #FFFFFF; pointer-events: none">
+<span style="font-size: clamp(12px, calc(1.5 * var(--u)), 21px); font-weight: 500">Salaire</span>
+<span class="amt" style="font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(11px, calc(2.1 * var(--u)), 30px); letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap">2&nbsp;822&nbsp;€</span>
+</div>
+<template data-as="f" data-for="flows"><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button"><span data-t="f.name"></span><span class="amt" data-t="f.amount"></span></button></template><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 0px; height: 117.95180722891567px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #FFFFFF; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 33.1px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Logement</span><span class="amt" data-t="f.amount">890&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 127.87951807228916px; height: 26px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #0F172A; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 17.7px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Transport</span><span class="amt" data-t="f.amount">180&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 163.80722891566268px; height: 31.27710843373494px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #0F172A; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 23.1px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Factures</span><span class="amt" data-t="f.amount">236&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 206.08433734939763px; height: 80.8433734939759px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #0F172A; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 33.1px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Nourriture</span><span class="amt" data-t="f.amount">610&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 297.9277108433735px; height: 26.108433734939762px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #0F172A; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 19.3px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Sorties</span><span class="amt" data-t="f.amount">197&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 335.03614457831327px; height: 39.75903614457832px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #FFFFFF; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 23.8px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Investi</span><span class="amt" data-t="f.amount">300&nbsp;€</span></button><button data-b="[[&quot;aria-pressed&quot;, &quot;{{f.on}}&quot;], [&quot;style&quot;, &quot;position: absolute; left: 63%; right: 0; top: {{f.top}}; height: {{f.h}}; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: {{f.color}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: {{f.size}}; letter-spacing: -0.015em; white-space: nowrap&quot;]]" data-on="focus:f.over" type="button" data-item="" aria-pressed="false" style="position: absolute; left: 63%; right: 0; top: 385.7951807228916px; height: 54.204819277108435px; border: 0; background: transparent; padding: 0 clamp(12px, calc(3 * var(--u)), 40px) 0 clamp(4px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: #0F172A; font-family: 'Special Gothic Expanded One', sans-serif; font-size: 23.8px; letter-spacing: -0.015em; white-space: nowrap"><span data-t="f.name">Épargne</span><span class="amt" data-t="f.amount">409&nbsp;€</span></button>
+</div>
+<div aria-live="polite" style="width: 100%; max-width: 1440px; min-height: 74px; margin: 0 auto; padding: 10px clamp(20px, 3vw, 40px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 40px">
+<p data-t="detailTitle" style="margin: 0; flex: 0 1 auto; font-size: 20px; font-weight: 600; line-height: 1.2">Passez sur un ruban pour voir le détail.</p>
+<div style="flex: 1 1 300px; min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px">
+<template data-as="l" data-for="lines"><div style="display: flex; flex-direction: column; font-size: 16px; line-height: 1.35"><span data-t="l.n" style="color: #475569"></span><span class="amt" data-t="l.a" style="font-weight: 600; font-variant-numeric: tabular-nums"></span></div></template>
+<p data-if="idle" style="margin: 0px; font-size: 17px; line-height: 1.35; color: rgb(71, 85, 105); display: block;">Un mois d'exemple. Dans l'appli, c'est le même diagramme avec vos chiffres.</p>
+</div>
+<button class="btn" data-b="[[&quot;aria-pressed&quot;, &quot;{{masked}}&quot;]]" data-on="click:toggleMask" data-t="maskLabel" style="min-height: 44px; padding: 0 16px; border: 0; background: #E1E5EA; color: #0F172A; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap" type="button" aria-pressed="false">Flouter les montants</button>
+</div>
+</section>
+</div>
+<section class="ec gk" id="demo" style="background-color: #FF5A2C">
+<div class="in demo">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, calc(2 * var(--u)), 32px)">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(35px, calc(3.75 * var(--u)), 66px); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Allez fouiller dans les comptes d'un inconnu.</h2>
+<p style="margin: 0; font-size: clamp(18px, calc(1.45 * var(--u)), 24px); line-height: 1.4; text-wrap: pretty">La démo contient dix-huit mois de la vie de quelqu'un qui n'existe pas. Son loyer, ses Uber Eats, son PEA. Modifiez, supprimez, importez n'importe quoi&nbsp;: tout est remis en place chaque jour.</p>
+<a class="btn" href="https://demo-budget.galleyhugo.com" style="display: inline-flex; align-items: center; min-height: 72px; padding: 0 34px; background: #0F172A; color: #FFFFFF; text-decoration: none; font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(20px, calc(1.8 * var(--u)), 28px)">Ouvrir la démo</a>
+<span style="font-weight: 500">Identifiant et mot de passe&nbsp;: demo. C'est déjà rempli.</span>
+</div>
+<div style="min-width: 0">
+<div aria-label="Choisir un écran" role="group" style="display: flex; flex-wrap: wrap">
+<template data-as="s" data-for="shots"><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button"></button></template><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button" data-item="" aria-pressed="true" style="min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: #0F172A; color: #FFFFFF; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer">Bilan du mois</button><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: transparent; color: #0F172A; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer">Échéances</button><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: transparent; color: #0F172A; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer">Épargne</button><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: transparent; color: #0F172A; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer">Investissements</button><button class="tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{s.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: {{s.bg}}; color: {{s.fg}}; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer&quot;]]" data-on="click:s.pick" data-t="s.name" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 0 clamp(9px, 1.05vw, 18px); border: 0; background: transparent; color: #0F172A; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; cursor: pointer">Choses à régler</button>
+</div>
+<a aria-label="Ouvrir la démo" href="https://demo-budget.galleyhugo.com" style="display: block; overflow: hidden; background: #FFFFFF; aspect-ratio: 16 / 10; border: 4px solid #0F172A">
+<img alt="Bilan du mois : revenus, dépenses, somme mise de côté et principales catégories" data-if="is0" decoding="async" height="1350" loading="lazy" src="img/ecran-bilan.webp" style="display: block; width: 100%; height: auto" width="2160">
+<img alt="Échéances : coût mensuel et annuel des abonnements, hausses de prix et reste à vivre" data-if="is1" decoding="async" height="1350" loading="lazy" src="img/ecran-echeances.webp" style="display: none; width: 100%; height: auto;" width="2160">
+<img alt="Épargne : patrimoine net, épargne liquide, taux d'épargne et indice de résilience" data-if="is2" decoding="async" height="1350" loading="lazy" src="img/ecran-epargne.webp" style="display: none; width: 100%; height: auto;" width="2160">
+<img alt="Investissements : portefeuille et ETF décomposés en entreprises" data-if="is3" decoding="async" height="1350" loading="lazy" src="img/ecran-etf.webp" style="display: none; width: 100%; height: auto;" width="2160">
+<img alt="Centre d'actions : hausse de prix, budget presque atteint, solde à mettre à jour" data-if="is4" decoding="async" height="1350" loading="lazy" src="img/ecran-actions.webp" style="display: none; width: 100%; height: auto;" width="2160">
+</a>
+</div>
+</div>
+</section>
+<section class="ec dark" id="etf" style="background-color: #0F172A; color: #FFFFFF">
+<div class="in" style="flex: none; padding-bottom: 0">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(35px, calc(5.2 * var(--u)), 92px); line-height: 1; letter-spacing: -0.03em"><span style="display: block">Vous avez deux ETF.</span><span style="display: block">Voilà ce qu'il y a dedans.</span></h2>
+<div style="margin-top: clamp(14px, calc(1.5 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 56px">
+<p aria-live="polite" data-t="etfText" style="margin: 0; flex: 1 1 420px; max-width: 36em; min-height: 2.8em; font-size: clamp(18px, calc(1.42 * var(--u)), 24px); line-height: 1.4; text-wrap: pretty">10&nbsp;000&nbsp;€ placés, deux lignes sur votre relevé : un ETF Monde et un ETF Émergents. C'est à peu près tout ce que votre banque vous en dit.</p>
+<div aria-label="Découper le portefeuille" role="group" style="display: flex; flex-wrap: wrap; box-shadow: inset 0 0 0 2px #FFFFFF">
+<template data-as="m" data-for="modes"><button class="etf-tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{m.on}}&quot;], [&quot;style&quot;, &quot;min-height: 50px; padding: 0 20px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-size: 19px; font-weight: 600; cursor: pointer&quot;]]" data-on="click:m.pick" data-t="m.name" type="button"></button></template><button class="etf-tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{m.on}}&quot;], [&quot;style&quot;, &quot;min-height: 50px; padding: 0 20px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-size: 19px; font-weight: 600; cursor: pointer&quot;]]" data-on="click:m.pick" data-t="m.name" type="button" data-item="" aria-pressed="true" style="min-height: 50px; padding: 0 20px; border: 0; background: #FFFFFF; color: #0F172A; font-size: 19px; font-weight: 600; cursor: pointer">Vos 2 ETF</button><button class="etf-tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{m.on}}&quot;], [&quot;style&quot;, &quot;min-height: 50px; padding: 0 20px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-size: 19px; font-weight: 600; cursor: pointer&quot;]]" data-on="click:m.pick" data-t="m.name" type="button" data-item="" aria-pressed="false" style="min-height: 50px; padding: 0 20px; border: 0; background: transparent; color: #FFFFFF; font-size: 19px; font-weight: 600; cursor: pointer">Par entreprise</button><button class="etf-tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{m.on}}&quot;], [&quot;style&quot;, &quot;min-height: 50px; padding: 0 20px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-size: 19px; font-weight: 600; cursor: pointer&quot;]]" data-on="click:m.pick" data-t="m.name" type="button" data-item="" aria-pressed="false" style="min-height: 50px; padding: 0 20px; border: 0; background: transparent; color: #FFFFFF; font-size: 19px; font-weight: 600; cursor: pointer">Par pays</button><button class="etf-tab" data-b="[[&quot;aria-pressed&quot;, &quot;{{m.on}}&quot;], [&quot;style&quot;, &quot;min-height: 50px; padding: 0 20px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-size: 19px; font-weight: 600; cursor: pointer&quot;]]" data-on="click:m.pick" data-t="m.name" type="button" data-item="" aria-pressed="false" style="min-height: 50px; padding: 0 20px; border: 0; background: transparent; color: #FFFFFF; font-size: 19px; font-weight: 600; cursor: pointer">Par secteur</button>
+</div>
+</div>
+</div>
+<div class="map" data-on="mousemove:etfMove mouseleave:etfLeave" data-ref="etfBox" style="position: relative; flex: 1; min-height: 260px; margin-top: clamp(16px, calc(1.7 * var(--u)), 30px)">
+<canvas aria-label="Carte de toutes les entreprises contenues dans les deux ETF, à l'échelle de leur poids" data-ref="etf" role="img" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block"></canvas>
+<div data-ref="tip" style="position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; background: #FFFFFF; color: #0F172A; padding: 10px 14px; font-weight: 600; font-size: 17px; line-height: 1.3; white-space: nowrap"></div>
+</div>
+</section>
+<section class="ec gb pile" id="abonnements" style="background-color: #FFC22E">
+<div class="in" data-ref="ballTop" style="flex: none; padding-bottom: 0; flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 56px; position: relative; z-index: 1; pointer-events: none">
+<div style="flex: 1 1 520px">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(34px, calc(4.4 * var(--u)), 64px); line-height: 1; letter-spacing: -0.025em; text-wrap: balance">12&nbsp;€ par mois, ça passe. Et sur un an&nbsp;?</h2>
+<p style="margin: clamp(12px, calc(1.4 * var(--u)), 24px) 0 0; max-width: 31em; font-size: clamp(18px, calc(1.42 * var(--u)), 24px); line-height: 1.4; text-wrap: pretty">Une boule, c'est un prélèvement. Numera les repère dans vos relevés, calcule ce qu'ils coûtent à l'année et vous le dit quand un prix augmente. Cliquez sur une boule pour résilier.</p>
+</div>
+<div style="flex: 0 1 auto; text-align: right">
+<div class="amt" data-t="yearly" style="font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(52px, calc(7.6 * var(--u)), 110px); line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap">895,08&nbsp;€</div>
+<div data-t="yearLabel" style="margin-top: 10px; font-size: 22px; font-weight: 600">par an</div>
+<button class="btn" data-on="click:replayBalls" style="pointer-events: auto; margin-top: 16px; min-height: 46px; padding: 0 18px; border: 0; background: #0F172A; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer" type="button">Tout reverser</button>
+</div>
+</div>
+<div data-on="mousemove:ballMove mouseleave:ballLeave click:ballClick" data-ref="ballBox" style="position: absolute; inset: 0; cursor: pointer">
+<canvas aria-label="Quarante-huit prélèvements en un an : Basic-Fit, Free Mobile, Netflix et Spotify" data-ref="balls" role="img" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+</section>
+<section class="ec tel" id="releve">
+<div class="in">
+<h2 data-t="stTitle" style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(34px, calc(4.7 * var(--u)), 84px); line-height: 1; letter-spacing: -0.025em; text-wrap: balance">Et ça, c'est le même relevé dans Numera.</h2>
+<div style="margin-top: clamp(12px, calc(1.4 * var(--u)), 26px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 56px">
+<p style="margin: 0; flex: 1 1 460px; max-width: 40em; font-size: clamp(18px, calc(1.38 * var(--u)), 23px); line-height: 1.4; text-wrap: pretty">Vous importez le fichier de votre banque, Numera met un nom sur chaque ligne et comprend ce qui est une vraie dépense. Le même fichier importé deux fois ne crée pas de doublon.</p>
+<button class="btn" data-on="click:replayRead" data-t="readLabel" style="min-height: 52px; padding: 0 22px; border: 0; background: #0F172A; color: #FFFFFF; font-size: 18px; font-weight: 600; cursor: pointer" type="button">Revoir l'original</button>
+</div>
+<div class="gr" data-ref="st" style="position: relative; flex: 1; display: flex; flex-direction: column; margin-top: clamp(16px, calc(1.8 * var(--u)), 32px); background-color: #FFFFFF; border: 4px solid #0F172A">
+<template data-as="r" data-for="rows"><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]"><span data-t="r.raw"></span><span data-t="r.rawAmt" style="white-space: nowrap"></span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]"></span><span data-t="r.name"></span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt"></span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155"></span>
+</div>
+</div></template><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">VIR SEPA RECU ACME CONSEIL SAL 11/26</span><span data-t="r.rawAmt" style="white-space: nowrap">+2822,20</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0FA36B"></span><span data-t="r.name">Salaire</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">+2 822,20&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Télétravail et tickets resto pris en compte.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">PRLV SEPA FREE MOBILE 06XXXXXX12</span><span data-t="r.rawAmt" style="white-space: nowrap">-19,99</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #7A45E6"></span><span data-t="r.name">Free Mobile</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">−19,99&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Abonnement. Le prochain passe le 8 décembre.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">CB CARREFOUR 1234 PARIS 14/11</span><span data-t="r.rawAmt" style="white-space: nowrap">-54,20</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #FF5A2C"></span><span data-t="r.name">Carrefour</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">−54,20&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Rangé dans Nourriture, comme la dernière fois.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">VIR INST VERS LIVRET A 0004417</span><span data-t="r.rawAmt" style="white-space: nowrap">-500,00</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #5DB7FF"></span><span data-t="r.name">Vers votre Livret A</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">500,00&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Ce n'est pas une dépense, c'est toujours votre argent.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">PRLV EDF CLIENTS PARTICULIERS</span><span data-t="r.rawAmt" style="white-space: nowrap">-96,00</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #FFC22E"></span><span data-t="r.name">EDF</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">−96,00&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">35&nbsp;€ de plus que le mois d'avant. Numera vous prévient.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">CB HOTEL BROOKLYN 210,00 USD</span><span data-t="r.rawAmt" style="white-space: nowrap">-181,05</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #FF86B8"></span><span data-t="r.name">Hôtel à Brooklyn</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">−181,05&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Payé en dollars, converti au taux du jour.</span>
+</div>
+</div><div class="rl" style="position: relative; flex: 1 1 0; min-height: 46px; border-bottom: 1px solid #D5DAE1; overflow: hidden" data-item="">
+<div class="rw" data-b="[[&quot;aria-hidden&quot;, &quot;{{r.done}}&quot;], [&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: {{r.ro}}; transform: {{r.rt}}; font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659&quot;]]" aria-hidden="true" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; align-items: center; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(-14px); font-family: 'Courier New', Courier, monospace; font-size: clamp(14px, calc(1.4 * var(--u)), 19px); color: #3B4659"><span data-t="r.raw">VIR INST M MARTIN JULIEN RESTO</span><span data-t="r.rawAmt" style="white-space: nowrap">+23,50</span></div>
+<div class="rw" data-b="[[&quot;style&quot;, &quot;position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: {{r.co}}; transform: {{r.ct}}&quot;]]" style="position: absolute; inset: 0; padding: 0 clamp(14px, calc(2 * var(--u)), 28px); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 24px; opacity: 1; transform: none">
+<span class="nm" style="flex: 1 1 250px; display: flex; align-items: center; gap: 14px; font-size: clamp(19px, calc(1.6 * var(--u)), 26px); font-weight: 600"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{r.c}}&quot;]]" style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0FA36B"></span><span data-t="r.name">Julien vous a remboursé</span></span>
+<span class="amt" data-b="[[&quot;style&quot;, &quot;order: {{r.ord}}; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: {{r.deco}}&quot;]]" data-t="r.amt" style="order: 3; min-width: 6em; text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none">+23,50&nbsp;€</span>
+<span class="nt" data-t="r.note" style="flex: 2 1 300px; font-size: clamp(17px, calc(1.32 * var(--u)), 21px); line-height: 1.3; color: #334155">Déduit du restaurant, pas compté comme un revenu.</span>
+</div>
+</div>
+<div aria-hidden="true" class="pipe" data-b="[[&quot;style&quot;, &quot;position: absolute; left: -22px; right: -22px; top: {{scanTop}}; height: 8px; background: #FF5A2C; opacity: {{scanOp}}; transition: top 0.36s linear, opacity 0.3s&quot;]]" style="position: absolute; left: -22px; right: -22px; top: 100%; height: 8px; background: #FF5A2C; opacity: 0; transition: top 0.36s linear, opacity 0.3s"></div>
+</div>
+</div>
+</section>
+<section class="ec gk tel" id="claude" style="background-color: #FF86B8">
+<div class="in">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 40px">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(34px, calc(4.5 * var(--u)), 80px); line-height: 1; letter-spacing: -0.03em"><span style="display: block">Demandez à Claude,</span><span style="display: block">il va voir dans Numera.</span></h2>
+</div>
+<p class="pasmob" style="margin: clamp(10px, calc(1 * var(--u)), 18px) 0 0; font-size: clamp(17px, calc(1.38 * var(--u)), 23px); line-height: 1.35">Claude lit vos chiffres mais ne peut rien modifier, et vous coupez l'accès quand vous voulez.</p>
+<div data-ref="chat" id="chat" style="flex: 1; margin-top: clamp(14px, calc(1.7 * var(--u)), 32px); display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px 0">
+<div style="flex: 1.35 1 min(440px, 100%); min-width: 0; background: #FFFFFF; border: 4px solid #0F172A; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 24px; border-bottom: 2px solid #0F172A; font-weight: 600"><span style="font-size: 20px">Claude</span><span style="display: inline-flex; align-items: center; gap: 9px; font-size: 16px"><span style="width: 11px; height: 11px; border-radius: 50%; background: #0FA36B"></span>Numera connecté</span></div>
+<div aria-live="polite" style="flex: 1; min-height: 214px; box-sizing: border-box; padding: clamp(16px, calc(1.5 * var(--u)), 28px) 24px; display: flex; flex-direction: column; gap: clamp(12px, calc(1.2 * var(--u)), 20px)">
+<div data-b="[[&quot;style&quot;, &quot;align-self: flex-end; max-width: 84%; padding: 11px 18px; background: #0F172A; color: #FFFFFF; font-size: 20px; line-height: 1.3; opacity: {{c.bubble}}&quot;]]" data-t="c.q" style="align-self: flex-end; max-width: 84%; padding: 11px 18px; background: #0F172A; color: #FFFFFF; font-size: 20px; line-height: 1.3; opacity: 1">Combien j'ai mis dans les restos cet été&nbsp;?</div>
+<div data-b="[[&quot;style&quot;, &quot;align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 16px; background: #DDF6EA; font-size: 17px; opacity: {{c.tool}}&quot;]]" style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 16px; background: #DDF6EA; font-size: 17px; opacity: 1"><span data-b="[[&quot;style&quot;, &quot;flex: none; width: 12px; height: 12px; background: #0FA36B; border-radius: {{c.dot}}&quot;]]" style="flex: none; width: 12px; height: 12px; background: #0FA36B; border-radius: 0"></span><span data-t="c.toolText">Lu dans Numera</span><code class="pasmob" data-t="c.toolName" style="font-family: ui-monospace, Menlo, monospace; font-size: 15px">get_expenses_by_category</code></div>
+<p data-t="c.answer" style="margin: 0; font-size: clamp(20px, calc(1.8 * var(--u)), 30px); line-height: 1.3; font-weight: 500; text-wrap: pretty">412,60&nbsp;€ entre juillet et septembre, soit 18&nbsp;% de plus que le trimestre d'avant. Juillet pèse le plus lourd, avec 177,90&nbsp;€.</p>
+</div>
+<div style="margin: 0 20px 20px; min-height: 60px; box-sizing: border-box; padding: 4px 4px 4px 18px; border: 2px solid #0F172A; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span data-b="[[&quot;style&quot;, &quot;font-size: 20px; color: {{c.inputColor}}&quot;]]" data-t="c.typed" style="font-size: 20px; color: #64748B">Posez une autre question</span><button aria-label="Poser une autre question" data-on="click:c.next" style="flex: none; width: 48px; height: 48px; border: 0; background: #FF5A2C; cursor: pointer; display: grid; place-items: center" type="button"><svg aria-hidden="true" fill="none" height="22" stroke="#0F172A" stroke-width="3" viewBox="0 0 24 24" width="22"><path d="M12 20V5M5 12l7-7 7 7"></path></svg></button></div>
+</div>
+<div aria-hidden="true" class="pipe" style="flex: none; width: 64px; position: relative"><div class="gr" data-b="[[&quot;style&quot;, &quot;position: absolute; left: 0; top: 156px; height: 46px; width: {{c.pipe}}; background-color: #0FA36B; transition: width 0.45s&quot;]]" style="position: absolute; left: 0; top: 156px; height: 46px; width: 100%; background-color: #0FA36B; transition: width 0.45s"></div></div>
+<div style="flex: 1 1 min(300px, 100%); min-width: 0; background: #F4F5F2; border: 4px solid #0F172A; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 24px; border-bottom: 2px solid #0F172A; font-weight: 600; font-size: 20px"><svg aria-hidden="true" fill="none" height="26" viewBox="0 0 64 64" width="26"><rect fill="#0F172A" height="64" rx="16" width="64"></rect><path d="M16 50V30c0-8 6-14 14-14s12 6 12 14v4" stroke="#fff" stroke-linecap="round" stroke-width="7"></path><path d="M42 36c0 8 2 14 8 14" stroke="#10B981" stroke-linecap="round" stroke-width="7"></path></svg><span data-t="c.panel">Dépenses, restaurants</span></div>
+<div style="flex: 1; padding: clamp(14px, calc(1.5 * var(--u)), 26px) 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: clamp(6px, calc(0.9 * var(--u) - 4px), 16px)">
+<template data-as="b" data-for="c.rows"><div style="display: flex; flex-direction: column; gap: 5px"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 1.2"><span data-t="b.n"></span><span class="amt" data-t="b.a" style="font-weight: 600; font-variant-numeric: tabular-nums"></span></div><div style="height: clamp(9px, calc(3 * var(--u) - 24px), 30px); background: #E1E5EA"><div class="bar gr" data-b="[[&quot;style&quot;, &quot;height: 100%; width: {{b.w}}; background-color: {{b.c}}&quot;]]"></div></div></div></template><div style="display: flex; flex-direction: column; gap: 5px" data-item=""><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 1.2"><span data-t="b.n">Juillet</span><span class="amt" data-t="b.a" style="font-weight: 600; font-variant-numeric: tabular-nums">177,90&nbsp;€</span></div><div style="height: clamp(9px, calc(3 * var(--u) - 24px), 30px); background: #E1E5EA"><div class="bar gr" data-b="[[&quot;style&quot;, &quot;height: 100%; width: {{b.w}}; background-color: {{b.c}}&quot;]]" style="height: 100%; width: 100%; background-color: #FF5A2C"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px" data-item=""><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 1.2"><span data-t="b.n">Août</span><span class="amt" data-t="b.a" style="font-weight: 600; font-variant-numeric: tabular-nums">127,80&nbsp;€</span></div><div style="height: clamp(9px, calc(3 * var(--u) - 24px), 30px); background: #E1E5EA"><div class="bar gr" data-b="[[&quot;style&quot;, &quot;height: 100%; width: {{b.w}}; background-color: {{b.c}}&quot;]]" style="height: 100%; width: 71.83811129848229%; background-color: #FF5A2C"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px" data-item=""><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 1.2"><span data-t="b.n">Septembre</span><span class="amt" data-t="b.a" style="font-weight: 600; font-variant-numeric: tabular-nums">106,90&nbsp;€</span></div><div style="height: clamp(9px, calc(3 * var(--u) - 24px), 30px); background: #E1E5EA"><div class="bar gr" data-b="[[&quot;style&quot;, &quot;height: 100%; width: {{b.w}}; background-color: {{b.c}}&quot;]]" style="height: 100%; width: 60.089938167509835%; background-color: #FF5A2C"></div></div></div>
+</div>
+<div><div data-t="c.totalLabel" style="font-size: 18px">De juillet à septembre</div><div class="amt" data-b="[[&quot;style&quot;, &quot;display: inline-block; margin-top: 4px; padding: 4px 10px 6px; margin-left: -10px; background: {{c.hl}}; font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(30px, calc(3.3 * var(--u)), 56px); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; transition: background 0.4s&quot;]]" data-t="c.total" style="display: inline-block; margin-top: 4px; padding: 4px 10px 6px; margin-left: -10px; background: #FFC22E; font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(30px, calc(3.3 * var(--u)), 56px); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; transition: background 0.4s">412,60&nbsp;€</div></div>
+</div>
+</div>
+</div>
+<div class="pasmob" style="margin-top: clamp(12px, calc(1.4 * var(--u)), 26px)">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<template data-as="q" data-for="asks"><button class="btn ask" data-b="[[&quot;aria-pressed&quot;, &quot;{{q.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: {{q.bg}}; color: {{q.fg}}; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer&quot;]]" data-on="click:q.pick" data-t="q.text" type="button"></button></template><button class="btn ask" data-b="[[&quot;aria-pressed&quot;, &quot;{{q.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: {{q.bg}}; color: {{q.fg}}; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer&quot;]]" data-on="click:q.pick" data-t="q.text" type="button" data-item="" aria-pressed="true" style="min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: #0F172A; color: #FFFFFF; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer">Combien j'ai mis dans les restos cet été&nbsp;?</button><button class="btn ask" data-b="[[&quot;aria-pressed&quot;, &quot;{{q.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: {{q.bg}}; color: {{q.fg}}; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer&quot;]]" data-on="click:q.pick" data-t="q.text" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: transparent; color: #0F172A; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer">Mes abonnements me coûtent combien par an&nbsp;?</button><button class="btn ask" data-b="[[&quot;aria-pressed&quot;, &quot;{{q.on}}&quot;], [&quot;style&quot;, &quot;min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: {{q.bg}}; color: {{q.fg}}; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer&quot;]]" data-on="click:q.pick" data-t="q.text" type="button" data-item="" aria-pressed="false" style="min-height: 46px; padding: 6px 16px; border: 0; box-shadow: inset 0 0 0 2px #0F172A; background: transparent; color: #0F172A; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer">Si je perds mon boulot, je tiens combien de temps&nbsp;?</button>
+</div>
+</div>
+</div>
+</section>
+<section class="ec dark" id="maison" style="background-color: #0F172A; color: #FFFFFF">
+<div class="in" style="flex: none; padding-bottom: 0; position: relative; z-index: 1">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(35px, calc(4.7 * var(--u)), 84px); line-height: 1; letter-spacing: -0.03em"><span style="display: block">Vos comptes restent</span><span style="display: block">à la maison.</span></h2>
+<p style="margin: clamp(14px, calc(1.5 * var(--u)), 28px) 0 0; max-width: 37em; font-size: clamp(18px, calc(1.38 * var(--u)), 23px); line-height: 1.42; text-wrap: pretty">Numera tourne sur votre ordinateur, un NAS ou un Raspberry Pi posé à côté de la box. Toutes vos opérations tiennent dans un seul fichier, sauvegardé et chiffré chaque jour. Il n'y a pas de compte à créer, et votre banque n'est reliée que si vous le demandez.</p>
+</div>
+<img alt="Une étagère la nuit : des livres, une box internet, un petit boîtier Numera et un chat qui dort contre" class="sh" decoding="async" height="1240" loading="lazy" src="img/etagere.webp" style="position: absolute; left: 0; bottom: 0; width: 100%; height: min(100%, 43.06vw); object-fit: cover; object-position: 50% 82%; -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%); height: auto" width="2880">
+</section>
+<section class="ec gk dark tel" id="installer" style="background-color: #2B3FE0; color: #FFFFFF">
+<div class="in" style="justify-content: center">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(35px, calc(5.5 * var(--u)), 98px); line-height: 1; letter-spacing: -0.03em"><span style="display: block">C'est gratuit.</span><span style="display: block">Le code est à tout le monde.</span></h2>
+<div style="margin-top: clamp(22px, calc(3.4 * var(--u)), 60px); display: flex; flex-wrap: wrap; align-items: stretch; background: #0F172A">
+<code class="term" style="flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 28px clamp(18px, calc(2.4 * var(--u)), 32px); font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(15px, calc(1.35 * var(--u)), 19px); line-height: 1.6; overflow-wrap: anywhere">bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hugo-Galley/numera/main/install.sh)"</code>
+<button data-on="click:copy" data-t="copyLabel" id="copy" style="flex: 0 1 auto; min-height: 72px; padding: 0 32px; border: 0; background: #FFC22E; color: #0F172A; font-size: 20px; font-weight: 600; cursor: pointer; white-space: nowrap" type="button">Copier</button>
+</div>
+<div style="margin-top: clamp(20px, calc(3 * var(--u)), 52px); display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 32px 72px">
+<p style="margin: 0; flex: 1 1 400px; max-width: 30em; font-size: 21px; line-height: 1.42; text-wrap: pretty">Collez cette ligne dans un terminal. Avec Docker, Numera est installé en une minute environ et répond sur localhost:8082. La licence MIT vous laisse lire le code, le modifier et le garder. Il n'existe pas de version payante.</p>
+<div class="pasmob" style="flex: 1 1 440px">
+<div style="font-weight: 600; font-size: 21px">Ce qui vient de changer dans le code</div>
+<div style="margin-top: 10px; display: flex; flex-direction: column">
+<a class="lk" href="https://github.com/Hugo-Galley/numera/pull/329" style="display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-top: 1px solid #8F9BF2; text-decoration: none"><span>Distinguer la dernière activité d'un compte de sa vérification</span><span>#329</span></a>
+<a class="lk" href="https://github.com/Hugo-Galley/numera/pull/328" style="display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-top: 1px solid #8F9BF2; text-decoration: none"><span>Compter les dividendes partagés au prorata</span><span>#328</span></a>
+<a class="lk" href="https://github.com/Hugo-Galley/numera/pull/322" style="display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-top: 1px solid #8F9BF2; text-decoration: none"><span>Récurrences&nbsp;: doublons, passage à l'annuel, mois exclus</span><span>#322</span></a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="ec gk" id="fin" style="background-color: #0FA36B">
+<div class="in" style="justify-content: center; align-items: flex-start; gap: clamp(26px, calc(3.6 * var(--u)), 64px)">
+<h2 style="margin: 0; font-family: 'Special Gothic Expanded One', sans-serif; font-weight: 400; font-size: clamp(40px, calc(7.4 * var(--u)), 132px); line-height: 0.98; letter-spacing: -0.03em"><span style="display: block">Pas envie d'installer</span><span style="display: block">tout de suite&nbsp;?</span></h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px">
+<a class="btn" href="https://demo-budget.galleyhugo.com" style="display: inline-flex; align-items: center; min-height: clamp(76px, calc(7 * var(--u)), 112px); padding: 0 clamp(32px, calc(3.4 * var(--u)), 60px); background: #0F172A; color: #FFFFFF; text-decoration: none; font-family: 'Special Gothic Expanded One', sans-serif; font-size: clamp(22px, calc(2.5 * var(--u)), 40px)">Ouvrir la démo</a>
+<p style="margin: 0; max-width: 21em; font-size: clamp(18px, calc(1.5 * var(--u)), 24px); line-height: 1.4; text-wrap: pretty">Dix-huit mois de faux comptes vous attendent. Rien à créer, rien à télécharger.</p>
+</div>
+</div>
+<footer style="width: 100%; max-width: 1440px; margin: 0 auto; padding: 20px clamp(20px, 3vw, 40px) 26px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; font-size: 17px">
+<span>Numera, développé par <a href="https://github.com/Hugo-Galley" style="text-underline-offset: 4px">Hugo Galley</a></span>
+<nav aria-label="Pied de page" style="display: flex; flex-wrap: wrap; gap: 10px 30px"><a href="https://github.com/Hugo-Galley/numera" style="text-underline-offset: 4px">GitHub</a><a href="https://github.com/Hugo-Galley/numera/releases" style="text-underline-offset: 4px">Versions</a><a href="https://github.com/Hugo-Galley/numera/blob/main/LICENSE" style="text-underline-offset: 4px">Licence MIT</a></nav>
 </footer>
+</section>
+</main>
+</div>
 
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bar = document.getElementById('top-bar');
 
-  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 8), { passive: true });
-
-  // halo de survol : position du pointeur dans la carte
-  document.querySelectorAll('.chip, .frame').forEach((el) => el.addEventListener('pointermove', (e) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }));
-
-  // carte « classement » : un libellé toutes les 3,2 s, à l'arrêt si le mouvement est réduit
-  const rows = [...document.querySelectorAll('#sort .sort-row')];
-  if (!reduce) {
-    let k = 0;
-    setInterval(() => { rows[k].classList.remove('on'); k = (k + 1) % rows.length; rows[k].classList.add('on'); }, 3200);
-  }
-
-  // tabs
-  const tabs = [...document.querySelectorAll('.tab')];
-  const imgs = [...document.querySelectorAll('.shot-view img')];
-  const shot = document.getElementById('shot');
-  const select = (i) => {
-    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
-    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-    shot.style.setProperty('--shot-c', tabs[i].dataset.c);
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(i));
-    t.addEventListener('keydown', (e) => {
-      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (d) { e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; select(n); tabs[n].focus(); }
-    });
-  });
-  select(0);
-
-  // la conversation et la carte banque se jouent une fois, à leur arrivée dans l'écran
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
-  }), { threshold: .35 });
-  io.observe(document.getElementById('chat'));
-  io.observe(document.getElementById('bank'));
-
-  const btn = document.getElementById('copy');
-  btn.addEventListener('click', async () => {
-    const label = btn.querySelector('span');
-    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); label.textContent = 'Copiée !'; }
-    catch { label.textContent = 'Sélectionnez la ligne'; }
-    setTimeout(() => (label.textContent = 'Copier la commande'), 1800);
-  });
-})();
-</script>
-</body>
-</html>
+</body></html>
