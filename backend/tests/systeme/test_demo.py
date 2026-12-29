@@ -1,7 +1,9 @@
 import asyncio
 from datetime import date
+from pathlib import Path
 
 import pytest
+import yaml
 from pydantic import ValidationError
 
 from app.core.config import Settings, settings
@@ -95,7 +97,24 @@ def test_demo_guard_middleware(client, monkeypatch):
     response = client.put("/admin/profile", json={"username": "x"})
     assert response.status_code == 403
     assert "démonstration" in response.json()["detail"]
-    assert client.get("/health").json() == {"status": "ok", "demo": True}
+    assert client.get("/health").json()["demo"] is True
+
+
+def test_health_gives_the_deployed_version_only_in_demo(client, monkeypatch):
+    """La démo publique annonce sa version (écart avec le dépôt visible) ; une instance privée ne la révèle pas."""
+    monkeypatch.setattr(settings, "APP_VERSION", "v1.2.3-4-gabcdef0")
+    assert client.get("/health").json() == {"status": "ok", "demo": False, "version": None}
+    monkeypatch.setattr(settings, "DEMO_MODE", True)
+    assert client.get("/health").json() == {"status": "ok", "demo": True, "version": "v1.2.3-4-gabcdef0"}
+
+
+def test_demo_build_receives_the_git_version():
+    """`make demo` transmet `git describe` jusqu'à l'image : sans l'un des maillons, /health annonce « dev »."""
+    root = Path(__file__).parents[3]
+    backend = yaml.safe_load((root / "infra/docker-compose.demo.yml").read_text())["services"]["backend"]
+    assert backend["build"].get("args") == {"APP_VERSION": "${APP_VERSION:-dev}"}
+    assert "ARG APP_VERSION=dev\nENV APP_VERSION=$APP_VERSION" in (root / "backend/Dockerfile").read_text()
+    assert "APP_VERSION=$$(git describe --tags --always --dirty)" in (root / "Makefile").read_text()
 
 
 def test_demo_mode_requires_dedicated_database():

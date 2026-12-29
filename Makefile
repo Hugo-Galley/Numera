@@ -28,7 +28,7 @@ prod-down:
 # Instance de démonstration publique (données fictives, base séparée, port 8090)
 demo:
 	scripts/ops/check_volumes.sh backend/data-demo
-	docker compose --env-file .env -p numera-demo -f infra/docker-compose.demo.yml up -d --build
+	APP_VERSION=$$(git describe --tags --always --dirty) docker compose --env-file .env -p numera-demo -f infra/docker-compose.demo.yml up -d --build
 
 demo-down:
 	docker compose --env-file .env -p numera-demo -f infra/docker-compose.demo.yml down

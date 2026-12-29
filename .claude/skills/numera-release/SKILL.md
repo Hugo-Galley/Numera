@@ -61,7 +61,8 @@ Tant que la version majeure est `0` (état actuel, pas de tag avant la première
 3. `make release-check` : bump suggéré, version suivante, aperçu des notes. Décider selon les sections ci-dessus.
 4. `make release V=X.Y.Z` : vérifie (propre, sur `main`, tag libre, version > dernier tag), crée un tag annoté et le pousse.
 5. Suivre le workflow (`gh run watch`), vérifier que la Release existe, qu'elle porte `docker-compose.yml` en pièce jointe, et que `docker pull ghcr.io/hugo-galley/numera-backend:X.Y.Z` fonctionne ; au premier tag, rendre les 3 paquets GHCR **publics** (Réglages du paquet → Change visibility), sinon `docker pull` demande une authentification.
-6. Compte rendu à l'utilisateur : version, bump choisi et pourquoi, lien de la release, ce qui n'a pas été vérifié.
+6. Mettre à jour la **démo publique** (`docs/BACKEND.md`, « Mettre la démo à jour ») : donner les commandes à l'utilisateur, ne pas déployer sans son accord. Puis vérifier que `https://demo-budget.galleyhugo.com/api/health` annonce la version publiée et que chaque écran montré sur la landing s'ouvre dans la démo. Une release n'est pas finie tant que la démo est en retard.
+7. Compte rendu à l'utilisateur : version, bump choisi et pourquoi, lien de la release, ce qui n'a pas été vérifié.
 
 ## Si le workflow échoue
 

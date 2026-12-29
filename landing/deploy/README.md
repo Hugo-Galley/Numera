@@ -7,7 +7,7 @@ Servie par `serveur-2.local` (conteneur nginx `numera-landing`, port local 8096,
 ```
 
 Le script copie la config et la page (sans les pistes de logo `logos.html`, `logo/[abc]-*.svg`) dans `~/numera-landing` puis reconstruit le conteneur.
-La CSP de `nginx.conf` autorise `analytics.galleyhugo.com` (Umami : tracker et replays, `umami.js`).
+La CSP de `nginx.conf` autorise `analytics.galleyhugo.com` (Umami, `umami.js` : visites et events seulement, ni replays, ni heatmaps, ni texte copié).
 
 ## La page
 
