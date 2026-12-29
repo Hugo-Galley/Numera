@@ -37,8 +37,8 @@
 Pendant longtemps, j'ai suivi mon budget et mes placements dans un tableur. Ça marchait, jusqu'au jour où il y a eu trop d'onglets, trop de formules fragiles et plus aucune envie de l'ouvrir. **Numera** est l'application que j'ai écrite pour le remplacer.
 
 - 🏠 **Vos données restent chez vous** : un simple fichier SQLite sur votre machine, pas de compte à créer, pas de cloud.
-- 🔌 **Rien n'est connecté à votre banque** : vous importez vos relevés CSV quand vous voulez.
-- 🌍 **Les seuls appels vers l'extérieur** servent aux taux de change et aux cours de bourse.
+- 🔌 **Votre banque, si vous voulez** : import CSV, ou connexion automatique en option (alpha, désactivée par défaut).
+- 🌍 **Des appels vers l'extérieur limités** : taux de change, cours de bourse, composition des ETF et logos. Banque, crypto, notifications et sauvegarde GitHub seulement si vous les activez.
 - 👤 **Pensé pour une personne** : pas d'usine à gaz multi-utilisateurs.
 
 <br>
