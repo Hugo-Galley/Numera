@@ -31,6 +31,8 @@ class WrapperCard(BaseModel):
     age_years: float | None = None
     milestone_years: int | None = None
     milestone_reached: bool | None = None
+    milestone_date: str | None = None
+    rate: float | None = None
     estimated_tax_saving: float | None = None
     allowance: float | None = None
     total_contributed: float | None = None
@@ -57,6 +59,30 @@ class AllocationAdvice(BaseModel):
     remaining: float | None = None
 
 
+class RuleFigure(BaseModel):
+    """Chiffre du barème : euros ou fraction (`*_rate*`) ; `official = False` = valeur intégrée, source pas encore lue."""
+    key: str
+    value: float
+    official: bool
+    url: str | None = None
+    published: str | None = None
+
+
+class TaxRulesRead(BaseModel):
+    """Barème de l'année et date de la dernière lecture des sources officielles."""
+    year: int
+    checked_at: str | None = None
+    figures: list[RuleFigure] = []
+
+
+class KeyDate(BaseModel):
+    """Prochaine échéance fiscale : ancienneté du PEA ou de l'assurance-vie, déblocage du PEE."""
+    date: str
+    event: Literal["pea_milestone", "av_milestone", "pee_unlock"]
+    account_id: int
+    account_name: str
+
+
 class TaxOverview(BaseModel):
     year: int
     settings: TaxSettings
@@ -64,6 +90,8 @@ class TaxOverview(BaseModel):
     suggestions: list[WrapperSuggestion] = []
     allocation_advice: list[AllocationAdvice] = []
     precaution_months: float | None = None
+    next_key_date: KeyDate | None = None
+    rules: TaxRulesRead
 
 
 class CtoYearRow(BaseModel):

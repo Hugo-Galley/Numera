@@ -7896,6 +7896,23 @@ export interface components {
             /** Total Performance Pct */
             total_performance_pct: number;
         };
+        /**
+         * KeyDate
+         * @description Prochaine échéance fiscale : ancienneté du PEA ou de l'assurance-vie, déblocage du PEE.
+         */
+        KeyDate: {
+            /** Account Id */
+            account_id: number;
+            /** Account Name */
+            account_name: string;
+            /** Date */
+            date: string;
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "pea_milestone" | "av_milestone" | "pee_unlock";
+        };
         /** KpiHistoryPoint */
         KpiHistoryPoint: {
             /**
@@ -9834,6 +9851,22 @@ export interface components {
             /** Row Id */
             row_id: number;
         };
+        /**
+         * RuleFigure
+         * @description Chiffre du barème : euros ou fraction (`*_rate*`) ; `official = False` = valeur intégrée, source pas encore lue.
+         */
+        RuleFigure: {
+            /** Key */
+            key: string;
+            /** Official */
+            official: boolean;
+            /** Published */
+            published?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Value */
+            value: number;
+        };
         /** SalaryConfigCreate */
         SalaryConfigCreate: {
             /** Net Salary */
@@ -10495,8 +10528,10 @@ export interface components {
              * @default []
              */
             allocation_advice?: components["schemas"]["AllocationAdvice"][];
+            next_key_date?: components["schemas"]["KeyDate"] | null;
             /** Precaution Months */
             precaution_months?: number | null;
+            rules: components["schemas"]["TaxRulesRead"];
             settings: components["schemas"]["TaxSettings"];
             /**
              * Suggestions
@@ -10505,6 +10540,21 @@ export interface components {
             suggestions?: components["schemas"]["WrapperSuggestion"][];
             /** Wrappers */
             wrappers: components["schemas"]["WrapperCard"][];
+            /** Year */
+            year: number;
+        };
+        /**
+         * TaxRulesRead
+         * @description Barème de l'année et date de la dernière lecture des sources officielles.
+         */
+        TaxRulesRead: {
+            /** Checked At */
+            checked_at?: string | null;
+            /**
+             * Figures
+             * @default []
+             */
+            figures?: components["schemas"]["RuleFigure"][];
             /** Year */
             year: number;
         };
@@ -11456,6 +11506,8 @@ export interface components {
              * @enum {string}
              */
             kind: "pea" | "per" | "cto" | "assurance_vie" | "livret_a" | "livret_jeune" | "pee" | "ldds" | "lep";
+            /** Milestone Date */
+            milestone_date?: string | null;
             /** Milestone Reached */
             milestone_reached?: boolean | null;
             /** Milestone Years */
@@ -11464,6 +11516,8 @@ export interface components {
             next_unlock_date?: string | null;
             /** Opened At */
             opened_at?: string | null;
+            /** Rate */
+            rate?: number | null;
             /** Remaining */
             remaining?: number | null;
             /** Total Contributed */

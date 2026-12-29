@@ -21,7 +21,7 @@ RULES = rules_for(2026)
 
 
 def test_rules_for_unknown_year_falls_back_to_nearest_known():
-    assert rules_for(2099).year == 2026
+    assert rules_for(2099).year == 2027
     assert rules_for(1990).year == 2025
 
 

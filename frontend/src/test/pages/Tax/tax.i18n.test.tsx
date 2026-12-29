@@ -3,14 +3,13 @@ import { screen } from "@testing-library/react"
 import { setLanguage } from "@/i18n"
 import { renderWithProviders } from "@/test/support/render"
 import { severityLabel } from "@/pages/Audit/types"
-import { KIND_LABELS, type WrapperCard } from "@/pages/Tax/types"
-import { WrapperCardView } from "@/pages/Tax/TaxWidgets"
+import { KIND_LABELS } from "@/pages/Tax/types"
+import { WrapperRow } from "@/pages/Tax/WrapperRow"
+import { makeCard } from "./data"
 
-const card: WrapperCard = {
-  kind: "assurance_vie", account_id: 4, account_name: "Assurance-vie", opened_at: "2018-05-01", current: 5000, ceiling: null, remaining: null,
-  used_pct: null, age_years: 8.4, milestone_years: 8, milestone_reached: true, estimated_tax_saving: null, allowance: 4600, total_contributed: null,
-  blocked: null, available: null, next_unlock_date: null, alerts: [],
-}
+const card = makeCard({
+  kind: "assurance_vie", account_id: 4, account_name: "Mon contrat", age_years: 8.4, milestone_years: 8, milestone_reached: true, allowance: 4600,
+})
 
 describe("fiscalité et audit en anglais", () => {
   afterEach(() => setLanguage("fr"))
@@ -26,13 +25,13 @@ describe("fiscalité et audit en anglais", () => {
 
   it("carte d'enveloppe : ancienneté et seuil atteint", async () => {
     await setLanguage("en")
-    renderWithProviders(<WrapperCardView card={card} />)
-    expect(screen.getByText(/Age: 8\.4 yr\(s\) \/ 8 yrs — reached/)).toBeInTheDocument()
+    renderWithProviders(<WrapperRow card={card} year={2026} />)
+    expect(screen.getByText("8 years reached")).toBeInTheDocument()
     expect(screen.getByText("Life insurance")).toBeInTheDocument()
   })
 
   it("carte d'enveloppe en français", () => {
-    renderWithProviders(<WrapperCardView card={card} />)
-    expect(screen.getByText(/Ancienneté : 8,4 an\(s\) \/ 8 ans — atteint/)).toBeInTheDocument()
+    renderWithProviders(<WrapperRow card={card} year={2026} />)
+    expect(screen.getByText("8 ans atteints")).toBeInTheDocument()
   })
 })

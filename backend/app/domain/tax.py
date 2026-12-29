@@ -23,12 +23,23 @@ def years_between(start: date, end: date) -> float:
 def _blank(**overrides: Any) -> dict[str, Any]:
     status: dict[str, Any] = {
         "current": None, "ceiling": None, "remaining": None, "used_pct": None,
-        "age_years": None, "milestone_years": None, "milestone_reached": None,
+        "age_years": None, "milestone_years": None, "milestone_reached": None, "milestone_date": None, "rate": None,
         "estimated_tax_saving": None, "allowance": None, "total_contributed": None,
         "blocked": None, "available": None, "next_unlock_date": None, "alerts": [],
     }
     status.update(overrides)
     return status
+
+
+def _add_years(day: date, years: int) -> date:
+    try:
+        return day.replace(year=day.year + years)
+    except ValueError:  # 29 février
+        return day.replace(year=day.year + years, day=28)
+
+
+def _milestone_date(opened_at: date | None, years: int) -> str | None:
+    return _add_years(opened_at, years).isoformat() if opened_at else None
 
 
 def _room(current: float, ceiling: float) -> tuple[float, float]:
@@ -51,7 +62,8 @@ def pea_status(contributions: float, opened_at: date | None, withdrawals: list[d
         alerts.append(tr("tax.alert.pea_ceiling"))
     return _blank(
         current=contributions, ceiling=rules.pea_ceiling, remaining=remaining, used_pct=used_pct,
-        age_years=age, milestone_years=PEA_MILESTONE_YEARS, milestone_reached=reached, alerts=alerts,
+        age_years=age, milestone_years=PEA_MILESTONE_YEARS, milestone_reached=reached,
+        milestone_date=_milestone_date(opened_at, PEA_MILESTONE_YEARS), alerts=alerts,
     )
 
 
@@ -76,7 +88,9 @@ def per_status(contributed_this_year: float, prior_year_income: float, tmi_pct: 
 def livret_a_status(balance: float, rules: TaxRules) -> dict[str, Any]:
     remaining, used_pct = _room(balance, rules.livret_a_ceiling)
     alerts = [tr("tax.alert.capitalised_interest", name="Livret A")] if balance > rules.livret_a_ceiling else []
-    return _blank(current=balance, ceiling=rules.livret_a_ceiling, remaining=remaining, used_pct=used_pct, alerts=alerts)
+    return _blank(
+        current=balance, ceiling=rules.livret_a_ceiling, remaining=remaining, used_pct=used_pct, rate=rules.livret_a_rate, alerts=alerts,
+    )
 
 
 def livret_jeune_status(balance: float, rules: TaxRules) -> dict[str, Any]:
@@ -88,14 +102,18 @@ def livret_jeune_status(balance: float, rules: TaxRules) -> dict[str, Any]:
 def ldds_status(balance: float, rules: TaxRules) -> dict[str, Any]:
     remaining, used_pct = _room(balance, rules.ldds_ceiling)
     alerts = [tr("tax.alert.capitalised_interest", name="LDDS")] if balance > rules.ldds_ceiling else []
-    return _blank(current=balance, ceiling=rules.ldds_ceiling, remaining=remaining, used_pct=used_pct, alerts=alerts)
+    return _blank(
+        current=balance, ceiling=rules.ldds_ceiling, remaining=remaining, used_pct=used_pct, rate=rules.ldds_rate, alerts=alerts,
+    )
 
 
 def lep_status(balance: float, rules: TaxRules) -> dict[str, Any]:
     remaining, used_pct = _room(balance, rules.lep_ceiling)
     alerts = [tr("tax.alert.capitalised_interest", name="LEP")] if balance > rules.lep_ceiling else []
     alerts.append(tr("tax.alert.lep_income"))
-    return _blank(current=balance, ceiling=rules.lep_ceiling, remaining=remaining, used_pct=used_pct, alerts=alerts)
+    return _blank(
+        current=balance, ceiling=rules.lep_ceiling, remaining=remaining, used_pct=used_pct, rate=rules.lep_rate, alerts=alerts,
+    )
 
 
 class PeeLot(NamedTuple):
@@ -104,13 +122,6 @@ class PeeLot(NamedTuple):
     date: date
     amount: float
     employer: bool
-
-
-def _add_years(day: date, years: int) -> date:
-    try:
-        return day.replace(year=day.year + years)
-    except ValueError:  # 29 février
-        return day.replace(year=day.year + years, day=28)
 
 
 def pee_status(lots: list[PeeLot], withdrawn: float, gross_annual_salary: float, today: date, rules: TaxRules) -> dict[str, Any]:
@@ -154,7 +165,29 @@ def av_status(opened_at: date | None, household: str, today: date, rules: TaxRul
             alerts=[tr("tax.alert.opening_date_missing")],
         )
     age = years_between(opened_at, today)
-    return _blank(age_years=age, milestone_years=AV_MILESTONE_YEARS, milestone_reached=age >= AV_MILESTONE_YEARS, allowance=allowance)
+    return _blank(
+        age_years=age, milestone_years=AV_MILESTONE_YEARS, milestone_reached=age >= AV_MILESTONE_YEARS,
+        milestone_date=_milestone_date(opened_at, AV_MILESTONE_YEARS), allowance=allowance,
+    )
+
+
+# Enveloppe -> (champ de la carte qui porte la date, événement)
+_KEY_EVENTS = {
+    "pea": ("milestone_date", "pea_milestone"),
+    "assurance_vie": ("milestone_date", "av_milestone"),
+    "pee": ("next_unlock_date", "pee_unlock"),
+}
+
+
+def next_key_date(cards: list[dict[str, Any]], today: date) -> dict[str, Any] | None:
+    """Échéance fiscale à venir la plus proche parmi les enveloppes, ou None."""
+    upcoming = []
+    for card in cards:
+        field, event = _KEY_EVENTS.get(card["kind"], ("", ""))
+        when = card.get(field)
+        if when and when > today.isoformat():
+            upcoming.append({"date": when, "event": event, "account_id": card["account_id"], "account_name": card["account_name"]})
+    return min(upcoming, key=lambda item: item["date"], default=None)
 
 
 # Libellés courants → enveloppe. Ordre important : « PEA-PME » avant « PEE », « PERCO » avant « PER ».

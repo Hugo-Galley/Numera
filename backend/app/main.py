@@ -78,6 +78,7 @@ from app.services.investissement.etf_profiles import refresh_held_etf_profiles
 from app.services.investissement.holdings.rebuild import rebuild_due_holdings
 from app.services.investissement.isin_resolution import resolve_missing_isins
 from app.services.investissement.market.quotes import refresh_held_prices
+from app.services.investissement.tax_figures import refresh_tax_figures
 from app.services.systeme.agent_edits.history import purge_old_edits
 from app.services.systeme.demo import demo_write_allowed, ensure_demo_data, is_blocked_in_demo
 from app.services.systeme.notifications import run_notifications
@@ -119,6 +120,8 @@ async def _background_cycle() -> None:
             await _run_step(db, "salaires", check_and_generate_pending_salaries)
             # Taux quotidiens des comptes en devise (flux convertis au taux de leur jour)
             await _run_step(db, "taux de change", refresh_flow_rates)
+            # Plafonds, taux et PFU officiels (Service-Public, OpenFisca), une fois par jour
+            await _run_step(db, "chiffres fiscaux", refresh_tax_figures)
             # Aides : le vrai versement remplace l'entrée provisoire, puis celle du mois est créée
             await _run_step(db, "aides", reconcile_provisional)
             await _run_step(db, "aides (génération)", generate_benefit_transactions)

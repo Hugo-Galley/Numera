@@ -1,11 +1,4 @@
 {
-  "allocationAdviceCard": {
-    "ouPlacerTonProchainEuro": "Où placer ton prochain euro",
-    "ordreDeRemplissageConseilleSelon": "Ordre de remplissage conseillé selon tes plafonds restants",
-    "regleGeneralePasUnConseil": "Règle générale, pas un conseil personnalisé.",
-    "encore": "· encore",
-    "dePlace": "de place"
-  },
   "annualReportSection": {
     "exporterCsv": "Exporter en CSV",
     "exportImpossible": "Impossible d'exporter l'année",
@@ -32,20 +25,6 @@
     "salaireBrutAnnuelPourLe": "Salaire brut annuel (€), pour le plafond du PEE",
     "enregistrer": "Enregistrer"
   },
-  "taxWidgets": {
-    "placeRestante": "Place restante :",
-    "economieDImpotEstimee": "Économie d'impôt estimée :",
-    "abattementAnnuelSurLesGains": "Abattement annuel sur les gains de rachat :",
-    "totalVerse": "Total versé :",
-    "disponible": "Disponible :",
-    "bloqueMoinsDe5Ans": "Bloqué (moins de 5 ans) :"
-  },
-  "wrappersSection": {
-    "plafondsEtDatesCles": "Plafonds et dates clés",
-    "cesComptesNOntPas": "Ces comptes n'ont pas d'enveloppe fiscale : leurs plafonds et dates clés ne sont pas suivis.",
-    "aucunCompteNAD": "Aucun compte n'a d'enveloppe fiscale. Renseigne l'enveloppe dans les paramètres d'un compte.",
-    "allerAuxComptes": "Aller aux comptes"
-  },
   "index": {
     "fiscalite": "Fiscalité",
     "plafondsDatesClesEtDeclaration": "Plafonds, dates clés et déclaration de tes enveloppes.",
@@ -61,16 +40,70 @@
   "misc": {
     "wrapperAV": "Assurance-vie",
     "tracked": "{{account}} suivi comme {{kind}}",
-    "probable": " — enveloppe probable : {{kind}}",
+    "probable": "Enveloppe probable : {{kind}}",
     "trackAs": "Suivre comme {{kind}}",
     "sales_one": "{{count}} cession",
     "sales_other": "{{count}} cessions",
     "estimatedTax": "Impôt estimé (PFU {{dividends}} dividendes, {{gains}} plus-values)",
-    "precautionPart": " et ton épargne de précaution ({{months}} mois de dépenses)",
-    "ofCeiling": "sur",
-    "age": "Ancienneté : {{years}} an(s) / {{milestone}} ans",
-    "reached": " — atteint",
-    "ageUnknown": "Ancienneté inconnue (seuil : {{milestone}} ans)",
-    "nextUnlock": " — prochain déblocage le {{date}}"
+    "estimatedTaxOneRate": "Impôt estimé (PFU {{rate}})"
+  },
+  "summary": {
+    "estimatedTax": "Impôt estimé sur tes placements {{year}}",
+    "estimatedTaxHint": "Dividendes et plus-values de tes comptes-titres",
+    "noCto": "Aucun compte-titres suivi",
+    "perRoom": "Encore déductible via le PER",
+    "perSaving": "Tes versements de {{year}} réduisent déjà ton impôt de <amount>{{amount}}</amount>",
+    "perHint": "Avant le 31 décembre {{year}}",
+    "noPer": "Aucun PER suivi",
+    "keyDate": "Prochaine date clé",
+    "noKeyDate": "Aucune échéance à venir",
+    "pea_milestone": "{{account}} : 5 ans, gains exonérés d'impôt sur le revenu",
+    "av_milestone": "{{account}} : 8 ans, abattement annuel sur les gains",
+    "pee_unlock": "{{account}} : des versements se débloquent"
+  },
+  "wrappers": {
+    "title": "Enveloppes",
+    "description": "Ce que tu as versé, ce qu'il te reste à verser et les dates qui comptent.",
+    "account": "Compte",
+    "used": "Utilisé",
+    "room": "Place restante",
+    "marker": "À savoir",
+    "ofCeiling": "sur <amount>{{amount}}</amount>",
+    "paidThisYear": "versés en {{year}}",
+    "noCeiling": "Pas de plafond de versement",
+    "rate": "{{rate}} net par an",
+    "milestoneOn": "{{years}} ans le {{date}}",
+    "milestoneReached": "{{years}} ans atteints",
+    "openingUnknown": "Date d'ouverture à renseigner",
+    "allowance": "Abattement de <amount>{{amount}}</amount> par an",
+    "saving": "<amount>{{amount}}</amount> d'impôt en moins",
+    "blocked": "<amount>{{amount}}</amount> bloqués",
+    "available": "<amount>{{amount}}</amount> disponibles",
+    "nextUnlock": "Prochain déblocage le {{date}}",
+    "untracked": "Plafond et dates non suivis",
+    "empty": "Aucun compte n'a d'enveloppe fiscale. Renseigne l'enveloppe dans les paramètres d'un compte.",
+    "goToAccounts": "Aller aux comptes",
+    "ofYearlyCeiling": "versés en {{year}}, sur <amount>{{amount}}</amount>"
+  },
+  "advice": {
+    "title": "Ordre de versement",
+    "description": "Règle générale selon ta place restante, pas un conseil personnalisé.",
+    "descriptionMonths": "Règle générale selon ta place restante et ton épargne de précaution ({{months}} mois de dépenses), pas un conseil personnalisé."
+  },
+  "rules": {
+    "title": "Barème {{year}}",
+    "checkedAt": "Relu le {{date}} auprès de Service-Public et d'OpenFisca.",
+    "notChecked": "Valeurs intégrées à Numera, en attente de la prochaine lecture des sources officielles.",
+    "source": "Source officielle : {{label}}",
+    "builtIn": "Valeur intégrée",
+    "perRange": "{{floor}} à {{ceiling}}",
+    "ceilingAndRate": "{{ceiling}} · {{rate}}",
+    "pea": "Versements PEA",
+    "per": "Déduction PER, hors reports",
+    "av": "Abattement assurance-vie",
+    "avValue": "{{single}} · couple {{couple}}",
+    "pfu": "Prélèvement forfaitaire (PFU)",
+    "pfuDividends": "PFU sur les dividendes",
+    "pfuGains": "PFU sur les plus-values"
   }
 }

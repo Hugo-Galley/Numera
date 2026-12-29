@@ -11803,6 +11803,40 @@
     "title": "InvestmentsOverview",
     "type": "object"
    },
+   "KeyDate": {
+    "description": "Prochaine échéance fiscale : ancienneté du PEA ou de l'assurance-vie, déblocage du PEE.",
+    "properties": {
+     "account_id": {
+      "title": "Account Id",
+      "type": "integer"
+     },
+     "account_name": {
+      "title": "Account Name",
+      "type": "string"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "event": {
+      "enum": [
+       "pea_milestone",
+       "av_milestone",
+       "pee_unlock"
+      ],
+      "title": "Event",
+      "type": "string"
+     }
+    },
+    "required": [
+     "date",
+     "event",
+     "account_id",
+     "account_name"
+    ],
+    "title": "KeyDate",
+    "type": "object"
+   },
    "KpiHistoryPoint": {
     "properties": {
      "base_currency": {
@@ -17796,6 +17830,52 @@
     "title": "RowChangeRead",
     "type": "object"
    },
+   "RuleFigure": {
+    "description": "Chiffre du barème : euros ou fraction (`*_rate*`) ; `official = False` = valeur intégrée, source pas encore lue.",
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "official": {
+      "title": "Official",
+      "type": "boolean"
+     },
+     "published": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "value": {
+      "title": "Value",
+      "type": "number"
+     }
+    },
+    "required": [
+     "key",
+     "value",
+     "official"
+    ],
+    "title": "RuleFigure",
+    "type": "object"
+   },
    "SalaryConfigCreate": {
     "properties": {
      "net_salary": {
@@ -19887,6 +19967,16 @@
       "title": "Allocation Advice",
       "type": "array"
      },
+     "next_key_date": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/KeyDate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "precaution_months": {
       "anyOf": [
        {
@@ -19897,6 +19987,9 @@
        }
       ],
       "title": "Precaution Months"
+     },
+     "rules": {
+      "$ref": "#/components/schemas/TaxRulesRead"
      },
      "settings": {
       "$ref": "#/components/schemas/TaxSettings"
@@ -19924,9 +20017,43 @@
     "required": [
      "year",
      "settings",
-     "wrappers"
+     "wrappers",
+     "rules"
     ],
     "title": "TaxOverview",
+    "type": "object"
+   },
+   "TaxRulesRead": {
+    "description": "Barème de l'année et date de la dernière lecture des sources officielles.",
+    "properties": {
+     "checked_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checked At"
+     },
+     "figures": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/RuleFigure"
+      },
+      "title": "Figures",
+      "type": "array"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "year"
+    ],
+    "title": "TaxRulesRead",
     "type": "object"
    },
    "TaxSettings": {
@@ -22861,6 +22988,17 @@
       "title": "Kind",
       "type": "string"
      },
+     "milestone_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Milestone Date"
+     },
      "milestone_reached": {
       "anyOf": [
        {
@@ -22904,6 +23042,17 @@
        }
       ],
       "title": "Opened At"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
      },
      "remaining": {
       "anyOf": [
