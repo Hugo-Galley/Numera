@@ -96,7 +96,7 @@ const flowY = (f, u) => {
   return f.yl + (f.yr - f.yl) * e;
 };
 
-const SHOTS = ['Bilan du mois', 'Échéances', 'Épargne', 'Investissements', 'Choses à régler'];
+const SHOTS = ['Bilan du mois', 'Marchands', 'Échéances', 'Épargne', 'Investissements', 'Choses à régler'];
 
 /* Composition réelle des deux ETF de la démo : 3 caractères de poids, 1 de pays, 1 de secteur + fonds. */
 const ETF = window.NUMERA_ETF; // etf.js
@@ -564,7 +564,7 @@ class Landing extends Vue {
       idle: !cur, detailTitle: cur ? cur.name : 'Passez sur un ruban pour voir le détail.',
       lines: cur ? cur.lines.map((l) => ({ n: l[0], a: eur(l[1]) })) : [],
       shots: SHOTS.map((n, i) => ({ name: n, on: s.shot === i, pick: () => this.setState({ shot: i }), ...tab(s.shot === i) })),
-      is0: s.shot === 0, is1: s.shot === 1, is2: s.shot === 2, is3: s.shot === 3, is4: s.shot === 4,
+      is0: s.shot === 0, is1: s.shot === 1, is2: s.shot === 2, is3: s.shot === 3, is4: s.shot === 4, is5: s.shot === 5,
       modes: MODES.map((m, i) => ({ name: m[0], on: s.mode === i, pick: () => this.setMode(i), ...tab(s.mode === i, '#FFFFFF', INK, '#FFFFFF') })), etfText: MODES[s.mode][1],
       etfMove: (e) => this.tipAt(e), etfLeave: () => this.hideTip(),
       yearly: eur(per * s.month), yearLabel: gone.length ? (per ? 'par an sans ' + gone.join(', ') : 'par an. Tout est résilié.') : s.month >= 12 ? 'par an' : s.month ? 'fin ' + MONTHS[s.month - 1] : 'au 1er janvier',
