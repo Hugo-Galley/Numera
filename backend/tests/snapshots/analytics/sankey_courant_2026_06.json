@@ -23,78 +23,84 @@
    "color": "#fecdd3",
    "source": 4,
    "target": 0,
-   "value": 2865.34
+   "value": 2265.34
   },
   {
-   "color": "#cbd5e1",
-   "source": 0,
-   "target": 5,
-   "value": 995.6
+   "color": "#0ea5e9",
+   "source": 5,
+   "target": 0,
+   "value": 600.0
   },
   {
    "color": "#cbd5e1",
    "source": 0,
    "target": 6,
-   "value": 235.38
+   "value": 995.6
   },
   {
    "color": "#cbd5e1",
    "source": 0,
    "target": 7,
+   "value": 235.38
+  },
+  {
+   "color": "#cbd5e1",
+   "source": 0,
+   "target": 8,
    "value": 193.47
   },
   {
    "color": "#a16207",
-   "source": 5,
-   "target": 8,
+   "source": 6,
+   "target": 9,
    "value": 890.0
   },
   {
    "color": "#eab308",
-   "source": 5,
-   "target": 9,
+   "source": 6,
+   "target": 10,
    "value": 61.0
   },
   {
    "color": "#6366f1",
-   "source": 5,
-   "target": 10,
+   "source": 6,
+   "target": 11,
    "value": 44.6
   },
   {
    "color": "#3b82f6",
-   "source": 6,
-   "target": 11,
+   "source": 7,
+   "target": 12,
    "value": 126.93
   },
   {
    "color": "#f97316",
-   "source": 6,
-   "target": 12,
+   "source": 7,
+   "target": 13,
    "value": 108.45
   },
   {
    "color": "#d946ef",
-   "source": 7,
-   "target": 13,
+   "source": 8,
+   "target": 14,
    "value": 131.14
   },
   {
    "color": "#ec4899",
-   "source": 7,
-   "target": 14,
+   "source": 8,
+   "target": 15,
    "value": 62.33
   },
   {
    "color": null,
    "source": 0,
-   "target": 15,
+   "target": 16,
    "value": 837.99
   },
   {
    "color": "#94a3b8",
    "source": 0,
-   "target": 16,
+   "target": 17,
    "value": 32.9
   }
  ],
@@ -118,6 +124,10 @@
   {
    "color": "#f43f5e",
    "name": "Déficit / Trésorerie"
+  },
+  {
+   "color": "#0ea5e9",
+   "name": "Déjà sur le compte"
   },
   {
    "color": "#64748b",
