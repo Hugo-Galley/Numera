@@ -20594,6 +20594,14 @@
       "title": "Amount",
       "type": "number"
      },
+     "bank_labels": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Bank Labels",
+      "type": "array"
+     },
      "bank_merge": {
       "anyOf": [
        {
@@ -20835,6 +20843,17 @@
        }
       ],
       "title": "Original Amount"
+     },
+     "own_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Note"
      },
      "possible_duplicate_of_id": {
       "anyOf": [

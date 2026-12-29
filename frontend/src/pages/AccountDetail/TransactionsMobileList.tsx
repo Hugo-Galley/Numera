@@ -71,10 +71,7 @@ export function TransactionsMobileList({ ctx }: { ctx: AccountDetailView }) {
                   </div>
                   <span className="shrink-0 whitespace-nowrap tabular-nums text-slate-500 amount-blur">{t("tx.balanceLabel", { amount: formatCurrency(tx.running_balance) })}</span>
                 </div>
-                {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && (
-                  <p className="mt-0.5 truncate text-[11px] italic text-slate-400">{tx.merchant}</p>
-                )}
-                {tx.note && <p className="mt-0.5 wrap-break-word text-[11px] text-slate-400">{tx.note}</p>}
+                {tx.own_note && <p className="mt-0.5 wrap-break-word text-[11px] text-slate-400">{tx.own_note}</p>}
                 {((tx.reimbursement_offset ?? 0) > 0 || tx.is_transfer || (tx.tags && tx.tags.length > 0) || tx.currency !== account.currency) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
                     {tx.tags?.map((tag) => (

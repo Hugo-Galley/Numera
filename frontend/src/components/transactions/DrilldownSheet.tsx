@@ -20,7 +20,7 @@ interface DrilldownTransaction {
   merchant: string
   amount: number
   reimbursement_offset?: number
-  note: string | null
+  own_note?: string | null
   category: { id: number; name: string } | null
   merchant_obj?: { name: string } | null
   splits?: { category_id: number | null; amount: number; category?: { name: string } | null }[]
@@ -142,7 +142,7 @@ export function DrilldownSheet() {
                         {format(parseISO(tx.date), "d MMM", { locale: dateLocale() })}
                         {accounts[tx.account_id] ? ` · ${accounts[tx.account_id].name}` : ""}
                         {!filters?.categoryId && tx.category ? ` · ${tx.category.name}` : ""}
-                        {tx.note ? ` · ${tx.note}` : ""}
+                        {tx.own_note ? ` · ${tx.own_note}` : ""}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">

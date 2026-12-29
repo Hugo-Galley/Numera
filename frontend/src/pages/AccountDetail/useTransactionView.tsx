@@ -1,5 +1,5 @@
 import i18n from "i18next"
-import { ArrowRightLeft, HandCoins, MoreHorizontal, Pencil, Split, Trash2 } from "lucide-react"
+import { ArrowRightLeft, HandCoins, Info, MoreHorizontal, Pencil, Split, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { WorkHours } from "@/components/ui/work-hours"
@@ -15,7 +15,7 @@ import { getAnalyticsAccountFlowSummary } from "@/lib/api/analytics"
 
 /** Vue de la liste : filtres locaux, tri, statistiques et menu d'actions d'une ligne. */
 export function useTransactionView(p: ReturnType<typeof useAccountDetailState> & ReturnType<typeof useAccountForms> & ReturnType<typeof useAccountDetailData> & ReturnType<typeof useTransactionActions> & ReturnType<typeof useInvestmentActions>) {
-  const { id, account, setReimbursementTx, setSplitTx, transactions, txVersion, flowSummary, setFlowSummary, debouncedSearch, dateStart, dateEnd, sortField, sortOrder, openTransferDialog, handleEditTransaction, handleDeleteTransaction } = p
+  const { id, account, setReimbursementTx, setSplitTx, setDetailsTx, transactions, txVersion, flowSummary, setFlowSummary, debouncedSearch, dateStart, dateEnd, sortField, sortOrder, openTransferDialog, handleEditTransaction, handleDeleteTransaction } = p
   const filteredTransactions = useMemo(() => {
     return transactions
       .filter(tx => {
@@ -137,6 +137,10 @@ export function useTransactionView(p: ReturnType<typeof useAccountDetailState> &
               {tx.is_transfer ? i18n.t("tx.menu.transferLinked", { ns: "accountDetail" }) : i18n.t("tx.menu.transfer", { ns: "accountDetail" })}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={() => setDetailsTx(tx)}>
+            <Info className="mr-2 h-4 w-4" />
+            {i18n.t("tx.menu.details", { ns: "accountDetail" })}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => handleEditTransaction(tx)}>
             <Pencil className="mr-2 h-4 w-4" />
             {i18n.t("actions.edit", { ns: "common" })}

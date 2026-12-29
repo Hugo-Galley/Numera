@@ -48,7 +48,7 @@ export function TransactionResults({ ctx }: { ctx: OmniboxCtx }) {
                     <span className="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
                       {new Date(tx.date).toLocaleDateString(appLocale())}
                       {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && <span className="italic">• {tx.merchant}</span>}
-                      {tx.note && <span className="italic">• {tx.note}</span>}
+                      {tx.own_note && <span className="italic">• {tx.own_note}</span>}
                     </span>
                   </div>
                 </div>

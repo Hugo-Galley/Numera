@@ -10746,6 +10746,11 @@ export interface components {
             account_id: number;
             /** Amount */
             amount: number;
+            /**
+             * Bank Labels
+             * @default []
+             */
+            bank_labels?: string[];
             /** Bank Merge */
             bank_merge?: {
                 [key: string]: unknown;
@@ -10834,6 +10839,8 @@ export interface components {
             note?: string | null;
             /** Original Amount */
             original_amount?: number | null;
+            /** Own Note */
+            own_note?: string | null;
             /** Possible Duplicate Of Id */
             possible_duplicate_of_id?: number | null;
             /** Recurring Logo */
