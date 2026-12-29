@@ -123,7 +123,12 @@
     "showEmpty_one": "Afficher {{count}} catégorie sans dépense",
     "showEmpty_other": "Afficher {{count}} catégories sans dépense",
     "hideEmpty": "Masquer les catégories sans dépense",
-    "loadError": "Les dépenses par catégorie n'ont pas pu être chargées."
+    "loadError": "Les dépenses par catégorie n'ont pas pu être chargées.",
+    "by": {
+      "label": "Regrouper par",
+      "categories": "Catégories",
+      "marchands": "Marchands"
+    }
   },
   "merchantSpending": {
     "title": "Dépenses par marchand",
@@ -148,13 +153,13 @@
     "showTop": "Garder les {{count}} premiers",
     "loadError": "Les dépenses par marchand n'ont pas pu être chargées."
   },
-  "monthHub": {
-    "bilan": "Bilan",
-    "categories": "Catégories",
-    "marchands": "Marchands",
+  "reportHub": {
+    "label": "Bilan",
+    "mois": "Mois",
+    "annee": "Année",
+    "depenses": "Dépenses",
     "revue": "Revue",
-    "comparaison": "Comparaison",
-    "label": "Mois"
+    "comparaison": "Comparaison"
   },
   "monthReview": {
     "impossibleDeChargerLaRevue": "Impossible de charger la revue du mois",

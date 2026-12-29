@@ -123,7 +123,12 @@
     "showEmpty_one": "Mostrar {{count}} categoría sin gastos",
     "showEmpty_other": "Mostrar {{count}} categorías sin gastos",
     "hideEmpty": "Ocultar las categorías sin gastos",
-    "loadError": "No se han podido cargar los gastos por categoría."
+    "loadError": "No se han podido cargar los gastos por categoría.",
+    "by": {
+      "label": "Agrupar por",
+      "categories": "Categorías",
+      "marchands": "Comercios"
+    }
   },
   "merchantSpending": {
     "title": "Gastos por comercio",
@@ -148,13 +153,13 @@
     "showTop": "Mostrar solo los {{count}} primeros",
     "loadError": "No se han podido cargar los gastos por comercio."
   },
-  "monthHub": {
-    "bilan": "Balance",
-    "categories": "Categorías",
-    "marchands": "Comercios",
+  "reportHub": {
+    "label": "Balance",
+    "mois": "Mes",
+    "annee": "Año",
+    "depenses": "Gastos",
     "revue": "Revisión",
-    "comparaison": "Comparación",
-    "label": "Mes"
+    "comparaison": "Comparación"
   },
   "monthReview": {
     "impossibleDeChargerLaRevue": "No se puede cargar la revisión del mes",

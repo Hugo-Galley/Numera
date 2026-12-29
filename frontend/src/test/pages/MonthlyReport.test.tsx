@@ -38,7 +38,7 @@ function serve({ current = { year: 2026, month: 6 }, reports = { "2026-6": repor
   return requested
 }
 
-const view = () => renderWithProviders(<><MonthlyReport /><LocationDisplay /></>, { route: "/month/bilan", auth: true })
+const view = () => renderWithProviders(<><MonthlyReport /><LocationDisplay /></>, { route: "/bilan/mois", auth: true })
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] })
@@ -123,7 +123,7 @@ describe("Bilan du mois", () => {
 
     await user.click(await screen.findByRole("link", { name: /Revue de fin de mois à faire/ }))
 
-    expect(await screen.findByLabelText("adresse")).toHaveTextContent("/month/revue?year=2026&month=6")
+    expect(await screen.findByLabelText("adresse")).toHaveTextContent("/bilan/revue?year=2026&month=6")
   })
 
   it("mois clôturé : le lien l'indique avec le nombre de points non résolus", async () => {

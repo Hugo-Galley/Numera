@@ -17,8 +17,7 @@ import {
   Calculator,
   Landmark,
   Tags,
-  ClipboardCheck,
-  Gift,
+  CalendarRange,
   ChevronDown,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -38,15 +37,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { getAnalyticsActions } from "@/lib/api/analytics"
 
-// 12 entrées en 3 groupes toujours ouverts : Bilan, Revue et Comparaison sont des onglets de « Mois »,
+// 11 entrées en 3 groupes toujours ouverts : mois, année, dépenses, revue et comparaison sont des onglets de « Bilan »,
 // le calendrier et le salaire des onglets d'« Échéances ».
 const navigationGroups = [
   {
     title: "overview",
     items: [
       { name: "dashboard", href: "/", icon: LayoutDashboard },
-      { name: "month", href: "/month", icon: ClipboardCheck },
-      { name: "wrapped", href: "/wrapped", icon: Gift },
+      { name: "reports", href: "/bilan", icon: CalendarRange },
       { name: "actions", href: "/audit", icon: ShieldCheck, badge: "actions" as const },
     ]
   },

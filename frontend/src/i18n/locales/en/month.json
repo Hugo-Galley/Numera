@@ -123,7 +123,12 @@
     "showEmpty_one": "Show {{count}} category without expenses",
     "showEmpty_other": "Show {{count}} categories without expenses",
     "hideEmpty": "Hide categories without expenses",
-    "loadError": "Spending by category could not be loaded."
+    "loadError": "Spending by category could not be loaded.",
+    "by": {
+      "label": "Group by",
+      "categories": "Categories",
+      "marchands": "Merchants"
+    }
   },
   "merchantSpending": {
     "title": "Spending by merchant",
@@ -148,13 +153,13 @@
     "showTop": "Keep the top {{count}}",
     "loadError": "Spending by merchant could not be loaded."
   },
-  "monthHub": {
-    "bilan": "Report",
-    "categories": "Categories",
-    "marchands": "Merchants",
+  "reportHub": {
+    "label": "Reports",
+    "mois": "Month",
+    "annee": "Year",
+    "depenses": "Spending",
     "revue": "Review",
-    "comparaison": "Comparison",
-    "label": "Month"
+    "comparaison": "Comparison"
   },
   "monthReview": {
     "impossibleDeChargerLaRevue": "Couldn't load the month review",

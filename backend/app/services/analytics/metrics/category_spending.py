@@ -1,4 +1,4 @@
-"""Dépenses de chaque catégorie, mois par mois et année par année (onglet Mois › Catégories)."""
+"""Dépenses de chaque catégorie, mois par mois et année par année (Bilan › Dépenses › Catégories)."""
 from typing import Any
 
 from sqlalchemy.orm import Session

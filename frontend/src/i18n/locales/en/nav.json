@@ -6,8 +6,7 @@
   },
   "items": {
     "dashboard": "Dashboard",
-    "month": "Month",
-    "wrapped": "Yearly review",
+    "reports": "Reports",
     "actions": "Action center",
     "accounts": "Accounts",
     "savings": "Savings",
@@ -21,7 +20,7 @@
   "mobile": {
     "label": "Main navigation",
     "home": "Home",
-    "month": "Month",
+    "reports": "Reports",
     "accounts": "Accounts",
     "investments": "Investing",
     "more": "More",

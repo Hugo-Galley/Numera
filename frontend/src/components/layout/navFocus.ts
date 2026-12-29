@@ -2,7 +2,7 @@ import type { OnboardingFocus } from "@/providers/OnboardingProvider"
 
 /** Section de l'onboarding dont dépend une entrée du menu ; absente = toujours visible. */
 const REQUIRED_FOCUS: Record<string, OnboardingFocus> = {
-  month: "budget",
+  reports: "budget",
   recurring: "budget",
   reimbursements: "budget",
   savings: "savings",

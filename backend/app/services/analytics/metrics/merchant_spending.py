@@ -1,4 +1,4 @@
-"""Dépenses de chaque marchand, mois par mois et année par année, avec recherche (onglet Mois › Marchands)."""
+"""Dépenses de chaque marchand, mois par mois et année par année, avec recherche (Bilan › Dépenses › Marchands)."""
 from types import SimpleNamespace
 from typing import Any
 

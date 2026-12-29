@@ -102,7 +102,7 @@ export default function IntelligentReport() {
   // Mois pas encore terminé : on le dit (sinon des revenus à 0 ou une baisse de 100 % inquiètent)
   const progress = periodProgress(useBudgetPeriod(date.year, date.month))
   const hasExceptional = (data?.exceptional_expenses ?? 0) > 0
-  const reviewLink = `/month/revue?year=${date.year}&month=${date.month}`
+  const reviewLink = `/bilan/revue?year=${date.year}&month=${date.month}`
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-12 md:space-y-8">

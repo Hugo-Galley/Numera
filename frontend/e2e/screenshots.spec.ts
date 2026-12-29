@@ -9,7 +9,7 @@ test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
 // [nom, route, titre jusqu'auquel défiler (facultatif)]
 const PAGES: [string, string, string?][] = [
   ["dashboard", "/"],
-  ["bilan-mois", "/month/bilan"],
+  ["bilan-mois", "/bilan/mois"],
   ["centre-actions", "/audit"],
   ["echeances", "/recurring"],
   ["abonnements", "/recurring", "Abonnements confirmés"],

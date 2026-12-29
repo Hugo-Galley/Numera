@@ -1,8 +1,11 @@
 import { useTranslation } from "react-i18next"
+import { NavLink, useSearchParams } from "react-router-dom"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { VIEWS, type SpendingTotals, type SpendingView } from "./types"
+
+const GROUPINGS = ["categories", "marchands"] as const
 
 interface SpendingHeaderProps {
   title: string
@@ -13,9 +16,11 @@ interface SpendingHeaderProps {
   show: (view: SpendingView, year: number | null) => void
 }
 
-/** Titre, bascule « Par mois / Par année » et choix de l'année. */
+/** Titre, bascule « Catégories / Marchands » (vue et année gardées), bascule « Par mois / Par année » et choix de l'année. */
 export function SpendingHeader({ title, description, view, year, data, show }: SpendingHeaderProps) {
   const { t } = useTranslation("month")
+  const [params] = useSearchParams()
+  const kept = new URLSearchParams([...params].filter(([key]) => key === "vue" || key === "year")).toString()
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div>
@@ -23,6 +28,20 @@ export function SpendingHeader({ title, description, view, year, data, show }: S
         <p className="mt-1 text-slate-500">{description}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">
+        <nav aria-label={t("categorySpending.by.label")} className="grid w-full grid-cols-2 rounded-xl bg-slate-100 p-1 md:w-auto">
+          {GROUPINGS.map((grouping) => (
+            <NavLink
+              key={grouping}
+              to={{ pathname: `/bilan/${grouping}`, search: kept }}
+              className={({ isActive }) => cn(
+                "flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors md:min-h-8",
+                isActive ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900",
+              )}
+            >
+              {t(`categorySpending.by.${grouping}`)}
+            </NavLink>
+          ))}
+        </nav>
         <div role="group" aria-label={t("categorySpending.viewLabel")} className="grid flex-1 grid-cols-2 rounded-xl bg-slate-100 p-1 md:flex-none">
           {VIEWS.map((v) => (
             <button
