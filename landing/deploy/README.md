@@ -1,6 +1,6 @@
 # Déploiement de la landing
 
-Servie par `serveur.local` (conteneur nginx `numera-landing`, port local 8096, exposé par le tunnel Cloudflare sur numera.galleyhugo.com).
+Servie par `serveur-2.local` (conteneur nginx `numera-landing`, port local 8096, exposé par le tunnel Cloudflare sur numera.galleyhugo.com).
 
 ```bash
 ./landing/deploy/deploy.sh
