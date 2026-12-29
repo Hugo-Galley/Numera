@@ -99,10 +99,7 @@ export function TransactionsTable({ ctx }: { ctx: AccountDetailView }) {
                       {tx.is_recurring && <Repeat className="h-3 w-3 text-indigo-500" />}
                       {tx.is_upcoming && <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap border-none bg-sky-50 px-1.5 py-0 text-[11px] text-sky-700"><CalendarClock className="h-3 w-3" />{t("tx.upcoming")}</Badge>}
                     </div>
-                    {tx.note && <span className="text-[11px] text-slate-400 truncate max-w-[200px]">{tx.note}</span>}
-                    {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && (
-                       <span className="text-[11px] text-slate-500 italic truncate max-w-[180px]">{tx.merchant}</span>
-                    )}
+                    {tx.own_note && <span className="text-[11px] text-slate-400 truncate max-w-[200px]">{tx.own_note}</span>}
                     {tx.tags && tx.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {tx.tags.map(tag => (

@@ -67,6 +67,10 @@ export type Transaction = {
   external_ref?: string | null
   /** Ligne rapprochée d'une saisie : côté banque (libellé, date…) gardé pour pouvoir séparer (`unmerge`). */
   bank_merge?: { merchant?: string; date?: string } | null
+  /** Note écrite par l'utilisateur : `note` garde aussi le libellé recopié par l'import. */
+  own_note?: string | null
+  /** Libellés bruts du relevé, sans répétition ; vide pour une saisie à la main. */
+  bank_labels?: string[]
 }
 
 // Taille d'une page de transactions (l'API renvoie 100 lignes par défaut, 1000 au plus)

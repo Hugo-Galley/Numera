@@ -93,12 +93,20 @@
       "apply": "Apply"
     },
     "menu": {
+      "details": "Details",
       "owedToMe": "Someone owes me…",
       "assignClaim": "Assign to a claim…",
       "editSplit": "Edit the split…",
       "split": "Split across categories…",
       "transferLinked": "Linked internal transfer…",
       "transfer": "Internal transfer…"
+    },
+    "details": {
+      "bankLabel_one": "Bank label",
+      "bankLabel_other": "Bank labels",
+      "typedLabel": "Entered label",
+      "note": "Note",
+      "empty": "Nothing more to show for this transaction."
     },
     "dialog": {
       "new": "New transaction",

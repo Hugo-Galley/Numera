@@ -5456,10 +5456,7 @@ export interface components {
              * @default true
              */
             create_missing_categories?: boolean;
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
             /**
              * Profile
@@ -5495,10 +5492,7 @@ export interface components {
         Body_preview_import_import_preview_post: {
             /** Account Id */
             account_id?: number | null;
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
             /**
              * Profile
@@ -10746,6 +10740,11 @@ export interface components {
             account_id: number;
             /** Amount */
             amount: number;
+            /**
+             * Bank Labels
+             * @default []
+             */
+            bank_labels?: string[];
             /** Bank Merge */
             bank_merge?: {
                 [key: string]: unknown;
@@ -10834,6 +10833,8 @@ export interface components {
             note?: string | null;
             /** Original Amount */
             original_amount?: number | null;
+            /** Own Note */
+            own_note?: string | null;
             /** Possible Duplicate Of Id */
             possible_duplicate_of_id?: number | null;
             /** Recurring Logo */

@@ -93,12 +93,20 @@
       "apply": "Aplicar"
     },
     "menu": {
+      "details": "Detalles",
       "owedToMe": "Me deben…",
       "assignClaim": "Asignar a un crédito…",
       "editSplit": "Modificar el reparto…",
       "split": "Repartir entre categorías…",
       "transferLinked": "Transferencia interna vinculada…",
       "transfer": "Transferencia interna…"
+    },
+    "details": {
+      "bankLabel_one": "Concepto bancario",
+      "bankLabel_other": "Conceptos bancarios",
+      "typedLabel": "Concepto introducido",
+      "note": "Nota",
+      "empty": "No hay nada más que mostrar de esta operación."
     },
     "dialog": {
       "new": "Nueva operación",

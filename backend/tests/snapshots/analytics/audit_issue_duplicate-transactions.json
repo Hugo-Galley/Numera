@@ -7,6 +7,7 @@
     {
      "account_id": 1,
      "amount": 12.4,
+     "bank_labels": [],
      "bank_merge": null,
      "benefit_id": null,
      "category": null,
@@ -36,6 +37,7 @@
      "net_share": null,
      "note": null,
      "original_amount": 12.4,
+     "own_note": null,
      "possible_duplicate_of_id": null,
      "recurring_logo": null,
      "recurring_transaction_id": null,
@@ -51,6 +53,7 @@
     {
      "account_id": 1,
      "amount": 12.4,
+     "bank_labels": [],
      "bank_merge": null,
      "benefit_id": null,
      "category": null,
@@ -80,6 +83,7 @@
      "net_share": null,
      "note": null,
      "original_amount": 12.4,
+     "own_note": null,
      "possible_duplicate_of_id": null,
      "recurring_logo": null,
      "recurring_transaction_id": null,

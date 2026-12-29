@@ -135,3 +135,20 @@ def test_linking_reimbursed_transaction_is_invalid_operation(db_session):
     remb.create_claim(db_session, sortie.id, "Denis", 20.0)
     with pytest.raises(InvalidOperationError, match="remboursements ne peut pas être un virement interne"):
         links.link_transactions(db_session, sortie.id, entree.id, "regular")
+
+
+def test_read_exposes_bank_labels_and_only_the_personal_note(client, db_session):
+    account = Account(name="Courant", type="courant", currency="EUR")
+    db_session.add(account)
+    db_session.flush()
+    label = "VIRT WERO RECU WERO - JADE"
+    for note in (label, "resto de samedi"):
+        db_session.add(Transaction(account_id=account.id, date=datetime(2026, 1, 5), month_label="Janvier", type="Entree",
+                                   merchant=label, original_merchant=label, amount=30.0, currency="EUR",
+                                   original_amount=30.0, running_balance=0.0, note=note))
+    db_session.commit()
+
+    rows = client.get(f"/transactions?account_id={account.id}").json()
+
+    assert {(r["note"], r["own_note"], tuple(r["bank_labels"])) for r in rows} == {
+        (label, None, (label,)), ("resto de samedi", "resto de samedi", (label,))}
