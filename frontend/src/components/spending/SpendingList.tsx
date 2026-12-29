@@ -3,19 +3,18 @@ import { useTranslation } from "react-i18next"
 import { ChevronDown } from "lucide-react"
 import { IconComponent } from "@/components/dashboard/IconComponent"
 import { cn, formatCurrency, formatRate } from "@/lib/utils"
-import { valuesOf, type SpendingRow, type SpendingViewProps } from "./types"
+import { valuesOf, type SpendingViewProps } from "./types"
 
-/** Mobile : une ligne par catégorie (total, moyenne) ; la toucher déplie ses mois ou ses années. */
+/** Mobile : une ligne par catégorie ou marchand (total, moyenne) ; la toucher déplie ses mois ou ses années. */
 export function SpendingList({ data, rows, columns, view, onSelect }: SpendingViewProps) {
   const { t } = useTranslation("month")
-  const [open, setOpen] = useState<number | "none" | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
   const currency = data.base_currency
-  const keyOf = (row: SpendingRow) => row.category.id ?? "none"
 
   return (
     <ul className="divide-y divide-slate-100">
       {rows.map((row) => {
-        const key = keyOf(row)
+        const { key } = row
         const values = valuesOf(row, view)
         const max = Math.max(...values.map((v) => v ?? 0), 1)
         return (
@@ -26,20 +25,18 @@ export function SpendingList({ data, rows, columns, view, onSelect }: SpendingVi
               onClick={() => setOpen(open === key ? null : key)}
               className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left"
             >
-              <span style={{ color: row.category.color ?? undefined }} className="shrink-0 text-slate-400">
-                <IconComponent name={row.category.icon} className="h-5 w-5" />
+              <span style={{ color: row.color ?? undefined }} className="shrink-0 text-slate-400">
+                <IconComponent name={row.icon} className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-slate-800">{row.category.name}</span>
+                <span className="block truncate text-sm font-semibold text-slate-800">{row.name}</span>
                 <span className="block text-xs text-slate-500">
-                  {view === "annees"
-                    ? data.year
-                    : row.monthly_average === null
-                    ? formatRate(row.percentage, 0)
+                  {view === "annees" || row.monthly_average === null
+                    ? `${formatRate(row.percentage, 0)} · ${data.year}`
                     : t("categorySpending.perMonth", { amount: formatCurrency(row.monthly_average, currency) })}
                 </span>
               </span>
-              <span className="whitespace-nowrap text-sm font-black tabular-nums text-slate-900">{formatCurrency(row.total, currency)}</span>
+              <span className="whitespace-nowrap text-sm font-black tabular-nums text-slate-900">{formatCurrency(view === "mois" ? row.total : row.overall, currency)}</span>
               <ChevronDown className={cn("h-4 w-4 shrink-0 text-slate-400 transition-transform", open === key && "rotate-180")} />
             </button>
             {open === key && (

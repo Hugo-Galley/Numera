@@ -1,4 +1,4 @@
-"""Dépenses de chaque catégorie, mois par mois et année par année (onglet Mois › Catégories)."""
+"""Dépenses de chaque catégorie, mois par mois et année par année (Bilan › Dépenses › Catégories)."""
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -7,7 +7,7 @@ from app.core.time import end_of_today
 from app.domain.budget_period import period_key
 from app.domain.category_roles import SAVINGS_ROLES
 from app.domain.category_spending import default_year, spending_table
-from app.repositories.analytics import metrics as repo
+from app.repositories.analytics import spending as repo
 from app.repositories.analytics.common import ticket_restaurant_account_ids
 from app.repositories.budget.categories import list_all
 from app.services.analytics.metrics.categories import category_ref, uncategorized

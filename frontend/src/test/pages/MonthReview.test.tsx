@@ -53,10 +53,10 @@ function serveReview(review: MonthReviewData | ((month: number) => MonthReviewDa
   )
 }
 
-function renderReview(route = "/month/revue?year=2026&month=6") {
+function renderReview(route = "/bilan/revue?year=2026&month=6") {
   return renderWithProviders(
     <Routes>
-      <Route path="/month/revue" element={<><MonthReview /><LocationDisplay /></>} />
+      <Route path="/bilan/revue" element={<><MonthReview /><LocationDisplay /></>} />
     </Routes>,
     { route, auth: true },
   )
@@ -98,12 +98,12 @@ describe("MonthReview : chargement", () => {
 
   it("mois suivant bloqué au mois en cours ; mois précédent écrit l'adresse", async () => {
     serveReview((month) => makeReview({ month }))
-    const { user } = renderReview("/month/revue?year=2026&month=7")
+    const { user } = renderReview("/bilan/revue?year=2026&month=7")
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Mois suivant" })).toBeDisabled())
     await user.click(screen.getByRole("button", { name: "Mois précédent" }))
 
-    expect(screen.getByRole("status", { name: "adresse" })).toHaveTextContent("/month/revue?year=2026&month=6")
+    expect(screen.getByRole("status", { name: "adresse" })).toHaveTextContent("/bilan/revue?year=2026&month=6")
     expect(screen.getByText("juin 2026")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Mois suivant" })).toBeEnabled()
   })
@@ -137,7 +137,7 @@ describe("MonthReview : chargement", () => {
 describe("MonthReview : quel mois est revu", () => {
   it("sans mois dans l'adresse : ouvre le dernier mois terminé et le dit", async () => {
     serveReview()
-    renderReview("/month/revue")
+    renderReview("/bilan/revue")
 
     expect(await screen.findByText("Mois revu : juin, le dernier mois terminé.")).toBeInTheDocument()
     expect(screen.getByText("juin 2026")).toBeInTheDocument()
@@ -145,14 +145,14 @@ describe("MonthReview : quel mois est revu", () => {
 
   it("mois en cours : précise qu'il n'est pas terminé", async () => {
     serveReview(makeReview({ month: 7 }))
-    renderReview("/month/revue?year=2026&month=7")
+    renderReview("/bilan/revue?year=2026&month=7")
 
     expect(await screen.findByText(/Juillet est le mois en cours/)).toBeInTheDocument()
   })
 
   it("mois plus ancien : pas de mention", async () => {
     serveReview(makeReview({ month: 4 }))
-    renderReview("/month/revue?year=2026&month=4")
+    renderReview("/bilan/revue?year=2026&month=4")
 
     await screen.findByText("avril 2026")
     await screen.findByText("Toutes les dépenses du mois sont catégorisées.")
@@ -305,7 +305,7 @@ describe("MonthReview : parcours guidé", () => {
     expect(await screen.findByRole("heading", { name: "Juin est clôturé" })).toBeInTheDocument()
     expect(bodies).toEqual([{ year: 2026, month: 6, highlight: null }])
     expect(screen.getByText(/3\s000,00/)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Voir le bilan" })).toHaveAttribute("href", "/month/bilan?year=2026&month=6")
+    expect(screen.getByRole("link", { name: "Voir le bilan" })).toHaveAttribute("href", "/bilan/mois?year=2026&month=6")
     expect(screen.queryByRole("button", { name: "Clôturer le mois" })).not.toBeInTheDocument()
   })
 })

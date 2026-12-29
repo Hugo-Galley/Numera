@@ -1,4 +1,4 @@
-/** Affiche l'adresse courante du routeur, pour vérifier une redirection (« /month/bilan?year=2026 »). */
+/** Affiche l'adresse courante du routeur, pour vérifier une redirection (« /bilan/mois?year=2026 »). */
 import { Outlet, useLocation } from "react-router-dom"
 
 export function LocationDisplay() {

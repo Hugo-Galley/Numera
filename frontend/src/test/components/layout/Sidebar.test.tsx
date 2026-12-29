@@ -53,9 +53,9 @@ describe("Sidebar", () => {
   })
 
   it("la page courante est mise en évidence, y compris « Paramètres » dans le menu mobile", async () => {
-    renderWithProviders(<Sidebar hideBrand />, { auth: true, route: "/month/bilan" })
+    renderWithProviders(<Sidebar hideBrand />, { auth: true, route: "/bilan/mois" })
 
-    expect(await screen.findByRole("link", { name: "Mois" })).toHaveAttribute("aria-current", "page")
+    expect(await screen.findByRole("link", { name: "Bilan" })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "Tableau de bord" })).not.toHaveAttribute("aria-current")
     expect(screen.getByRole("link", { name: "Paramètres" })).not.toHaveAttribute("aria-current")
   })

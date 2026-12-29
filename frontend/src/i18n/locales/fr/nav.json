@@ -6,8 +6,7 @@
   },
   "items": {
     "dashboard": "Tableau de bord",
-    "month": "Mois",
-    "wrapped": "Bilan annuel",
+    "reports": "Bilan",
     "actions": "Centre d'actions",
     "accounts": "Comptes",
     "savings": "Épargne",
@@ -21,7 +20,7 @@
   "mobile": {
     "label": "Navigation principale",
     "home": "Accueil",
-    "month": "Mois",
+    "reports": "Bilan",
     "accounts": "Comptes",
     "investments": "Placements",
     "more": "Plus",

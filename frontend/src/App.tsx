@@ -21,6 +21,7 @@ const Settings = lazy(() => import("@/pages/Settings"))
 const Classement = lazy(() => import("@/pages/Classement"))
 const Savings = lazy(() => import("@/pages/Savings"))
 const CategorySpending = lazy(() => import("@/pages/CategorySpending"))
+const MerchantSpending = lazy(() => import("@/pages/MerchantSpending"))
 const Comparison = lazy(() => import("@/pages/Comparison"))
 const IntelligentReport = lazy(() => import("@/pages/MonthlyReport"))
 const RecurringTransactions = lazy(() => import("@/pages/RecurringTransactions"))
@@ -31,10 +32,17 @@ const Login = lazy(() => import("@/pages/Login"))
 const Audit = lazy(() => import("@/pages/Audit"))
 const Tools = lazy(() => import("@/pages/Tools"))
 const Tax = lazy(() => import("@/pages/Tax"))
-const MonthHub = lazy(() => import("@/pages/MonthHub"))
+const ReportHub = lazy(() => import("@/pages/ReportHub"))
 const Onboarding = lazy(() => import("@/pages/Onboarding"))
 const NotFound = lazy(() => import("@/pages/NotFound"))
 const BankingCallback = lazy(() => import("@/pages/BankingCallback"))
+
+/** Anciennes adresses de la section « Bilan » (séparée en « Mois » et « Bilan annuel » jusqu'au 2026-12-29). */
+const OLD_REPORT_PATHS = [
+  ["/report", "mois"], ["/month-review", "revue"], ["/comparison", "comparaison"], ["/wrapped", "annee"], ["/month", "mois"],
+  ["/month/bilan", "mois"], ["/month/categories", "categories"], ["/month/marchands", "marchands"], ["/month/revue", "revue"],
+  ["/month/comparaison", "comparaison"],
+] as const
 
 export function App() {
   return (
@@ -60,21 +68,20 @@ export function App() {
               <Route path="/savings" element={<Savings />} />
               <Route path="/investments" element={<Investments />} />
               <Route path="/investments/etf/:profileId" element={<EtfSheet />} />
-              <Route path="/month" element={<MonthHub />}>
-                <Route index element={<Navigate to="bilan" replace />} />
-                <Route path="bilan" element={<IntelligentReport />} />
+              <Route path="/bilan" element={<ReportHub />}>
+                <Route index element={<Navigate to="mois" replace />} />
+                <Route path="mois" element={<IntelligentReport />} />
+                <Route path="annee" element={<Wrapped />} />
                 <Route path="categories" element={<CategorySpending />} />
+                <Route path="marchands" element={<MerchantSpending />} />
                 <Route path="revue" element={<MonthReview />} />
                 <Route path="comparaison" element={<Comparison />} />
               </Route>
               <Route path="/recurring" element={<RecurringTransactions />} />
               <Route path="/reimbursements" element={<Reimbursements />} />
               {/* Anciennes adresses (favoris, liens internes) */}
-              <Route path="/report" element={<RedirectKeepingSearch to="/month/bilan" />} />
-              <Route path="/month-review" element={<RedirectKeepingSearch to="/month/revue" />} />
-              <Route path="/comparison" element={<RedirectKeepingSearch to="/month/comparaison" />} />
+              {OLD_REPORT_PATHS.map(([from, to]) => <Route key={from} path={from} element={<RedirectKeepingSearch to={`/bilan/${to}`} />} />)}
               <Route path="/calendar" element={<RedirectKeepingSearch to="/recurring?tab=calendar" />} />
-              <Route path="/wrapped" element={<Wrapped />} />
               <Route path="/audit" element={<Audit />} />
               <Route path="/tools" element={<Tools />} />
               <Route path="/tax" element={<Tax />} />

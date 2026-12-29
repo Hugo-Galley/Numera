@@ -19,7 +19,7 @@ def _surface():
 
 
 def test_tool_names_are_frozen():
-    assert len(SNAPSHOT["tools"]) == 73  # 61 de lecture, 12 d'écriture
+    assert len(SNAPSHOT["tools"]) == 74  # 62 de lecture, 12 d'écriture
     assert sorted(_surface()["tools"]) == sorted(SNAPSHOT["tools"])
 
 

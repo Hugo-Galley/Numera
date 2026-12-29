@@ -218,6 +218,30 @@ def get_category_spending(year: int | None = None) -> str:
         return f"❌ Erreur : {e}"
 
 
+def get_merchant_spending(search: str = "", year: int | None = None, include_subscriptions: bool = True) -> str:
+    """Dépenses réelles par marchand, du plus dépensier au moins dépensier : montant de chaque mois d'une année,
+    total de chaque année et cumul. Avec une recherche : nombre d'achats, panier moyen, premier et dernier achat.
+
+    Args:
+        search: Marchand cherché (« mcdo »), sans tenir compte des accents, espaces ni majuscules ; vide = tous
+        year: Année détaillée mois par mois (par défaut, l'année en cours, ou la précédente en janvier)
+        include_subscriptions: False pour écarter les paiements d'abonnement et de charges fixes
+    """
+    try:
+        params: dict = {"subscriptions": include_subscriptions}
+        if search:
+            params["search"] = search
+        if year is not None:
+            params["year"] = year
+        resp = api.get("/analytics/merchant-spending", params=params)
+        error = handle_response(resp)
+        if error:
+            return error
+        return f"🏪 Dépenses par marchand :\n\n{serialize(resp.json())}"
+    except Exception as e:
+        return f"❌ Erreur : {e}"
+
+
 def get_month_comparison(month_a: int, year_a: int, month_b: int, year_b: int) -> str:
     """Compare deux mois choisis librement (A face à B) : revenus, dépenses réelles, épargne réalisée,
     écart A − B et variation en % de B (null sans montant en B), puis dépenses par catégorie triées
@@ -310,6 +334,7 @@ TOOLS = [
     get_insights,
     get_monthly_report,
     get_category_spending,
+    get_merchant_spending,
     get_month_comparison,
     get_budget_period,
     get_resilience,

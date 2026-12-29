@@ -2,8 +2,8 @@ import { test, expect } from "./fixtures"
 
 // Toutes les routes de l'application : aucune page blanche, aucun 404 applicatif, aucune erreur JS ni réponse 5xx.
 const ROUTES = [
-  "/", "/accounts", "/savings", "/investments", "/month", "/month/bilan", "/month/categories", "/month/revue", "/month/comparaison",
-  "/recurring", "/reimbursements", "/wrapped", "/audit", "/tools", "/tax", "/classement", "/settings",
+  "/", "/accounts", "/savings", "/investments", "/bilan", "/bilan/mois", "/bilan/categories", "/bilan/marchands", "/bilan/revue", "/bilan/comparaison",
+  "/recurring", "/reimbursements", "/bilan/annee", "/audit", "/tools", "/tax", "/classement", "/settings",
 ]
 
 for (const route of ROUTES) {

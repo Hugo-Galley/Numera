@@ -104,7 +104,7 @@ export function MonthReviewReminder() {
         >
           {t("monthReviewPopup.plusTard")}
         </Button>
-        <Button size="sm" className="h-10 sm:h-8" onClick={() => navigate(`/month/revue?year=${review.year}&month=${review.month}`)}>
+        <Button size="sm" className="h-10 sm:h-8" onClick={() => navigate(`/bilan/revue?year=${review.year}&month=${review.month}`)}>
           {t("monthReviewPopup.faireLaRevue")}
         </Button>
         <Button

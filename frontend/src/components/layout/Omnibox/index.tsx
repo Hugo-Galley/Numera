@@ -2,7 +2,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import React from "react"
 import { useTranslation } from "react-i18next"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Search } from "lucide-react"
 import { useOmnibox } from "./useOmnibox"
 import { NavAccountResults } from "./NavAccountResults"
@@ -43,7 +42,7 @@ export function Omnibox() {
             <div className="h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
           )}
         </DialogHeader>
-        <ScrollArea className="min-h-0 flex-1 max-sm:[&>[data-radix-scroll-area-viewport]>div]:block! sm:max-h-[450px] sm:flex-none">
+        <div className="min-h-0 flex-1 overflow-y-auto sm:max-h-[450px] sm:flex-none">
           <div className="p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]" ref={scrollRef}>
             <NavAccountResults ctx={ctx} />
 
@@ -51,7 +50,7 @@ export function Omnibox() {
 
             <TransactionResults ctx={ctx} />
           </div>
-        </ScrollArea>
+        </div>
         <div className="hidden shrink-0 px-4 py-3 border-t bg-slate-50 text-[11px] text-slate-400 justify-between items-center sm:flex">
           <div className="flex gap-4">
             <span className="flex items-center gap-1"><kbd className="bg-white border rounded px-1 text-slate-500 font-sans shadow-xs">↑↓</kbd> {t("ui.navigate")}</span>

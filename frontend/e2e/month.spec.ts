@@ -1,7 +1,7 @@
 import { test, expect, confirmDialog } from "./fixtures"
 
 test("bilan du mois : sections et navigation vers le mois précédent", async ({ page }) => {
-  await page.goto("/month/bilan")
+  await page.goto("/bilan/mois")
   await expect(page.getByRole("heading", { level: 1, name: "Bilan du mois" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Où est passé l'argent ?" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Budget tenu ?" })).toBeVisible()
@@ -13,7 +13,7 @@ test("bilan du mois : sections et navigation vers le mois précédent", async ({
 })
 
 test("comparaison de deux mois : écarts et détail par catégorie", async ({ page }) => {
-  await page.goto("/month/comparaison")
+  await page.goto("/bilan/comparaison")
   await expect(page.getByText("Écart revenus")).toBeVisible()
   await expect(page.getByText("Écart dépenses")).toBeVisible()
   await expect(page.getByRole("heading", { name: "Détail par catégorie" })).toBeVisible()
@@ -21,7 +21,7 @@ test("comparaison de deux mois : écarts et détail par catégorie", async ({ pa
 })
 
 test("revue de fin de mois : parcours des étapes puis clôture (marquer, pas verrouiller)", async ({ page }) => {
-  await page.goto("/month/revue")
+  await page.goto("/bilan/revue")
   for (const step of ["1. Catégoriser", "2. Soldes", "3. Budget", "4. Fait marquant", "5. Clôturer"]) {
     await page.getByRole("button", { name: step }).click()
   }
@@ -41,11 +41,22 @@ test("revue de fin de mois : parcours des étapes puis clôture (marquer, pas ve
 })
 
 test("dépenses par catégorie : mois, années et transactions d'un montant", async ({ page }) => {
-  await page.goto("/month/categories")
+  await page.goto("/bilan/categories")
   await expect(page.getByRole("heading", { level: 1, name: "Dépenses par catégorie" })).toBeVisible()
   await page.getByRole("button", { name: "Par année" }).click()
   await expect(page).toHaveURL(/vue=annees/)
   await page.getByRole("button", { name: "Par mois" }).click()
   await page.getByRole("table").getByRole("button").first().click()
   await expect(page.getByRole("dialog")).toBeVisible()
+})
+
+test("dépenses par marchand : classement, recherche avec résumé, abonnements masqués", async ({ page }) => {
+  await page.goto("/bilan/marchands")
+  await expect(page.getByRole("heading", { level: 1, name: "Dépenses par marchand" })).toBeVisible()
+  const first = page.getByRole("rowheader").first()
+  const name = (await first.innerText()).trim()
+  await page.getByRole("searchbox", { name: "Rechercher un marchand" }).fill(name)
+  await expect(page.getByRole("region", { name: "Résumé de la recherche" })).toContainText(name)
+  await page.getByRole("switch", { name: "Inclure les abonnements et charges fixes" }).click()
+  await expect(page).toHaveURL(/abonnements=non/)
 })

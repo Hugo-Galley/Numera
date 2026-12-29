@@ -1,14 +1,15 @@
 import i18n from "i18next"
-import { ArrowLeftRight, Bell, Calculator, CalendarDays, ClipboardCheck, Gift, HandCoins, Landmark, LayoutDashboard, PiggyBank, Repeat, Settings, ShieldCheck, Sparkles, Tags, TrendingUp, Wallet } from "lucide-react"
+import { ArrowLeftRight, Bell, Calculator, CalendarDays, ClipboardCheck, Gift, HandCoins, Landmark, LayoutDashboard, PiggyBank, Repeat, Settings, ShieldCheck, Sparkles, Store, Tags, TrendingUp, Wallet } from "lucide-react"
 
 // Mêmes destinations que la barre latérale, plus des raccourcis vers les onglets (⌘K « calendrier »…)
 export const NAVIGATION = [
   { key: "dashboard" as const, href: "/", icon: LayoutDashboard },
-  { key: "monthReport" as const, href: "/month/bilan", icon: Sparkles },
-  { key: "categorySpending" as const, href: "/month/categories", icon: Tags },
-  { key: "monthReview" as const, href: "/month/revue", icon: ClipboardCheck },
-  { key: "monthComparison" as const, href: "/month/comparaison", icon: ArrowLeftRight },
-  { key: "wrapped" as const, href: "/wrapped", icon: Gift },
+  { key: "monthReport" as const, href: "/bilan/mois", icon: Sparkles },
+  { key: "categorySpending" as const, href: "/bilan/categories", icon: Tags },
+  { key: "merchantSpending" as const, href: "/bilan/marchands", icon: Store },
+  { key: "monthReview" as const, href: "/bilan/revue", icon: ClipboardCheck },
+  { key: "monthComparison" as const, href: "/bilan/comparaison", icon: ArrowLeftRight },
+  { key: "wrapped" as const, href: "/bilan/annee", icon: Gift },
   { key: "actions" as const, href: "/audit", icon: ShieldCheck },
   { key: "accounts" as const, href: "/accounts", icon: Wallet },
   { key: "savings" as const, href: "/savings", icon: PiggyBank },

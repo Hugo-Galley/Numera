@@ -1,4 +1,6 @@
-"""Réponses de `/analytics/{tags,expenses-by-category,category-spending,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
+"""Réponses de `/analytics/{tags,expenses-by-category,category-spending,merchant-spending,month-comparison,top-merchants,account-flow-summary,kpi-history,timeseries,calendar}`."""
+from datetime import date
+
 from pydantic import BaseModel, Field
 
 from app.domain.category_roles import CategoryRole
@@ -73,28 +75,60 @@ class SpendingMonth(BaseModel):
     month: int
 
 
-class CategorySpendingRow(BaseModel):
-    category: CategoryRef
+class SpendingFigures(BaseModel):
     months: list[float | None]  # janvier à décembre de `year` ; None pour un mois à venir
-    years: list[float]  # total de chaque année de `CategorySpending.years`
+    years: list[float]  # total de chaque année de `SpendingTotals.years`
     total: float  # total de `year`
+    overall: float  # total depuis le début du suivi
     monthly_average: float | None  # sur les mois terminés de `year` ; None s'il n'y en a aucun
     percentage: float
 
 
-class CategorySpending(BaseModel):
-    """Dépenses réelles par catégorie : chaque mois de `year` et le total de chaque année suivie."""
-
+class SpendingTotals(BaseModel):
     year: int
     base_currency: str = Field(description=VIEW_CURRENCY)
     current: SpendingMonth
     years: list[int]
     average_months: int
-    items: list[CategorySpendingRow]  # la plus dépensière d'abord
     month_totals: list[float | None]
     year_totals: list[float]
     total: float
+    overall_total: float
     monthly_average: float | None
+
+
+class CategorySpendingRow(SpendingFigures):
+    category: CategoryRef
+
+
+class CategorySpending(SpendingTotals):
+    """Dépenses réelles par catégorie : chaque mois de `year` et le total de chaque année suivie."""
+
+    items: list[CategorySpendingRow]  # la plus dépensière d'abord
+
+
+class MerchantSpendingRow(SpendingFigures):
+    merchant: str
+    icon: str | None
+    color: str | None
+
+
+class PurchaseSummary(BaseModel):
+    """Achats retenus depuis le début du suivi, toutes années confondues."""
+
+    merchants: int
+    purchases: int
+    average_purchase: float | None
+    first_purchase: date | None
+    last_purchase: date | None
+
+
+class MerchantSpending(SpendingTotals):
+    """Dépenses réelles par marchand ; avec une recherche, tout (totaux et résumé compris) porte sur les marchands trouvés."""
+
+    items: list[MerchantSpendingRow]  # le plus dépensier d'abord
+    summary: PurchaseSummary
+    hidden_subscriptions: float  # abonnements masqués, total de `year`
 
 
 class MerchantTotal(BaseModel):

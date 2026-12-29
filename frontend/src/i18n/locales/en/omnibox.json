@@ -3,6 +3,7 @@
     "dashboard": "Dashboard",
     "monthReport": "Month report",
     "categorySpending": "Spending by category (month, year)",
+    "merchantSpending": "Spending by merchant (top, search)",
     "monthReview": "Month review",
     "monthComparison": "Monthly comparison",
     "wrapped": "Yearly review",

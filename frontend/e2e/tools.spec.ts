@@ -24,7 +24,7 @@ test("fiscalité : plafonds des enveloppes et ordre de remplissage", async ({ pa
 })
 
 test("bilan annuel : récapitulatif et story plein écran", async ({ page }) => {
-  await page.goto("/wrapped")
+  await page.goto("/bilan/annee")
   await expect(page.getByRole("heading", { level: 1, name: "Bilan annuel" })).toBeVisible()
   await page.getByRole("button", { name: "Revivre mon année" }).click()
   await expect(page.getByRole("dialog").or(page.locator(".theme-island").first())).toBeVisible()

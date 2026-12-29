@@ -94,31 +94,6 @@ def category_expense_rows(db: Session, start: datetime, end: datetime, account_i
     return _budget_scope(query, account_id, tr_accounts).group_by(Category.id, Account.currency, "day").all()
 
 
-def category_day_rows(db: Session, end: datetime, tr_accounts: set[int]) -> Rows:
-    """(category_id, devise, jour, total) des dépenses réelles depuis le début, parts de découpage
-    déployées, hors épargne et investissement ; tout l'historique en une requête."""
-    lines = category_lines()
-    query: Query[Any] = (
-        db.query(
-            lines.c.category_id.label("category_id"),
-            Account.currency,
-            func.date(Transaction.date).label("day"),
-            func.coalesce(func.sum(lines.c.net_amount), 0.0).label("total"),
-        )
-        .select_from(Transaction)
-        .join(lines, lines.c.transaction_id == Transaction.id)
-        .join(Account, Transaction.account_id == Account.id)
-        .outerjoin(Category, lines.c.category_id == Category.id)
-        .filter(
-            Transaction.date < end,
-            Transaction.type == "Sortie",
-            Transaction.is_transfer == False,
-            not_savings_category(),
-        )
-    )
-    return _budget_scope(query, None, tr_accounts).group_by(lines.c.category_id, Account.currency, "day").all()
-
-
 def merchant_expense_rows(db: Session, start: datetime, end: datetime, account_id: int | None,
                           tr_accounts: set[int]) -> Rows:
     """(marchand canonique ou libellé, devise, total) des sorties hors épargne et investissement."""

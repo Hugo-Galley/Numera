@@ -43,7 +43,8 @@
   },
   "merchants": {
     "title": "Top 10 comercios",
-    "subtitle": "Los establecimientos donde más gastas."
+    "subtitle": "Los establecimientos donde más gastas.",
+    "all": "Ver todos los comercios"
   },
   "subscriptions": {
     "monthlyTitle": "Suscripciones mensuales",

@@ -10,7 +10,7 @@ import CategorySpending from "@/pages/CategorySpending"
 const months = (january: number, february: number) => [january, february, ...Array<null>(10).fill(null)]
 const row = (id: number | null, name: string, monthly: (number | null)[], years: number[], monthly_average: number | null, percentage: number) => ({
   category: { id, name, role: null, icon: null, color: "#10b981", monthly_limit: null, annual_limit: null },
-  months: monthly, years, total: years[years.length - 1], monthly_average, percentage,
+  months: monthly, years, total: years[years.length - 1], monthly_average, percentage, overall: years[0] + years[1],
 })
 const DATA = {
   year: 2026, base_currency: "EUR", current: { year: 2026, month: 2 }, years: [2025, 2026], average_months: 1,
@@ -20,7 +20,7 @@ const DATA = {
     row(2, "Cadeaux", months(0, 0), [90, 0], 0, 0),
     row(3, "Animaux", months(0, 0), [0, 0], 0, 0),
   ],
-  month_totals: months(310, 190), year_totals: [2490, 500], total: 500, monthly_average: 310,
+  month_totals: months(310, 190), year_totals: [2490, 500], total: 500, overall_total: 2990, monthly_average: 310,
 }
 
 function serve(body: object = DATA) {
@@ -32,7 +32,7 @@ function serve(body: object = DATA) {
   return years
 }
 
-const renderPage = (route = "/month/categories") => renderWithProviders(<><CategorySpending /><LocationDisplay /></>, { auth: true, route })
+const renderPage = (route = "/bilan/categories") => renderWithProviders(<><CategorySpending /><LocationDisplay /></>, { auth: true, route })
 const address = () => screen.getByLabelText("adresse")
 const text = (el: HTMLElement) => el.textContent?.replace(/\s/g, " ")
 
@@ -75,7 +75,7 @@ describe("CategorySpending", () => {
 
     await user.click(within(table).getByRole("button", { name: /Courses, 2025/ }))
     await waitFor(() => expect(years).toContain("2025"))
-    expect(address()).toHaveTextContent("/month/categories?year=2025")
+    expect(address()).toHaveTextContent("/bilan/categories?year=2025")
   })
 
   it("les flèches changent d'année sans dépasser l'historique", async () => {
@@ -113,6 +113,14 @@ describe("CategorySpending", () => {
     await user.click(screen.getByRole("button", { name: "Par année" }))
     expect(screen.getByText("Total 2025")).toBeInTheDocument()
     vi.restoreAllMocks()
+  })
+
+  it("passer aux marchands garde la vue et l'année, pas le reste", async () => {
+    serve()
+    renderPage("/bilan/categories?vue=annees&year=2025&dd_m=3")
+    await screen.findByRole("table")
+    expect(screen.getByRole("link", { name: "Marchands" })).toHaveAttribute("href", "/bilan/marchands?vue=annees&year=2025")
+    expect(screen.getByRole("link", { name: "Catégories" })).toHaveAttribute("aria-current", "page")
   })
 
   it("aucune dépense : état vide", async () => {
