@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
-import { appLocale } from "@/i18n/locale"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { KIND_LABELS } from "./types"
 import type { TaxCtx } from "./useTax"
@@ -8,17 +7,13 @@ import type { TaxCtx } from "./useTax"
 /** Ordre de versement conseillé, en complément de la liste des enveloppes. */
 export function AdviceSection({ ctx }: { ctx: TaxCtx }) {
   const { t } = useTranslation("tax")
-  const { advice, overview } = ctx
-  if (!overview || advice.length === 0) return null
-  const months = overview.precaution_months
+  const { advice } = ctx
+  if (advice.length === 0) return null
   return (
     <Card>
       <CardHeader className="p-4 md:p-6">
         <CardTitle>{t("advice.title")}</CardTitle>
-        <CardDescription>
-          {months == null ? t("advice.description")
-            : t("advice.descriptionMonths", { months: months.toLocaleString(appLocale(), { maximumFractionDigits: 1 }) })}
-        </CardDescription>
+        <CardDescription>{t("advice.description")}</CardDescription>
       </CardHeader>
       <CardContent className="px-4 pb-4 md:px-6 md:pb-6">
         <ol className="divide-y text-sm">

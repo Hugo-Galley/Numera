@@ -5,7 +5,6 @@
     "declaration": "Declaration",
     "anneeDeDeclaration": "Declaration year",
     "aucunCompteCtoConfigure": "No CTO account set up.",
-    "dividendesBruts2dc": "Gross dividends (2DC)",
     "plusValuesRealisees": "Realized gains",
     "compte": "Account",
     "cessions": "Disposals",
@@ -87,21 +86,16 @@
   },
   "advice": {
     "title": "Contribution order",
-    "description": "General rule based on the room you have left, not personal advice.",
-    "descriptionMonths": "General rule based on the room you have left and your emergency savings ({{months}} months of spending), not personal advice."
+    "description": "General rule based on the room you have left and your emergency savings, not personal advice."
   },
   "rules": {
     "title": "{{year}} figures",
     "checkedAt": "Checked on {{date}} with Service-Public and OpenFisca.",
     "notChecked": "Figures built into Numera, waiting for the next check of the official sources.",
     "source": "Official source: {{label}}",
-    "builtIn": "Built-in value",
-    "perRange": "{{floor}} to {{ceiling}}",
-    "ceilingAndRate": "{{ceiling}} · {{rate}}",
     "pea": "PEA contributions",
-    "per": "PER deduction, excluding carry-overs",
-    "av": "Life insurance allowance",
-    "avValue": "{{single}} · couple {{couple}}",
+    "per": "PER deduction excl. carry-overs (min / max)",
+    "av": "Life insurance allowance (single / couple)",
     "pfu": "Flat tax (PFU)",
     "pfuDividends": "Flat tax on dividends",
     "pfuGains": "Flat tax on capital gains"

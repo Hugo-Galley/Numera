@@ -5,7 +5,6 @@
     "declaration": "Déclaration",
     "anneeDeDeclaration": "Année de déclaration",
     "aucunCompteCtoConfigure": "Aucun compte CTO configuré.",
-    "dividendesBruts2dc": "Dividendes bruts (2DC)",
     "plusValuesRealisees": "Plus-values réalisées",
     "compte": "Compte",
     "cessions": "Cessions",
@@ -87,21 +86,16 @@
   },
   "advice": {
     "title": "Ordre de versement",
-    "description": "Règle générale selon ta place restante, pas un conseil personnalisé.",
-    "descriptionMonths": "Règle générale selon ta place restante et ton épargne de précaution ({{months}} mois de dépenses), pas un conseil personnalisé."
+    "description": "Règle générale selon ta place restante et ton épargne de précaution, pas un conseil personnalisé."
   },
   "rules": {
     "title": "Barème {{year}}",
     "checkedAt": "Relu le {{date}} auprès de Service-Public et d'OpenFisca.",
     "notChecked": "Valeurs intégrées à Numera, en attente de la prochaine lecture des sources officielles.",
     "source": "Source officielle : {{label}}",
-    "builtIn": "Valeur intégrée",
-    "perRange": "{{floor}} à {{ceiling}}",
-    "ceilingAndRate": "{{ceiling}} · {{rate}}",
     "pea": "Versements PEA",
-    "per": "Déduction PER, hors reports",
-    "av": "Abattement assurance-vie",
-    "avValue": "{{single}} · couple {{couple}}",
+    "per": "Déduction PER hors reports (min. / max.)",
+    "av": "Abattement assurance-vie (seul / couple)",
     "pfu": "Prélèvement forfaitaire (PFU)",
     "pfuDividends": "PFU sur les dividendes",
     "pfuGains": "PFU sur les plus-values"

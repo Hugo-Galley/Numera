@@ -58,7 +58,7 @@ function ReportDetails({ report }: { report: AnnualReport }) {
               <span className="min-w-0 wrap-break-word font-medium">{row.account_name}</span>
               <span className="shrink-0 text-xs text-slate-500">{t("misc.sales", { count: row.sales })}</span>
             </div>
-            <p className="flex justify-between gap-3 text-slate-500">{t("annualReportSection.dividendesBruts2dc")} <span className="text-slate-900"><Money value={row.dividends_gross_eur} /></span></p>
+            <p className="flex justify-between gap-3 text-slate-500">{t("annualReportSection.case2dcDividendes")} <span className="text-slate-900"><Money value={row.dividends_gross_eur} /></span></p>
             <p className="flex justify-between gap-3 text-slate-500">{t("annualReportSection.plusValuesRealisees")} <span className="text-slate-900"><Money value={row.realized_eur} /></span></p>
           </li>
         ))}
@@ -68,7 +68,7 @@ function ReportDetails({ report }: { report: AnnualReport }) {
           <TableHeader>
             <TableRow>
               <TableHead>{t("annualReportSection.compte")}</TableHead>
-              <TableHead className="text-right">{t("annualReportSection.dividendesBruts2dc")}</TableHead>
+              <TableHead className="text-right">{t("annualReportSection.case2dcDividendes")}</TableHead>
               <TableHead className="text-right">{t("annualReportSection.plusValuesRealisees")}</TableHead>
               <TableHead className="text-right">{t("annualReportSection.cessions")}</TableHead>
             </TableRow>

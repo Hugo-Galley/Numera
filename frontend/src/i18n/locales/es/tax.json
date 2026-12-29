@@ -5,7 +5,6 @@
     "declaration": "Declaración",
     "anneeDeDeclaration": "Año de declaración",
     "aucunCompteCtoConfigure": "No hay ninguna cuenta CTO configurada.",
-    "dividendesBruts2dc": "Dividendos brutos (2DC)",
     "plusValuesRealisees": "Plusvalías realizadas",
     "compte": "Cuenta",
     "cessions": "Ventas",
@@ -87,21 +86,16 @@
   },
   "advice": {
     "title": "Orden de aportación",
-    "description": "Regla general según tu margen restante, no es un consejo personalizado.",
-    "descriptionMonths": "Regla general según tu margen restante y tu ahorro de emergencia ({{months}} meses de gastos), no es un consejo personalizado."
+    "description": "Regla general según tu margen restante y tu ahorro de emergencia, no es un consejo personalizado."
   },
   "rules": {
     "title": "Baremo {{year}}",
     "checkedAt": "Comprobado el {{date}} en Service-Public y OpenFisca.",
     "notChecked": "Valores integrados en Numera, a la espera de la próxima lectura de las fuentes oficiales.",
     "source": "Fuente oficial: {{label}}",
-    "builtIn": "Valor integrado",
-    "perRange": "{{floor}} a {{ceiling}}",
-    "ceilingAndRate": "{{ceiling}} · {{rate}}",
     "pea": "Aportaciones al PEA",
-    "per": "Deducción PER, sin remanentes",
-    "av": "Reducción del seguro de vida",
-    "avValue": "{{single}} · pareja {{couple}}",
+    "per": "Deducción PER sin remanentes (mín. / máx.)",
+    "av": "Reducción del seguro de vida (individual / pareja)",
     "pfu": "Impuesto fijo (PFU)",
     "pfuDividends": "PFU sobre los dividendos",
     "pfuGains": "PFU sobre las plusvalías"

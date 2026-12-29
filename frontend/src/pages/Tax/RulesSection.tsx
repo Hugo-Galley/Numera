@@ -21,20 +21,19 @@ export function RulesSection({ ctx }: { ctx: TaxCtx }) {
     if (figure) rows.push({ label, value: format(figure), figure })
   }
   /** Deux chiffres sur une ligne ; le premier seul si le second manque. */
-  const pair = (key: string, join: (first: string, second: RuleFigure) => string) => (figure: RuleFigure) => {
+  const pair = (key: string, separator: string, format: (figure: RuleFigure) => string) => (figure: RuleFigure) => {
     const second = byKey.get(key)
-    return second ? join(euros(figure), second) : euros(figure)
+    return second ? `${euros(figure)} ${separator} ${format(second)}` : euros(figure)
   }
-  const withRate = (key: string) => pair(key, (ceiling, rate) => t("rules.ceilingAndRate", { ceiling, rate: formatFraction(rate.value) }))
+  const rate = (figure: RuleFigure) => formatFraction(figure.value)
 
-  add(KIND_LABELS.livret_a, "livret_a_ceiling", withRate("livret_a_rate"))
-  add(KIND_LABELS.ldds, "ldds_ceiling", withRate("ldds_rate"))
-  add(KIND_LABELS.lep, "lep_ceiling", withRate("lep_rate"))
+  add(KIND_LABELS.livret_a, "livret_a_ceiling", pair("livret_a_rate", "·", rate))
+  add(KIND_LABELS.ldds, "ldds_ceiling", pair("ldds_rate", "·", rate))
+  add(KIND_LABELS.lep, "lep_ceiling", pair("lep_rate", "·", rate))
   add(KIND_LABELS.livret_jeune, "livret_jeune_ceiling", euros)
   add(t("rules.pea"), "pea_ceiling", euros)
-  add(t("rules.per"), "per_floor", pair("per_ceiling", (floor, ceiling) => t("rules.perRange", { floor, ceiling: euros(ceiling) })))
-  add(t("rules.av"), "av_allowance_single", pair("av_allowance_couple", (single, couple) => t("rules.avValue", { single, couple: euros(couple) })))
-  const rate = (figure: RuleFigure) => formatFraction(figure.value)
+  add(t("rules.per"), "per_floor", pair("per_ceiling", "/", euros))
+  add(t("rules.av"), "av_allowance_single", pair("av_allowance_couple", "/", euros))
   if (byKey.get("pfu_rate_dividends")?.value === byKey.get("pfu_rate_gains")?.value) add(t("rules.pfu"), "pfu_rate_gains", rate)
   else {
     add(t("rules.pfuDividends"), "pfu_rate_dividends", rate)
@@ -58,7 +57,7 @@ export function RulesSection({ ctx }: { ctx: TaxCtx }) {
                   <a href={figure.url} target="_blank" rel="noreferrer" aria-label={t("rules.source", { label })} title={t("rules.source", { label })} className="self-center text-slate-400 hover:text-slate-900">
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
-                ) : <span className="w-3.5" title={t("rules.builtIn")} />}
+                ) : <span className="w-3.5" />}
               </dd>
             </div>
           ))}
