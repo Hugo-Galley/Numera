@@ -263,7 +263,7 @@
   "errors.integrity": "Données invalides ou référence inexistante",
   "errors.numeric_overflow": "Valeur numérique hors limites",
   "errors.demo_disabled": "Action désactivée sur l'instance de démonstration",
-  "errors.demo_write_quota": "Trop d'écritures sur l'instance de démonstration, réessayez dans une minute",
+  "errors.demo_write_quota": "Trop d'écritures sur l'instance de démonstration, réessaie dans une minute",
   "errors.server_error": "Erreur interne du serveur",
   "errors.file_too_large_mb": "Fichier trop volumineux ({mb} Mo maximum)",
   "errors.file_too_large_kb": "Fichier trop volumineux ({kb} Ko maximum)",

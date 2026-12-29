@@ -6,14 +6,14 @@
   "next": "Continuer",
   "stepOf": "Étape {{current}} sur {{total}}",
   "steps": {
-    "focus": "Votre suivi",
+    "focus": "Ton suivi",
     "categories": "Catégories",
     "account": "Premier compte",
     "done": "C'est prêt"
   },
   "focus": {
-    "title": "Que voulez-vous suivre ?",
-    "help": "Les sections non cochées sont masquées du menu (les pages restent accessibles par leur adresse). Vous pourrez changer d'avis à tout moment.",
+    "title": "Que veux-tu suivre ?",
+    "help": "Les sections non cochées sont masquées du menu (les pages restent accessibles par leur adresse). Tu pourras changer d'avis à tout moment.",
     "budget": {
       "label": "Budget",
       "desc": "Dépenses, revenus, catégories, échéances, revue du mois"
@@ -30,7 +30,7 @@
       "label": "Épargne",
       "desc": "Livrets et objectifs d'épargne"
     },
-    "atLeastOne": "Choisissez au moins une section."
+    "atLeastOne": "Choisis au moins une section."
   },
   "categories": {
     "title": "Catégories de départ",
@@ -47,7 +47,7 @@
     },
     "minimal": {
       "label": "Minimal",
-      "desc": "Dépenses courantes et revenus seulement, à affiner vous-même"
+      "desc": "Dépenses courantes et revenus seulement, à affiner toi-même"
     },
     "apply": "Appliquer et continuer",
     "applied_one": "{{count}} catégorie ajoutée",
@@ -56,7 +56,7 @@
     "error": "Impossible d'ajouter les catégories"
   },
   "account": {
-    "title": "Créez votre premier compte",
+    "title": "Crée ton premier compte",
     "help": "Un compte suffit pour démarrer ; les autres s'ajoutent depuis la page Comptes.",
     "name": "Nom du compte",
     "namePlaceholder": "Compte courant",
@@ -66,16 +66,16 @@
     "created": "Compte « {{name}} » créé",
     "createdList": "Comptes créés : {{names}}",
     "another": "Ajouter un autre compte",
-    "nameRequired": "Donnez un nom au compte",
+    "nameRequired": "Donne un nom au compte",
     "error": "Impossible de créer le compte",
     "loansHint": "Les prêts se créent depuis la page Comptes (« Ajouter un prêt »)."
   },
   "done": {
-    "title": "Vous êtes prêt",
-    "help": "Dernière étape : importez vos opérations existantes ou commencez par le tableau de bord.",
+    "title": "Tout est prêt",
+    "help": "Dernière étape : importe tes opérations existantes ou commence par le tableau de bord.",
     "import": {
       "title": "Importer un relevé",
-      "desc": "Chargez un export CSV de votre banque.",
+      "desc": "Charge un export CSV de ta banque.",
       "action": "Ouvrir l'import"
     },
     "loans": {
@@ -84,14 +84,14 @@
       "action": "Aller aux comptes"
     },
     "finish": "Terminer et ouvrir le tableau de bord",
-    "needAccount": "Créez d'abord un compte pour importer."
+    "needAccount": "Crée d'abord un compte pour importer."
   },
   "error": {
     "save": "Impossible d'enregistrer"
   },
   "settings": {
     "title": "Onboarding",
-    "desc": "Rejouez l'assistant de démarrage : sections suivies, catégories de départ, premier compte.",
+    "desc": "Rejoue l'assistant de démarrage : sections suivies, catégories de départ, premier compte.",
     "focus": "Sections suivies : {{list}}",
     "status": {
       "pending": "Pas encore terminé",

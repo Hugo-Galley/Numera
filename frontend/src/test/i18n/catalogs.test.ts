@@ -1,6 +1,7 @@
 import { LANGUAGES, resources as eagerResources } from "@/i18n/index"
 import frTools from "@/i18n/locales/fr/tools.json"
 import frBanking from "@/i18n/locales/fr/banking.json"
+import frOnboarding from "@/i18n/locales/fr/onboarding.json"
 import enTools from "@/i18n/locales/en/tools.json"
 import enBanking from "@/i18n/locales/en/banking.json"
 import esTools from "@/i18n/locales/es/tools.json"
@@ -49,4 +50,22 @@ describe("catalogues de traduction", () => {
       }
     })
   }
+})
+
+describe("tutoiement en français", () => {
+  // L'app tutoie partout : ni « vous », ni impératif en « -ez » (la landing et le README, eux, vouvoient)
+  const formal = /(?<!\p{L})(vous|votre|vos|vôtres?|(?!(?:chez|assez|nez)(?!\p{L}))\p{L}+ez)(?!\p{L})/iu
+
+  it("reconnaît le vouvoiement sans confondre « chez » et « assez »", () => {
+    expect(["Cliquez ici", "Que voulez-vous ?", "Votre suivi"].every((text) => formal.test(text))).toBe(true)
+    expect(["Rien chez Fnac", "Pas assez de données", "Clique ici"].some((text) => formal.test(text))).toBe(false)
+  })
+
+  it("aucun texte ne vouvoie", () => {
+    const catalogs: Record<string, Tree> = { ...resources.fr, onboarding: frOnboarding }
+    const found = Object.entries(catalogs).flatMap(([namespace, tree]) =>
+      keys(tree).filter((key) => formal.test(lookup(tree, key))).map((key) => `${namespace}.${key} : ${lookup(tree, key)}`),
+    )
+    expect(found).toEqual([])
+  })
 })

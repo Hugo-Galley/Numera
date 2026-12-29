@@ -34,7 +34,7 @@
 
 <br>
 
-Pendant longtemps, j'ai suivi mon budget et mes placements dans un tableur. Ça marchait, jusqu'au jour où il y a eu trop d'onglets, trop de formules fragiles et plus aucune envie de l'ouvrir. **Numera** est l'application que j'ai écrite pour le remplacer.
+Pendant longtemps, j'ai suivi mon budget et mes placements dans un tableur. Ça marchait, jusqu'au jour où il y a eu trop d'onglets, trop de formules fragiles et plus aucune envie de l'ouvrir. **Numera** est l'application que j'ai conçue pour le remplacer, et développée avec Claude.
 
 - 🏠 **Vos données restent chez vous** : un simple fichier SQLite sur votre machine, pas de compte à créer, pas de cloud.
 - 🔌 **Votre banque, si vous voulez** : import CSV, ou connexion automatique en option (alpha, désactivée par défaut).
@@ -79,19 +79,45 @@ Le script vous demande un identifiant et un mot de passe, s'occupe de tout le re
 > [!TIP]
 > Envie d'essayer en local avec des données fictives ? Depuis un clone, `make backend-seed-demo`.
 
-<details>
-<summary><strong>Installer à la main avec Docker (sans le script)</strong></summary>
+### Installer à la main avec Docker
 
-<br>
+Rien n'oblige à lancer un script téléchargé : [install.sh](install.sh) se lit avant, et ces étapes le remplacent. Dans un dossier vide :
 
-Dans un dossier vide, récupérez le compose de la dernière release, créez votre `.env` (`SECRET_KEY`, `ADMIN_PASSWORD_HASH`, `BACKUP_KEY` : voir plus bas) et lancez :
+1. Récupérez le compose de la dernière release :
 
-```bash
-curl -fsSLO https://github.com/Hugo-Galley/numera/releases/latest/download/docker-compose.yml
-docker compose --env-file .env up -d
-```
+   ```bash
+   curl -fsSLO https://github.com/Hugo-Galley/numera/releases/latest/download/docker-compose.yml
+   ```
 
-</details>
+2. Calculez le hash de votre mot de passe (8 caractères minimum), avec l'image de Numera :
+
+   ```bash
+   docker run --rm -it ghcr.io/hugo-galley/numera-backend:latest python -c "import bcrypt, getpass; print(bcrypt.hashpw(getpass.getpass('Mot de passe : ').encode(), bcrypt.gensalt()).decode())"
+   ```
+
+3. Créez les dossiers de données et le fichier `.env`, puis collez-y le hash à la place de `COLLEZ_LE_HASH_ICI`, **entre les guillemets simples** :
+
+   ```bash
+   mkdir -p data backups
+   cat > .env <<EOF
+   ADMIN_USERNAME=admin
+   ADMIN_PASSWORD_HASH='COLLEZ_LE_HASH_ICI'
+   SECRET_KEY=$(openssl rand -hex 32)
+   BACKUP_KEY=$(openssl rand -base64 32 | tr '+/' '-_')
+   CORS_ORIGINS=http://localhost:8082
+   NUMERA_UID=$(id -u)
+   NUMERA_GID=$(id -g)
+   EOF
+   chmod 600 .env
+   ```
+
+4. Démarrez, puis ouvrez **http://localhost:8082** :
+
+   ```bash
+   docker compose --env-file .env up -d
+   ```
+
+### Autres façons d'installer
 
 <details>
 <summary><strong>Installer depuis les sources</strong></summary>
@@ -283,6 +309,16 @@ cd frontend && npm install && npm run dev
 Pour un seul fichier de tests : `cd backend && PYTHONPATH=. uv run pytest tests/budget/test_tags.py -v`.
 
 </details>
+
+### Comment c'est développé
+
+Numera est développé avec Claude, l'IA d'Anthropic : la plupart des commits sont cosignés par lui, et l'historique le montre. Comme l'appli manipule des comptes, rien n'arrive sur `main` sans passer par une pull request et ces contrôles automatiques :
+
+- **tests** du backend et du frontend, avec un seuil de couverture qui ne peut pas baisser, et des parcours complets dans un navigateur ;
+- **typage strict** en Python (mypy) et TypeScript, lint et plafonds de taille des fichiers ;
+- **sécurité** : dépendances, secrets et images Docker analysés par Trivy, à chaque changement qui les touche et chaque semaine.
+
+Les consignes données à l'IA sont publiques, dans [CLAUDE.md](CLAUDE.md).
 
 ### Comment c'est construit
 

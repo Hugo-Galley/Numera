@@ -87,7 +87,7 @@ describe("Onboarding", () => {
     await user.click(screen.getByRole("checkbox", { name: /Épargne/ }))
     await user.click(screen.getByRole("button", { name: "Continuer" }))
 
-    expect(await screen.findByRole("heading", { name: "Créez votre premier compte" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Crée ton premier compte" })).toBeInTheDocument()
     expect(screen.getByText(/Étape 2 sur 3/)).toBeInTheDocument()
   })
 
@@ -97,7 +97,7 @@ describe("Onboarding", () => {
 
     await user.click(await screen.findByRole("button", { name: "Créer le compte" }))
 
-    expect(await screen.findByText("Donnez un nom au compte")).toBeInTheDocument()
+    expect(await screen.findByText("Donne un nom au compte")).toBeInTheDocument()
     expect(posts.accounts).toHaveLength(0)
   })
 })
