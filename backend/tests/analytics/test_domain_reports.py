@@ -46,6 +46,22 @@ def test_sankey_graph_adds_deficit_when_spending_exceeds_income():
     assert deficit["value"] == 300.0
 
 
+def _budget_sources(income, aside, spent):
+    rent = SimpleNamespace(id=2, name="Loyer", color="#00f", category_group=None)
+    graph = sankey_graph([{"name": "Salaire", "total": income, "color": "#0f0"}], income, aside, {2: {"obj": rent, "total": spent}})
+    return {graph["nodes"][link["source"]]["name"]: round(link["value"], 2) for link in graph["links"] if link["target"] == 0}
+
+
+def test_sankey_graph_money_moved_beyond_income_was_already_on_the_account():
+    """Virement interne plus gros que les revenus du mois : l'argent était déjà là, rien n'est en déficit."""
+    assert _budget_sources(1458.5, SetAside(savings=3644.5), 30.06) == {"Salaire": 1458.5, "Déjà sur le compte": 2216.06}
+
+
+def test_sankey_graph_deficit_is_only_what_spending_exceeds_income_by():
+    assert _budget_sources(500.0, SetAside(savings=200.0), 800.0) == {
+        "Salaire": 500.0, "Déficit / Trésorerie": 300.0, "Déjà sur le compte": 200.0}
+
+
 def test_simulate_cashflow_tracks_low_point():
     events = [
         SimpleNamespace(date="2026-06-16T00:00:00", amount=700.0, is_income=False),
