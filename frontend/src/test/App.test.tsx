@@ -71,6 +71,7 @@ describe("App : anciennes adresses", () => {
     ["/month/bilan", "Onglet Mois", "/bilan/mois"],
     ["/month/categories?vue=annees", "Onglet Catégories", "/bilan/categories?vue=annees"],
     ["/month/marchands?marchand=mcdo", "Onglet Marchands", "/bilan/marchands?marchand=mcdo"],
+    ["/marchands", "Onglet Marchands", "/bilan/marchands"],
     ["/month/revue?year=2026&month=5", "Onglet Revue", "/bilan/revue?year=2026&month=5"],
     ["/month/comparaison", "Onglet Comparaison", "/bilan/comparaison"],
     ["/month-review?year=2026&month=5", "Onglet Revue", "/bilan/revue?year=2026&month=5"],
