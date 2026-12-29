@@ -1,8 +1,7 @@
-// Suivi Umami de la landing Numera : visites, replays de sessions et events.
+// Suivi Umami de la landing Numera : visites et events, sans enregistrement de session ni texte copié.
 // Chargé seulement sur numera.galleyhugo.com, et pas pour un navigateur exclu :
 //   exclure le sien : https://numera.galleyhugo.com/?umami=off (une fois par navigateur)
 //   réactiver :       https://numera.galleyhugo.com/?umami=on
-// recorder.js ne respecte ni data-domains ni umami.disabled, d'où ce chargement conditionnel.
 (function () {
   var HOST = 'numera.galleyhugo.com';
   var ID = '4d2f7676-77aa-4734-a9f6-4aad944adfdc';
@@ -17,17 +16,13 @@
   try { disabled = !!(store && store.getItem(KEY)); } catch (e) {}
   if (disabled || location.hostname !== HOST) return;
 
-  function load(src, extra) {
-    var s = document.createElement('script');
-    s.defer = true;
-    s.src = 'https://analytics.galleyhugo.com/' + src;
-    s.setAttribute('data-website-id', ID);
-    s.setAttribute('data-domains', HOST);
-    for (var k in extra) s.setAttribute(k, extra[k]);
-    document.head.appendChild(s);
-  }
-  load('script.js', { 'data-performance': 'true' });
-  load('recorder.js', {});
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://analytics.galleyhugo.com/script.js';
+  s.setAttribute('data-website-id', ID);
+  s.setAttribute('data-domains', HOST);
+  s.setAttribute('data-performance', 'true');
+  document.head.appendChild(s);
 
   // Les events partent dès que le tracker est prêt ; avant, ils attendent ici.
   var queue = [];
@@ -93,13 +88,7 @@
       }, 100);
     });
     var term = document.querySelector('.term');
-    if (term) term.addEventListener('copy', function () {
-      track('install_copy_manual', { texte: String(window.getSelection()).slice(0, 80) });
-    });
-    document.addEventListener('copy', function (e) {
-      if (term && term.contains(e.target)) return;
-      track('text_copy', { zone: zone(e.target.nodeType === 1 ? e.target : e.target.parentElement), texte: String(window.getSelection()).slice(0, 80) });
-    });
+    if (term) term.addEventListener('copy', function () { track('install_copy_manual'); });
 
     // Démonstrations jouables : découpage des ETF, boules d'abonnements
     document.querySelectorAll('.etf-tab').forEach(function (t) {

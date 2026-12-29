@@ -7345,6 +7345,8 @@ export interface components {
             demo: boolean;
             /** Status */
             status: string;
+            /** Version */
+            version?: string | null;
         };
         /** HistoryPoint */
         HistoryPoint: {

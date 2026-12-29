@@ -2,6 +2,7 @@
 import asyncio
 from datetime import date, datetime
 
+import pytest
 from sqlalchemy.orm import Session
 
 from app.integrations import logos
@@ -12,8 +13,10 @@ from app.models.portfolio_holding import PortfolioHolding
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.services.analytics.budget import compute_budget
-from app.services.budget.budget_period import period_bounds
+from app.services.budget.budget_period import current_period, period_bounds
+from app.services.budget.month_review import get_month_review, list_closures
 from app.services.systeme.demo import generate_demo_data
+from app.services.systeme.demo.data import DEMO_MONTHS, SALARY_DAY
 
 TODAY = date(2025, 3, 15)  # salaire le 27 : celui du 27 février finance mars
 
@@ -102,3 +105,37 @@ def test_demo_etfs_have_their_own_profile(db_session: Session):
         "PAEEM.PA": ("FR0013412020", "{}", "{}", "[]", False),
     }
     assert held == {"CW8.PA": profiles["CW8.PA"].id, "PAEEM.PA": profiles["PAEEM.PA"].id, "TTE.PA": None}
+
+
+@pytest.mark.parametrize(
+    ("today", "current", "previous"),
+    [
+        (date(2025, 3, 15), (2025, 3), (2025, 2)),
+        (date(2025, 1, 15), (2025, 1), (2024, 12)),  # janvier : le mois à clôturer est dans l'année d'avant
+        (date(2024, 12, 29), (2025, 1), (2024, 12)),  # salaire du 27 reçu : janvier a déjà commencé
+        (date(2025, 3, 26), (2025, 3), (2025, 2)),  # veille de paie
+    ],
+)
+def test_demo_past_budget_months_are_closed(
+    db_session: Session, today: date, current: tuple[int, int], previous: tuple[int, int],
+):
+    """Le rappel de clôture ne s'affiche que si le mois budgétaire précédent n'est pas clôturé : la démo s'ouvre sans tâche."""
+    asyncio.run(generate_demo_data(db_session, today=today))
+
+    closures = {(c.year, c.month): c for c in list_closures(db_session)}
+
+    assert current_period(db_session, datetime(today.year, today.month, today.day, 12)) == current
+    assert previous in closures
+    assert max(closures) == previous  # ni le mois en cours, ni un mois à venir
+    assert len(closures) == DEMO_MONTHS + (1 if today.day >= SALARY_DAY else 0)
+    assert all(c.unresolved_count == 0 for c in closures.values())
+    assert all(c.closed_at.date() <= today for c in closures.values())
+
+
+def test_demo_closed_month_is_not_reported_as_modified(db_session: Session):
+    _generate(db_session)
+
+    review = asyncio.run(get_month_review(db_session, 2025, 2))
+
+    assert review["closed"] is True
+    assert review["modified_since_close"] is False

@@ -42,6 +42,8 @@ const OLD_REPORT_PATHS = [
   ["/report", "mois"], ["/month-review", "revue"], ["/comparison", "comparaison"], ["/wrapped", "annee"], ["/month", "mois"],
   ["/month/bilan", "mois"], ["/month/categories", "categories"], ["/month/marchands", "marchands"], ["/month/revue", "revue"],
   ["/month/comparaison", "comparaison"],
+  // Adresse courte, jamais utilisée par l'appli mais déjà partagée
+  ["/marchands", "marchands"],
 ] as const
 
 export function App() {

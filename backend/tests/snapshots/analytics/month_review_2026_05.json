@@ -239,9 +239,18 @@
   ],
   "total": 102.4
  },
- "closed": false,
- "closure": null,
- "modified_since_close": false,
+ "closed": true,
+ "closure": {
+  "closed_at": "2026-05-29T00:00:00",
+  "expenses": 1894.82,
+  "highlight": null,
+  "income": 2906.87,
+  "month": 5,
+  "tx_count": 29,
+  "unresolved_count": 0,
+  "year": 2026
+ },
+ "modified_since_close": true,
  "month": 5,
  "year": 2026
 }

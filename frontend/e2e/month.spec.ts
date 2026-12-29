@@ -22,11 +22,18 @@ test("comparaison de deux mois : écarts et détail par catégorie", async ({ pa
 
 test("revue de fin de mois : parcours des étapes puis clôture (marquer, pas verrouiller)", async ({ page }) => {
   await page.goto("/bilan/revue")
+  // La démo livre ses mois passés déjà clôturés : on rouvre celui-ci pour le parcourir (déjà ouvert sur une relance)
+  await page.getByRole("button", { name: "5. Clôturer" }).click()
+  const reopen = page.getByRole("button", { name: "Rouvrir le mois" })
+  const close = page.getByRole("button", { name: "Clôturer le mois", exact: true })  // pas « Re-clôturer le mois »
+  await expect(reopen.or(close)).toBeVisible()
+  if (await reopen.isVisible()) await reopen.click()
+  await expect(close).toBeVisible()
   for (const step of ["1. Catégoriser", "2. Soldes", "3. Budget", "4. Fait marquant", "5. Clôturer"]) {
     await page.getByRole("button", { name: step }).click()
   }
   await expect(page.getByText("Dépenses sans catégorie")).toBeVisible()
-  await page.getByRole("button", { name: "Clôturer le mois" }).click()
+  await close.click()
   // La clôture peut demander confirmation selon les points restants
   const dialog = page.getByRole("dialog")
   if (await dialog.isVisible()) await confirmDialog(page)
@@ -36,8 +43,8 @@ test("revue de fin de mois : parcours des étapes puis clôture (marquer, pas ve
   await page.reload()
   await page.getByRole("button", { name: "5. Clôturer" }).click()
   await expect(page.getByText(/^Clôturé le/)).toBeVisible()
-  await page.getByRole("button", { name: "Rouvrir le mois" }).click()
-  await expect(page.getByRole("button", { name: "Clôturer le mois" })).toBeVisible()
+  await reopen.click()
+  await expect(close).toBeVisible()
 })
 
 test("dépenses par catégorie : mois, années et transactions d'un montant", async ({ page }) => {
