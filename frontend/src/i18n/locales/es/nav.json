@@ -6,8 +6,7 @@
   },
   "items": {
     "dashboard": "Panel",
-    "month": "Mes",
-    "wrapped": "Resumen anual",
+    "reports": "Balance",
     "actions": "Centro de acciones",
     "accounts": "Cuentas",
     "savings": "Ahorro",
@@ -21,7 +20,7 @@
   "mobile": {
     "label": "Navegación principal",
     "home": "Inicio",
-    "month": "Mes",
+    "reports": "Balance",
     "accounts": "Cuentas",
     "investments": "Inversiones",
     "more": "Más",

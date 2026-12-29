@@ -140,7 +140,7 @@ describe("useOmniboxSearch", () => {
     run("import")
     expect(location.pathname + location.search).toBe("/accounts?import=1")
     run("review")
-    expect(location.pathname).toBe("/month/revue")
+    expect(location.pathname).toBe("/bilan/revue")
     run("loan")
     expect(location.pathname + location.search).toBe("/accounts?new=loan")
 

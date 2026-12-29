@@ -116,7 +116,7 @@ export function useOmniboxSearch() {
   const ACTIONS = [
     { id: "new-tx", name: i18n.t("action.newTx", { ns: "omnibox" }), hint: mainAccount?.name, icon: Plus, run: () => openNewTransaction() },
     { id: "import", name: i18n.t("action.import", { ns: "omnibox" }), icon: Upload, run: () => navigate("/accounts?import=1") },
-    { id: "review", name: i18n.t("action.review", { ns: "omnibox" }), icon: ClipboardList, run: () => navigate("/month/revue") },
+    { id: "review", name: i18n.t("action.review", { ns: "omnibox" }), icon: ClipboardList, run: () => navigate("/bilan/revue") },
     { id: "privacy", name: isPrivacyMode ? i18n.t("action.showAmounts", { ns: "omnibox" }) : i18n.t("action.hideAmounts", { ns: "omnibox" }), icon: EyeOff, run: () => togglePrivacyMode() },
     { id: "loan", name: i18n.t("action.loan", { ns: "omnibox" }), icon: LandmarkIcon, run: () => navigate("/accounts?new=loan") },
   ]

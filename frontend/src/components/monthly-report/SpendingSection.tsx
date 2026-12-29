@@ -70,7 +70,7 @@ export function SpendingSection({ data, month, year }: { data: MonthlyReportData
               <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {t("spendingSection.principalesCategories")}
               </CardTitle>
-              <Link to={`/month/categories?year=${year}`} className="inline-flex min-h-8 items-center text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
+              <Link to={`/bilan/categories?year=${year}`} className="inline-flex min-h-8 items-center text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
                 {t("spendingSection.toutesLesCategories")}
               </Link>
             </CardHeader>

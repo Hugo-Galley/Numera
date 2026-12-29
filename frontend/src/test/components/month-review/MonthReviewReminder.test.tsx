@@ -41,7 +41,7 @@ describe("MonthReviewReminder", () => {
     const { user } = view()
 
     await user.click(await screen.findByRole("button", { name: "Faire la revue" }))
-    expect(screen.getByLabelText("adresse")).toHaveTextContent("/month/revue?year=2026&month=10")
+    expect(screen.getByLabelText("adresse")).toHaveTextContent("/bilan/revue?year=2026&month=10")
   })
 
   it("« Plus tard » masque le rappel pour la journée", async () => {

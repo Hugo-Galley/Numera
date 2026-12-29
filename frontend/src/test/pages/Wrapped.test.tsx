@@ -44,7 +44,7 @@ function serve(reports: Record<string, WrappedReport | number> = { "2025": repor
 
 const lastOf = <T,>(items: T[]) => items[items.length - 1]
 
-const view = (route = "/wrapped?year=2025") =>
+const view = (route = "/bilan/annee?year=2025") =>
   renderWithProviders(<WorkTimeProvider><Wrapped /><LocationDisplay /></WorkTimeProvider>, { route, auth: true })
 
 describe("Bilan annuel", () => {
@@ -125,7 +125,7 @@ describe("Bilan annuel", () => {
     await user.click(await screen.findByRole("option", { name: "2024" }))
 
     await waitFor(() => expect(years).toContain("2024"))
-    expect(await screen.findByLabelText("adresse")).toHaveTextContent("/wrapped?year=2024")
+    expect(await screen.findByLabelText("adresse")).toHaveTextContent("/bilan/annee?year=2024")
   })
 
   it("bilan en échec : message avec « Réessayer » qui relance le chargement", async () => {

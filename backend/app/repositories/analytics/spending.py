@@ -1,4 +1,4 @@
-"""Dépenses réelles de tout l'historique, par catégorie ou par marchand (onglets Mois › Catégories et Marchands)."""
+"""Dépenses réelles de tout l'historique, par catégorie ou par marchand (Bilan › Dépenses)."""
 from datetime import datetime
 from typing import Any
 

@@ -49,7 +49,7 @@ export function MerchantsTab({ topMerchants, displayCurrency, drilldownScope }: 
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-slate-400" />
           <CardTitle className="text-lg">{t("merchants.title")}</CardTitle>
-          <Link to="/month/marchands" className="ml-auto inline-flex min-h-8 items-center text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
+          <Link to="/bilan/marchands" className="ml-auto inline-flex min-h-8 items-center text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
             {t("merchants.all")}
           </Link>
         </div>

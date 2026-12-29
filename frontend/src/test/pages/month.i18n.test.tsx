@@ -7,7 +7,7 @@ import { apiUrl } from "@/test/support/handlers"
 import { renderWithProviders } from "@/test/support/render"
 import { server } from "@/test/support/server"
 import type { MonthReview as MonthReviewData } from "@/types/monthReview"
-import MonthHub from "@/pages/MonthHub"
+import ReportHub from "@/pages/ReportHub"
 import MonthReview from "@/pages/MonthReview"
 
 const review: MonthReviewData = {
@@ -35,8 +35,8 @@ describe("Mois en anglais", () => {
     await setLanguage("en")
     serve()
     renderWithProviders(
-      <Routes><Route path="/month/revue" element={<MonthReview />} /></Routes>,
-      { route: "/month/revue?year=2026&month=6", auth: true },
+      <Routes><Route path="/bilan/revue" element={<MonthReview />} /></Routes>,
+      { route: "/bilan/revue?year=2026&month=6", auth: true },
     )
     expect(screen.getByText("June 2026")).toBeInTheDocument()
     expect(await screen.findByText(/3 uncategorized expenses, totaling/)).toBeInTheDocument()
@@ -48,20 +48,20 @@ describe("Mois en anglais", () => {
   it("revue en français : mêmes étapes", async () => {
     serve()
     renderWithProviders(
-      <Routes><Route path="/month/revue" element={<MonthReview />} /></Routes>,
-      { route: "/month/revue?year=2026&month=6", auth: true },
+      <Routes><Route path="/bilan/revue" element={<MonthReview />} /></Routes>,
+      { route: "/bilan/revue?year=2026&month=6", auth: true },
     )
     expect(await screen.findByText(/3 dépenses sans catégorie, soit/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /1\. Catégoriser/ })).toBeInTheDocument()
   })
 
-  it("hub : onglets Bilan, Revue et Comparaison", async () => {
+  it("hub : onglets de la section Bilan", async () => {
     await setLanguage("en")
     renderWithProviders(
-      <Routes><Route path="/month" element={<MonthHub />} /></Routes>,
-      { route: "/month", auth: true },
+      <Routes><Route path="/bilan" element={<ReportHub />} /></Routes>,
+      { route: "/bilan", auth: true },
     )
-    expect(screen.getByRole("link", { name: "Report" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Spending" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Review" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Comparison" })).toBeInTheDocument()
   })

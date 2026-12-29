@@ -68,7 +68,7 @@ export function MonthClosed({ review, monthName, busy, onReclose, onReopen }: Pr
 
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
           <Button asChild className="h-11 w-full sm:h-10 sm:w-auto">
-            <Link to={`/month/bilan?year=${review.year}&month=${review.month}`}>{t("monthReview.voirLeBilan")}</Link>
+            <Link to={`/bilan/mois?year=${review.year}&month=${review.month}`}>{t("monthReview.voirLeBilan")}</Link>
           </Button>
           <Button variant="ghost" className="h-11 w-full text-slate-500 sm:h-10 sm:w-auto" onClick={onReopen} disabled={busy}>
             {t("closeStep.rouvrirLeMois")}

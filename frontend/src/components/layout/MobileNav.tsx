@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { LayoutDashboard, ClipboardCheck, Wallet, TrendingUp, Menu } from "lucide-react"
+import { LayoutDashboard, CalendarRange, Wallet, TrendingUp, Menu } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -11,7 +11,7 @@ import { isNavItemVisible } from "./navFocus"
 // Les 4 destinations les plus consultées ; tout le reste est dans « Plus » (même menu que le bureau).
 const tabs = [
   { name: "home", href: "/", icon: LayoutDashboard, end: true },
-  { name: "month", href: "/month", icon: ClipboardCheck, end: false },
+  { name: "reports", href: "/bilan", icon: CalendarRange, end: false },
   { name: "accounts", href: "/accounts", icon: Wallet, end: false },
   { name: "investments", href: "/investments", icon: TrendingUp, end: false },
 ] as const

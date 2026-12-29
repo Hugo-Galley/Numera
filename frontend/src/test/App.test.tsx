@@ -33,15 +33,15 @@ vi.mock("@/pages/Accounts", stub("Page Comptes"))
 vi.mock("@/pages/AccountDetail", stub("Page Détail du compte"))
 vi.mock("@/pages/Savings", stub("Page Épargne"))
 vi.mock("@/pages/Investments", stub("Page Investissements"))
-vi.mock("@/pages/MonthHub", stub("Page Mois"))
-vi.mock("@/pages/MonthlyReport", stub("Onglet Bilan"))
+vi.mock("@/pages/ReportHub", stub("Page Bilan"))
+vi.mock("@/pages/MonthlyReport", stub("Onglet Mois"))
 vi.mock("@/pages/MonthReview", stub("Onglet Revue"))
 vi.mock("@/pages/CategorySpending", stub("Onglet Catégories"))
 vi.mock("@/pages/MerchantSpending", stub("Onglet Marchands"))
 vi.mock("@/pages/Comparison", stub("Onglet Comparaison"))
 vi.mock("@/pages/RecurringTransactions", stub("Page Échéances"))
 vi.mock("@/pages/Reimbursements", stub("Page Remboursements"))
-vi.mock("@/pages/Wrapped", stub("Page Bilan annuel"))
+vi.mock("@/pages/Wrapped", stub("Onglet Année"))
 vi.mock("@/pages/Audit", stub("Page Centre d'actions"))
 vi.mock("@/pages/Tools", stub("Page Simulateur"))
 vi.mock("@/pages/Tax", stub("Page Fiscalité"))
@@ -55,7 +55,7 @@ function renderApp(url: string, { auth = true } = {}) {
   return { user: userEvent.setup(), ...render(<App />) }
 }
 
-/** Adresse affichée par la page factice la plus profonde (onglet de « Mois » compris). */
+/** Adresse affichée par la page factice la plus profonde (onglet de « Bilan » compris). */
 const address = () => {
   const outputs = screen.getAllByRole("status", { name: "adresse" })
   return outputs[outputs.length - 1].textContent
@@ -65,9 +65,16 @@ afterAll(() => window.history.replaceState(null, "", "/"))
 
 describe("App : anciennes adresses", () => {
   it.each([
-    ["/report?year=2026&month=5", "Onglet Bilan", "/month/bilan?year=2026&month=5"],
-    ["/month-review?year=2026&month=5", "Onglet Revue", "/month/revue?year=2026&month=5"],
-    ["/comparison?month=5", "Onglet Comparaison", "/month/comparaison?month=5"],
+    ["/report?year=2026&month=5", "Onglet Mois", "/bilan/mois?year=2026&month=5"],
+    ["/wrapped?year=2025", "Onglet Année", "/bilan/annee?year=2025"],
+    ["/month?year=2026", "Onglet Mois", "/bilan/mois?year=2026"],
+    ["/month/bilan", "Onglet Mois", "/bilan/mois"],
+    ["/month/categories?vue=annees", "Onglet Catégories", "/bilan/categories?vue=annees"],
+    ["/month/marchands?marchand=mcdo", "Onglet Marchands", "/bilan/marchands?marchand=mcdo"],
+    ["/month/revue?year=2026&month=5", "Onglet Revue", "/bilan/revue?year=2026&month=5"],
+    ["/month/comparaison", "Onglet Comparaison", "/bilan/comparaison"],
+    ["/month-review?year=2026&month=5", "Onglet Revue", "/bilan/revue?year=2026&month=5"],
+    ["/comparison?month=5", "Onglet Comparaison", "/bilan/comparaison?month=5"],
     ["/calendar?month=2026-05", "Page Échéances", "/recurring?month=2026-05&tab=calendar"],
     ["/calendar?tab=list&month=5", "Page Échéances", "/recurring?tab=calendar&month=5"],
   ])("%s → %s en gardant la query", async (url, page, expected) => {
@@ -81,15 +88,15 @@ describe("App : anciennes adresses", () => {
   it("sans query, l'ancienne adresse redirige sans « ? » final", async () => {
     renderApp("/report")
 
-    expect(await screen.findByRole("heading", { name: "Onglet Bilan" })).toBeInTheDocument()
-    expect(address()).toBe("/month/bilan")
+    expect(await screen.findByRole("heading", { name: "Onglet Mois" })).toBeInTheDocument()
+    expect(address()).toBe("/bilan/mois")
   })
 
-  it("/month ouvre l'onglet Bilan", async () => {
-    renderApp("/month")
+  it("/bilan ouvre l'onglet Mois", async () => {
+    renderApp("/bilan")
 
-    expect(await screen.findByRole("heading", { name: "Onglet Bilan" })).toBeInTheDocument()
-    expect(address()).toBe("/month/bilan")
+    expect(await screen.findByRole("heading", { name: "Onglet Mois" })).toBeInTheDocument()
+    expect(address()).toBe("/bilan/mois")
   })
 
   it("sans session, une ancienne adresse mène à la connexion", async () => {
@@ -112,11 +119,11 @@ describe("App : route inconnue", () => {
 })
 
 describe("App : Sidebar", () => {
-  it("compte 12 entrées en 3 groupes", async () => {
+  it("compte 11 entrées en 3 groupes", async () => {
     renderApp("/")
     await screen.findByRole("heading", { name: "Page Tableau de bord" })
 
-    expect(within(screen.getByRole("navigation")).getAllByRole("link")).toHaveLength(12)
+    expect(within(screen.getByRole("navigation")).getAllByRole("link")).toHaveLength(11)
   })
 
   it("chaque entrée mène à une route déclarée (jamais la page introuvable)", async () => {
@@ -132,7 +139,7 @@ describe("App : Sidebar", () => {
       const link = nav().getByRole("link", { name })
       const href = link.getAttribute("href")
       await user.click(link)
-      // « Mois » ouvre son premier onglet (/month/bilan)
+      // « Bilan » ouvre son premier onglet (/bilan/mois)
       await waitFor(() => expect(window.location.pathname).toMatch(new RegExp(`^${href}(/|$)`)))
       // Les pages sont chargées à la demande (React.lazy) : l'adresse change avant le rendu de la page. Sans cette
       // attente, on lirait encore le titre de la page précédente. Seule la première entrée (« / », déjà affichée) garde son titre.
@@ -145,8 +152,7 @@ describe("App : Sidebar", () => {
 
     expect(visited).toEqual([
       "/ → Page Tableau de bord",
-      "/month → Page Mois",
-      "/wrapped → Page Bilan annuel",
+      "/bilan → Page Bilan",
       "/audit → Page Centre d'actions",
       "/accounts → Page Comptes",
       "/savings → Page Épargne",

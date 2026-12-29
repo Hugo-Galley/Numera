@@ -40,7 +40,7 @@ function serve(full: object = FULL) {
   return queries
 }
 
-const renderPage = (route = "/month/marchands") => renderWithProviders(<><MerchantSpending /><LocationDisplay /></>, { auth: true, route })
+const renderPage = (route = "/bilan/marchands") => renderWithProviders(<><MerchantSpending /><LocationDisplay /></>, { auth: true, route })
 const address = () => screen.getByLabelText("adresse")
 const text = (el: HTMLElement) => el.textContent?.replace(/\s/g, " ")
 const names = () => screen.getAllByRole("rowheader").map((el) => el.textContent)
@@ -58,7 +58,7 @@ describe("MerchantSpending", () => {
 
   it("par année : classés sur le cumul de toutes les années", async () => {
     serve()
-    renderPage("/month/marchands?vue=annees")
+    renderPage("/bilan/marchands?vue=annees")
     await screen.findByRole("table")
     expect(names()).toEqual(["McDonald's", "Amazon", "Total"])
     expect(text(screen.getByRole("row", { name: /McDonald/ }))).toContain("1 000 €")
@@ -89,7 +89,7 @@ describe("MerchantSpending", () => {
 
   it("aucun marchand trouvé : le dit", async () => {
     serve()
-    renderPage("/month/marchands?marchand=introuvable")
+    renderPage("/bilan/marchands?marchand=introuvable")
     expect(await screen.findByText("Aucun marchand ne correspond à « introuvable ».")).toBeInTheDocument()
   })
 

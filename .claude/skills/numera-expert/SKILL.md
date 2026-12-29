@@ -178,7 +178,7 @@ Deux notions distinctes : `solde_du_mois` (= `epargne_realisee`) = revenus − d
 
 Le Sankey et le money-flow ventilent autrement le même argent (`services/analytics/reports/set_aside.py`) : **Mis de côté** = livrets, **Investissements** = placements, virements vers une assurance-vie compris, **Reste sur le compte** = le solde. Leur nœud Investissements peut donc différer de `investissements_du_mois` ; en vue globale, Mis de côté + Investissements = `mis_de_cote`.
 
-## Bilan annuel (`/wrapped`, `services/analytics/wrapped.py`)
+## Bilan annuel (`/analytics/wrapped`, page `/bilan/annee`, `services/analytics/wrapped.py`)
 Somme des chiffres officiels mensuels (`compute_budget`, `expenses_by_category`, `top_merchants`) pour rester identique au Dashboard. Année en cours = janvier → mois courant, comparée à N-1 sur la même période (`previous`, seulement si N-1 a des transactions). Taux d'épargne annuel = (revenus − dépenses réelles) ÷ revenus ; patrimoine début = `patrimoine_net_total` de décembre N-1. Postes : hors Investissement/Epargne. Abonnements : récurrences `Sortie` sans `transfer_to_account_id` ni catégorie épargne/investissement ; coût = échéances réelles de l'année (montant net). Heures de travail au taux horaire actuel (pas historique).
 
 ## Services externes
