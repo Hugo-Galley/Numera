@@ -153,6 +153,10 @@ Table `financial_events` (`/financial-events`) : notes datées sans effet sur au
 
 Dépenses réelles (hors rôles épargne / investissement) par catégorie : chaque mois d'une année et total de chaque année. Mois budgétaires : chaque colonne égale `depenses_reelles` du mois. L'année est donc la somme de douze mois budgétaires, et peut différer du bilan annuel (`/wrapped`), forcé en mois civil. Moyenne mensuelle = mois terminés seulement, depuis le premier mois suivi. Un mois à venir vaut `null`, jamais 0.
 
+## Dépenses par marchand (`/analytics/merchant-spending`, page `MerchantSpending.tsx`)
+
+Mêmes dépenses réelles, par marchand canonique (sinon libellé). Un paiement est un **abonnement** (`domain/merchant_spending.py::is_subscription`) s'il est rattaché à une récurrence de type effectif `subscriptions` (charges fixes comprises : loyer, assurance), sinon si sa catégorie a le rôle `abonnement` ; le type choisi pour la récurrence l'emporte. Le filtre porte sur chaque paiement, jamais sur le marchand entier : Prime disparaît, les achats Amazon restent. Une récurrence détectée mais pas confirmée n'est pas un abonnement. Chercher ne change ni les années ni la base de la moyenne (début du suivi).
+
 ## Comparaison de deux mois (`/analytics/month-comparison`, page `Comparison.tsx`)
 
 Chiffres de chaque mois repris tels quels de `compute_budget` (revenus, dépenses réelles, épargne réalisée) et `compute_expenses_by_category` ; écart = A − B, variation en % de |B| (`domain/metrics.py::variation_pct`, `null` sans montant en B : le frontend écrit « nouveau » ou « — ») ; catégories appariées par id puis nom, absentes = 0, triées par écart décroissant (`domain/reports.py::compare_categories`). Le frontend ne fait aucune soustraction.

@@ -6121,6 +6121,10 @@
       ],
       "title": "Monthly Average"
      },
+     "overall_total": {
+      "title": "Overall Total",
+      "type": "number"
+     },
      "total": {
       "title": "Total",
       "type": "number"
@@ -6150,11 +6154,12 @@
      "current",
      "years",
      "average_months",
-     "items",
      "month_totals",
      "year_totals",
      "total",
-     "monthly_average"
+     "overall_total",
+     "monthly_average",
+     "items"
     ],
     "title": "CategorySpending",
     "type": "object"
@@ -6189,6 +6194,10 @@
       "title": "Months",
       "type": "array"
      },
+     "overall": {
+      "title": "Overall",
+      "type": "number"
+     },
      "percentage": {
       "title": "Percentage",
       "type": "number"
@@ -6206,12 +6215,13 @@
      }
     },
     "required": [
-     "category",
      "months",
      "years",
      "total",
+     "overall",
      "monthly_average",
-     "percentage"
+     "percentage",
+     "category"
     ],
     "title": "CategorySpendingRow",
     "type": "object"
@@ -12824,6 +12834,192 @@
     "title": "MerchantRead",
     "type": "object"
    },
+   "MerchantSpending": {
+    "description": "Dépenses réelles par marchand ; avec une recherche, tout (totaux et résumé compris) porte sur les marchands trouvés.",
+    "properties": {
+     "average_months": {
+      "title": "Average Months",
+      "type": "integer"
+     },
+     "base_currency": {
+      "description": "Devise de tous les montants de la réponse : euros en vue globale, devise du compte avec `account_id`",
+      "title": "Base Currency",
+      "type": "string"
+     },
+     "current": {
+      "$ref": "#/components/schemas/SpendingMonth"
+     },
+     "hidden_subscriptions": {
+      "title": "Hidden Subscriptions",
+      "type": "number"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MerchantSpendingRow"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "month_totals": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Month Totals",
+      "type": "array"
+     },
+     "monthly_average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Average"
+     },
+     "overall_total": {
+      "title": "Overall Total",
+      "type": "number"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/PurchaseSummary"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     },
+     "year_totals": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Year Totals",
+      "type": "array"
+     },
+     "years": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Years",
+      "type": "array"
+     }
+    },
+    "required": [
+     "year",
+     "base_currency",
+     "current",
+     "years",
+     "average_months",
+     "month_totals",
+     "year_totals",
+     "total",
+     "overall_total",
+     "monthly_average",
+     "items",
+     "summary",
+     "hidden_subscriptions"
+    ],
+    "title": "MerchantSpending",
+    "type": "object"
+   },
+   "MerchantSpendingRow": {
+    "properties": {
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "merchant": {
+      "title": "Merchant",
+      "type": "string"
+     },
+     "monthly_average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Average"
+     },
+     "months": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Months",
+      "type": "array"
+     },
+     "overall": {
+      "title": "Overall",
+      "type": "number"
+     },
+     "percentage": {
+      "title": "Percentage",
+      "type": "number"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     },
+     "years": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Years",
+      "type": "array"
+     }
+    },
+    "required": [
+     "months",
+     "years",
+     "total",
+     "overall",
+     "monthly_average",
+     "percentage",
+     "merchant",
+     "icon",
+     "color"
+    ],
+    "title": "MerchantSpendingRow",
+    "type": "object"
+   },
    "MerchantTotal": {
     "properties": {
      "merchant": {
@@ -15992,6 +16188,63 @@
      }
     },
     "title": "ProvisionUpdate",
+    "type": "object"
+   },
+   "PurchaseSummary": {
+    "description": "Achats retenus depuis le début du suivi, toutes années confondues.",
+    "properties": {
+     "average_purchase": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Purchase"
+     },
+     "first_purchase": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Purchase"
+     },
+     "last_purchase": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Purchase"
+     },
+     "merchants": {
+      "title": "Merchants",
+      "type": "integer"
+     },
+     "purchases": {
+      "title": "Purchases",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "merchants",
+     "purchases",
+     "average_purchase",
+     "first_purchase",
+     "last_purchase"
+    ],
+    "title": "PurchaseSummary",
     "type": "object"
    },
    "RealizedYear": {
@@ -26214,6 +26467,85 @@
      }
     ],
     "summary": "Kpi History",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/merchant-spending": {
+   "get": {
+    "operationId": "merchant_spending_analytics_merchant_spending_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "year",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 2200,
+         "minimum": 2000,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Year"
+      }
+     },
+     {
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "default": "",
+       "maxLength": 120,
+       "title": "Search",
+       "type": "string"
+      }
+     },
+     {
+      "description": "false : sans les paiements d'abonnement",
+      "in": "query",
+      "name": "subscriptions",
+      "required": false,
+      "schema": {
+       "default": true,
+       "description": "false : sans les paiements d'abonnement",
+       "title": "Subscriptions",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MerchantSpending"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Merchant Spending",
     "tags": [
      "analytics"
     ]

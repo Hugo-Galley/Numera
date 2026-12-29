@@ -125,9 +125,33 @@
     "hideEmpty": "Hide categories without expenses",
     "loadError": "Spending by category could not be loaded."
   },
+  "merchantSpending": {
+    "title": "Spending by merchant",
+    "description": "Where you spend the most, month by month or year by year, excluding savings and investments.",
+    "merchant": "Merchant",
+    "searchLabel": "Search for a merchant",
+    "searchPlaceholder": "McDonald's, Amazon…",
+    "withSubscriptions": "Include subscriptions and fixed charges",
+    "hidden": "{{amount}} hidden in {{year}}",
+    "summary": "Search summary",
+    "found_one": "{{count}} merchant for “{{search}}”",
+    "found_other": "{{count}} merchants for “{{search}}”",
+    "purchases_one": "{{count}} purchase, on {{last}}",
+    "purchases_other": "{{count}} purchases, from {{first}} to {{last}}",
+    "inYear": "Spent in {{year}}",
+    "averagePurchase": "Average purchase",
+    "sinceStart": "Since the start",
+    "noMatch": "No merchant matches “{{search}}”.",
+    "noneThisYear": "Nothing at “{{search}}” in {{year}}.",
+    "showAll_one": "Show {{count}} more merchant",
+    "showAll_other": "Show {{count}} more merchants",
+    "showTop": "Keep the top {{count}}",
+    "loadError": "Spending by merchant could not be loaded."
+  },
   "monthHub": {
     "bilan": "Report",
     "categories": "Categories",
+    "marchands": "Merchants",
     "revue": "Review",
     "comparaison": "Comparison",
     "label": "Month"

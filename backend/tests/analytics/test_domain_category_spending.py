@@ -92,3 +92,13 @@ def test_default_year_is_the_last_one_with_a_finished_month():
     assert default_year(amounts, (2027, 2)) == 2027
     assert default_year({(1, "2027-01"): 5.0}, (2027, 1)) == 2027  # rien avant : année en cours
     assert default_year({}, (2027, 1)) == 2027
+
+
+def test_overall_total_and_tracking_start():
+    """`since` : début du suivi quand `amounts` n'en est qu'un extrait (recherche)."""
+    amounts = {(1, "2025-12"): 90.0, (1, "2026-02"): 30.0}
+    table = spending_table(amounts, [FOOD], NONE, 2026, (2026, 4), since="2024-05")
+    assert _row(table, FOOD)["overall"] == 120.0
+    assert table["overall_total"] == 120.0
+    assert table["years"] == [2024, 2025, 2026]
+    assert table["average_months"] == 3

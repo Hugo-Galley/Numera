@@ -43,7 +43,8 @@
   },
   "merchants": {
     "title": "Top 10 Merchants",
-    "subtitle": "Where you spend the most."
+    "subtitle": "Where you spend the most.",
+    "all": "See all merchants"
   },
   "subscriptions": {
     "monthlyTitle": "Monthly Subscriptions",

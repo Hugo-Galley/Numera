@@ -49,3 +49,14 @@ test("dépenses par catégorie : mois, années et transactions d'un montant", as
   await page.getByRole("table").getByRole("button").first().click()
   await expect(page.getByRole("dialog")).toBeVisible()
 })
+
+test("dépenses par marchand : classement, recherche avec résumé, abonnements masqués", async ({ page }) => {
+  await page.goto("/month/marchands")
+  await expect(page.getByRole("heading", { level: 1, name: "Dépenses par marchand" })).toBeVisible()
+  const first = page.getByRole("rowheader").first()
+  const name = (await first.innerText()).trim()
+  await page.getByRole("searchbox", { name: "Rechercher un marchand" }).fill(name)
+  await expect(page.getByRole("region", { name: "Résumé de la recherche" })).toContainText(name)
+  await page.getByRole("switch", { name: "Inclure les abonnements et charges fixes" }).click()
+  await expect(page).toHaveURL(/abonnements=non/)
+})

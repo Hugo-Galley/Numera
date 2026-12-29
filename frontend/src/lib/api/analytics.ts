@@ -110,6 +110,9 @@ export const getAnalyticsMonthComparison = <T = ApiResponse<"/analytics/month-co
 /** GET /analytics/category-spending */
 export const getAnalyticsCategorySpending = <T = ApiResponse<"/analytics/category-spending", "get">>(query = "") => api.get<T>(`/analytics/category-spending${query}`)
 
+/** GET /analytics/merchant-spending */
+export const getAnalyticsMerchantSpending = <T = ApiResponse<"/analytics/merchant-spending", "get">>(query = "") => api.get<T>(`/analytics/merchant-spending${query}`)
+
 /** GET /analytics/expenses-by-category */
 export const getAnalyticsExpensesByCategory = <T = ApiResponse<"/analytics/expenses-by-category", "get">>(query = "") => api.get<T>(`/analytics/expenses-by-category${query}`)
 

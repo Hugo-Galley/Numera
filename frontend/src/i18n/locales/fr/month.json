@@ -125,9 +125,33 @@
     "hideEmpty": "Masquer les catégories sans dépense",
     "loadError": "Les dépenses par catégorie n'ont pas pu être chargées."
   },
+  "merchantSpending": {
+    "title": "Dépenses par marchand",
+    "description": "Où tu dépenses le plus, mois par mois ou année par année, hors épargne et investissements.",
+    "merchant": "Marchand",
+    "searchLabel": "Rechercher un marchand",
+    "searchPlaceholder": "McDo, Amazon…",
+    "withSubscriptions": "Inclure les abonnements et charges fixes",
+    "hidden": "{{amount}} masqués en {{year}}",
+    "summary": "Résumé de la recherche",
+    "found_one": "{{count}} marchand pour « {{search}} »",
+    "found_other": "{{count}} marchands pour « {{search}} »",
+    "purchases_one": "{{count}} achat, le {{last}}",
+    "purchases_other": "{{count}} achats, du {{first}} au {{last}}",
+    "inYear": "Dépensé en {{year}}",
+    "averagePurchase": "Panier moyen",
+    "sinceStart": "Depuis le début",
+    "noMatch": "Aucun marchand ne correspond à « {{search}} ».",
+    "noneThisYear": "Rien chez « {{search}} » en {{year}}.",
+    "showAll_one": "Afficher {{count}} autre marchand",
+    "showAll_other": "Afficher les {{count}} autres marchands",
+    "showTop": "Garder les {{count}} premiers",
+    "loadError": "Les dépenses par marchand n'ont pas pu être chargées."
+  },
   "monthHub": {
     "bilan": "Bilan",
     "categories": "Catégories",
+    "marchands": "Marchands",
     "revue": "Revue",
     "comparaison": "Comparaison",
     "label": "Mois"
