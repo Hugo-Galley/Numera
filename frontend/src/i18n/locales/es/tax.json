@@ -1,18 +1,10 @@
 {
-  "allocationAdviceCard": {
-    "ouPlacerTonProchainEuro": "Dónde colocar tu próximo euro",
-    "ordreDeRemplissageConseilleSelon": "Orden de aportación recomendado según tus límites restantes",
-    "regleGeneralePasUnConseil": "Regla general, no un consejo personalizado.",
-    "encore": "· aún",
-    "dePlace": "de margen"
-  },
   "annualReportSection": {
     "exporterCsv": "Exportar en CSV",
     "exportImpossible": "No se pudo exportar el año",
     "declaration": "Declaración",
     "anneeDeDeclaration": "Año de declaración",
     "aucunCompteCtoConfigure": "No hay ninguna cuenta CTO configurada.",
-    "dividendesBruts2dc": "Dividendos brutos (2DC)",
     "plusValuesRealisees": "Plusvalías realizadas",
     "compte": "Cuenta",
     "cessions": "Ventas",
@@ -32,20 +24,6 @@
     "salaireBrutAnnuelPourLe": "Salario bruto anual (€), para el límite del PEE",
     "enregistrer": "Guardar"
   },
-  "taxWidgets": {
-    "placeRestante": "Margen restante:",
-    "economieDImpotEstimee": "Ahorro fiscal estimado:",
-    "abattementAnnuelSurLesGains": "Reducción anual sobre las ganancias de rescate:",
-    "totalVerse": "Total aportado:",
-    "disponible": "Disponible:",
-    "bloqueMoinsDe5Ans": "Bloqueado (menos de 5 años):"
-  },
-  "wrappersSection": {
-    "plafondsEtDatesCles": "Límites y fechas clave",
-    "cesComptesNOntPas": "Estas cuentas no tienen producto fiscal: sus límites y fechas clave no se siguen.",
-    "aucunCompteNAD": "Ninguna cuenta tiene producto fiscal. Indica el producto en los ajustes de una cuenta.",
-    "allerAuxComptes": "Ir a las cuentas"
-  },
   "index": {
     "fiscalite": "Fiscalidad",
     "plafondsDatesClesEtDeclaration": "Límites, fechas clave y declaración de tus productos fiscales.",
@@ -61,16 +39,65 @@
   "misc": {
     "wrapperAV": "Seguro de vida",
     "tracked": "{{account}} seguida como {{kind}}",
-    "probable": " — producto probable: {{kind}}",
+    "probable": "Producto probable: {{kind}}",
     "trackAs": "Seguir como {{kind}}",
     "sales_one": "{{count}} venta",
     "sales_other": "{{count}} ventas",
     "estimatedTax": "Impuesto estimado (PFU {{dividends}} dividendos, {{gains}} plusvalías)",
-    "precautionPart": " y tu ahorro de precaución ({{months}} meses de gastos)",
-    "ofCeiling": "de",
-    "age": "Antigüedad: {{years}} año(s) / {{milestone}} años",
-    "reached": " — alcanzado",
-    "ageUnknown": "Antigüedad desconocida (umbral: {{milestone}} años)",
-    "nextUnlock": " — próximo desbloqueo el {{date}}"
+    "estimatedTaxOneRate": "Impuesto estimado (PFU {{rate}})"
+  },
+  "summary": {
+    "estimatedTax": "Impuesto estimado sobre tus inversiones {{year}}",
+    "estimatedTaxHint": "Dividendos y plusvalías de tus cuentas de valores",
+    "noCto": "Ninguna cuenta de valores seguida",
+    "perRoom": "Aún deducible con el PER",
+    "perSaving": "Tus aportaciones de {{year}} ya reducen tu impuesto en <amount>{{amount}}</amount>",
+    "perHint": "Hasta el 31 de diciembre de {{year}}",
+    "noPer": "Ningún PER seguido",
+    "keyDate": "Próxima fecha clave",
+    "noKeyDate": "Nada previsto",
+    "pea_milestone": "{{account}}: 5 años, ganancias exentas del impuesto sobre la renta",
+    "av_milestone": "{{account}}: 8 años, reducción anual sobre las ganancias",
+    "pee_unlock": "{{account}}: se desbloquean aportaciones"
+  },
+  "wrappers": {
+    "title": "Productos fiscales",
+    "description": "Lo que has aportado, lo que te queda por aportar y las fechas que cuentan.",
+    "account": "Cuenta",
+    "used": "Utilizado",
+    "room": "Margen restante",
+    "marker": "A tener en cuenta",
+    "ofCeiling": "de <amount>{{amount}}</amount>",
+    "paidThisYear": "aportados en {{year}}",
+    "noCeiling": "Sin límite de aportación",
+    "rate": "{{rate}} neto al año",
+    "milestoneOn": "{{years}} años el {{date}}",
+    "milestoneReached": "{{years}} años cumplidos",
+    "openingUnknown": "Falta la fecha de apertura",
+    "allowance": "Reducción de <amount>{{amount}}</amount> al año",
+    "saving": "<amount>{{amount}}</amount> menos de impuesto",
+    "blocked": "<amount>{{amount}}</amount> bloqueados",
+    "available": "<amount>{{amount}}</amount> disponibles",
+    "nextUnlock": "Próximo desbloqueo el {{date}}",
+    "untracked": "Límite y fechas sin seguimiento",
+    "empty": "Ninguna cuenta tiene producto fiscal. Indícalo en los ajustes de una cuenta.",
+    "goToAccounts": "Ir a las cuentas",
+    "ofYearlyCeiling": "aportados en {{year}}, de <amount>{{amount}}</amount>"
+  },
+  "advice": {
+    "title": "Orden de aportación",
+    "description": "Regla general según tu margen restante y tu ahorro de emergencia, no es un consejo personalizado."
+  },
+  "rules": {
+    "title": "Baremo {{year}}",
+    "checkedAt": "Comprobado el {{date}} en Service-Public y OpenFisca.",
+    "notChecked": "Valores integrados en Numera, a la espera de la próxima lectura de las fuentes oficiales.",
+    "source": "Fuente oficial: {{label}}",
+    "pea": "Aportaciones al PEA",
+    "per": "Deducción PER sin remanentes (mín. / máx.)",
+    "av": "Reducción del seguro de vida (individual / pareja)",
+    "pfu": "Impuesto fijo (PFU)",
+    "pfuDividends": "PFU sobre los dividendos",
+    "pfuGains": "PFU sobre las plusvalías"
   }
 }

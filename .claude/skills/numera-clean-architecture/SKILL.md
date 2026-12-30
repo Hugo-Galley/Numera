@@ -47,6 +47,7 @@ grep -rn "def .*<mot-clé>" backend/app/domain backend/app/services backend/app/
 | Mis de côté / investi / autres comptes (Sankey, money-flow) | `services/analytics/reports/set_aside.py::compute_set_aside` |
 | Budget | `services/analytics/budget/summary.py::compute_budget` (appeler le service, jamais une fonction de route) |
 | Salaire | `domain/salary.py::salary_amount` |
+| Plafonds, taux et PFU de l'année | `services/investissement/tax_figures.py::current_rules` (jamais `rules_for` hors de ce module) |
 | Format d'un montant (front) | `lib/utils.ts::formatCurrency` |
 
 Besoin d'une variante ? Paramétrer la fonction existante, ne pas la copier. Une nouvelle notion transverse → l'ajouter à ce tableau.

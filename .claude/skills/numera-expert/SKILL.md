@@ -133,9 +133,12 @@ Agrège : audit d'intégrité (`/analytics/audit`, issues avec `id` stable : `un
 
 Table `financial_events` (`/financial-events`) : notes datées sans effet sur aucun calcul, repères ⚑ sur la courbe de l'onglet Historique avec les faits marquants des clôtures (`month_closures.highlight`). Rangées dans leur mois civil (le libellé de `kpi-history` peut suivre le mois de paie).
 
-## Fiscalité et enveloppes (`/tax`, page `Tax.tsx`)
+## Fiscalité et enveloppes (`/tax`, page `pages/Tax/`)
 
-`accounts.tax_wrapper` (`pea`, `per`, `cto`, `assurance_vie`, `livret_a`) et `opened_at` activent le suivi. Règles dans `domain/tax.py`, valeurs chiffrées uniquement dans `domain/tax_rules.py` (table par année, à vérifier chaque année) :
+`accounts.tax_wrapper` (`pea`, `per`, `cto`, `assurance_vie`, `livret_a`) et `opened_at` activent le suivi. Règles dans `domain/tax.py`, valeurs chiffrées lues **uniquement** par `services/investissement/tax_figures.py::current_rules(db, year)`, jamais par `rules_for` directement :
+
+- **Chiffres à jour** : la tâche de fond relit une fois par jour les fiches de Service-Public (plafonds, taux des livrets, abattement, prélèvements sociaux) et OpenFisca (PASS → plafonds du PER, part d'impôt du PFU). Extraction pure dans `domain/tax_figures.py` : une phrase ancrée par chiffre ; absent, contradictoire ou invraisemblable (hors de moitié à double de la valeur connue) = ignoré, l'ancien reste. Stockage par année (`tax_figures.<année>`) : une année passée ne bouge plus. Secours, démo et passé : table `domain/tax_rules.py`, à compléter chaque fin d'année (elle porte déjà 2027).
+- **Plafond PER de l'année N** = 10 % du PASS de **N-1** (plancher) et de 8 PASS de N-1 (maximum), confirmé par la notice 2041-GX. Ne pas le lire sur la fiche F34982, qui a mélangé deux années en 2026.
 
 - **PEA** : versements cumulés (somme des `versement`) face à 150 k€ ; un retrait ne restitue pas de place ; retrait avant 5 ans = alerte ; alerte si le compte démarre d'un inventaire / Point Zéro (versements antérieurs non saisis, place restante surestimée).
 - **PER** : versements de l'année civile **de tous les PER actifs additionnés** (plafond du foyer, une seule carte) face au plafond de déduction = 10 % des revenus pro N-1 borné entre plancher et maximum ; économie d'impôt = versé déductible × TMI.
@@ -146,7 +149,7 @@ Table `financial_events` (`/financial-events`) : notes datées sans effet sur au
 - **CTO** : seul compte concerné par le récap annuel : dividendes bruts (net + retenue, case 2DC), plus-values réalisées (3VG) ou moins-values (3VH) issues du rejeu `replay_account` (aucun appel réseau), impôt estimé au PFU par catégorie (`pfu_rate_dividends` et `pfu_rate_gains`, car la hausse de la CSG à 10,6 % s'applique dès les revenus 2025 aux plus-values mais seulement à partir du 1.1.2026 aux dividendes : en 2025, 30 % sur les dividendes et 31,4 % sur les plus-values ; 31,4 % partout en 2026 ; l'assurance-vie reste à 17,2 %) ; une perte ne compense pas les dividendes. Ventes sans coût de revient connu : signalées, jamais comptées à zéro en silence.
 - **Export fiscal** (`/tax/export`) : revenus au périmètre du budget (comptes courant et épargne à soi, hors tickets restaurant, reçus à ce jour, convertis en EUR) ; les intérêts d'une assurance-vie n'y sont pas. Textes protégés par `csv_safe`.
 - Règle 12 : versements, retraits et dividendes à venir ne comptent dans aucun plafond ni récap.
-- Impôt par défaut des simulateurs (acheter ou louer, rembourser ou investir) : `tax_rules.py::default_gains_tax_pct` (PFU de l'année), jamais un taux en dur, frontend et serveur MCP compris.
+- Impôt par défaut des simulateurs (acheter ou louer, rembourser ou investir) : `tax_figures.py::default_gains_tax_pct` (PFU de l'année), jamais un taux en dur, frontend et serveur MCP compris.
 - Réglages (`system_settings`) : `tax_tmi_pct`, `tax_prior_year_pro_income`, `tax_household`, `tax_gross_annual_salary`.
 
 ## Dépenses par catégorie (`/analytics/category-spending`, page `CategorySpending.tsx`)
@@ -183,7 +186,7 @@ Somme des chiffres officiels mensuels (`compute_budget`, `expenses_by_category`,
 
 ## Services externes
 
-Frankfurter (taux), Yahoo Finance (recherche/cotations titres, profils ETF), émetteurs d'ETF (iShares, Amundi, SPDR sur `ssga.com`, repli justETF : compositions et ISIN). Logos de titres : cherchés par le serveur (`integrations/company_logos.py`), jamais par le navigateur. Seulement si l'utilisateur s'en sert : ntfy / Telegram (notifications), service favicon de Google (logo d'un domaine), dépôt GitHub privé (sauvegardes chiffrées) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com`. Aucun autre appel sortant, pas de télémétrie (liste de référence : `ARCHITECTURE.md`).
+Frankfurter (taux), Service-Public et OpenFisca (chiffres fiscaux, une fois par jour), Yahoo Finance (recherche/cotations titres, profils ETF), émetteurs d'ETF (iShares, Amundi, SPDR sur `ssga.com`, repli justETF : compositions et ISIN). Logos de titres : cherchés par le serveur (`integrations/company_logos.py`), jamais par le navigateur. Seulement si l'utilisateur s'en sert : ntfy / Telegram (notifications), service favicon de Google (logo d'un domaine), dépôt GitHub privé (sauvegardes chiffrées) ; côté navigateur, le fond de la carte du monde vient de `unpkg.com`. Aucun autre appel sortant, pas de télémétrie (liste de référence : `ARCHITECTURE.md`).
 
 ## Référence
 

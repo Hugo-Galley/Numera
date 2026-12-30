@@ -33,7 +33,117 @@
    "remaining": null
   }
  ],
+ "next_key_date": {
+  "account_id": 3,
+  "account_name": "PEA",
+  "date": "2029-12-01",
+  "event": "pea_milestone"
+ },
  "precaution_months": 5.2,
+ "rules": {
+  "checked_at": null,
+  "figures": [
+   {
+    "key": "livret_a_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 22950.0
+   },
+   {
+    "key": "livret_a_rate",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 0.017
+   },
+   {
+    "key": "ldds_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 12000.0
+   },
+   {
+    "key": "ldds_rate",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 0.017
+   },
+   {
+    "key": "lep_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 10000.0
+   },
+   {
+    "key": "lep_rate",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 0.025
+   },
+   {
+    "key": "livret_jeune_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 1600.0
+   },
+   {
+    "key": "pea_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 150000.0
+   },
+   {
+    "key": "per_floor",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 4710.0
+   },
+   {
+    "key": "per_ceiling",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 37680.0
+   },
+   {
+    "key": "av_allowance_single",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 4600.0
+   },
+   {
+    "key": "av_allowance_couple",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 9200.0
+   },
+   {
+    "key": "pfu_rate_dividends",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 0.314
+   },
+   {
+    "key": "pfu_rate_gains",
+    "official": false,
+    "published": null,
+    "url": null,
+    "value": 0.314
+   }
+  ],
+  "year": 2026
+ },
  "settings": {
   "gross_annual_salary": 0.0,
   "household": "single",
@@ -54,10 +164,12 @@
    "current": 10613.8,
    "estimated_tax_saving": null,
    "kind": "livret_a",
+   "milestone_date": null,
    "milestone_reached": null,
    "milestone_years": null,
    "next_unlock_date": null,
    "opened_at": "2024-12-01",
+   "rate": 0.017,
    "remaining": 12336.2,
    "total_contributed": null,
    "used_pct": 46.247495
@@ -74,10 +186,12 @@
    "current": 11700.0,
    "estimated_tax_saving": null,
    "kind": "pea",
+   "milestone_date": "2029-12-01",
    "milestone_reached": false,
    "milestone_years": 5,
    "next_unlock_date": null,
    "opened_at": "2024-12-01",
+   "rate": null,
    "remaining": 138300.0,
    "total_contributed": null,
    "used_pct": 7.8
@@ -94,10 +208,12 @@
    "current": null,
    "estimated_tax_saving": null,
    "kind": "assurance_vie",
+   "milestone_date": "2032-12-01",
    "milestone_reached": false,
    "milestone_years": 8,
    "next_unlock_date": null,
    "opened_at": "2024-12-01",
+   "rate": null,
    "remaining": null,
    "total_contributed": null,
    "used_pct": null

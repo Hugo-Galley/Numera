@@ -16,17 +16,18 @@ from app.domain.tax import (
     lep_status,
     livret_a_status,
     livret_jeune_status,
+    next_key_date,
     pea_status,
     pee_status,
     per_status,
 )
-from app.domain.tax_rules import rules_for
 from app.models.account import Account
 from app.repositories.investissement import tax as repo
 from app.schemas.tax import (
     AllocationAdvice,
     AnnualReport,
     CtoYearRow,
+    KeyDate,
     TaxOverview,
     TaxSettings,
     TaxSettingsUpdate,
@@ -38,6 +39,7 @@ from app.services.budget.budget_period import current_period
 from app.services.comptes.wealth import account_values
 from app.services.investissement.dividends import load_dividends_eur
 from app.services.investissement.holdings.replay import replay_account
+from app.services.investissement.tax_figures import current_rules, describe_rules
 
 logger = get_logger(__name__)
 
@@ -77,7 +79,7 @@ def _partial_history_alert(db: Session, account: Account) -> str | None:
 
 async def build_overview(db: Session, today: date, precaution_months: float | None = None) -> TaxOverview:
     """Cartes par enveloppe + ordre de remplissage conseillé (`precaution_months` = mois de dépenses couverts)."""
-    rules = rules_for(today.year)
+    rules = current_rules(db, today.year)
     settings = load_tax_settings(db)
     before = end_of_today()  # règle 12 : un versement à venir n'entame aucun plafond
     accounts = repo.wrapped_accounts(db)
@@ -135,10 +137,13 @@ async def build_overview(db: Session, today: date, precaution_months: float | No
         for a in repo.unwrapped_accounts(db)
         if (kind := guess_tax_wrapper(a.name, a.type))
     ]
-    advice = allocation_advice([card.model_dump() for card in cards], precaution_months, settings.tmi_pct)
+    rows = [card.model_dump() for card in cards]
+    advice = allocation_advice(rows, precaution_months, settings.tmi_pct)
+    key_date = next_key_date(rows, today)
     return TaxOverview(
         year=today.year, settings=settings, wrappers=cards, suggestions=suggestions,
         allocation_advice=[AllocationAdvice(**step) for step in advice], precaution_months=precaution_months,
+        next_key_date=KeyDate(**key_date) if key_date else None, rules=describe_rules(db, today.year),
     )
 
 
@@ -160,7 +165,7 @@ async def tax_overview(db: Session, today: date | None = None) -> TaxOverview:
 
 async def build_annual_report(db: Session, year: int) -> AnnualReport:
     """Dividendes (2DC) et plus-values réalisées (3VG gain, 3VH perte) des comptes CTO pour l'année."""
-    rules = rules_for(year)
+    rules = current_rules(db, year)
     accounts = repo.cto_accounts(db)
     rows: list[CtoYearRow] = []
     warnings: list[str] = []

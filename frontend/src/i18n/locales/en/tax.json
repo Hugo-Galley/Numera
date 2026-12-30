@@ -1,18 +1,10 @@
 {
-  "allocationAdviceCard": {
-    "ouPlacerTonProchainEuro": "Where to put your next euro",
-    "ordreDeRemplissageConseilleSelon": "Suggested filling order based on your remaining ceilings",
-    "regleGeneralePasUnConseil": "General rule of thumb, not personalized advice.",
-    "encore": "· still",
-    "dePlace": "of room"
-  },
   "annualReportSection": {
     "exporterCsv": "Export as CSV",
     "exportImpossible": "Could not export the year",
     "declaration": "Declaration",
     "anneeDeDeclaration": "Declaration year",
     "aucunCompteCtoConfigure": "No CTO account set up.",
-    "dividendesBruts2dc": "Gross dividends (2DC)",
     "plusValuesRealisees": "Realized gains",
     "compte": "Account",
     "cessions": "Disposals",
@@ -32,20 +24,6 @@
     "salaireBrutAnnuelPourLe": "Gross annual salary (€), for the PEE ceiling",
     "enregistrer": "Save"
   },
-  "taxWidgets": {
-    "placeRestante": "Room left:",
-    "economieDImpotEstimee": "Estimated tax saving:",
-    "abattementAnnuelSurLesGains": "Yearly allowance on withdrawal gains:",
-    "totalVerse": "Total paid in:",
-    "disponible": "Available:",
-    "bloqueMoinsDe5Ans": "Locked (under 5 years):"
-  },
-  "wrappersSection": {
-    "plafondsEtDatesCles": "Ceilings and Key Dates",
-    "cesComptesNOntPas": "These accounts have no tax wrapper: their ceilings and key dates aren't tracked.",
-    "aucunCompteNAD": "No account has a tax wrapper. Set the wrapper in an account's settings.",
-    "allerAuxComptes": "Go to accounts"
-  },
   "index": {
     "fiscalite": "Taxes",
     "plafondsDatesClesEtDeclaration": "Ceilings, key dates and tax return for your wrappers.",
@@ -61,16 +39,65 @@
   "misc": {
     "wrapperAV": "Life insurance",
     "tracked": "{{account}} tracked as {{kind}}",
-    "probable": " — likely wrapper: {{kind}}",
+    "probable": "Likely wrapper: {{kind}}",
     "trackAs": "Track as {{kind}}",
     "sales_one": "{{count}} disposal",
     "sales_other": "{{count}} disposals",
     "estimatedTax": "Estimated tax (PFU {{dividends}} on dividends, {{gains}} on gains)",
-    "precautionPart": " and your emergency savings ({{months}} months of expenses)",
-    "ofCeiling": "of",
-    "age": "Age: {{years}} yr(s) / {{milestone}} yrs",
-    "reached": " — reached",
-    "ageUnknown": "Age unknown (threshold: {{milestone}} yrs)",
-    "nextUnlock": " — next unlock on {{date}}"
+    "estimatedTaxOneRate": "Estimated tax (flat tax {{rate}})"
+  },
+  "summary": {
+    "estimatedTax": "Estimated tax on your investments, {{year}}",
+    "estimatedTaxHint": "Dividends and capital gains from your brokerage accounts",
+    "noCto": "No brokerage account tracked",
+    "perRoom": "Still deductible through the PER",
+    "perSaving": "Your {{year}} contributions already cut your tax by <amount>{{amount}}</amount>",
+    "perHint": "Until 31 December {{year}}",
+    "noPer": "No PER tracked",
+    "keyDate": "Next key date",
+    "noKeyDate": "Nothing coming up",
+    "pea_milestone": "{{account}}: 5 years, gains exempt from income tax",
+    "av_milestone": "{{account}}: 8 years, yearly allowance on gains",
+    "pee_unlock": "{{account}}: some contributions unlock"
+  },
+  "wrappers": {
+    "title": "Tax wrappers",
+    "description": "What you have paid in, how much room is left and the dates that matter.",
+    "account": "Account",
+    "used": "Used",
+    "room": "Room left",
+    "marker": "Good to know",
+    "ofCeiling": "of <amount>{{amount}}</amount>",
+    "paidThisYear": "paid in {{year}}",
+    "noCeiling": "No contribution ceiling",
+    "rate": "{{rate}} net per year",
+    "milestoneOn": "{{years}} years on {{date}}",
+    "milestoneReached": "{{years}} years reached",
+    "openingUnknown": "Opening date missing",
+    "allowance": "Allowance of <amount>{{amount}}</amount> a year",
+    "saving": "<amount>{{amount}}</amount> less tax",
+    "blocked": "<amount>{{amount}}</amount> locked",
+    "available": "<amount>{{amount}}</amount> available",
+    "nextUnlock": "Next unlock on {{date}}",
+    "untracked": "Ceiling and dates not tracked",
+    "empty": "No account has a tax wrapper. Set the wrapper in an account's settings.",
+    "goToAccounts": "Go to accounts",
+    "ofYearlyCeiling": "paid in {{year}}, of <amount>{{amount}}</amount>"
+  },
+  "advice": {
+    "title": "Contribution order",
+    "description": "General rule based on the room you have left and your emergency savings, not personal advice."
+  },
+  "rules": {
+    "title": "{{year}} figures",
+    "checkedAt": "Checked on {{date}} with Service-Public and OpenFisca.",
+    "notChecked": "Figures built into Numera, waiting for the next check of the official sources.",
+    "source": "Official source: {{label}}",
+    "pea": "PEA contributions",
+    "per": "PER deduction excl. carry-overs (min / max)",
+    "av": "Life insurance allowance (single / couple)",
+    "pfu": "Flat tax (PFU)",
+    "pfuDividends": "Flat tax on dividends",
+    "pfuGains": "Flat tax on capital gains"
   }
 }

@@ -25,6 +25,7 @@ DATA_MODULES = {
     "domain/etf_normalize.py": "vocabulaire des secteurs et pays des compositions (données)",
     "domain/csv_import.py": "alias d'en-têtes et de types des fichiers importés",
     "domain/finance.py": "normalisation des types de transaction saisis",
+    "domain/tax_figures.py": "phrases des fiches Service-Public recherchées pour y lire un chiffre, jamais renvoyées",
     "domain/exports.py": "en-têtes du CSV exporté (format relu par l'import)",
 }
 

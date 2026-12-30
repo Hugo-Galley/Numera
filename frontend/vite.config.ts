@@ -44,6 +44,13 @@ export default defineConfig({
             // Champs et sections des formulaires, à la demande sur presque chaque page : un seul fichier au lieu d'une dizaine de
             // moins de 1 kB, dont les en-têtes et imports pesaient plus que le code. Rien ici ne doit servir au chargement initial.
             { name: "form-controls", test: /src\/components\/(ui\/(select|checkbox|switch|tabs|popover|table|separator)|forms\/\w+)\.tsx$/, priority: 11 },
+            // Briques légères partagées par presque toutes les pages (page de connexion comprise) : un fichier à la demande au lieu
+            // d'une douzaine de 200 à 550 octets. N'y mettre ni module du chargement initial, ni brique qui tire une bibliothèque.
+            {
+              name: "shared",
+              test: /src\/(components\/ui\/(card|label|rich-text)|hooks\/(useSubmit|useIsMobile)|lib\/a11y|lib\/api\/(banking|classement|investments|loans|monthReview|reimbursements))\.tsx?$/,
+              priority: 10,
+            },
             { name: "vendor-ui", test: /node_modules\/(clsx|tailwind-merge|class-variance-authority)\//, priority: 10 },
           ],
         },

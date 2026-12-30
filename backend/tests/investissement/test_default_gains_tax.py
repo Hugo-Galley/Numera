@@ -1,14 +1,15 @@
 """Impôt par défaut des simulateurs : PFU sur les plus-values de l'année en cours (`tax_rules.py`), jamais un 30 % en dur."""
 import pytest
 
-from app.domain.tax_rules import default_gains_tax_pct, rules_for
+from app.domain.tax_rules import rules_for
+from app.services.investissement.tax_figures import default_gains_tax_pct
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")  # 2026
 
 
-def test_default_tax_is_the_flat_tax_of_the_year():
-    assert default_gains_tax_pct(2026) == 31.4
-    assert default_gains_tax_pct(2025) == round(rules_for(2025).pfu_rate_gains * 100, 2)
+def test_default_tax_is_the_flat_tax_of_the_year(db_session):
+    assert default_gains_tax_pct(db_session, 2026) == 31.4
+    assert default_gains_tax_pct(db_session, 2025) == round(rules_for(2025).pfu_rate_gains * 100, 2)
 
 
 def _buy_or_rent(client, **params):

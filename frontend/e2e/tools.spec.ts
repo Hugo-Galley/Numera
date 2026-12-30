@@ -16,11 +16,12 @@ test("simulateur : la section indépendance financière donne un objectif chiffr
   await expect(page.getByText("Objectif", { exact: true }).first()).toBeVisible()
 })
 
-test("fiscalité : plafonds des enveloppes et ordre de remplissage", async ({ page }) => {
+test("fiscalité : plafonds des enveloppes et barème officiel", async ({ page }) => {
   await page.goto("/tax")
   await expect(page.getByRole("heading", { level: 1, name: "Fiscalité" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Où placer ton prochain euro" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Enveloppes" })).toBeVisible()
   await expect(page.getByRole("link", { name: "Livret A" }).first()).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Barème \d{4}$/ })).toBeVisible()
 })
 
 test("bilan annuel : récapitulatif et story plein écran", async ({ page }) => {

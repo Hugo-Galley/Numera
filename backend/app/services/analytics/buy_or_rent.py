@@ -1,18 +1,20 @@
-"""Simulateur « acheter ou louer » : aucune donnée en base, le calcul est dans `domain/buy_or_rent.py`."""
+"""Simulateur « acheter ou louer » : seul le PFU de l'année est lu en base, le calcul est dans `domain/buy_or_rent.py`."""
 from dataclasses import asdict
+
+from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError
 from app.core.i18n import tr
 from app.core.time import today_local
 from app.domain.buy_or_rent import BuyOrRentInputs, compare_buy_or_rent
-from app.domain.tax_rules import default_gains_tax_pct
 from app.schemas.buy_or_rent import BuyOrRentAssumptions, BuyOrRentQuery, BuyOrRentResult, YearPointRead
+from app.services.investissement.tax_figures import default_gains_tax_pct
 
 
-def simulate(query: BuyOrRentQuery) -> BuyOrRentResult:
+def simulate(db: Session, query: BuyOrRentQuery) -> BuyOrRentResult:
     values = query.model_dump()
     if query.tax_pct is None:
-        values["tax_pct"] = default_gains_tax_pct(today_local().year)
+        values["tax_pct"] = default_gains_tax_pct(db, today_local().year)
     assumptions = BuyOrRentAssumptions(**values)
     inputs = BuyOrRentInputs(**values)
     try:
