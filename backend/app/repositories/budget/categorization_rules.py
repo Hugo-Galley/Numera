@@ -32,9 +32,6 @@ def delete(db: Session, rule: CategorizationRule) -> None:
 
 
 def categorizable_transactions(db: Session) -> list[Transaction]:
-    """Transactions auxquelles une règle peut s'appliquer : ni « Solde Initial » ni virement interne."""
-    return (
-        db.query(Transaction)
-        .filter(Transaction.type != "Solde Initial", Transaction.is_transfer == False)
-        .all()
-    )
+    """Transactions auxquelles une règle peut s'appliquer : toutes sauf « Solde Initial ». Un virement interne en fait
+    partie, mais n'en reçoit que le marchand (`services/budget/categorization_rules.py`)."""
+    return db.query(Transaction).filter(Transaction.type != "Solde Initial").all()
