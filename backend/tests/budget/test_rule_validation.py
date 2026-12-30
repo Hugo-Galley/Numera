@@ -7,6 +7,7 @@ from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
+from app.models.merchant import Merchant
 from app.models.transaction import Transaction
 
 
@@ -18,6 +19,11 @@ def _tx(db, account, tx_type, merchant, amount=10.0, **kw):
     )
     db.add(tx)
     return tx
+
+
+def _tx_id(db, tx):
+    db.commit()
+    return tx.id
 
 
 @pytest.fixture
@@ -53,7 +59,7 @@ def test_patch_rule_validates_type_and_pattern(client, db_session):
     assert client.patch(f"/categorization-rules/{rule_id}", json={"pattern": ""}).status_code == 422
 
 
-def test_apply_all_never_touches_initial_balance_or_transfers(client, db_session, account):
+def test_apply_all_never_categorizes_initial_balance_or_transfers(client, db_session, account):
     cat = Category(name="Divers", type="depense")
     db_session.add(cat)
     db_session.commit()
@@ -69,6 +75,26 @@ def test_apply_all_never_touches_initial_balance_or_transfers(client, db_session
     assert initial.type == "Solde Initial"
     assert initial.category_id is None
     assert transfer.category_id is None
+
+
+def test_apply_all_sets_only_the_merchant_on_a_transfer(client, db_session, account, fresh_db):
+    """Règle créée après l'arrivée du virement : son marchand est posé, ni la catégorie ni le type ne changent."""
+    cat = Category(name="Divers", type="depense")
+    db_session.add(cat)
+    db_session.commit()
+    label = "Virement automatique 0000001 Coinbase Ireland Limited"
+    transfer_id = _tx_id(db_session, _tx(db_session, account, "Sortie", label, 50.0, is_transfer=True))
+    db_session.add(CategorizationRule(
+        pattern="Coinbase Ireland", category_id=cat.id, transaction_type="Entree", merchant_name="Coinbase"))
+    db_session.commit()
+
+    assert client.post("/categorization-rules/apply-all").json()["modified_count"] == 1
+    with fresh_db() as s:
+        transfer = s.get(Transaction, transfer_id)
+        assert transfer.merchant_id == s.query(Merchant).filter_by(name="Coinbase").one().id
+        assert (transfer.merchant, transfer.type, transfer.category_id) == (label, "Sortie", None)
+        assert transfer.is_transfer is True
+    assert client.post("/categorization-rules/apply-all").json()["modified_count"] == 0
 
 
 def test_apply_all_keeps_categories_already_set(client, db_session, account):
