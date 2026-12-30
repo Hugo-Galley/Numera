@@ -53,8 +53,22 @@ def delete_rule(db: Session, rule_id: int) -> None:
     db.commit()
 
 
+def _set_merchant(db: Session, tx: Transaction, rule: CategorizationRule) -> bool:
+    """Règle 7 : le libellé bancaire `merchant` n'est jamais modifié, la règle rattache le marchand canonique."""
+    if not rule.merchant_name:
+        return False
+    merchant = merchant_service.get_or_create_by_name(db, rule.merchant_name)
+    if tx.merchant_id == merchant.id:
+        return False
+    tx.merchant_id = merchant.id
+    return True
+
+
 def _apply_rule(db: Session, tx: Transaction, rule: CategorizationRule) -> tuple[bool, bool]:
-    """Applique une règle à une transaction : (modifiée, solde à recalculer)."""
+    """Applique une règle à une transaction : (modifiée, solde à recalculer). Un virement interne n'en reçoit que le
+    marchand : sa catégorie et son type ne dépendent pas des règles."""
+    if tx.is_transfer:
+        return _set_merchant(db, tx, rule), False
     changed = balance_changed = False
     if rule.category_id and tx.category_id is None:
         tx.category_id = rule.category_id
@@ -71,20 +85,14 @@ def _apply_rule(db: Session, tx: Transaction, rule: CategorizationRule) -> tuple
             tx.type = rule.transaction_type
             tx.is_exceptional = tx.is_exceptional and tx.type == "Sortie"
             changed = balance_changed = True
-    # Règle 7 : le libellé bancaire `merchant` n'est jamais modifié, la règle rattache le marchand canonique
-    if rule.merchant_name:
-        merchant = merchant_service.get_or_create_by_name(db, rule.merchant_name)
-        if tx.merchant_id != merchant.id:
-            tx.merchant_id = merchant.id
-            changed = True
-    return changed, balance_changed
+    return _set_merchant(db, tx, rule) or changed, balance_changed
 
 
 def apply_rules_to_transactions(db: Session) -> dict[str, Any]:
     """Applique les règles aux transactions existantes.
 
-    Une catégorie déjà posée n'est jamais écrasée ; les « Solde Initial » et les virements internes
-    ne sont pas touchés. Changements et recalcul des soldes sont validés ensemble (rollback sinon).
+    Une catégorie déjà posée n'est jamais écrasée ; les « Solde Initial » ne sont pas touchés, les virements
+    internes ne reçoivent que le marchand. Changements et recalcul des soldes sont validés ensemble (rollback sinon).
     """
     rules = repo.list_for_application(db)
     if not rules:
