@@ -162,7 +162,7 @@ def test_income_cannot_be_marked_exceptional(client, fresh_db):
 
 def test_categorization_rule_retyping_an_exceptional_expense_clears_the_mark(client, db_session, fresh_db):
     tx_id = _tx(client, _account(client), "2026-11-03", "Sortie", 15, is_exceptional=True)
-    db_session.add(CategorizationRule(pattern="x", transaction_type="Entree", priority=1))
+    db_session.add(CategorizationRule(patterns=["x"], transaction_type="Entree", priority=1))
     db_session.commit()
     assert client.post("/categorization-rules/apply-all").status_code == 200
     with fresh_db() as s:

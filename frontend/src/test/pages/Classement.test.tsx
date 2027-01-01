@@ -1,4 +1,4 @@
-/** Page Classement : quatre onglets (catégories, tags, marchands, règles), l'onglet de l'adresse est ouvert et l'adresse suit le choix. */
+/** Page Classement : trois onglets (catégories, tags, règles), l'onglet de l'adresse est ouvert et l'adresse suit le choix. */
 import { screen } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { apiUrl } from "@/test/support/handlers"
@@ -10,8 +10,8 @@ import Classement from "@/pages/Classement"
 beforeEach(() => {
   const empty = (path: string) => http.get(apiUrl(path), () => HttpResponse.json([]))
   server.use(
-    empty("/categories"), empty("/tags"), empty("/merchants"), empty("/categorization-rules/"), empty("/transfer-rules"), empty("/accounts"),
-    empty("/analytics/tags"), empty("/merchants/suggestions/unnormalized"),
+    empty("/categories"), empty("/tags"), empty("/categorization-rules/"), empty("/transfer-rules"), empty("/accounts"),
+    empty("/analytics/tags"),
     http.get(apiUrl("/analytics/expenses-by-category"), () => HttpResponse.json([])),
   )
 })
@@ -20,11 +20,11 @@ const view = (route: string) => renderWithProviders(<><Classement /><LocationDis
 const tab = (name: string) => screen.getByRole("tab", { name })
 
 describe("page Classement", () => {
-  it("par défaut, ouvre l'onglet Catégories parmi les quatre onglets", async () => {
+  it("par défaut, ouvre l'onglet Catégories parmi les trois onglets", async () => {
     view("/classement")
 
     expect(screen.getByRole("heading", { name: "Classement" })).toBeInTheDocument()
-    for (const name of ["Catégories", "Tags", "Marchands", "Règles"]) expect(tab(name)).toBeInTheDocument()
+    for (const name of ["Catégories", "Tags", "Règles"]) expect(tab(name)).toBeInTheDocument()
     expect(tab("Catégories")).toHaveAttribute("data-state", "active")
   })
 
@@ -35,6 +35,12 @@ describe("page Classement", () => {
 
     view("/classement?tab=nimportequoi")
     expect(tab("Catégories")).toHaveAttribute("data-state", "active")
+  })
+
+  it("l'ancienne adresse de l'onglet Marchands ouvre les règles", () => {
+    view("/classement?tab=merchants")
+    expect(tab("Règles")).toHaveAttribute("data-state", "active")
+    expect(screen.queryByRole("tab", { name: "Marchands" })).not.toBeInTheDocument()
   })
 
   it("choisir un onglet l'active et le reporte dans l'adresse", async () => {
@@ -49,6 +55,6 @@ describe("page Classement", () => {
   it("l'onglet Règles regroupe les règles de catégorisation et celles de virement", async () => {
     view("/classement?tab=rules")
 
-    expect(await screen.findByText(/Aucune règle définie/)).toBeInTheDocument()
+    expect(await screen.findByText(/Aucune règle pour l'instant/)).toBeInTheDocument()
   })
 })

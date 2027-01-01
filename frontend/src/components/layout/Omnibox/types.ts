@@ -22,7 +22,6 @@ export const NAVIGATION = [
   { key: "simulator" as const, href: "/tools", icon: Calculator },
   { key: "categories" as const, href: "/classement?tab=categories", icon: Tags },
   { key: "tags" as const, href: "/classement?tab=tags", icon: Tags },
-  { key: "merchants" as const, href: "/classement?tab=merchants", icon: Tags },
   { key: "rules" as const, href: "/classement?tab=rules", icon: Tags },
   { key: "transfers" as const, href: "/audit?vue=virements", icon: ArrowLeftRight },
   { key: "notifications" as const, href: "/settings?tab=notifications", icon: Bell },

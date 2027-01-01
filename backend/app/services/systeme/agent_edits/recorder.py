@@ -62,7 +62,8 @@ def _entries(db: Session, changes: list[RowChange]) -> list[AgentEditChange]:
             entry.label, entry.row_date, entry.currency = legs[change.key]
         else:
             current = repo.row(db, change.entity, change.row_id)
-            entry.label = next((v for f in ("name", "label", "pattern") if (v := getattr(current, f, None))), None)
+            texts = getattr(current, "patterns", None)  # règle de classement : pas de nom
+            entry.label = texts[0] if texts else getattr(current, "name", None)
         entries.append(entry)
     return entries
 

@@ -2,11 +2,10 @@ import { isOneOf } from "@/lib/guards"
 import { useTranslation } from "react-i18next"
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Filter, Hash, ShoppingBag, Tag } from "lucide-react"
+import { Filter, Hash, Tag } from "lucide-react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CategoriesTab } from "@/components/classement/CategoriesTab"
-import { MerchantsTab } from "@/components/classement/MerchantsTab"
 import { RulesTab } from "@/components/classement/RulesTab"
 import { TagsTab } from "@/components/classement/TagsTab"
 import { TransferRulesSection } from "@/components/classement/TransferRulesSection"
@@ -14,18 +13,19 @@ import { TransferRulesSection } from "@/components/classement/TransferRulesSecti
 const TABS = [
   { value: "categories", icon: Tag },
   { value: "tags", icon: Hash },
-  { value: "merchants", icon: ShoppingBag },
   { value: "rules", icon: Filter },
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
 const TAB_VALUES: TabValue[] = TABS.map((t) => t.value)
 
+// L'onglet Marchands a disparu : un nom se donne dans une règle
 function resolveTab(tab: string | null): TabValue {
+  if (tab === "merchants") return "rules"
   return isOneOf(TAB_VALUES, tab) ? tab : "categories"
 }
 
-// Tout ce qui sert à ranger les transactions : catégories, tags, marchands et règles automatiques
+// Tout ce qui sert à ranger les transactions : catégories, tags et règles automatiques
 export default function Classement() {
   const { t } = useTranslation("classement")
   const [searchParams, setSearchParams] = useSearchParams()
@@ -76,9 +76,6 @@ export default function Classement() {
         </TabsContent>
         <TabsContent value="tags">
           <TagsTab />
-        </TabsContent>
-        <TabsContent value="merchants">
-          <MerchantsTab />
         </TabsContent>
         <TabsContent value="rules" className="space-y-10">
           <RulesTab />

@@ -7,13 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.controllers.deps import get_db, get_writing_agent
 from app.schemas.agent_edits import (
-    AgentAliasCreate,
     AgentCategoryCreate,
     AgentCategoryUpdate,
     AgentEditResult,
     AgentIdentity,
-    AgentMerchantCreate,
-    AgentMerchantUpdate,
     AgentRuleCreate,
     AgentRuleUpdate,
     AgentTagCreate,
@@ -62,25 +59,6 @@ def create_tag(payload: AgentTagCreate, dry_run: bool = DRY_RUN, db: Session = D
 @router.patch("/tags/{tag_id}", response_model=AgentEditResult)
 def edit_tag(tag_id: int, payload: AgentTagUpdate, dry_run: bool = DRY_RUN, db: Session = DB, agent: AgentIdentity = AGENT) -> AgentEditResult:
     return actions.edit_tag(db, agent, tag_id, payload, dry_run)
-
-
-@router.post("/merchants", response_model=AgentEditResult)
-def create_merchant(payload: AgentMerchantCreate, dry_run: bool = DRY_RUN, db: Session = DB, agent: AgentIdentity = AGENT) -> AgentEditResult:
-    return actions.create_merchant(db, agent, payload, dry_run)
-
-
-@router.patch("/merchants/{merchant_id}", response_model=AgentEditResult)
-def edit_merchant(
-    merchant_id: int, payload: AgentMerchantUpdate, dry_run: bool = DRY_RUN, db: Session = DB, agent: AgentIdentity = AGENT,
-) -> AgentEditResult:
-    return actions.edit_merchant(db, agent, merchant_id, payload, dry_run)
-
-
-@router.post("/merchants/{merchant_id}/aliases", response_model=AgentEditResult)
-def add_alias(
-    merchant_id: int, payload: AgentAliasCreate, dry_run: bool = DRY_RUN, db: Session = DB, agent: AgentIdentity = AGENT,
-) -> AgentEditResult:
-    return actions.add_alias(db, agent, merchant_id, payload, dry_run)
 
 
 @router.post("/categorization-rules", response_model=AgentEditResult)

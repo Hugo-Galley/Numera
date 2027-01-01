@@ -5,6 +5,7 @@ import { makeAccount, makeActionCenter, makeCategory, makeTransaction } from "@/
 import { apiUrl } from "@/test/support/handlers"
 import { LocationDisplay } from "@/test/support/LocationDisplay"
 import { renderWithProviders } from "@/test/support/render"
+import { openSection } from "@/test/support/sections"
 import { server } from "@/test/support/server"
 import ActionCenter from "@/pages/Audit/index"
 import type { ActionItem } from "@/pages/Audit/types"
@@ -154,8 +155,10 @@ describe("Centre d'Actions : fenêtres de création", () => {
     await user.click(await screen.findByText("Règle suggérée"))
 
     const dialog = await screen.findByRole("dialog")
-    expect(dialog).toHaveTextContent("Créer une règle d'auto-catégorisation")
-    expect(within(dialog).getByDisplayValue("NETFLIX")).toBeInTheDocument()
+    expect(dialog).toHaveTextContent("Nouvelle règle")
+    expect(within(dialog).getByText("NETFLIX")).toBeInTheDocument()
+    expect(within(dialog).getByRole("combobox", { name: "Catégorie" })).toHaveTextContent("Courses")
+    await openSection(user, "Plus d'options", dialog)
     expect(within(dialog).getByRole("combobox", { name: "Opérations concernées" })).toHaveTextContent("Entrées seulement")
   })
 
@@ -172,15 +175,16 @@ describe("Centre d'Actions : fenêtres de création", () => {
     expect(state.centerLoads).toBeGreaterThan(before)
   })
 
-  it("action « marchand » : ouvre la fenêtre de normalisation", async () => {
-    serveCenter([makeAction({ id: "m1", title: "Marchands à normaliser", action_type: "modal_merchant", metadata: { merchant: "CB CARREFOUR 12", variants: ["CB CARREFOUR 12", "CARREFOUR MKT"] } })])
+  it("action « écritures à regrouper » : ouvre une règle avec toutes les écritures et le nom", async () => {
+    serveCenter([makeAction({ id: "m1", title: "Écritures à regrouper", action_type: "modal_merchant", metadata: { merchant: "CB CARREFOUR 12", variants: ["CB CARREFOUR 12", "CARREFOUR MKT"] } })])
     const { user } = page()
 
-    await user.click(await screen.findByText("Marchands à normaliser"))
+    await user.click(await screen.findByText("Écritures à regrouper"))
 
     const dialog = await screen.findByRole("dialog")
-    expect(dialog).toHaveTextContent("Normaliser le marchand")
-    expect(within(dialog).getByDisplayValue("CB CARREFOUR 12")).toBeInTheDocument()
+    expect(dialog).toHaveTextContent("Nouvelle règle")
+    for (const text of ["CB CARREFOUR 12", "CARREFOUR MKT"]) expect(within(dialog).getByText(text)).toBeInTheDocument()
+    expect(within(dialog).getByRole("textbox", { name: "Nom affiché" })).toHaveValue("CB CARREFOUR 12")
   })
 })
 

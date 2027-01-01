@@ -28,7 +28,7 @@ def test_delete_category_detaches_every_reference(db_session):
     tx = Transaction(account_id=account.id, date=date, month_label=month_label_from_date(date), type="Sortie",
                      merchant="CARREFOUR", amount=10.0, original_amount=10.0, currency="EUR",
                      running_balance=-10.0, category_id=category.id)
-    rule = CategorizationRule(pattern="CARREFOUR", category_id=category.id)
+    rule = CategorizationRule(patterns=["CARREFOUR"], category_id=category.id)
     merchant = Merchant(name="Carrefour", category_id=category.id)
     salary = SalaryConfig(salary_account_id=account.id, net_salary=2500.0,
                           salary_category_id=category.id, ticket_category_id=category.id)

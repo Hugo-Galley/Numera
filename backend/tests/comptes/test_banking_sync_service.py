@@ -141,7 +141,7 @@ async def test_rules_and_merchant_normalization_apply_like_csv(db_session, fake_
     food = Category(name="Courses", type="depense")
     db_session.add(food)
     db_session.flush()
-    db_session.add(CategorizationRule(pattern="carrefour", category_id=food.id, merchant_name="Carrefour Market",
+    db_session.add(CategorizationRule(patterns=["carrefour"], category_id=food.id, merchant_name="Carrefour Market",
                                       priority=1))
     db_session.commit()
     account = await _linked(db_session, fake_bank)
@@ -159,8 +159,8 @@ async def test_rules_follow_the_direction_of_the_bank_operation(db_session, fake
     received, sent = Category(name="Reçu", type="revenu"), Category(name="Émis", type="depense")
     db_session.add_all([received, sent])
     db_session.flush()
-    db_session.add_all([CategorizationRule(pattern="remboursement", category_id=received.id, direction="Entree"),
-                        CategorizationRule(pattern="remboursement", category_id=sent.id, direction="Sortie")])
+    db_session.add_all([CategorizationRule(patterns=["remboursement"], category_id=received.id, direction="Entree"),
+                        CategorizationRule(patterns=["remboursement"], category_id=sent.id, direction="Sortie")])
     db_session.commit()
     account = await _linked(db_session, fake_bank)
     fake_bank.transactions["uid-1"] = [

@@ -357,6 +357,8 @@
       "name": "Nom",
       "label": "Libellé",
       "pattern": "Texte cherché",
+      "patterns": "Textes cherchés",
+      "is_reimbursement": "Remboursement",
       "group_id": "Groupe",
       "role": "Rôle",
       "icon": "Icône",
@@ -364,7 +366,7 @@
       "monthly_limit": "Plafond mensuel",
       "annual_limit": "Plafond annuel",
       "archived": "Archivé",
-      "merchant_name": "Marchand donné",
+      "merchant_name": "Nom affiché",
       "transaction_type": "Type donné",
       "direction": "Sens",
       "priority": "Priorité"

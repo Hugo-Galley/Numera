@@ -22,7 +22,7 @@ def test_categorization_rule_import(client: TestClient, db_session: Session):
 
     # Create rule: Merchant "KFC" -> Category "Food"
     rule = CategorizationRule(
-        pattern="KFC",
+        patterns=["KFC"],
         category_id=cat.id,
         merchant_name="KFC RESTAURANT",
         priority=10
@@ -75,7 +75,7 @@ def test_apply_rules_to_existing(client: TestClient, db_session: Session):
     db_session.commit()
 
     # Create rule
-    rule = CategorizationRule(pattern="Uber", category_id=cat.id)
+    rule = CategorizationRule(patterns=["Uber"], category_id=cat.id)
     db_session.add(rule)
     db_session.commit()
 
@@ -119,7 +119,7 @@ def test_apply_rules_recalculates_running_balance(client: TestClient, db_session
     db_session.commit()
 
     # Rule that converts "RefundShop" to "Entree"
-    rule = CategorizationRule(pattern="RefundShop", transaction_type="Entree")
+    rule = CategorizationRule(patterns=["RefundShop"], transaction_type="Entree")
     db_session.add(rule)
     db_session.commit()
 

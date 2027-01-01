@@ -9,10 +9,6 @@ class ModifiedCount(BaseModel):
     modified_count: int
 
 
-class NormalizedCount(BaseModel):
-    normalized_count: int
-
-
 class UnnormalizedLabel(BaseModel):
     label: str
     count: int

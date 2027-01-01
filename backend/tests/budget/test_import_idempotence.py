@@ -23,7 +23,7 @@ def _post(client, account_id, csv=CSV):
 def test_reimport_after_merchant_rule_created_imports_nothing(client, db_session):
     account_id = _account(client)
     assert _post(client, account_id)["imported"] == 2
-    db_session.add(CategorizationRule(pattern="amazon", merchant_name="Amazon"))
+    db_session.add(CategorizationRule(patterns=["amazon"], merchant_name="Amazon"))
     db_session.commit()
 
     again = _post(client, account_id)
@@ -35,7 +35,7 @@ def test_reimport_after_merchant_rule_created_imports_nothing(client, db_session
 def test_reimport_after_type_rule_created_imports_nothing(client, db_session):
     account_id = _account(client)
     _post(client, account_id)
-    db_session.add(CategorizationRule(pattern="fnac", transaction_type="Entree"))
+    db_session.add(CategorizationRule(patterns=["fnac"], transaction_type="Entree"))
     db_session.commit()
 
     assert _post(client, account_id)["imported"] == 0
@@ -47,7 +47,7 @@ def test_reimport_after_type_rule_created_imports_nothing(client, db_session):
 
 def test_import_with_rules_keeps_bank_label_and_links_canonical_merchant(client, db_session):
     account_id = _account(client)
-    db_session.add(CategorizationRule(pattern="amazon", merchant_name="Amazon"))
+    db_session.add(CategorizationRule(patterns=["amazon"], merchant_name="Amazon"))
     db_session.commit()
 
     assert _post(client, account_id)["imported"] == 2
@@ -74,7 +74,7 @@ def test_reimport_after_manual_rename_and_retype_imports_nothing(client, db_sess
 def test_apply_all_keeps_bank_label_and_reuses_merchant(client, db_session):
     account_id = _account(client)
     _post(client, account_id)
-    db_session.add(CategorizationRule(pattern="amazon", merchant_name="Amazon"))
+    db_session.add(CategorizationRule(patterns=["amazon"], merchant_name="Amazon"))
     db_session.commit()
 
     assert client.post("/categorization-rules/apply-all").json()["modified_count"] == 1
@@ -92,7 +92,7 @@ def test_apply_all_skips_type_change_on_split_expense(client, db_session):
     db_session.add_all([TransactionSplit(transaction_id=tx.id, amount=6, category_id=None),
                         TransactionSplit(transaction_id=tx.id, amount=4, category_id=None)])
     db_session.commit()
-    db_session.add(CategorizationRule(pattern="fnac", transaction_type="Entree"))
+    db_session.add(CategorizationRule(patterns=["fnac"], transaction_type="Entree"))
     db_session.commit()
 
     client.post("/categorization-rules/apply-all")

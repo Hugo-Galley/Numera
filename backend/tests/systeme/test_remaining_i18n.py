@@ -76,10 +76,10 @@ def test_import_row_errors_in_english():
 
 
 def test_schema_validation_message_follows_language(client):
-    fr = client.post("/merchants", json={"name": " "})
+    fr = client.post("/categorization-rules/", json={"patterns": [" "]})
     assert fr.status_code == 422
     assert "ne peut pas être vide" in fr.text
-    en = client.post("/merchants", json={"name": " "}, headers=EN)
+    en = client.post("/categorization-rules/", json={"patterns": [" "]}, headers=EN)
     assert en.status_code == 422
     assert "cannot be empty" in en.text
 

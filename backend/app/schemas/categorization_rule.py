@@ -1,18 +1,22 @@
+from typing import Annotated
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, Field
 
 from app.core.i18n import tr
 from app.domain.categorization import RuleDirection
 from app.domain.finance import normalize_transaction_type
 
 
-def _check_pattern(value: str | None) -> str | None:
-    if value is None:
-        return value
+def _check_pattern(value: str) -> str:
     value = value.strip()
     if not value:
         raise ValueError(tr("validation.pattern_empty"))
     return value
+
+
+def _unique(values: list[str]) -> list[str]:
+    """Même texte à la casse près : un seul est gardé, le premier écrit."""
+    return list({value.casefold(): value for value in reversed(values)}.values())[::-1]
 
 
 def _check_type(value: str | None) -> str | None:
@@ -28,30 +32,39 @@ def _check_type(value: str | None) -> str | None:
     return normalized
 
 
+def _clean_name(value: str | None) -> str | None:
+    return (value or "").strip() or None
+
+
+Pattern = Annotated[str, Field(max_length=200), AfterValidator(_check_pattern)]
+Patterns = Annotated[list[Pattern], Field(min_length=1, max_length=50), AfterValidator(_unique)]
+TargetType = Annotated[str | None, AfterValidator(_check_type)]
+DisplayName = Annotated[str | None, Field(max_length=120), AfterValidator(_clean_name)]
+
+
 class CategorizationRuleBase(BaseModel):
-    pattern: str = Field(max_length=200)
+    patterns: Patterns  # un seul suffit pour que la règle s'applique
+    is_reimbursement: bool = False  # catégorie choisie selon le sens ; exclut catégorie, sens et type
     category_id: int | None = None
     direction: RuleDirection | None = None  # None = entrées et sorties
-    transaction_type: str | None = None  # None = ne change pas le type
-    merchant_name: str | None = None
+    transaction_type: TargetType = None  # None = ne change pas le type
+    merchant_name: DisplayName = None
     priority: int = 0
 
-    _pattern = field_validator("pattern")(_check_pattern)
-    _type = field_validator("transaction_type")(_check_type)
 
 class CategorizationRuleCreate(CategorizationRuleBase):
     pass
 
+
 class CategorizationRuleUpdate(BaseModel):
-    pattern: str | None = Field(default=None, max_length=200)
+    patterns: Patterns | None = None
+    is_reimbursement: bool | None = None
     category_id: int | None = None
     direction: RuleDirection | None = None
-    transaction_type: str | None = None
-    merchant_name: str | None = None
+    transaction_type: TargetType = None
+    merchant_name: DisplayName = None
     priority: int | None = None
 
-    _pattern = field_validator("pattern")(_check_pattern)
-    _type = field_validator("transaction_type")(_check_type)
 
 class CategorizationRuleRead(CategorizationRuleBase):
     id: int

@@ -245,7 +245,7 @@ def test_categorization_apply_all_does_not_retype_reimbursed_transactions(client
     claim = remb.create_claim(db_session, sortie.id, "Denis", 30.0)
     entree = tx(db_session, main, "Entree", 30.0, datetime(2026, 10, 3))
     remb.allocate(db_session, claim, entree.id)
-    db_session.add(CategorizationRule(pattern="resto", transaction_type="Entree", priority=1))
+    db_session.add(CategorizationRule(patterns=["resto"], transaction_type="Entree", priority=1))
     db_session.commit()
     assert client.post("/categorization-rules/apply-all").status_code == 200
     db_session.expire_all()

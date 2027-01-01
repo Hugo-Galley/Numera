@@ -23,7 +23,7 @@ def compute_data_audit(db: Session) -> DataAuditResponse:
     active_accounts = repo.active_account_count(db)
     accounts = balances.active_accounts(db, by_name=True)
     checks = [
-        _uncategorized(db), _missing_merchants(db), _unnormalized_merchants(db), _duplicates(db),
+        _uncategorized(db), _missing_merchants(db), _duplicates(db),
         _missing_initial_balances(db, accounts), _stale_snapshots(db, accounts, now), _unused_categories(db),
         _unmatched_transfers(db, now), _unallocated_reimbursements(db, now),
     ]
@@ -75,28 +75,6 @@ def _missing_merchants(db: Session) -> DataAuditIssue | None:
         action_label=tr("audit.data.missing_merchants.action"),
         action_url="/accounts",
         samples=[tx_sample(tx) for tx in query.limit(5).all()],
-    )
-
-
-def _unnormalized_merchants(db: Session) -> DataAuditIssue | None:
-    query = (
-        repo.unnormalized_merchant_counts(db)
-        .having(func.count(Transaction.id) >= 5)
-        .order_by(func.count(Transaction.id).desc())
-    )
-    count = query.count()
-    if not count:
-        return None
-    return DataAuditIssue(
-        id="unnormalized-merchants",
-        type="merchant",
-        severity="low",
-        title=tr("audit.data.unnormalized_merchants.title"),
-        description=tr("audit.data.unnormalized_merchants.description"),
-        count=count,
-        action_label=tr("audit.data.unnormalized_merchants.action"),
-        action_url="/classement?tab=merchants",
-        samples=[{"merchant": r.merchant, "count": r.count} for r in query.limit(5).all()],
     )
 
 

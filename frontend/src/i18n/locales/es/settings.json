@@ -357,6 +357,8 @@
       "name": "Nombre",
       "label": "Texto bancario",
       "pattern": "Texto buscado",
+      "patterns": "Textos buscados",
+      "is_reimbursement": "Reembolso",
       "group_id": "Grupo",
       "role": "Rol",
       "icon": "Icono",
@@ -364,7 +366,7 @@
       "monthly_limit": "Límite mensual",
       "annual_limit": "Límite anual",
       "archived": "Archivado",
-      "merchant_name": "Comercio asignado",
+      "merchant_name": "Nombre mostrado",
       "transaction_type": "Tipo asignado",
       "direction": "Sentido",
       "priority": "Prioridad"

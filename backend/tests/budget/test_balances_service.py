@@ -84,7 +84,7 @@ def test_import_persists_balances(client, db_session):
 def test_rule_application_persists_balances(client, db_session):
     account_id = _account(client)
     _tx(client, account_id, 1, "Sortie", 40.0, merchant="REMBOURSEMENT MUTUELLE")
-    db_session.add(CategorizationRule(pattern="mutuelle", transaction_type="Entree"))
+    db_session.add(CategorizationRule(patterns=["mutuelle"], transaction_type="Entree"))
     db_session.commit()
     client.post("/categorization-rules/apply-all")
     assert _fresh_balances(db_session, account_id) == [40.0]

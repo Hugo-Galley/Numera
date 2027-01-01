@@ -10,7 +10,6 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 from app.core.i18n import tr
 from app.schemas.categorization_rule import CategorizationRuleCreate, CategorizationRuleUpdate
 from app.schemas.category import CategoryCreate, CategoryUpdate
-from app.schemas.merchant import MerchantAliasCreate, MerchantCreate, MerchantUpdate
 from app.schemas.tag import TagCreate, TagUpdate
 from app.schemas.types import MAX_ID, AmountOrZero, BoundedDatetime, not_null
 
@@ -80,18 +79,6 @@ class AgentTagCreate(_Closed, TagCreate):
 
 class AgentTagUpdate(_Closed, TagUpdate):
     _required = not_null("name")
-
-
-class AgentMerchantCreate(_Closed, MerchantCreate):
-    pass
-
-
-class AgentMerchantUpdate(_Closed, MerchantUpdate):
-    pass
-
-
-class AgentAliasCreate(_Closed, MerchantAliasCreate):
-    pass
 
 
 class AgentRuleCreate(_Closed, CategorizationRuleCreate):

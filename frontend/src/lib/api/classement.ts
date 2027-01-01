@@ -1,4 +1,4 @@
-/** Catégories, règles de catégorisation, marchands et tags. Une fonction par route ; `query` (« ?a=1&b=2 ») est ajouté tel quel à l'URL. */
+/** Catégories, règles de classement et tags. Une fonction par route ; `query` (« ?a=1&b=2 ») est ajouté tel quel à l'URL. */
 import { api } from "@/lib/api"
 import type { ApiBody, ApiResponse, Id } from "./types"
 
@@ -29,33 +29,6 @@ export const deleteCategoryGroupsById = <T = void>(id: Id) => api.delete<T>(`/ca
 /** POST /categorization-rules/ */
 export const postCategorizationRules = <T = ApiResponse<"/categorization-rules/", "post">>(body?: ApiBody<"/categorization-rules/", "post">) => api.post<T>(`/categorization-rules/`, body)
 
-/** GET /merchants */
-export const getMerchants = <T = ApiResponse<"/merchants", "get">>() => api.get<T>(`/merchants`)
-
-/** POST /merchants */
-export const postMerchants = <T = ApiResponse<"/merchants", "post">>(body?: ApiBody<"/merchants", "post">) => api.post<T>(`/merchants`, body)
-
-/** DELETE /merchants/aliases/:id */
-export const deleteMerchantsAliasesById = <T = void>(id: Id) => api.delete<T>(`/merchants/aliases/${id}`)
-
-/** POST /merchants/auto-normalize */
-export const postMerchantsAutoNormalize = <T = ApiResponse<"/merchants/auto-normalize", "post">>(body?: unknown) => api.post<T>(`/merchants/auto-normalize`, body)
-
-/** GET /merchants/suggestions/unnormalized */
-export const getMerchantsSuggestionsUnnormalized = <T = ApiResponse<"/merchants/suggestions/unnormalized", "get">>(query = "") => api.get<T>(`/merchants/suggestions/unnormalized${query}`)
-
-/** DELETE /merchants/:id */
-export const deleteMerchantsById = <T = void>(id: Id) => api.delete<T>(`/merchants/${id}`)
-
-/** GET /merchants/:id */
-export const getMerchantsById = <T = ApiResponse<"/merchants/{merchant_id}", "get">>(id: Id) => api.get<T>(`/merchants/${id}`)
-
-/** PUT /merchants/:id */
-export const putMerchantsById = <T = ApiResponse<"/merchants/{merchant_id}", "put">>(id: Id, body: ApiBody<"/merchants/{merchant_id}", "put">) => api.put<T>(`/merchants/${id}`, body)
-
-/** POST /merchants/:id/aliases */
-export const postMerchantsAliases = <T = ApiResponse<"/merchants/{merchant_id}/aliases", "post">>(id: Id, body?: ApiBody<"/merchants/{merchant_id}/aliases", "post">) => api.post<T>(`/merchants/${id}/aliases`, body)
-
 /** GET /tags */
 export const getTags = <T = ApiResponse<"/tags", "get">>() => api.get<T>(`/tags`)
 
@@ -64,6 +37,12 @@ export const getCategorizationRules = <T = ApiResponse<"/categorization-rules/",
 
 /** DELETE /categorization-rules/:id */
 export const deleteCategorizationRulesById = <T = void>(id: Id) => api.delete<T>(`/categorization-rules/${id}`)
+
+/** PATCH /categorization-rules/:id */
+export const patchCategorizationRulesById = <T = ApiResponse<"/categorization-rules/{rule_id}", "patch">>(id: Id, body: ApiBody<"/categorization-rules/{rule_id}", "patch">) => api.patch<T>(`/categorization-rules/${id}`, body)
+
+/** POST /categorization-rules/:id/apply */
+export const postCategorizationRulesByIdApply = <T = ApiResponse<"/categorization-rules/{rule_id}/apply", "post">>(id: Id) => api.post<T>(`/categorization-rules/${id}/apply`)
 
 /** POST /categorization-rules/apply-all */
 export const postCategorizationRulesApplyAll = <T = ApiResponse<"/categorization-rules/apply-all", "post">>(body?: unknown) => api.post<T>(`/categorization-rules/apply-all`, body)

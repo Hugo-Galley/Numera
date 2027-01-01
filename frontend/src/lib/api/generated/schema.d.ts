@@ -367,57 +367,6 @@ export interface paths {
         patch: operations["edit_rule_agent_edits_categorization_rules__rule_id__patch"];
         trace?: never;
     };
-    "/agent-edits/merchants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Merchant */
-        post: operations["create_merchant_agent_edits_merchants_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/agent-edits/merchants/{merchant_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Edit Merchant */
-        patch: operations["edit_merchant_agent_edits_merchants__merchant_id__patch"];
-        trace?: never;
-    };
-    "/agent-edits/merchants/{merchant_id}/aliases": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add Alias */
-        post: operations["add_alias_agent_edits_merchants__merchant_id__aliases_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/agent-edits/tags": {
         parameters: {
             query?: never;
@@ -1992,6 +1941,23 @@ export interface paths {
         patch: operations["update_rule_categorization_rules__rule_id__patch"];
         trace?: never;
     };
+    "/categorization-rules/{rule_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Rule */
+        post: operations["apply_rule_categorization_rules__rule_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/category-groups": {
         parameters: {
             query?: never;
@@ -2935,45 +2901,7 @@ export interface paths {
         /** Get Merchants */
         get: operations["get_merchants_merchants_get"];
         put?: never;
-        /** Create Merchant */
-        post: operations["create_merchant_merchants_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/merchants/aliases/{alias_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         post?: never;
-        /** Remove Alias */
-        delete: operations["remove_alias_merchants_aliases__alias_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/merchants/auto-normalize": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Auto Normalize Transactions
-         * @description Match transactions with merchants based on aliases.
-         */
-        post: operations["auto_normalize_transactions_merchants_auto_normalize_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2989,7 +2917,7 @@ export interface paths {
         };
         /**
          * Get Unnormalized Merchant Labels
-         * @description Find merchant labels in transactions that are not yet normalized.
+         * @description Libellés bancaires fréquents qui n'ont pas encore de nom affiché.
          */
         get: operations["get_unnormalized_merchant_labels_merchants_suggestions_unnormalized_get"];
         put?: never;
@@ -3009,27 +2937,8 @@ export interface paths {
         };
         /** Get Merchant */
         get: operations["get_merchant_merchants__merchant_id__get"];
-        /** Update Merchant */
-        put: operations["update_merchant_merchants__merchant_id__put"];
-        post?: never;
-        /** Delete Merchant */
-        delete: operations["delete_merchant_merchants__merchant_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/merchants/{merchant_id}/aliases": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
         put?: never;
-        /** Add Alias */
-        post: operations["add_alias_merchants__merchant_id__aliases_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4480,11 +4389,6 @@ export interface components {
             /** Username */
             username?: string | null;
         };
-        /** AgentAliasCreate */
-        AgentAliasCreate: {
-            /** Label */
-            label: string;
-        };
         /** AgentCategoryCreate */
         AgentCategoryCreate: {
             /** Annual Limit */
@@ -4610,43 +4514,21 @@ export interface components {
             /** Skipped */
             skipped: components["schemas"]["SkippedRow"][];
         };
-        /** AgentMerchantCreate */
-        AgentMerchantCreate: {
-            /**
-             * Aliases
-             * @default []
-             */
-            aliases?: string[] | null;
-            /** Category Id */
-            category_id?: number | null;
-            /** Color */
-            color?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Name */
-            name: string;
-        };
-        /** AgentMerchantUpdate */
-        AgentMerchantUpdate: {
-            /** Category Id */
-            category_id?: number | null;
-            /** Color */
-            color?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Name */
-            name?: string | null;
-        };
         /** AgentRuleCreate */
         AgentRuleCreate: {
             /** Category Id */
             category_id?: number | null;
             /** Direction */
             direction?: ("Entree" | "Sortie") | null;
+            /**
+             * Is Reimbursement
+             * @default false
+             */
+            is_reimbursement?: boolean;
             /** Merchant Name */
             merchant_name?: string | null;
-            /** Pattern */
-            pattern: string;
+            /** Patterns */
+            patterns: string[];
             /**
              * Priority
              * @default 0
@@ -4661,10 +4543,12 @@ export interface components {
             category_id?: number | null;
             /** Direction */
             direction?: ("Entree" | "Sortie") | null;
+            /** Is Reimbursement */
+            is_reimbursement?: boolean | null;
             /** Merchant Name */
             merchant_name?: string | null;
-            /** Pattern */
-            pattern?: string | null;
+            /** Patterns */
+            patterns?: string[] | null;
             /** Priority */
             priority?: number | null;
             /** Transaction Type */
@@ -5811,10 +5695,15 @@ export interface components {
             category_id?: number | null;
             /** Direction */
             direction?: ("Entree" | "Sortie") | null;
+            /**
+             * Is Reimbursement
+             * @default false
+             */
+            is_reimbursement?: boolean;
             /** Merchant Name */
             merchant_name?: string | null;
-            /** Pattern */
-            pattern: string;
+            /** Patterns */
+            patterns: string[];
             /**
              * Priority
              * @default 0
@@ -5831,10 +5720,15 @@ export interface components {
             direction?: ("Entree" | "Sortie") | null;
             /** Id */
             id: number;
+            /**
+             * Is Reimbursement
+             * @default false
+             */
+            is_reimbursement?: boolean;
             /** Merchant Name */
             merchant_name?: string | null;
-            /** Pattern */
-            pattern: string;
+            /** Patterns */
+            patterns: string[];
             /**
              * Priority
              * @default 0
@@ -5849,10 +5743,12 @@ export interface components {
             category_id?: number | null;
             /** Direction */
             direction?: ("Entree" | "Sortie") | null;
+            /** Is Reimbursement */
+            is_reimbursement?: boolean | null;
             /** Merchant Name */
             merchant_name?: string | null;
-            /** Pattern */
-            pattern?: string | null;
+            /** Patterns */
+            patterns?: string[] | null;
             /** Priority */
             priority?: number | null;
             /** Transaction Type */
@@ -8211,43 +8107,8 @@ export interface components {
             /** Token Prefix */
             token_prefix: string;
         };
-        /** MerchantAlias */
-        MerchantAlias: {
-            /** Id */
-            id: number;
-            /** Label */
-            label: string;
-            /** Merchant Id */
-            merchant_id: number;
-        };
-        /** MerchantAliasCreate */
-        MerchantAliasCreate: {
-            /** Label */
-            label: string;
-        };
-        /** MerchantCreate */
-        MerchantCreate: {
-            /**
-             * Aliases
-             * @default []
-             */
-            aliases?: string[] | null;
-            /** Category Id */
-            category_id?: number | null;
-            /** Color */
-            color?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Name */
-            name: string;
-        };
         /** MerchantRead */
         MerchantRead: {
-            /**
-             * Aliases
-             * @default []
-             */
-            aliases?: components["schemas"]["MerchantAlias"][];
             /** Category Id */
             category_id?: number | null;
             /** Color */
@@ -8319,17 +8180,6 @@ export interface components {
             merchant: string;
             /** Total */
             total: number;
-        };
-        /** MerchantUpdate */
-        MerchantUpdate: {
-            /** Category Id */
-            category_id?: number | null;
-            /** Color */
-            color?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Name */
-            name?: string | null;
         };
         /** MetricDetail */
         MetricDetail: {
@@ -8560,11 +8410,6 @@ export interface components {
             invest: number;
             /** Prepay */
             prepay: number;
-        };
-        /** NormalizedCount */
-        NormalizedCount: {
-            /** Normalized Count */
-            normalized_count: number;
         };
         /**
          * NotificationSettingsRead
@@ -12314,118 +12159,6 @@ export interface operations {
             };
         };
     };
-    create_merchant_agent_edits_merchants_post: {
-        parameters: {
-            query?: {
-                /** @description Simule : rend l'effet complet sans rien écrire */
-                dry_run?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AgentMerchantCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AgentEditResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    edit_merchant_agent_edits_merchants__merchant_id__patch: {
-        parameters: {
-            query?: {
-                /** @description Simule : rend l'effet complet sans rien écrire */
-                dry_run?: boolean;
-            };
-            header?: never;
-            path: {
-                merchant_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AgentMerchantUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AgentEditResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_alias_agent_edits_merchants__merchant_id__aliases_post: {
-        parameters: {
-            query?: {
-                /** @description Simule : rend l'effet complet sans rien écrire */
-                dry_run?: boolean;
-            };
-            header?: never;
-            path: {
-                merchant_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AgentAliasCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AgentEditResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     create_tag_agent_edits_tags_post: {
         parameters: {
             query?: {
@@ -15418,6 +15151,37 @@ export interface operations {
             };
         };
     };
+    apply_rule_categorization_rules__rule_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModifiedCount"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_category_groups_category_groups_get: {
         parameters: {
             query?: never;
@@ -17516,88 +17280,6 @@ export interface operations {
             };
         };
     };
-    create_merchant_merchants_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MerchantCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MerchantRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_alias_merchants_aliases__alias_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                alias_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    auto_normalize_transactions_merchants_auto_normalize_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NormalizedCount"];
-                };
-            };
-        };
-    };
     get_unnormalized_merchant_labels_merchants_suggestions_unnormalized_get: {
         parameters: {
             query?: {
@@ -17647,105 +17329,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MerchantRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_merchant_merchants__merchant_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                merchant_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MerchantUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MerchantRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_merchant_merchants__merchant_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                merchant_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_alias_merchants__merchant_id__aliases_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                merchant_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MerchantAliasCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MerchantAlias"];
                 };
             };
             /** @description Validation Error */

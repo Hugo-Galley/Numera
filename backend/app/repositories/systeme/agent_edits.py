@@ -14,7 +14,7 @@ from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
 from app.models.category_group import CategoryGroup
 from app.models.investment_transaction import InvestmentTransaction
-from app.models.merchant import Merchant, MerchantAlias
+from app.models.merchant import Merchant
 from app.models.tag import Tag, transaction_tags
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
@@ -27,7 +27,7 @@ TRANSACTION_COLUMNS = (
 
 MODELS: dict[str, Any] = {
     TRANSACTIONS: Transaction, INVESTMENTS: InvestmentTransaction, "categories": Category, "tags": Tag, "merchants": Merchant,
-    "merchant_aliases": MerchantAlias, "categorization_rules": CategorizationRule,
+    "categorization_rules": CategorizationRule,
 }
 
 # Tables citées par leur nom dans le journal, sans qu'un agent puisse les modifier

@@ -100,8 +100,8 @@ Les routes sont des `def` (threadpool) : le calcul et SQLAlchemy ne bloquent pas
   - Les taux courants sont mis en cache mémoire pendant 6 heures. Les taux historiques sont mis en cache de manière prévisible dans la table SQL `historical_exchange_rates`.
   - En cas d'indisponibilité réseau, le système bascule sur des taux de secours (fallback offline) codés en dur dans [backend/app/integrations/currency.py](file:///Users/hugogalley/DEV/numera/backend/app/integrations/currency.py).
 - **Auto-catégorisation & Normalisation** :
-  - Le moteur de catégorisation automatique applique des motifs textuels basés sur les marchands via la table `categorization_rules`.
-  - Les alias de commerçants sont normalisés à l'aide des tables `merchants` et `merchant_aliases` afin de nettoyer les libellés bancaires bruts (par exemple, mapper `INTERMARCHE PARIS 15` et `INTERMARCHE LYON` vers le marchand canonique `Intermarché`).
+  - Le moteur de catégorisation automatique applique des motifs textuels (un ou plusieurs par règle) via la table `categorization_rules`.
+  - La même règle donne le nom affiché (table `merchants`) à la place du libellé bancaire brut, qui reste intact (par exemple, `INTERMARCHE PARIS 15` et `INTERMARCHE LYON` deviennent `Intermarché`).
 
 ---
 

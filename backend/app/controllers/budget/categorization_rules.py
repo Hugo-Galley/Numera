@@ -35,6 +35,11 @@ def delete_rule(rule_id: int, db: Session = Depends(get_db)) -> None:
     service.delete_rule(db, rule_id)
 
 
+@router.post("/{rule_id}/apply", response_model=ModifiedCount)
+def apply_rule(rule_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    return service.apply_rule(db, rule_id)
+
+
 @router.post("/apply-all", status_code=200, response_model=ModifiedCount)
 def apply_rules_to_transactions(db: Session = Depends(get_db)) -> dict[str, Any]:
     """Applique les règles aux transactions existantes (catégorie jamais écrasée, soldes recalculés)."""

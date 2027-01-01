@@ -19,7 +19,6 @@
     "simulator": "Simulateur",
     "categories": "Classement : catégories",
     "tags": "Classement : tags",
-    "merchants": "Classement : marchands",
     "rules": "Classement : règles (catégorisation, virements)",
     "transfers": "Virements internes (suggestions, liés)",
     "notifications": "Notifications (ntfy, Telegram)",

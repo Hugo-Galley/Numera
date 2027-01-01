@@ -2,7 +2,7 @@
 
 Serveur [MCP (Model Context Protocol)](https://modelcontextprotocol.io) permettant à Claude (Claude Code, Claude Desktop) d'interroger les données du suivi budgétaire, **en lecture seule par défaut**, et de les corriger si le token l'autorise.
 
-Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **60 outils de lecture, 12 d'écriture, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
+Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token MCP** généré dans Numera et reprend les KPI calculés par le backend (exposé sur `/mcp` par Nginx). **60 outils de lecture, 9 d'écriture, 4 ressources, 6 prompts.** Le point d'entrée est `server.py`, le code vit dans le package `numera_mcp/` (voir [Structure](#-structure)).
 
 > Règle du projet : les KPI sont calculés par le backend. Le serveur MCP n'a pas d'accès direct à la base et ne recalcule rien.
 
@@ -16,7 +16,7 @@ Le serveur est un **proxy de l'API FastAPI** : il appelle l'API avec un **token 
 `list_accounts`, `list_categories`, `list_transactions`, `get_transaction`, `search_transactions`, `list_merchants`, `list_recurring_transactions`, `get_expected_recurrences`, `list_savings_goals`, `list_provisions`, `list_benefits`, `list_financial_events`, `list_tags`, `list_transfer_rules`, `list_reimbursement_claims`, `list_canonical_merchants`, `list_unnormalized_labels`, `list_categorization_rules`, `list_category_groups`
 
 **Corrections (token créé avec « Autoriser Claude à modifier mes données »)**
-`update_transaction`, `update_transactions` (lot), `create_category`, `update_category`, `create_tag`, `update_tag`, `create_merchant`, `update_merchant`, `add_merchant_label`, `create_categorization_rule`, `update_categorization_rule`, `apply_categorization_rules`. Tous acceptent `dry_run` (simulation complète, rien n'est écrit). Aucun ne crée ni ne supprime de transaction, ne touche au solde initial ou au libellé de la banque. Une action touche 200 transactions au plus, effets indirects compris.
+`update_transaction`, `update_transactions` (lot), `create_category`, `update_category`, `create_tag`, `update_tag`, `create_categorization_rule`, `update_categorization_rule`, `apply_categorization_rules`. Tous acceptent `dry_run` (simulation complète, rien n'est écrit). Aucun ne crée ni ne supprime de transaction, ne touche au solde initial ou au libellé de la banque. Une action touche 200 transactions au plus, effets indirects compris.
 
 **Analyses (via `/analytics/*`)**
 `get_budget_summary`, `get_expenses_by_category`, `get_top_merchants`, `get_subscriptions`, `get_reste_a_vivre`, `get_budget_alerts`, `get_insights`, `get_monthly_report`, `get_category_spending`, `get_merchant_spending`, `get_month_comparison`, `get_budget_period`, `get_resilience`, `get_month_review`, `get_wrapped`, `list_month_closures`, `get_kpi_history`, `get_cashflow_projection`, `get_wealth_forecast`, `get_fire_projection`, `get_money_flow`, `get_tax_overview`, `get_tax_export`, `get_work_time`
@@ -163,7 +163,7 @@ mcp-server/
 │       ├── budget.py, budget_revue.py        # transactions, catégories, marchands, revue de mois…
 │       ├── comptes.py                        # comptes, prêts, événements financiers
 │       ├── investissement.py, etf.py         # portefeuille, positions, dividendes, ETF
-│       ├── classement.py                     # marchands canoniques, libellés à regrouper, règles
+│       ├── classement.py                     # noms affichés, libellés sans nom, règles
 │       ├── edits.py                          # écritures, visibles d'un token autorisé
 │       ├── diversite.py                      # scanner de diversification
 │       └── analytics.py, projections.py      # budget, KPI, projections, flux, patrimoine

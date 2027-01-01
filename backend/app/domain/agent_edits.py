@@ -68,7 +68,8 @@ def transfer_groups(changes: list[RowChange]) -> list[list[RowChange]]:
 
 
 def created_groups(changes: list[RowChange]) -> list[list[RowChange]]:
-    """Lignes créées dans l'ordre où les supprimer : un marchand emporte ses libellés créés avec lui."""
+    """Lignes créées dans l'ordre où les supprimer. `merchant_aliases` : table disparue, encore citée par un vieux journal
+    (ses lignes sont alors signalées comme changées, et le marchand créé avec elles reste avec elles)."""
     aliases = [c for c in changes if c.entity == "merchant_aliases"]
     merchants = {c.row_id for c in changes if c.entity == "merchants"}
     groups = [[c] for c in changes if c.entity == "categorization_rules"]

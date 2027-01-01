@@ -357,6 +357,8 @@
       "name": "Name",
       "label": "Label",
       "pattern": "Search text",
+      "patterns": "Search texts",
+      "is_reimbursement": "Reimbursement",
       "group_id": "Group",
       "role": "Role",
       "icon": "Icon",
@@ -364,7 +366,7 @@
       "monthly_limit": "Monthly limit",
       "annual_limit": "Annual limit",
       "archived": "Archived",
-      "merchant_name": "Assigned merchant",
+      "merchant_name": "Display name",
       "transaction_type": "Assigned type",
       "direction": "Direction",
       "priority": "Priority"

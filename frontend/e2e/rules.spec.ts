@@ -1,16 +1,16 @@
 import { test, expect } from "./fixtures"
 
-test("règle de catégorisation : création puis suppression", async ({ page }) => {
+test("règle de classement : création puis suppression", async ({ page }) => {
   await page.goto("/classement?tab=rules")
 
   await page.getByRole("button", { name: "Nouvelle règle" }).first().click()
-  await page.getByPlaceholder("Ex: Uber, Netflix, Carrefour...").fill("E2E-REGLE")
+  await page.getByRole("textbox", { name: "Texte du relevé" }).fill("E2E-REGLE")
   await page.getByRole("button", { name: "Créer la règle" }).click()
-  await expect(page.getByText("Règle créée avec succès")).toBeVisible()
-  await expect(page.getByText("E2E-REGLE").first()).toBeVisible()
+  await expect(page.getByText("Règle créée")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Modifier la règle E2E-REGLE" })).toBeVisible()
 
-  await page.getByText("E2E-REGLE").first().locator("xpath=ancestor::div[contains(@class,'justify-between')][1]").getByRole("button", { name: "Supprimer" }).click()
+  await page.getByRole("button", { name: "Supprimer la règle E2E-REGLE" }).click()
   const confirm = page.getByRole("button", { name: /Supprimer|Confirmer/ }).last()
   if (await confirm.isVisible()) await confirm.click()
-  await expect(page.getByText("E2E-REGLE")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Modifier la règle E2E-REGLE" })).toHaveCount(0)
 })

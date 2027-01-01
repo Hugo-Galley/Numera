@@ -3,13 +3,12 @@ from datetime import datetime
 
 import pytest
 
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import NotFoundError
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
 from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
 from app.models.transaction import Transaction
-from app.schemas.merchant import MerchantAliasCreate, MerchantCreate
 from app.services.budget import categorization_rules as rule_service
 from app.services.budget import merchants as merchant_service
 
@@ -31,12 +30,6 @@ def _account(db):
     return account
 
 
-def test_duplicate_alias_is_conflict(db_session):
-    merchant = merchant_service.create_merchant(db_session, MerchantCreate(name="Lidl", aliases=["LIDL"]))
-    with pytest.raises(ConflictError, match="Cet alias existe déjà"):
-        merchant_service.add_alias(db_session, merchant.id, MerchantAliasCreate(label="LIDL"))
-
-
 def test_unknown_merchant_is_not_found(db_session):
     with pytest.raises(NotFoundError, match="Marchand introuvable"):
         merchant_service.get_merchant(db_session, 1)
@@ -48,7 +41,7 @@ def test_apply_rules_categorizes_and_keeps_balances(db_session):
     db_session.add(category)
     db_session.commit()
     tx = _tx(db_session, account, "CARREFOUR MARKET", running_balance=-10.0)
-    db_session.add(CategorizationRule(pattern="carrefour", category_id=category.id))
+    db_session.add(CategorizationRule(patterns=["carrefour"], category_id=category.id))
     db_session.commit()
 
     assert rule_service.apply_rules_to_transactions(db_session) == {"modified_count": 1}

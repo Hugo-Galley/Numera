@@ -23,14 +23,14 @@ describe("RulesTab en anglais", () => {
     await setLanguage("en")
     serve([])
     renderWithProviders(<RulesTab />, { auth: true })
-    expect(await screen.findByText("Auto-categorization Rules")).toBeInTheDocument()
-    expect(screen.getByText(/No rule defined/)).toBeInTheDocument()
+    expect(await screen.findByText("Sorting rules")).toBeInTheDocument()
+    expect(screen.getByText(/No rules yet/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Apply to existing/ })).toBeInTheDocument()
   })
 
   it("règle listée : priorité et pluriel de l'application (1 transaction)", async () => {
     await setLanguage("en")
-    serve([{ id: 1, pattern: "UBER", category_id: 3, merchant_name: "Uber", transaction_type: "Sortie", priority: 5 }])
+    serve([{ id: 1, patterns: ["UBER"], is_reimbursement: false, category_id: 3, merchant_name: "Uber", transaction_type: "Sortie", priority: 5 }])
     const { user } = renderWithProviders(<RulesTab />, { auth: true })
     expect(await screen.findByText("Priority: 5")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Apply to existing/ }))

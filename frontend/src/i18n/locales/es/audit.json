@@ -40,18 +40,6 @@
   "actionList": {
     "masquerCetteActionDefinitivement": "Ocultar esta acción definitivamente"
   },
-  "creatorModals": {
-    "regleCreee": "Regla creada",
-    "creationImpossible": "No se puede crear",
-    "creerUneRegleDAuto": "Crear una regla de categorización automática",
-    "aucune": "Ninguna",
-    "annuler": "Cancelar",
-    "marchandCreeEtNormalise": "Comercio creado y normalizado",
-    "normaliserLeMarchand": "Normalizar el comercio",
-    "nomCanonique": "Nombre canónico",
-    "categorieParDefaut": "Categoría por defecto",
-    "creerEtNormaliser": "Crear y normalizar"
-  },
   "transactionEditor": {
     "transactionEnregistree": "Transacción guardada",
     "sauvegardeImpossible": "No se puede guardar",
@@ -106,8 +94,6 @@
     "suggestions_other": "{{count}} sugerencias",
     "deleteTx": "¿Eliminar la transacción «{{merchant}}» de {{amount}}?",
     "allLinked": "Todas las transferencias conciliadas ({{count}}). Desvincular un enlace automático impide que la regla lo vuelva a crear.",
-    "ruleHint": "Automatiza la categorización de las futuras transacciones de \"{{merchant}}\".",
-    "merchantHint": "Crea un comercio canónico para \"{{merchant}}\".",
     "lastAnalysis": "Último análisis: {{date}}"
   },
   "bankDuplicate": {

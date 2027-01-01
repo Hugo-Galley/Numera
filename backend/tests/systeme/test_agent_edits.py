@@ -6,12 +6,12 @@ from app.models.categorization_rule import CategorizationRule
 from app.models.category import Category
 from app.models.category_group import CategoryGroup
 from app.models.investment_transaction import InvestmentTransaction
-from app.models.merchant import Merchant, MerchantAlias
+from app.models.merchant import Merchant
 from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
 from app.models.transfer_rule import TransferRule
-from tests.systeme.agent_edits_support import account, make_token, transaction
+from tests.systeme.agent_edits_support import account, make_token, transaction, undo
 
 pytestmark = pytest.mark.usefixtures("frozen_clock")
 
@@ -122,28 +122,11 @@ def test_recategorising_a_split_expense_journals_the_lost_split(client, db_sessi
         assert change.after["splits"] == []
 
 
-def test_new_merchant_journals_past_transactions_it_captures(client, db_session, fresh_db, agent):
-    courant = account(db_session)
-    tx = transaction(db_session, courant, 10.0)
-    other = transaction(db_session, courant, 10.0, merchant="SNCF")
-    result = client.post("/agent-edits/merchants", headers=agent, json={"name": "Carrefour", "aliases": ["CARREFOUR CITY"]}).json()
-    assert result["touched_transactions"] == 1
-    merchant_id = next(c["row_id"] for c in result["changes"] if c["entity"] == "merchants")
-    with fresh_db() as s:
-        assert s.get(Transaction, tx.id).merchant_id == merchant_id
-        assert set(_changes(s, "transactions")) == {("transactions", tx.id)}
-        assert len(_changes(s, "merchant_aliases")) == 1
-    result = client.post(f"/agent-edits/merchants/{merchant_id}/aliases", headers=agent, json={"label": "SNCF"}).json()
-    assert result["touched_transactions"] == 1
-    with fresh_db() as s:
-        assert s.get(Transaction, other.id).merchant_id == merchant_id
-
-
 def test_applying_rules_journals_types_balances_and_created_merchants(client, db_session, fresh_db, agent):
     courant = account(db_session)
     tx = transaction(db_session, courant, 10.0, merchant="REMB AMELI")
     client.post("/agent-edits/categorization-rules", headers=agent,
-                json={"pattern": "ameli", "transaction_type": "Entree", "merchant_name": "Ameli"})
+                json={"patterns": ["ameli"], "transaction_type": "Entree", "merchant_name": "Ameli"})
     result = client.post("/agent-edits/categorization-rules/apply", headers=agent).json()
     assert result["touched_transactions"] == 1
     with fresh_db() as s:
@@ -179,28 +162,43 @@ def test_catalogue_edits(client, db_session, fresh_db, agent):
     assert client.post("/agent-edits/categories", headers=agent, json={"name": "Chats", "type": "depense"}).status_code == 409
     tag_id = client.post("/agent-edits/tags", headers=agent, json={"name": "Perso"}).json()["changes"][0]["row_id"]
     assert client.patch(f"/agent-edits/tags/{tag_id}", headers=agent, json={"archived": True}).status_code == 200
-    merchant_id = client.post("/agent-edits/merchants", headers=agent, json={"name": "Zara"}).json()["changes"][0]["row_id"]
-    assert client.patch(f"/agent-edits/merchants/{merchant_id}", headers=agent, json={"category_id": category_id}).status_code == 200
-    rule = client.post("/agent-edits/categorization-rules", headers=agent, json={"pattern": "zara", "category_id": category_id}).json()
+    rule = client.post("/agent-edits/categorization-rules", headers=agent, json={"patterns": ["zara"], "category_id": category_id}).json()
     rule_id = rule["changes"][0]["row_id"]
     assert client.patch(f"/agent-edits/categorization-rules/{rule_id}", headers=agent, json={"priority": 5}).status_code == 200
-    for path in ("categories", "tags", "merchants"):
+    for path in ("categories", "tags"):
         assert client.post(f"/agent-edits/{path}", headers=agent, json={"name": "x", "type": "depense", "pirate": 1}).status_code == 422
         assert client.patch(f"/agent-edits/{path}/999", headers=agent, json={"name": "x"}).status_code == 404
     with fresh_db() as s:
         assert s.query(Category).one().name == "Chats"
         assert s.query(Tag).one().archived is True
-        assert s.query(Merchant).one().category_id == category_id
         assert s.query(CategorizationRule).one().priority == 5
-        assert s.query(AgentEdit).count() == 8
+        assert s.query(AgentEdit).count() == 6
+
+
+def test_reimbursement_rule_journals_the_categories_it_creates_and_undoes(client, db_session, fresh_db, agent):
+    body = {"patterns": ["MARIE DUPONT", "Dupont Marie"], "is_reimbursement": True, "merchant_name": "Maman"}
+    result = client.post("/agent-edits/categorization-rules", headers=agent, json=body).json()
+    assert "MARIE DUPONT" in result["summary"]
+    assert sorted(c["entity"] for c in result["changes"]) == ["categories", "categories", "categorization_rules"]
+    rule = next(c for c in result["changes"] if c["entity"] == "categorization_rules")
+    assert rule["label"] == "MARIE DUPONT"
+    assert {f["field"]: f["after"] for f in rule["fields"]}["patterns"] == "MARIE DUPONT, Dupont Marie"
+    assert undo(client, result["id"])["skipped"] == []
+    with fresh_db() as s:
+        assert s.query(CategorizationRule).count() == s.query(Category).count() == 0
+
+
+def test_an_agent_cannot_write_merchants(client, agent):
+    assert client.post("/agent-edits/merchants", headers=agent, json={"name": "Zara"}).status_code in (404, 405)
 
 
 def test_dry_run_tells_the_effect_and_writes_nothing(client, db_session, fresh_db, agent):
     tx = transaction(db_session, account(db_session), 10.0)
-    result = client.post("/agent-edits/merchants?dry_run=true", headers=agent, json={"name": "Carrefour", "aliases": ["CARREFOUR CITY"]}).json()
+    client.post("/agent-edits/categorization-rules", headers=agent, json={"patterns": ["carrefour"], "merchant_name": "Carrefour"})
+    result = client.post("/agent-edits/categorization-rules/apply?dry_run=true", headers=agent).json()
     assert (result["id"], result["dry_run"], result["touched_transactions"]) == (None, True, 1)
     with fresh_db() as s:
-        assert s.query(Merchant).count() == s.query(MerchantAlias).count() == s.query(AgentEdit).count() == 0
+        assert (s.query(Merchant).count(), s.query(AgentEdit).count()) == (0, 1)  # seule la règle est au journal
         assert s.get(Transaction, tx.id).merchant_id is None
 
 
@@ -211,11 +209,12 @@ def test_an_action_touching_too_many_transactions_is_cancelled(client, db_sessio
     courant = account(db_session)
     for day in (2, 3, 4):
         transaction(db_session, courant, 10.0, day=day)
-    response = client.post("/agent-edits/merchants", headers=agent, json={"name": "Carrefour", "aliases": ["CARREFOUR CITY"]})
+    client.post("/agent-edits/categorization-rules", headers=agent, json={"patterns": ["carrefour"], "merchant_name": "Carrefour"})
+    response = client.post("/agent-edits/categorization-rules/apply", headers=agent)
     assert response.status_code == 422
     assert "3" in response.json()["detail"]
     with fresh_db() as s:
-        assert s.query(Merchant).count() == s.query(AgentEdit).count() == 0
+        assert (s.query(Merchant).count(), s.query(AgentEdit).count()) == (0, 1)
 
 
 def test_no_effect_no_journal_entry(client, db_session, fresh_db, agent):

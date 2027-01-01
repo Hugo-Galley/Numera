@@ -33,7 +33,7 @@ def test_commit_import_end_to_end(client, db_session):
     courses = Category(name="Courses", type="depense")
     db_session.add(courses)
     db_session.commit()
-    db_session.add(CategorizationRule(pattern="carrefour", category_id=courses.id, merchant_name="Carrefour"))
+    db_session.add(CategorizationRule(patterns=["carrefour"], category_id=courses.id, merchant_name="Carrefour"))
     db_session.commit()
 
     body = _post(client, account_id, mapping={"Logement": "CREATE", "Divers": courses.id}).json()
