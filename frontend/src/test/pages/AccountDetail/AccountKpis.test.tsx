@@ -83,6 +83,9 @@ describe("AccountKpis : chargement du résumé de flux", () => {
   const summary = (variation: number) => ({ currency: "EUR", monthly_net_flow: -320, prev_monthly_net_flow: 150, monthly_variation: variation, avg_expense: 20 })
 
   it("une réponse lente d'un filtre précédent n'écrase pas celle du filtre courant", async () => {
+    // Hors janvier : sinon « Ce mois-ci » et « Cette année » commencent le même jour
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 15) })
+    onTestFinished(() => void vi.useRealTimers())
     serveAccount([makeTransaction({ id: 5, merchant: "Boulangerie" })])
     let releaseSlow!: () => void
     const slow = new Promise<void>((resolve) => (releaseSlow = resolve))

@@ -77,6 +77,7 @@ export interface ReimbursableTransaction {
   id: number
   type: string
   merchant: string
+  merchant_obj?: { name: string } | null
   date: string
   amount: number
   currency: string

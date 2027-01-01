@@ -424,7 +424,7 @@ def test_calc_diff_with_negative_values():
     assert pct == -50.0
 
 
-def test_kpi_history_endpoint(client, db_session):
+def test_kpi_history_endpoint(client, db_session, frozen_clock):
     account = Account(name="KPI Account", type="courant", currency="EUR", active=True)
     db_session.add(account)
     db_session.commit()

@@ -205,7 +205,14 @@ def remove_allocation(db: Session, allocation: ReimbursementAllocation) -> None:
 
 
 def _label(tx: Transaction) -> str:
-    return tx.merchant or tx.note or ""
+    """Libellé affiché : le marchand choisi par l'utilisateur, à défaut le texte du relevé."""
+    return (tx.merchant_obj.name if tx.merchant_obj else None) or tx.merchant or tx.note or ""
+
+
+def _names_debtor(tx: Transaction, debtor: str) -> bool:
+    """Débiteur cité dans le libellé affiché ou dans celui de la banque."""
+    name = debtor.strip().lower()
+    return bool(name) and any(name in text.lower() for text in (_label(tx), tx.merchant or ""))
 
 
 def claim_views(db: Session, claims: list[ReimbursementClaim]) -> list[dict[str, Any]]:
@@ -268,7 +275,6 @@ def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
         raise NotFoundError(tr("errors.transaction_not_found"))
     currency = account_currency(db, sortie)
     remaining = cents(claim.expected_amount - claim_received(db, claim.id))
-    debtor = claim.debtor.strip().lower()
     already = {a.entree_transaction_id for a in claim.allocations}
     rows = repo.entree_candidates(
         db, currency, sortie.date - timedelta(days=CANDIDATE_DAYS_BEFORE), sortie.date + timedelta(days=CANDIDATE_DAYS_AFTER)
@@ -281,12 +287,11 @@ def candidates(db: Session, claim: ReimbursementClaim) -> list[dict[str, Any]]:
         available = cents(e.amount - cents(allocated.get(e.id)))
         if available <= EPS:
             continue
-        label = _label(e)
         out.append({
-            "id": e.id, "account_id": e.account_id, "date": e.date, "label": label,
+            "id": e.id, "account_id": e.account_id, "date": e.date, "label": _label(e),
             "amount": cents(e.amount), "available": available,
             "day_gap": abs((e.date.date() - sortie.date.date()).days),
-            "debtor_match": bool(debtor) and debtor in label.lower(),
+            "debtor_match": _names_debtor(e, claim.debtor),
         })
     out.sort(key=lambda c: (not c["debtor_match"], abs(c["available"] - remaining) > EPS, c["day_gap"], c["id"]))
     return out[:CANDIDATE_LIMIT]
@@ -312,9 +317,8 @@ def claims_for_entree(db: Session, entree: Transaction) -> dict[str, Any]:
     if entree.type != "Entree":
         _refuse(tr("reimbursements.only_entree_repays"))
     currency = account_currency(db, entree)
-    label = _label(entree).lower()
     open_claims = [v for v in list_claims(db, "open") if v["currency"] == currency]
-    open_claims.sort(key=lambda v: (v["debtor"].strip().lower() not in label, v["expense"]["date"]))
+    open_claims.sort(key=lambda v: (not _names_debtor(entree, v["debtor"]), v["expense"]["date"]))
     allocations = repo.allocations_of_entree(db, entree.id)
     return {
         "entree_id": entree.id,

@@ -26,6 +26,15 @@ function setup(onPost: () => Response | Promise<Response> = () => HttpResponse.j
 }
 
 describe("ReimbursementDialog : dépense", () => {
+  it("affiche le libellé de l'utilisateur, pas celui de la banque", async () => {
+    server.use(http.get(apiUrl("/reimbursements/expenses/:id/claims"), () => HttpResponse.json({ expense_id: 30, amount: 100, declared: 0, undeclared: 100, claims: [] })))
+    const transaction = { ...expense, merchant: "CB RESTO 1234", merchant_obj: { name: "Restaurant" } }
+    renderWithProviders(<ReimbursementDialog open transaction={transaction} onOpenChange={vi.fn()} onDone={vi.fn()} />, { auth: true })
+
+    expect(await screen.findByText(/Restaurant · 10\/06\/2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/CB RESTO 1234/)).not.toBeInTheDocument()
+  })
+
   it("exige un débiteur et un montant positif", async () => {
     const { user, posted } = setup()
     await screen.findByText("Aucune créance sur cette dépense.")
