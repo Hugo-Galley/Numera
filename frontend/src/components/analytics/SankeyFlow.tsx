@@ -47,7 +47,7 @@ export function SankeyFlow({ data, currency = "EUR", onCategoryClick }: SankeyFl
 
   if (isEmpty) {
     return (
-      <div className="flex items-center justify-center h-[200px] text-slate-400">
+      <div className="flex items-center justify-center h-[12.5rem] text-slate-400">
         {/* `data` vaut null tant que l'API n'a pas répondu : ce n'est pas encore « pas de données » */}
         {data ? t("sankeyFlow.pasAssezDeDonneesPour") : t("sankeyFlow.chargementDuDiagramme")}
       </div>
@@ -139,7 +139,7 @@ export function SankeyFlow({ data, currency = "EUR", onCategoryClick }: SankeyFl
                 <text
                   x={labelX}
                   y={cy - 3}
-                  fontSize="11"
+                  fontSize="0.6875rem"
                   fontWeight="600"
                   fill="#1e293b"
                   stroke="#ffffff"
@@ -151,7 +151,7 @@ export function SankeyFlow({ data, currency = "EUR", onCategoryClick }: SankeyFl
                 <text
                   x={labelX}
                   y={cy + 10}
-                  fontSize="11"
+                  fontSize="0.6875rem"
                   fontWeight="500"
                   fill="#64748b"
                   stroke="#ffffff"

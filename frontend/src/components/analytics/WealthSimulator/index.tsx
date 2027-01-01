@@ -54,7 +54,7 @@ export function WealthSimulator({ initialCapitalDefault = 10000 }: WealthSimulat
               <TabsTrigger value="events" className="text-xs py-2.5 md:py-1.5 px-3 relative whitespace-nowrap">
                 {t("index.evenementsDeVie")}
                 {activeEventsCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 w-4 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex h-5 w-4 items-center justify-center rounded-full bg-indigo-600 text-[0.6875rem] font-bold text-white">
                     {activeEventsCount}
                   </span>
                 )}

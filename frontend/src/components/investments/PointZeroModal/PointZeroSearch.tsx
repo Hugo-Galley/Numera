@@ -87,15 +87,15 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                         className="h-7 w-7 rounded-md shrink-0 shadow-2xs"
                       />
                       <div className="flex flex-col min-w-0">
-                        <span className="max-w-[280px] truncate text-xs font-semibold text-slate-900 max-sm:max-w-[60vw]">
+                        <span className="max-w-[17.5rem] truncate text-xs font-semibold text-slate-900 max-sm:max-w-[60vw]">
                           {item.name || item.symbol}
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="font-mono text-[11px] text-slate-400 font-medium">
+                          <span className="font-mono text-[0.6875rem] text-slate-400 font-medium">
                             {item.symbol}
                           </span>
                           {item.isin && (
-                            <span className="font-mono text-[11px] text-slate-400">
+                            <span className="font-mono text-[0.6875rem] text-slate-400">
                               • {item.isin}
                             </span>
                           )}
@@ -103,16 +103,16 @@ export function PointZeroSearch({ ctx }: { ctx: PointZeroModalCtx }) {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[38px] sm:pl-0">
-                      <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[11px] px-1.5 py-0 font-normal">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[2.375rem] sm:pl-0">
+                      <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[0.6875rem] px-1.5 py-0 font-normal">
                         {item.type || (item.is_etf ? "ETF" : t("shared.action"))}
                       </Badge>
                       {item.etf_profile_id && (
-                        <Badge variant="outline" className="text-[11px] px-1.5 py-0 font-normal text-emerald-700 bg-emerald-50 border-emerald-200">
+                        <Badge variant="outline" className="text-[0.6875rem] px-1.5 py-0 font-normal text-emerald-700 bg-emerald-50 border-emerald-200">
                           {t("pointZeroSearch.profilEtfInclus")}
                         </Badge>
                       )}
-                      <span className="text-[11px] text-slate-400 font-mono">
+                      <span className="text-[0.6875rem] text-slate-400 font-mono">
                         {item.exchange || item.currency}
                       </span>
                     </div>

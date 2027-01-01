@@ -48,7 +48,7 @@ export function AssetClassTreemap({ ctx }: { ctx: InvestmentsCtx }) {
             )}
             </>
           ) : (
-            <div className="h-[400px] flex items-center justify-center">
+            <div className="h-[25rem] flex items-center justify-center">
               <div className="h-8 w-8 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin" />
             </div>
           )}

@@ -32,7 +32,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               {t("formSecurityFields.actifBoursierTitreEtfAction")}
             </span>
           </div>
-          <Badge variant="outline" className="text-[11px] font-normal">
+          <Badge variant="outline" className="text-[0.6875rem] font-normal">
             {t("formSecurityFields.optionnel")}
           </Badge>
         </div>
@@ -70,15 +70,15 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                   <span>{t("formSecurityFields.calculAutomatiqueDesPartsDca")}</span>
                 </div>
-                <Badge variant="outline" className="text-[11px] bg-white text-blue-700 border-blue-200 font-semibold">
+                <Badge variant="outline" className="text-[0.6875rem] bg-white text-blue-700 border-blue-200 font-semibold">
                   {t("shared.auto")}
                 </Badge>
               </div>
-              <p className="text-[11px] text-blue-800/80 leading-relaxed">
-                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[11px] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
+              <p className="text-[0.6875rem] text-blue-800/80 leading-relaxed">
+                {t("formSecurityFields.leNombreDePartsSera")}<code className="font-mono text-[0.6875rem] bg-blue-100/60 px-1 py-0.5 rounded">{t("formSecurityFields.partsMontantCours")}</code>).
               </p>
               {formData.amount && formData.unit_price && Number(formData.unit_price) > 0 && (
-                <div className="pt-1.5 text-[11px] font-semibold text-blue-900 flex items-center justify-between border-t border-blue-200/40">
+                <div className="pt-1.5 text-[0.6875rem] font-semibold text-blue-900 flex items-center justify-between border-t border-blue-200/40">
                   <span className="text-blue-700/80">{t("misc.estimateAtPrice", { price: formatCurrency(Number(formData.unit_price)) })}</span>
                   <span className="font-mono font-bold text-blue-950 bg-white px-2 py-0.5 rounded shadow-2xs">
                     {t("misc.unitsApprox", { value: (Number(formData.amount) / Number(formData.unit_price)).toLocaleString(appLocale(), { maximumFractionDigits: 4 }) })}
@@ -94,7 +94,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                   onCheckedChange={(v) => setFormData(prev => ({ ...prev, whole_shares: v === true }))}
                   className="mt-0.5 rounded-md h-4 w-4"
                 />
-                <span className="text-[11px] leading-relaxed text-slate-700">
+                <span className="text-[0.6875rem] leading-relaxed text-slate-700">
                   <span className="font-semibold text-slate-900">{t("formSecurityFields.partsEntieresPea")}</span>
                   {" "}{i18n.t("misc.wholeShares", { ns: "recurring" })}
                 </span>
@@ -105,7 +105,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               <button
                 type="button"
                 onClick={() => setIsManualQuantityOpen(!isManualQuantityOpen)}
-                className="text-[11px] text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2"
+                className="text-[0.6875rem] text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2"
               >
                 {isManualQuantityOpen ? t("formSecurityFields.masquerLaSaisieManuelleDe") : t("formSecurityFields.fixerUnNombreDeParts")}
               </button>
@@ -116,7 +116,7 @@ export function FormSecurityFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
                     setFormData(prev => ({ ...prev, quantity: "" }))
                     setIsManualQuantityOpen(false)
                   }}
-                  className="text-[11px] text-red-500 hover:underline"
+                  className="text-[0.6875rem] text-red-500 hover:underline"
                 >
                   {t("formSecurityFields.revenirAuCalculAuto")}
                 </button>

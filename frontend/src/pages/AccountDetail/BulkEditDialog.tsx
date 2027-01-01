@@ -16,7 +16,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
     <>
       {/* Bulk Edit Dialog */}
       <Dialog open={isBulkEditDialogOpen} onOpenChange={setIsBulkEditDialogOpen}>
-        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[425px]">
+        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[26.5625rem]">
           <DialogHeader>
             <DialogTitle>{t("tx.bulk.editTitle")}</DialogTitle>
             <DialogDescription>
@@ -64,7 +64,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
               <div className="flex items-center justify-between">
                 <Label htmlFor="bulk-edit-dialog-3">{t("shared.tags")}</Label>
                 <Select value={bulkTagAction} onValueChange={(v) => { if (v === "keep" || v === "replace") setBulkTagAction(v) }}>
-                  <SelectTrigger id="bulk-edit-dialog-3" className="w-[150px] h-8 text-xs">
+                  <SelectTrigger id="bulk-edit-dialog-3" className="w-[9.375rem] h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -95,7 +95,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
                       >
                         <Badge 
                           variant="outline" 
-                          className="px-2 py-0 h-5 border-none text-white font-bold text-[11px]"
+                          className="px-2 py-0 h-5 border-none text-white font-bold text-[0.6875rem]"
                           style={{ backgroundColor: tag.color || "#64748b" }}
                         >
                           {tag.name}
@@ -104,7 +104,7 @@ export function BulkEditDialog({ ctx }: { ctx: AccountDetailView }) {
                     </div>
                   ))}
                   {availableTags.length === 0 && (
-                    <p className="text-[11px] text-slate-400">{t("tx.bulk.noTags")}</p>
+                    <p className="text-[0.6875rem] text-slate-400">{t("tx.bulk.noTags")}</p>
                   )}
                 </div>
               )}

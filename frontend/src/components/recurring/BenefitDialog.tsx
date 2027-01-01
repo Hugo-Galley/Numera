@@ -82,7 +82,7 @@ export function BenefitDialog({ open, editing, accounts, onOpenChange, onSaved }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-[540px]">
+      <DialogContent className="rounded-2xl sm:max-w-[33.75rem]">
         <DialogHeader>
           <DialogTitle>{editing ? t("benefitDialog.modifierLAide") : t("shared.nouvelleAide")}</DialogTitle>
           <LearnMore short={t("benefitDialog.short")} details={t("benefitDialog.rienNEstAjouteA")} />

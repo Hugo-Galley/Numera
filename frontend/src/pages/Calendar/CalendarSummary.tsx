@@ -26,13 +26,13 @@ export function CalendarSummary({ ctx }: { ctx: CalendarCtx }) {
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-sm min-h-10">
                     <div className="flex items-center gap-2 min-w-0">
                       <Clock className="h-4 w-4 text-amber-500" />
-                      <span className="font-medium truncate max-w-[140px]">{ev.name}</span>
+                      <span className="font-medium truncate max-w-[8.75rem]">{ev.name}</span>
                     </div>
                     <div className="flex flex-col items-end shrink-0">
                       <span className={cn("font-bold whitespace-nowrap tabular-nums", isEvNegative ? "text-slate-900" : "text-emerald-600")}>
                         {isEvNegative ? "-" : "+"}{isPrivacyMode ? "***" : formatCurrency(ev.amount, ev.currency)}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[0.6875rem] text-slate-400">
                         {new Date(ev.date).toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' })}
                       </span>
                     </div>

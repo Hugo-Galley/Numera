@@ -9,7 +9,7 @@ export function WealthForecast() {
   const { t } = useTranslation("tools")
   const ctx = useWealthForecast()
   const { data, error, loading } = ctx
-  if (loading && !data) return <Skeleton className="h-[480px] w-full rounded-xl" />
+  if (loading && !data) return <Skeleton className="h-[30rem] w-full rounded-xl" />
   if (error || !data) {
     return <p className="text-sm text-rose-600">{t("index.impossibleDeCalculerLaPrevision")}</p>
   }

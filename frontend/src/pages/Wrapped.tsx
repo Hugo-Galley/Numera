@@ -26,7 +26,7 @@ function Kpi({ label, value, delta }: { label: string; value: string; delta?: Re
   return (
     <Card className="shadow-xs">
       <CardContent className="space-y-1 p-4 sm:p-5">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:text-xs">{label}</p>
+        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-foreground sm:text-xs">{label}</p>
         <p className="whitespace-nowrap text-lg font-black tabular-nums tracking-tight amount-blur min-[400px]:text-xl sm:text-2xl">{value}</p>
         <div className="min-h-5">{delta}</div>
       </CardContent>
@@ -190,14 +190,14 @@ export default function Wrapped() {
                   <ChartContainer label={t("wrapped.moisParMois")} width="100%" height="100%">
                     <BarChart data={report.months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
-                      <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} interval={0} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: CHART_COLORS.axis }} tickFormatter={(v: number) => formatCompactCurrency(v)} width={52} />
+                      <XAxis dataKey="month" tickFormatter={(m: number) => (narrow ? monthShort(m).charAt(0).toUpperCase() : monthShort(m))} axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} interval={0} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: "0.75rem", fill: CHART_COLORS.axis }} tickFormatter={(v: number) => formatCompactCurrency(v)} width={52} />
                       <Tooltip itemSorter={keepSeriesOrder}
                         labelFormatter={(m) => monthName(Number(m))}
                         formatter={numberFormatter((v: number) => formatCurrency(v))}
                         contentStyle={TOOLTIP_STYLE}
                       />
-                      <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
+                      <Legend itemSorter={null} wrapperStyle={{ fontSize: "0.75rem" }} />
                       <Bar dataKey="income" name={t("wrapped.revenus")} fill={CHART_COLORS.positive} radius={[4, 4, 0, 0]} />
                       <Bar dataKey="real_expenses" name={t("shared.depenses")} fill={CHART_COLORS.negative} radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -234,7 +234,7 @@ export default function Wrapped() {
                       <div className="h-1.5 rounded-full" style={{ width: `${c.percentage}%`, backgroundColor: c.color || "#0f172a" }} />
                     </div>
                     {hoursLabel(c.work_hours, hoursPerDay) && (
-                      <p className="text-[11px] text-muted-foreground amount-blur">{hoursLabel(c.work_hours, hoursPerDay)}</p>
+                      <p className="text-[0.6875rem] text-muted-foreground amount-blur">{hoursLabel(c.work_hours, hoursPerDay)}</p>
                     )}
                   </li>
                 ))}

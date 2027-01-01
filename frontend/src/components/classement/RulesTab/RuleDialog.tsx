@@ -70,7 +70,7 @@ export function RuleDialog({ rule, initial, applyOnSave = false, categories, onS
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[460px]">
+      <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[28.75rem]">
         <form onSubmit={(event) => void save(event)}>
           <DialogHeader>
             <DialogTitle>{t(rule ? "rules.editTitle" : "rules.new")}</DialogTitle>

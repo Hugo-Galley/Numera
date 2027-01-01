@@ -36,7 +36,7 @@ export function ImportPreviewCard({ ctx }: { ctx: ImportFlowCtx }) {
         <CardContent className="grid gap-3 p-4 sm:p-6 grid-cols-3">
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-2xl border border-slate-100 bg-white p-3 shadow-xs">
-              <p className="text-[11px] uppercase font-black text-slate-400 tracking-widest">{stat.label}</p>
+              <p className="text-[0.6875rem] uppercase font-black text-slate-400 tracking-widest">{stat.label}</p>
               <p className={`mt-1 text-2xl font-extrabold ${stat.tone ?? "text-slate-900"}`}>{stat.value}</p>
             </div>
           ))}
@@ -57,11 +57,11 @@ export function ImportPreviewCard({ ctx }: { ctx: ImportFlowCtx }) {
             {preview.preview.map((row, i) => (
               <li key={i} className={`flex items-center justify-between gap-3 px-4 py-3 ${row.error ? "bg-rose-50" : row.duplicate ? "opacity-50" : ""}`}>
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-bold text-slate-900">{row.Commercant}{row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[11px] text-amber-600">{t("duplicateBadge")}</Badge>}</div>
+                  <div className="truncate text-sm font-bold text-slate-900">{row.Commercant}{row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[0.6875rem] text-amber-600">{t("duplicateBadge")}</Badge>}</div>
                   {row.error && <p className="text-xs font-medium text-rose-600">{t("line", { line: row.line, error: row.error })}</p>}
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
                     <span>{row.Date}</span>
-                    <Badge variant="outline" className="h-5 max-w-40 truncate border-slate-200 py-0 text-[11px] font-bold text-slate-600">{row.Categorie}</Badge>
+                    <Badge variant="outline" className="h-5 max-w-40 truncate border-slate-200 py-0 text-[0.6875rem] font-bold text-slate-600">{row.Categorie}</Badge>
                   </div>
                 </div>
                 <span className="shrink-0 whitespace-nowrap text-sm font-black tabular-nums text-slate-900">{row.Montant}€</span>
@@ -72,11 +72,11 @@ export function ImportPreviewCard({ ctx }: { ctx: ImportFlowCtx }) {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b border-slate-100">
-                  <TableHead className="text-[11px] uppercase font-black tracking-widest text-slate-400">{t("columns.date")}</TableHead>
-                  <TableHead className="text-[11px] uppercase font-black tracking-widest text-slate-400">{t("columns.type")}</TableHead>
-                  <TableHead className="text-[11px] uppercase font-black tracking-widest text-slate-400">{t("columns.merchant")}</TableHead>
-                  <TableHead className="text-[11px] uppercase font-black tracking-widest text-slate-400">{t("columns.category")}</TableHead>
-                  <TableHead className="text-right text-[11px] uppercase font-black tracking-widest text-slate-400">{t("columns.amount")}</TableHead>
+                  <TableHead className="text-[0.6875rem] uppercase font-black tracking-widest text-slate-400">{t("columns.date")}</TableHead>
+                  <TableHead className="text-[0.6875rem] uppercase font-black tracking-widest text-slate-400">{t("columns.type")}</TableHead>
+                  <TableHead className="text-[0.6875rem] uppercase font-black tracking-widest text-slate-400">{t("columns.merchant")}</TableHead>
+                  <TableHead className="text-[0.6875rem] uppercase font-black tracking-widest text-slate-400">{t("columns.category")}</TableHead>
+                  <TableHead className="text-right text-[0.6875rem] uppercase font-black tracking-widest text-slate-400">{t("columns.amount")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -86,11 +86,11 @@ export function ImportPreviewCard({ ctx }: { ctx: ImportFlowCtx }) {
                     <TableCell className="text-xs text-slate-500 font-medium">{row.Type}</TableCell>
                     <TableCell className="font-bold text-xs text-slate-900">
                       {row.Commercant}
-                      {row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[11px] text-amber-600">{t("duplicateBadge")}</Badge>}
+                      {row.duplicate && <Badge variant="outline" className="ml-2 h-5 border-amber-200 py-0 text-[0.6875rem] text-amber-600">{t("duplicateBadge")}</Badge>}
                       {row.error && <span className="block font-medium text-rose-600">{t("line", { line: row.line, error: row.error })}</span>}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[11px] font-bold py-0 h-5 border-slate-200 text-slate-600">
+                      <Badge variant="outline" className="text-[0.6875rem] font-bold py-0 h-5 border-slate-200 text-slate-600">
                         {row.Categorie}
                       </Badge>
                     </TableCell>

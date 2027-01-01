@@ -20,7 +20,7 @@ export function FilterBar({ ctx }: { ctx: AccountDetailView }) {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Select onValueChange={handleQuickFilter}>
-            <SelectTrigger aria-label={t("tx.quickPeriod")} className="h-11 w-full sm:h-9 sm:w-[140px] bg-slate-50 border-slate-200 text-xs font-medium">
+            <SelectTrigger aria-label={t("tx.quickPeriod")} className="h-11 w-full sm:h-9 sm:w-[8.75rem] bg-slate-50 border-slate-200 text-xs font-medium">
               <SelectValue placeholder={t("tx.quickPeriod")} />
             </SelectTrigger>
             <SelectContent>
@@ -40,15 +40,15 @@ export function FilterBar({ ctx }: { ctx: AccountDetailView }) {
               aria-label={t("tx.dateFrom")}
               value={dateStart} 
               onChange={(e) => setDateStart(e.target.value)} 
-              className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[120px] sm:flex-none sm:text-xs" 
+              className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[7.5rem] sm:flex-none sm:text-xs" 
             />
-            <span className="text-slate-300 text-[11px] font-bold">{t("tx.to")}</span>
+            <span className="text-slate-300 text-[0.6875rem] font-bold">{t("tx.to")}</span>
             <Input
               type="date" 
               aria-label={t("tx.dateTo")}
               value={dateEnd} 
               onChange={(e) => setDateEnd(e.target.value)} 
-              className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[120px] sm:flex-none sm:text-xs" 
+              className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0 sm:w-[7.5rem] sm:flex-none sm:text-xs" 
             />
             {(dateStart || dateEnd) && (
               <Button aria-label={t("tx.clearDates")} 

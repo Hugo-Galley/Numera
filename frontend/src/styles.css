@@ -387,6 +387,13 @@ body.privacy-enabled textarea.privacy-masked:focus {
 
 /* PWA : pas de halo gris au toucher, pas de rebond de page derrière l'app */
 @layer base {
+  /* Affichage compact sur ordinateur : tout est en rem, donc tout suit (équivaut à un zoom de 80 %).
+     Écran tactile exclu : cibles au doigt, et iOS zoome sur un champ de moins de 16 px. */
+  @media (min-width: 768px) and (pointer: fine) {
+    html {
+      font-size: 80%;
+    }
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;

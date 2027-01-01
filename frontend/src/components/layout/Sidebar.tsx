@@ -160,7 +160,7 @@ export function Sidebar({ className, onItemClick, hideBrand }: { className?: str
                     {t(`items.${item.name}`)}
                     {"badge" in item && urgentActions > 0 && (
                       <span
-                        className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white"
+                        className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[0.6875rem] font-bold text-white"
                         aria-label={t("urgentActions", { count: urgentActions })}
                       >
                         {urgentActions}

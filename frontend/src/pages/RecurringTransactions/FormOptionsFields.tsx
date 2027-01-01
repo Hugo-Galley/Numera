@@ -25,7 +25,7 @@ export function FormOptionsFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
       {formData.frequency === "monthly" && (
         <div role="group" aria-labelledby="excluded-months-label" className="space-y-2">
           <p id="excluded-months-label" className="text-sm font-medium">{t("formScheduleFields.moisIrreguliersExclusions")}</p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[0.6875rem] text-slate-500">
             {t("formScheduleFields.selectionnezLesMoisOuCe")} <strong className="font-semibold text-slate-700">{t("formScheduleFields.pasDebite")}</strong> {t("formScheduleFields.exNonPreleveEnMai")}
           </p>
           <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 pt-1">
@@ -62,7 +62,7 @@ export function FormOptionsFields({ ctx }: { ctx: RecurringTransactionsCtx }) {
               <button
                 type="button"
                 onClick={() => setFormData(prev => ({ ...prev, excluded_months: [] }))}
-                className="text-[11px] text-slate-400 hover:text-slate-600 underline"
+                className="text-[0.6875rem] text-slate-400 hover:text-slate-600 underline"
               >
                 {t("formScheduleFields.reinitialiserLesExclusions")}
               </button>

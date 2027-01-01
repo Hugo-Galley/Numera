@@ -43,7 +43,7 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
             <Plus className="h-4 w-4 mr-2" /> {t("tx.dialog.new")}
           </Button>
         </DialogTrigger>
-        <DialogContent onOpenAutoFocus={focusInitialField} className="max-sm:[&_input]:text-base sm:max-w-[425px] rounded-2xl border-none shadow-2xl max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
+        <DialogContent onOpenAutoFocus={focusInitialField} className="max-sm:[&_input]:text-base sm:max-w-[26.5625rem] rounded-2xl border-none shadow-2xl max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{editTxId ? t("tx.dialog.edit") : t("tx.dialog.new")}</DialogTitle>
             <DialogDescription>
@@ -147,7 +147,7 @@ export function TransactionDialog({ ctx }: { ctx: AccountDetailView }) {
                         >
                           <Badge 
                             variant="outline" 
-                            className="px-2 py-0 h-5 border-none text-white font-bold text-[11px]"
+                            className="px-2 py-0 h-5 border-none text-white font-bold text-[0.6875rem]"
                             style={{ backgroundColor: tag.color || "#64748b" }}
                           >
                             {tag.name}

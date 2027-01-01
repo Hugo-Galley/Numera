@@ -26,5 +26,5 @@ export function ToolsCatalogGate({ children }: { children: ReactNode }) {
     }
   }, [language])
 
-  return ready ? children : <Skeleton className="h-[420px] w-full rounded-xl" />
+  return ready ? children : <Skeleton className="h-[26.25rem] w-full rounded-xl" />
 }

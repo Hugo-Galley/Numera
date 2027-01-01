@@ -174,7 +174,7 @@ export function buildSlides(report: WrappedReport, hoursPerDay: number): Slide[]
           <div className="mt-6 h-40 w-full max-w-lg">
             <ChartContainer label={i18n.t("wrappedSlides.monthsChart", { ns: "wrapped" })} width="100%" height="100%">
               <BarChart data={report.months}>
-                <XAxis dataKey="month" tickFormatter={monthShort} tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="month" tickFormatter={monthShort} tick={{ fill: "rgba(255,255,255,0.6)", fontSize: "0.6875rem" }} axisLine={false} tickLine={false} />
                 <Tooltip itemSorter={keepSeriesOrder}
                   cursor={{ fill: "rgba(255,255,255,0.05)" }}
                   labelFormatter={(m) => monthName(Number(m))}

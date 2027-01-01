@@ -48,7 +48,7 @@ export function HoldingOwner({ holding, onSaved }: HoldingOwnerProps) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         {label ? (
-          <button type="button" className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-sans text-[11px] font-semibold text-amber-700 hover:bg-amber-100">
+          <button type="button" className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-sans text-[0.6875rem] font-semibold text-amber-700 hover:bg-amber-100">
             {label}
           </button>
         ) : (

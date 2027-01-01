@@ -47,7 +47,7 @@ export function SnapshotsCard({ ctx }: { ctx: AccountDetailView }) {
                     {snapSortField === "current_value" && (snapSortOrder === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                   </div>
                 </TableHead>
-                <TableHead className="text-right w-[80px]">{tc("actions.actions")}</TableHead>
+                <TableHead className="text-right w-[5rem]">{tc("actions.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

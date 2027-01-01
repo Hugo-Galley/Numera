@@ -20,7 +20,7 @@ export default function Savings() {
       {loadFailed && !loading ? (
         <ErrorState message={i18n.t("misc.loadFailed", { ns: "savings" })} onRetry={() => { setLoadFailed(false); loadData() }} />
       ) : loading ? (
-        <div className="flex items-center justify-center h-[400px]">
+        <div className="flex items-center justify-center h-[25rem]">
            <div className="flex flex-col items-center gap-4">
              <div className="h-10 w-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin" />
              <p className="text-slate-500 font-medium">{t("index.analyseEnCours")}</p>

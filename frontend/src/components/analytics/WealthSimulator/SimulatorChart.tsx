@@ -30,7 +30,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 onCheckedChange={setShowInflationAdjusted}
                 className="scale-75"
               />
-              <Label htmlFor="toggle-inflation" className="text-[11px] font-semibold cursor-pointer text-slate-600">
+              <Label htmlFor="toggle-inflation" className="text-[0.6875rem] font-semibold cursor-pointer text-slate-600">
                 {t("simulatorChart.ajusterInflation")}
               </Label>
             </div>
@@ -44,7 +44,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 onCheckedChange={setShowMonteCarlo}
                 className="scale-75"
               />
-              <Label htmlFor="toggle-montecarlo" className="text-[11px] font-semibold cursor-pointer text-slate-600">
+              <Label htmlFor="toggle-montecarlo" className="text-[0.6875rem] font-semibold cursor-pointer text-slate-600">
                 {t("simulatorChart.montrerScenarios")}
               </Label>
             </div>
@@ -53,7 +53,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
       </div>
 
       {/* GRAPHIQUE RECHARTS PRINCIPAL */}
-      <div className="h-[260px] md:h-[360px] w-full bg-white rounded-xl border border-slate-50 p-2 shadow-inner">
+      <div className="h-[16.25rem] md:h-[22.5rem] w-full bg-white rounded-xl border border-slate-50 p-2 shadow-inner">
         <ChartContainer label={t("simulatorChart.courbeDeProjectionPatrimoniale")} width="100%" height="100%">
           {isVolatile && showMonteCarlo ? (
             <LineChart data={data?.items || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -62,16 +62,16 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
+                tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.muted }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
+                tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.muted }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: "0.6875rem" }} />
               <Line
                 type="monotone"
                 dataKey={showInflationAdjusted ? "total_value_p90_real" : "total_value_p90"}
@@ -116,16 +116,16 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
                 dataKey="year" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
+                tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.muted }}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: CHART_COLORS.muted }}
+                tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.muted }}
                 tickFormatter={(val) => formatCompactCurrency(val)}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+              <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: "0.6875rem" }} />
               <Area
                 type="monotone"
                 dataKey="initial_capital"
@@ -168,7 +168,7 @@ export function SimulatorChart({ ctx }: { ctx: WealthSimulatorCtx }) {
       </div>
 
       {/* PETIT DECHARGE LEGAL / NOTES TECHNIQUE */}
-      <div className="flex items-start gap-2 text-[11px] text-slate-400 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100 border-dashed">
+      <div className="flex items-start gap-2 text-[0.6875rem] text-slate-400 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100 border-dashed">
         <Info className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
         <p className="leading-relaxed">
           {t("simulatorChart.calculsFinanciersSousJacentsBases")}

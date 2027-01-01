@@ -148,7 +148,7 @@ export function DrilldownSheet() {
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold tabular-nums text-slate-900">{formatCurrency(share, currencyOf(tx))}</p>
                       {isPart && (
-                        <p className="flex items-center justify-end gap-1 text-[11px] text-slate-400">
+                        <p className="flex items-center justify-end gap-1 text-[0.6875rem] text-slate-400">
                           <Split className="h-3 w-3" />sur {formatCurrency(tx.amount, currencyOf(tx))}
                         </p>
                       )}

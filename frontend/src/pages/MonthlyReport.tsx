@@ -138,7 +138,7 @@ export default function IntelligentReport() {
             <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(-1)} aria-label={t("shared.moisPrecedent")} disabled={loading}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
-            <span className="min-w-[150px] flex-1 text-center md:flex-none text-sm font-bold">
+            <span className="min-w-[9.375rem] flex-1 text-center md:flex-none text-sm font-bold">
               {monthName(date.month)} {date.year}
             </span>
             <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" onClick={() => changeMonth(1)} aria-label={t("shared.moisSuivant")} disabled={loading || atLatest}>
@@ -173,7 +173,7 @@ export default function IntelligentReport() {
               <Headline label={t("shared.depensesReelles")} value={formatCurrency(data.real_expenses)}>
                 <Delta diff={data.comparison.expenses_diff} pct={data.comparison.expenses_diff_pct} />
                 {hasExceptional && (
-                  <div className="amount-blur text-[11px] text-slate-400">
+                  <div className="amount-blur text-[0.6875rem] text-slate-400">
                     {formatCurrency(data.real_expenses_excl_exceptional)} hors exceptionnel
                   </div>
                 )}

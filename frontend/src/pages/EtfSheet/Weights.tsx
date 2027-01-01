@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { useRemScale } from "@/hooks/useRemScale"
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import { Cell, Pie, PieChart, Tooltip } from "recharts"
@@ -10,6 +11,7 @@ import { formatRate } from "@/lib/utils"
 import type { EtfWeight } from "./types"
 
 function WeightsDonut({ title, otherLabel, rows }: { title: string; otherLabel: string; rows: { name: string; weight: number }[] }) {
+  const remScale = useRemScale()
   const titleId = useId()
   // En % du fonds ; une part négative (dérivés) ne se dessine pas
   const total = rows.reduce((sum, r) => sum + Math.max(r.weight, 0), 0)
@@ -21,11 +23,11 @@ function WeightsDonut({ title, otherLabel, rows }: { title: string; otherLabel: 
         <CardHeader className="pb-2">
           <CardTitle id={titleId} className="text-base">{title}</CardTitle>
         </CardHeader>
-        <CardContent className="grid items-center gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
-          <div className="h-[180px]" aria-hidden="true">
+        <CardContent className="grid items-center gap-4 sm:grid-cols-[11.25rem_minmax(0,1fr)]">
+          <div className="h-[11.25rem]" aria-hidden="true">
             <ChartContainer label={title} width="100%" height="100%">
               <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-                <Pie data={slices} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={84}
+                <Pie data={slices} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52 * remScale} outerRadius={84 * remScale}
                   paddingAngle={slices.length > 1 ? 1.5 : 0} stroke="none" isAnimationActive={false}>
                   {slices.map((s) => <Cell key={s.key} fill={s.color} />)}
                 </Pie>

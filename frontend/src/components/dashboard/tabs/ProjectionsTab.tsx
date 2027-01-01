@@ -111,7 +111,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
             {allAccounts && <> {t("projections.scopeAll")}</>}
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
+        <CardContent className="p-2 pt-4 sm:p-6 h-[17.5rem] md:h-[25rem]">
           <ChartContainer label={t("projections.chartTitle")} width="100%" height="100%">
             <AreaChart data={projection?.points || []} margin={isMobile ? { top: 8, right: 12, left: 0, bottom: 4 } : { top: 40, right: 30, left: 20, bottom: 20 }}>
               <defs>
@@ -125,14 +125,14 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                 dataKey="date" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 11, fill: CHART_COLORS.axis }} 
+                tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} 
                 tickFormatter={(v) => safeFormat(v, "d MMM")}
                 minTickGap={30}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: isMobile ? 11 : 12, fill: CHART_COLORS.axis }} 
+                tick={{ fontSize: isMobile ? "0.6875rem" : "0.75rem", fill: CHART_COLORS.axis }} 
                 width={isMobile ? 52 : 60}
                 tickFormatter={(v) => formatCompactCurrency(v, displayCurrency)}
               />
@@ -164,7 +164,7 @@ export function ProjectionsTab({ projection, displayCurrency, allAccounts = fals
                      </div>
                      <div className="min-w-0">
                        <p className="truncate text-sm font-bold text-slate-900">{ev.name}</p>
-                       <p className="text-[11px] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
+                       <p className="text-[0.6875rem] text-slate-500 font-medium uppercase">{format(new Date(ev.date), "d MMMM", { locale: dateLocale() })}</p>
                      </div>
                    </div>
                    <span className={`shrink-0 whitespace-nowrap tabular-nums text-sm font-black amount-blur ${ev.is_income ? 'text-emerald-600' : 'text-slate-900'}`}>

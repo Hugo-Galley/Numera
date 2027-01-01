@@ -17,7 +17,7 @@ export function TransactionsToolbar({ ctx }: { ctx: AccountDetailView }) {
         <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2"><History className="h-5 w-5 text-slate-400" /> {t("tx.history")}</h2>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger aria-label={t("shared.type")} className={`h-11 w-full gap-2 bg-white sm:col-span-1 sm:h-9 sm:w-[130px] ${availableTags.length > 0 ? "" : "col-span-2"}`}>
+            <SelectTrigger aria-label={t("shared.type")} className={`h-11 w-full gap-2 bg-white sm:col-span-1 sm:h-9 sm:w-[8.125rem] ${availableTags.length > 0 ? "" : "col-span-2"}`}>
               <SelectValue placeholder={t("shared.type")} />
             </SelectTrigger>
             <SelectContent>
@@ -31,7 +31,7 @@ export function TransactionsToolbar({ ctx }: { ctx: AccountDetailView }) {
 
           {/* Mobile : pleine largeur, sous Type / Tags, pour que « Toutes catégories » ne touche pas le chevron */}
           <Select value={filterCategory} onValueChange={setFilterCategory}>
-            <SelectTrigger aria-label={t("shared.category")} className="order-1 col-span-2 h-11 w-full gap-2 bg-white sm:order-none sm:col-span-1 sm:h-9 sm:w-[170px]">
+            <SelectTrigger aria-label={t("shared.category")} className="order-1 col-span-2 h-11 w-full gap-2 bg-white sm:order-none sm:col-span-1 sm:h-9 sm:w-[10.625rem]">
               <SelectValue placeholder={t("shared.category")} />
             </SelectTrigger>
             <SelectContent>

@@ -28,7 +28,7 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
             return <div key={i}>{name}</div>
           })}
         </div>
-        <div className="grid grid-cols-7 auto-rows-[56px] md:auto-rows-[minmax(100px,1fr)]">
+        <div className="grid grid-cols-7 auto-rows-[3.5rem] md:auto-rows-[minmax(6.25rem,1fr)]">
           {calendarDays.map((day, idx) => {
             if (day === null) {
               return <div key={`empty-${idx}`} className="bg-slate-50/30 border-b border-r border-slate-100" />
@@ -61,7 +61,7 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
                     <span
                       title={t("index.endOfDayBalance", { amount: formatCurrency(balance, balanceCurrency) })}
                       className={cn(
-                        "hidden md:inline text-[11px] font-medium",
+                        "hidden md:inline text-[0.6875rem] font-medium",
                         balance < 0 ? "text-red-500" : "text-slate-400"
                       )}
                     >
@@ -83,7 +83,7 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
                         )}
                       />
                     ))}
-                    {events.length > 3 && <span className="text-[11px] leading-none text-slate-400">+</span>}
+                    {events.length > 3 && <span className="text-[0.6875rem] leading-none text-slate-400">+</span>}
                   </div>
                 )}
                 <div className="hidden md:flex flex-col gap-0.5 overflow-hidden">
@@ -94,7 +94,7 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
                       <div 
                         key={ev.id} 
                         className={cn(
-                          "text-[11px] px-1 py-0.5 rounded truncate flex items-center gap-1",
+                          "text-[0.6875rem] px-1 py-0.5 rounded truncate flex items-center gap-1",
                           isEvNegative
                             ? (ev.is_projected ? "bg-amber-50 text-amber-700 border border-amber-100/50" : "bg-slate-100 text-slate-700")
                             : (ev.is_projected ? "bg-emerald-50 text-emerald-700 border border-emerald-100/50" : "bg-emerald-100 text-emerald-800"),
@@ -107,7 +107,7 @@ export function CalendarGrid({ ctx }: { ctx: CalendarCtx }) {
                     )
                   })}
                   {events.length > 3 && (
-                    <div className="text-[11px] text-slate-400 pl-1 font-medium">
+                    <div className="text-[0.6875rem] text-slate-400 pl-1 font-medium">
                       + {events.length - 3} autres
                     </div>
                   )}

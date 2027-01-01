@@ -32,7 +32,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-xs text-slate-500">
                     <span>{h.ticker}</span>
                     <HoldingOwner holding={h} onSaved={onRefresh} />
-                    {h.isin && <span className="text-[11px] text-slate-400">{h.isin}</span>}
+                    {h.isin && <span className="text-[0.6875rem] text-slate-400">{h.isin}</span>}
                     {h.isin_missing && <MissingIsin holding={h} onSaved={onRefresh} />}
                   </div>
                 </div>
@@ -81,7 +81,7 @@ export function HoldingsMobileList({ ctx }: { ctx: HoldingsTableCtx }) {
                           <>
                             <span className="whitespace-nowrap font-medium">{formatCurrency(h.current_price_eur || h.current_price)}</span>
                             {h.price_date && (
-                              <span className={cn("block text-[11px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
+                              <span className={cn("block text-[0.6875rem] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}>
                                 {h.price_stale ? "⚠ " : ""}{new Date(h.price_date).toLocaleDateString(appLocale())}
                               </span>
                             )}

@@ -69,7 +69,7 @@ export function BuyOrRent() {
     }
   }, [values, t])
 
-  if (loading && !data) return <Skeleton className="h-[420px] w-full rounded-xl" />
+  if (loading && !data) return <Skeleton className="h-[26.25rem] w-full rounded-xl" />
 
   const a = data?.assumptions
   const pct = (v: number) => formatRate(v, 1)
@@ -146,14 +146,14 @@ export function BuyOrRent() {
               </div>
             </div>
 
-            <div className="h-[240px] md:h-[300px]">
+            <div className="h-[15rem] md:h-[18.75rem]">
               <ChartContainer label={t("buyOrRent.chart")} width="100%" height="100%">
                 <LineChart data={data.points} margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 0 } : { top: 10, right: 20, left: 10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
-                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} />
-                  <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
+                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} />
+                  <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
                   <Tooltip itemSorter={keepSeriesOrder} labelFormatter={(y) => t("buyOrRent.yearLabel", { year: y })} formatter={numberFormatter((v: number) => formatCurrency(v))} contentStyle={TOOLTIP_STYLE} />
-                  <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
+                  <Legend itemSorter={null} wrapperStyle={{ fontSize: "0.75rem" }} />
                   <Line type="monotone" dataKey="buy" name={t("buyOrRent.seriesBuy")} stroke={CHART_COLORS.positive} dot={false} strokeWidth={2.5} />
                   <Line type="monotone" dataKey="rent" name={t("buyOrRent.seriesRent")} stroke={CHART_COLORS.primary} dot={false} strokeWidth={2.5} />
                 </LineChart>

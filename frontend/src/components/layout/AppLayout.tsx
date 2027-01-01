@@ -65,7 +65,7 @@ export function AppLayout() {
               <span>{t("demoBanner")}</span>
             </div>
           )}
-          <div className="container mx-auto p-4 md:p-8 max-w-7xl">
+          <div className="mx-auto w-full p-4 md:p-8 max-w-7xl">
             {/* Le menu reste affiché pendant le chargement d'une page */}
             {/* key : naviguer vers une autre page réinitialise l'erreur affichée */}
             <ErrorBoundary key={pathname}>

@@ -84,10 +84,10 @@ export function TransactionEditor({
       <div className="flex flex-col p-3 gap-3 lg:hidden">
         <div className="flex items-center justify-between border-b pb-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
+            <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
             <p className="truncate text-xs font-bold text-slate-700">{account?.name || `ID: ${tx.account_id}`}</p>
           </div>
-          <Badge variant="outline" className="text-[11px]">{tx.currency}</Badge>
+          <Badge variant="outline" className="text-[0.6875rem]">{tx.currency}</Badge>
         </div>
         
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -170,13 +170,13 @@ export function TransactionEditor({
       </div>
 
       <div className="hidden lg:block overflow-x-auto">
-        <div className="flex items-center gap-4 p-3 min-w-[1000px]">
-          <div className="w-[140px] shrink-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
+        <div className="flex items-center gap-4 p-3 min-w-[62.5rem]">
+          <div className="w-[8.75rem] shrink-0">
+            <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">{t("transactionEditor.compte")}</p>
             <p className="truncate text-xs font-bold text-slate-700">{account?.name || `ID: ${tx.account_id}`}</p>
           </div>
 
-          <div className="w-[160px] shrink-0">
+          <div className="w-[10rem] shrink-0">
             <Input
               aria-label={t("transactionEditor.dateEtHeure")}
               type="datetime-local"
@@ -186,7 +186,7 @@ export function TransactionEditor({
             />
           </div>
           
-          <div className="w-[110px] shrink-0">
+          <div className="w-[6.875rem] shrink-0">
             <Select value={draft.type} onValueChange={(value) => setDraft({ ...draft, type: value })}>
               <SelectTrigger aria-label={t("transactionEditor.type")} className="h-9 text-xs">
                 <SelectValue />
@@ -200,7 +200,7 @@ export function TransactionEditor({
             </Select>
           </div>
 
-          <div className="flex-1 min-w-[150px]">
+          <div className="flex-1 min-w-[9.375rem]">
             <Input aria-label={t("transactionEditor.marchand")}
               value={draft.merchant}
               onChange={(event) => setDraft({ ...draft, merchant: event.target.value })}
@@ -209,7 +209,7 @@ export function TransactionEditor({
             />
           </div>
 
-          <div className="w-[160px] shrink-0">
+          <div className="w-[10rem] shrink-0">
             <Select value={draft.category_id} onValueChange={(value) => setDraft({ ...draft, category_id: value })}>
               <SelectTrigger aria-label={t("transactionEditor.categorie")} className="h-9 text-xs">
                 <SelectValue placeholder={t("transactionEditor.categorie")} />
@@ -225,7 +225,7 @@ export function TransactionEditor({
             </Select>
           </div>
 
-          <div className="w-[100px] shrink-0">
+          <div className="w-[6.25rem] shrink-0">
             <div className="relative">
               <Input
                 aria-label={t("transactionEditor.montant")}
@@ -236,13 +236,13 @@ export function TransactionEditor({
                 onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
                 className="h-9 pr-8 text-xs font-bold"
               />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[0.6875rem] font-bold text-slate-400">
                 {tx.currency}
               </span>
             </div>
           </div>
 
-          <div className="w-[140px] shrink-0">
+          <div className="w-[8.75rem] shrink-0">
             <Input aria-label={t("transactionEditor.note")}
               value={draft.note}
               onChange={(event) => setDraft({ ...draft, note: event.target.value })}

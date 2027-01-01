@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { useRemScale } from "@/hooks/useRemScale"
 import { categoryColor } from "@/lib/chartPalette"
 import { Briefcase } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -31,6 +32,7 @@ interface SubscriptionsTabProps {
 /** Coûts toujours en euros (`/analytics/subscriptions` convertit), quel que soit le compte choisi. */
 export function SubscriptionsTab({ subscriptions }: SubscriptionsTabProps) {
   const { t } = useTranslation("dashboard")
+  const remScale = useRemScale()
   const isMobile = useIsMobile()
   // Filter out investments & savings, and only show active or potential subscriptions
   const items = (subscriptions?.subscriptions || []).filter((sub) => {
@@ -66,12 +68,12 @@ export function SubscriptionsTab({ subscriptions }: SubscriptionsTabProps) {
                   <div className="min-w-0">
                     <span className="block truncate font-medium text-slate-900">{sub.name}</span>
                     {sub.status === "potential" && (
-                      <span className="text-[11px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                      <span className="text-[0.6875rem] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
                         {t("subscriptions.detected")}
                       </span>
                     )}
                     {sub.status === "lapsed" && (
-                      <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                      <span className="text-[0.6875rem] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
                         {t("subscriptions.lapsed")}
                       </span>
                     )}
@@ -90,11 +92,11 @@ export function SubscriptionsTab({ subscriptions }: SubscriptionsTabProps) {
           <CardTitle className="text-lg">{t("subscriptions.splitTitle")}</CardTitle>
           <CardDescription>{t("subscriptions.splitSubtitle")}</CardDescription>
         </CardHeader>
-        <CardContent className="p-3 md:p-6 md:h-[400px]">
-          <div className="h-[220px] md:h-full">
+        <CardContent className="p-3 md:p-6 md:h-[25rem]">
+          <div className="h-[13.75rem] md:h-full">
           <ChartContainer label={t("subscriptions.splitTitle")} width="100%" height="100%">
             <PieChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
-              <Pie data={items} cx="50%" cy="50%" innerRadius={isMobile ? 60 : 80} outerRadius={isMobile ? 85 : 110} paddingAngle={4} dataKey="monthly_cost" nameKey="name">
+              <Pie data={items} cx="50%" cy="50%" innerRadius={(isMobile ? 60 : 80) * remScale} outerRadius={(isMobile ? 85 : 110) * remScale} paddingAngle={4} dataKey="monthly_cost" nameKey="name">
                 {items.map((item, i: number) => <Cell key={i} fill={categoryColor(i, item.name)} />)}
               </Pie>
               <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} formatter={numberFormatter((v: number) => formatAmountWithShare(v, items.reduce((s, i) => s + (i.monthly_cost || 0), 0)))} />

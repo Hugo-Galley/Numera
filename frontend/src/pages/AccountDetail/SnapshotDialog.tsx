@@ -18,7 +18,7 @@ export function SnapshotDialog({ ctx }: { ctx: AccountDetailView }) {
             <TrendingUp className="h-4 w-4 mr-2" /> {t("snapshotDialog.nouveauSnapshot")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[425px]">
+        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[26.5625rem]">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{editSnapId ? t("snapshotDialog.modifierLeSnapshot") : t("snapshotDialog.mettreAJourLaValeur")}</DialogTitle>
             <DialogDescription>{t("snapshotDialog.definissezLaValeurActuelleDe")}</DialogDescription>

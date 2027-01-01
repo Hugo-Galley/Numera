@@ -52,7 +52,7 @@ export function SpendingSection({ data, month, year }: { data: MonthlyReportData
                     </div>
                     <div className="amount-blur text-sm font-bold">{formatCurrency(p.block.amount)}</div>
                     {flow.remainder.amount >= 0 && (
-                      <div className="text-[11px] text-slate-400">{i18n.t("misc.ofIncome", { ns: "month", pct: formatRate(p.block.percentage, 1) })}</div>
+                      <div className="text-[0.6875rem] text-slate-400">{i18n.t("misc.ofIncome", { ns: "month", pct: formatRate(p.block.percentage, 1) })}</div>
                     )}
                   </div>
                 ))}

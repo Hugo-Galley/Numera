@@ -44,7 +44,7 @@ export function McpTokenList({ tokens, onRevoke }: { tokens: McpToken[] | null; 
             <li key={token.id} className="flex items-center justify-between gap-3 p-3">
               <div className="min-w-0 space-y-1">
                 <p className="text-sm font-medium truncate">{token.name}</p>
-                <Badge variant="outline" className={token.can_write ? "border-amber-200 bg-amber-50 text-[11px] text-amber-800" : "text-[11px] text-slate-600"}>
+                <Badge variant="outline" className={token.can_write ? "border-amber-200 bg-amber-50 text-[0.6875rem] text-amber-800" : "text-[0.6875rem] text-slate-600"}>
                   {token.can_write ? t("agentEdits.rightWrite") : t("agentEdits.rightRead")}
                 </Badge>
                 <p className="text-xs text-slate-500">

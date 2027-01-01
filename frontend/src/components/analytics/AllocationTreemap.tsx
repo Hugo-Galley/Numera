@@ -115,14 +115,14 @@ export const TreemapCell = (props: Partial<CellProps>) => {
 export const AllocationTreemap: React.FC<AllocationTreemapProps> = ({ data, onItemClick }) => {
   if (!data || data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-[260px] md:h-[400px] bg-slate-50 rounded-xl border border-dashed border-slate-200">
+      <div className="flex items-center justify-center h-[16.25rem] md:h-[25rem] bg-slate-50 rounded-xl border border-dashed border-slate-200">
         <p className="text-slate-400 font-medium">{i18n.t("allocationTreemap.aucuneDonneeDAllocationDisponible", { ns: "settings" })}</p>
       </div>
     );
   }
 
   return (
-    <div className="theme-island w-full h-[300px] md:h-[400px] bg-slate-900 rounded-xl overflow-hidden">
+    <div className="theme-island w-full h-[18.75rem] md:h-[25rem] bg-slate-900 rounded-xl overflow-hidden">
       <ChartContainer label={i18n.t("allocationTreemap.chartLabel", { ns: "settings" })} width="100%" height="100%">
         <Treemap
           data={[{ name: 'root', children: data }]}

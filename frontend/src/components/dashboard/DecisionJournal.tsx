@@ -109,7 +109,7 @@ export function DecisionJournal({ events, accounts, onChanged }: Props) {
             <p>{t("journal.empty")}</p>
           </div>
         ) : (
-          <ul className="max-h-[360px] space-y-2 overflow-y-auto">
+          <ul className="max-h-[22.5rem] space-y-2 overflow-y-auto">
             {events.map((event) => (
               <li key={event.id} className="group flex gap-3 rounded-xl border p-3">
                 <div className="min-w-0 flex-1">
@@ -135,7 +135,7 @@ export function DecisionJournal({ events, accounts, onChanged }: Props) {
       </CardContent>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[440px] rounded-2xl">
+        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[27.5rem] rounded-2xl">
           <DialogHeader>
             <DialogTitle>{editing ? t("journal.editTitle") : t("journal.newTitle")}</DialogTitle>
             <DialogDescription>{t("journal.dialogHint")}</DialogDescription>

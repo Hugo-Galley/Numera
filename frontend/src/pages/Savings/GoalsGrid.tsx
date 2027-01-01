@@ -28,7 +28,7 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
                   <CardTitle className="text-lg font-bold wrap-break-word line-clamp-2 md:truncate md:line-clamp-none">{goal.name}</CardTitle>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {goal.deadline && (
-                      <Badge variant="secondary" className="text-[11px] uppercase tracking-wider font-bold bg-slate-200 text-slate-700">
+                      <Badge variant="secondary" className="text-[0.6875rem] uppercase tracking-wider font-bold bg-slate-200 text-slate-700">
                         <Calendar className="h-2.5 w-2.5 mr-1" />
                         {new Date(goal.deadline).toLocaleDateString()}
                       </Badge>
@@ -53,7 +53,7 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
                 </div>
                 <div className="text-right">
                   <div className="flex flex-col items-end">
-                    <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full mb-1 ${
+                    <span className={`text-[0.6875rem] font-black uppercase px-2 py-0.5 rounded-full mb-1 ${
                       goal.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
                       goal.status === 'ahead' ? 'bg-blue-100 text-blue-700' :
                       goal.status === 'behind' ? 'bg-rose-100 text-rose-700' :
@@ -81,7 +81,7 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
               </div>
 
               {!!goal.monthly_required && goal.percentage < 100 && (
-                <div className="flex flex-wrap items-center justify-between gap-x-2 text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 text-[0.6875rem] bg-slate-50 p-2 rounded-lg border border-slate-100">
                   <span className="text-slate-500 font-medium italic">{t("goalsGrid.besoinMensuelRecommande")}</span>
                   <span className="whitespace-nowrap font-bold text-slate-900">{i18n.t("misc.perMonth", { ns: "savings", amount: formatCurrency(goal.monthly_required) })}</span>
                 </div>
@@ -96,19 +96,19 @@ export function GoalsGrid({ ctx }: { ctx: SavingsCtx }) {
 
               <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-50">
                  {goal.account_id && (
-                   <Badge variant="outline" className="text-[11px] py-0 h-5 bg-white border-slate-200">
+                   <Badge variant="outline" className="text-[0.6875rem] py-0 h-5 bg-white border-slate-200">
                      <Layers className="h-2.5 w-2.5 mr-1 text-slate-400" />
                      {accounts.find(a => a.id === goal.account_id)?.name || "Compte"}
                    </Badge>
                  )}
                  {goal.category_id && (
-                   <Badge variant="outline" className="text-[11px] py-0 h-5 bg-white border-slate-200">
+                   <Badge variant="outline" className="text-[0.6875rem] py-0 h-5 bg-white border-slate-200">
                      <Tag className="h-2.5 w-2.5 mr-1 text-slate-400" />
                      {categories.find(c => c.id === goal.category_id)?.name || i18n.t("misc.categoryFallback", { ns: "savings" })}
                    </Badge>
                  )}
                  {goal.keyword && (
-                   <Badge variant="outline" className="text-[11px] py-0 h-5 bg-white border-slate-200">
+                   <Badge variant="outline" className="text-[0.6875rem] py-0 h-5 bg-white border-slate-200">
                      <Info className="h-2.5 w-2.5 mr-1 text-slate-400" />
                      TAG: {goal.keyword}
                    </Badge>
