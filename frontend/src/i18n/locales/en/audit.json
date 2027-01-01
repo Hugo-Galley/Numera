@@ -40,18 +40,6 @@
   "actionList": {
     "masquerCetteActionDefinitivement": "Hide this action permanently"
   },
-  "creatorModals": {
-    "regleCreee": "Rule created",
-    "creationImpossible": "Couldn't create",
-    "creerUneRegleDAuto": "Create an auto-categorization rule",
-    "aucune": "None",
-    "annuler": "Cancel",
-    "marchandCreeEtNormalise": "Merchant created and normalized",
-    "normaliserLeMarchand": "Normalize the merchant",
-    "nomCanonique": "Canonical name",
-    "categorieParDefaut": "Default category",
-    "creerEtNormaliser": "Create and normalize"
-  },
   "transactionEditor": {
     "transactionEnregistree": "Transaction saved",
     "sauvegardeImpossible": "Couldn't save",
@@ -106,8 +94,6 @@
     "suggestions_other": "{{count}} suggestions",
     "deleteTx": "Delete the transaction “{{merchant}}” of {{amount}}?",
     "allLinked": "All reconciled transfers ({{count}}). Unlinking an automatic link stops the rule from recreating it.",
-    "ruleHint": "Automate categorization for future transactions of \"{{merchant}}\".",
-    "merchantHint": "Create a canonical merchant for \"{{merchant}}\".",
     "lastAnalysis": "Last analysis: {{date}}"
   },
   "bankDuplicate": {

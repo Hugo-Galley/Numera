@@ -1,4 +1,4 @@
-"""Outils MCP d'écriture : corriger des transactions, ranger catégories, tags, marchands et règles de classement.
+"""Outils MCP d'écriture : corriger des transactions, ranger catégories, tags et règles de classement.
 
 Exposés seulement à un token créé avec le droit de modifier (`app.NumeraServer`). La barrière est l'API : elle n'ouvre à
 un token MCP que `/agent-edits/`, tient le journal et plafonne chaque action."""
@@ -188,85 +188,48 @@ def update_tag(tag_id: int, name: str | None = None, color: str | None = None, a
     return _send("PATCH", f"/tags/{tag_id}", {"name": name, "color": color, "archived": archived}, dry_run)
 
 
-def create_merchant(name: str, labels: list[str] | None = None, category_id: int | None = None, dry_run: bool = False) -> str:
-    """Crée un marchand et regroupe sous son nom des libellés bancaires.
-
-    Les transactions passées qui portent exactement un de ces libellés, et n'ont pas encore de marchand, lui sont
-    rattachées aussitôt : commencer par `dry_run=true` et annoncer leur nombre.
-
-    Args:
-        name: Nom propre du marchand
-        labels: Libellés bancaires exacts à regrouper (`list_unnormalized_labels`)
-        category_id: Catégorie habituelle
-        dry_run: Simuler sans écrire
-    """
-    return _send("POST", "/merchants", {"name": name, "aliases": labels, "category_id": category_id}, dry_run)
-
-
-def update_merchant(
-    merchant_id: int, name: str | None = None, category_id: int | None = None, clear_fields: list[Literal["category_id"]] | None = None,
-    dry_run: bool = False,
-) -> str:
-    """Renomme un marchand ou change sa catégorie habituelle.
-
-    Args:
-        merchant_id: ID du marchand (`list_canonical_merchants`)
-        name: Nouveau nom
-        category_id: Catégorie habituelle
-        clear_fields: Champs à vider
-        dry_run: Simuler sans écrire
-    """
-    return _send("PATCH", f"/merchants/{merchant_id}", {"name": name, "category_id": category_id}, dry_run, clear_fields)
-
-
-def add_merchant_label(merchant_id: int, label: str, dry_run: bool = False) -> str:
-    """Ajoute un libellé bancaire à un marchand et lui rattache les transactions passées qui le portent sans marchand.
-
-    Commencer par `dry_run=true` et annoncer leur nombre.
-
-    Args:
-        merchant_id: ID du marchand (`list_canonical_merchants`)
-        label: Libellé bancaire exact (`list_unnormalized_labels`)
-        dry_run: Simuler sans écrire
-    """
-    return _send("POST", f"/merchants/{merchant_id}/aliases", {"label": label}, dry_run)
-
-
 def create_categorization_rule(
-    pattern: str, category_id: int | None = None, merchant_name: str | None = None, direction: Literal["Entree", "Sortie"] | None = None,
-    transaction_type: Literal["Entree", "Sortie", "Interets"] | None = None, priority: int | None = None, dry_run: bool = False,
+    patterns: list[str], category_id: int | None = None, is_reimbursement: bool | None = None, merchant_name: str | None = None,
+    direction: Literal["Entree", "Sortie"] | None = None, transaction_type: Literal["Entree", "Sortie", "Interets"] | None = None,
+    priority: int | None = None, dry_run: bool = False,
 ) -> str:
     """Crée une règle de classement, appliquée aux prochaines opérations (`apply_categorization_rules` pour les passées).
 
+    Sert aussi à donner un nom affiché à un commerce ou à une personne, et à réunir ses différentes écritures.
+
     Args:
-        pattern: Texte cherché dans le libellé ou la note, sans tenir compte des majuscules
+        patterns: Textes cherchés dans le libellé ou la note, sans tenir compte des majuscules ; un seul suffit
         category_id: Catégorie donnée
-        merchant_name: Marchand rattaché, créé au besoin
+        is_reimbursement: Règle de remboursement : une entrée va dans les remboursements reçus, une sortie dans les envoyés.
+            Exclut `category_id`, `direction` et `transaction_type`
+        merchant_name: Nom affiché à la place du libellé bancaire
         direction: Limiter aux entrées ou aux sorties
         transaction_type: Type donné à la ligne (vide : inchangé)
         priority: La première règle qui correspond s'applique, dans l'ordre de priorité
         dry_run: Simuler sans écrire
     """
     body = {
-        "pattern": pattern, "category_id": category_id, "merchant_name": merchant_name, "direction": direction,
-        "transaction_type": transaction_type, "priority": priority,
+        "patterns": patterns, "category_id": category_id, "is_reimbursement": is_reimbursement, "merchant_name": merchant_name,
+        "direction": direction, "transaction_type": transaction_type, "priority": priority,
     }
     return _send("POST", "/categorization-rules", body, dry_run)
 
 
 def update_categorization_rule(
-    rule_id: int, pattern: str | None = None, category_id: int | None = None, merchant_name: str | None = None,
-    direction: Literal["Entree", "Sortie"] | None = None, transaction_type: Literal["Entree", "Sortie", "Interets"] | None = None,
-    priority: int | None = None,
+    rule_id: int, patterns: list[str] | None = None, category_id: int | None = None, is_reimbursement: bool | None = None,
+    merchant_name: str | None = None, direction: Literal["Entree", "Sortie"] | None = None,
+    transaction_type: Literal["Entree", "Sortie", "Interets"] | None = None, priority: int | None = None,
     clear_fields: list[Literal["category_id", "merchant_name", "direction", "transaction_type"]] | None = None, dry_run: bool = False,
 ) -> str:
-    """Modifie une règle de classement. Les transactions déjà classées ne bougent pas.
+    """Modifie une règle de classement. Les transactions déjà classées gardent leur catégorie ; un nom affiché changé
+    suit sur les transactions passées, sauf si une autre règle utilise l'ancien ou si le nouveau existe déjà.
 
     Args:
         rule_id: ID de la règle (`list_categorization_rules`)
-        pattern: Texte cherché
+        patterns: Tous les textes cherchés : la liste remplace l'ancienne
         category_id: Catégorie donnée
-        merchant_name: Marchand rattaché
+        is_reimbursement: Règle de remboursement (catégorie choisie selon le sens)
+        merchant_name: Nom affiché
         direction: Limiter aux entrées ou aux sorties
         transaction_type: Type donné à la ligne
         priority: Priorité
@@ -274,8 +237,8 @@ def update_categorization_rule(
         dry_run: Simuler sans écrire
     """
     body = {
-        "pattern": pattern, "category_id": category_id, "merchant_name": merchant_name, "direction": direction,
-        "transaction_type": transaction_type, "priority": priority,
+        "patterns": patterns, "category_id": category_id, "is_reimbursement": is_reimbursement, "merchant_name": merchant_name,
+        "direction": direction, "transaction_type": transaction_type, "priority": priority,
     }
     return _send("PATCH", f"/categorization-rules/{rule_id}", body, dry_run, clear_fields)
 
@@ -293,8 +256,8 @@ def apply_categorization_rules(dry_run: bool = False) -> str:
 
 
 WRITE_TOOLS = [
-    update_transaction, update_transactions, create_category, update_category, create_tag, update_tag, create_merchant, update_merchant,
-    add_merchant_label, create_categorization_rule, update_categorization_rule, apply_categorization_rules,
+    update_transaction, update_transactions, create_category, update_category, create_tag, update_tag,
+    create_categorization_rule, update_categorization_rule, apply_categorization_rules,
 ]
 WRITE_TOOL_NAMES = frozenset(tool.__name__ for tool in WRITE_TOOLS)
 

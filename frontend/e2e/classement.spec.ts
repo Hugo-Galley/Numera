@@ -2,7 +2,7 @@ import { test, expect, confirmDialog, unique } from "./fixtures"
 
 test("classement : les quatre onglets s'ouvrent et portent l'adresse ?tab=", async ({ page }) => {
   await page.goto("/classement")
-  for (const [tab, key] of [["Tags", "tags"], ["Marchands", "merchants"], ["Règles", "rules"], ["Catégories", "categories"]]) {
+  for (const [tab, key] of [["Tags", "tags"], ["Règles", "rules"], ["Catégories", "categories"]]) {
     await page.getByRole("tab", { name: tab }).click()
     await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")
     await expect(page).toHaveURL(new RegExp(`tab=${key}`))
@@ -64,26 +64,26 @@ test("tags : création puis suppression", async ({ page }) => {
   await expect(page.getByText(name, { exact: true })).toHaveCount(0)
 })
 
-test("marchands : suggestions de libellés fréquents et recherche", async ({ page }) => {
+test("règles : remboursement à deux textes, puis modification ; l'ancien onglet Marchands y mène", async ({ page }) => {
+  const name = unique("Proche")
   await page.goto("/classement?tab=merchants")
-  await expect(page.getByRole("heading", { name: "Suggestions" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Créer un marchand à partir de ce libellé" }).first()).toBeVisible()
-  await page.getByRole("searchbox", { name: /Rechercher un marchand/ }).fill("zzz-introuvable")
-  await expect(page.getByText("Aucun marchand trouvé.")).toBeVisible()
-})
+  await page.getByRole("button", { name: "Nouvelle règle" }).first().click() // le second : règles de virement
+  const dialog = page.getByRole("dialog", { name: "Nouvelle règle" })
+  await dialog.getByRole("textbox", { name: "Texte du relevé" }).fill(`${name} A`)
+  await dialog.getByRole("button", { name: "Ajouter" }).click()
+  await dialog.getByRole("textbox", { name: "Texte du relevé" }).fill(`A ${name}`)
+  await dialog.getByRole("textbox", { name: "Nom affiché" }).fill(name)
+  await dialog.getByRole("radio", { name: "Remboursement" }).check()
+  await dialog.getByRole("button", { name: "Créer la règle" }).click()
+  await expect(dialog).toHaveCount(0)
 
-test("règles : même mot-clé, une règle pour les entrées et une pour les sorties", async ({ page }) => {
-  const pattern = unique("Remboursement")
-  await page.goto("/classement?tab=rules")
-  for (const direction of ["Entrées seulement", "Sorties seulement"]) {
-    await page.getByRole("button", { name: "Nouvelle règle" }).first().click() // le second : règles de virement
-    const dialog = page.getByRole("dialog", { name: "Ajouter une règle" })
-    await dialog.getByRole("textbox").first().fill(pattern)
-    await dialog.getByRole("combobox", { name: "Opérations concernées" }).click()
-    await page.getByRole("option", { name: direction }).click()
-    await dialog.getByRole("button", { name: "Créer la règle" }).click()
-    await expect(dialog).toHaveCount(0)
-    const rule = page.locator("div.divide-y > div").filter({ hasText: pattern }).filter({ hasText: direction })
-    await expect(rule).toHaveCount(1)
-  }
+  const row = page.getByRole("button", { name: `Modifier la règle ${name}`, exact: true })
+  await expect(row).toContainText(`${name} A · A ${name}`)
+  await expect(row).toContainText("Remboursement")
+  await row.click()
+  const edit = page.getByRole("dialog", { name: "Modifier la règle" })
+  await expect(edit.getByRole("radio", { name: "Remboursement" })).toBeChecked()
+  await edit.getByRole("textbox", { name: "Nom affiché" }).fill(`${name} bis`)
+  await edit.getByRole("button", { name: "Enregistrer" }).click()
+  await expect(page.getByRole("button", { name: `Modifier la règle ${name} bis` })).toBeVisible()
 })

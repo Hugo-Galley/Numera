@@ -309,10 +309,10 @@
    "type": "rule"
   },
   {
-   "action_label": "Normaliser",
+   "action_label": "Créer la règle",
    "action_type": "modal_merchant",
-   "action_url": "/classement?tab=merchants",
-   "description": "2 écritures pour le même marchand ('BOULANGERIE DUPONT', 'Boulangerie Dupont 75'), 7 transactions. Les regrouper sous un marchand canonique ?",
+   "action_url": "/classement?tab=rules",
+   "description": "2 écritures pour le même nom ('BOULANGERIE DUPONT', 'Boulangerie Dupont 75'), 7 transactions. Les réunir sous un seul nom avec une règle ?",
    "id": "suggest-normalization-BOULANGERIE DUPONT",
    "metadata": {
     "count": 7,
@@ -324,7 +324,7 @@
    },
    "samples": [],
    "severity": "low",
-   "title": "Normalisation suggérée : BOULANGERIE DUPONT",
+   "title": "Écritures à regrouper : BOULANGERIE DUPONT",
    "type": "merchant"
   },
   {

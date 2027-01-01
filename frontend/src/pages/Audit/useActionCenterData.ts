@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Account, ActionCenterData, ActionItem, Category, IssueDetails, Transaction } from "./types"
+import type { RuleForm } from "@/components/classement/RulesTab/ruleForm"
 import { getAccounts } from "@/lib/api/accounts"
 import { getAnalyticsActions, getAnalyticsAuditById, postAnalyticsActionsDismiss } from "@/lib/api/analytics"
 import { getCategories } from "@/lib/api/classement"
@@ -19,8 +20,8 @@ export function useActionCenterData() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [details, setDetails] = useState<Record<string, IssueDetails>>({})
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
-  const [ruleMerchant, setRuleMerchant] = useState<{merchant: string, catId?: number, direction?: "Entree" | "Sortie"} | null>(null)
-  const [normMerchant, setNormMerchant] = useState<{ merchant: string; variants?: string[] } | null>(null)
+  /** Règle proposée par une action ; `applyOnSave` : regrouper des écritures n'a de sens qu'en touchant les anciennes. */
+  const [ruleDraft, setRuleDraft] = useState<{ initial: Partial<RuleForm>; applyOnSave: boolean } | null>(null)
   const [bankDuplicate, setBankDuplicate] = useState<ActionItem | null>(null)
   const [expectedRecurring, setExpectedRecurring] = useState<ActionItem | null>(null)
   const [detectedSubscription, setDetectedSubscription] = useState<ActionItem | null>(null)
@@ -62,13 +63,14 @@ export function useActionCenterData() {
   }
 
   async function handleAction(action: ActionItem) {
+    const merchant = action.metadata?.merchant ?? ""
     if (action.action_type === "link" && action.action_url) {
       navigate(action.action_url)
       return
     }
 
     if (action.action_type === "modal_rule") {
-      setRuleMerchant({ merchant: action.metadata?.merchant ?? "", catId: action.metadata?.suggested_category_id, direction: action.metadata?.suggested_direction })
+      setRuleDraft({ applyOnSave: false, initial: { patterns: merchant ? [merchant] : [], category_id: action.metadata?.suggested_category_id ?? null, direction: action.metadata?.suggested_direction ?? null } })
       return
     }
 
@@ -88,7 +90,7 @@ export function useActionCenterData() {
     }
 
     if (action.action_type === "modal_merchant") {
-      setNormMerchant({ merchant: action.metadata?.merchant ?? "", variants: action.metadata?.variants })
+      setRuleDraft({ applyOnSave: true, initial: { patterns: action.metadata?.variants ?? (merchant ? [merchant] : []), merchant_name: merchant } })
       return
     }
 
@@ -211,5 +213,5 @@ export function useActionCenterData() {
   useEffect(() => {
     if (!view) loadActions()
   }, [view])
-  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleMerchant, setRuleMerchant, normMerchant, setNormMerchant, bankDuplicate, setBankDuplicate, resolveBankDuplicate, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
+  return { navigate, searchParams, view, data, setData, categories, setCategories, accounts, setAccounts, details, setDetails, activeActionId, setActiveActionId, ruleDraft, setRuleDraft, bankDuplicate, setBankDuplicate, resolveBankDuplicate, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loading, setLoading, loadingIssueId, setLoadingIssueId, error, setError, loadActions, dismissAction, handleAction, activeAction, activeIssueId, detail, refreshIssue, updateTransactionInDetails, removeTransactionFromDetails, linkTransfer, ignoreTransfer, ignoreDuplicate }
 }

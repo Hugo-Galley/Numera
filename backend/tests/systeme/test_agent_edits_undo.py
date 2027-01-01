@@ -6,7 +6,7 @@ import pytest
 from app.core.time import utcnow_naive
 from app.models.agent_edit import AgentEdit, AgentEditChange
 from app.models.category import Category
-from app.models.merchant import Merchant, MerchantAlias
+from app.models.merchant import Merchant
 from app.models.reimbursement import ReimbursementClaim
 from app.models.transaction import Transaction
 from app.models.transaction_split import TransactionSplit
@@ -126,13 +126,24 @@ def test_created_category_is_removed_only_when_unused(client, db_session, fresh_
         assert s.query(Category).count() == 0
 
 
-def test_undoing_a_merchant_detaches_transactions_and_removes_its_labels(client, db_session, fresh_db, agent):
-    tx = transaction(db_session, account(db_session), 10.0)
-    created = client.post("/agent-edits/merchants", headers=agent, json={"name": "Carrefour", "aliases": ["CARREFOUR CITY"]}).json()
-    assert undo(client, created["id"])["skipped"] == []
+def test_an_old_journal_about_merchant_labels_stays_readable_and_is_refused_cleanly(client, db_session, fresh_db, agent):
+    """Avant les règles à plusieurs textes, un agent créait des marchands avec leurs libellés (`merchant_aliases`)."""
+    merchant = Merchant(name="Carrefour")
+    db_session.add(merchant)
+    db_session.flush()
+    edit = AgentEdit(token_id=1, token_name="Claude", action="merchant_created", subject="Carrefour", touched_transactions=0)
+    edit.changes = [AgentEditChange(entity="merchants", row_id=merchant.id, label="Carrefour", after={"name": "Carrefour"}),
+                    AgentEditChange(entity="merchant_aliases", row_id=4, label="CB CARREFOUR",
+                                    after={"merchant_id": merchant.id, "label": "CB CARREFOUR"})]
+    db_session.add(edit)
+    db_session.commit()
+    as_owner()
+    listed = client.get(f"/admin/agent-edits/{edit.id}")
+    assert listed.status_code == 200, listed.text
+    result = undo(client, edit.id)
+    assert (result["restored"], {r["label"] for r in result["skipped"]}) == (0, {"Carrefour", "CB CARREFOUR"})
     with fresh_db() as s:
-        assert s.get(Transaction, tx.id).merchant_id is None
-        assert s.query(Merchant).count() == s.query(MerchantAlias).count() == 0
+        assert s.query(Merchant).count() == 1
 
 
 def test_undo_respects_a_reimbursement_added_since(client, db_session, fresh_db, agent):

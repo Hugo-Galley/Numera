@@ -19,7 +19,6 @@
     "simulator": "Simulator",
     "categories": "Organize: categories",
     "tags": "Organize: tags",
-    "merchants": "Organize: merchants",
     "rules": "Organize: rules (categorization, transfers)",
     "transfers": "Internal transfers (suggestions, linked)",
     "notifications": "Notifications (ntfy, Telegram)",

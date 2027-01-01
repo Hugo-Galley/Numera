@@ -7,7 +7,7 @@ import { TransferReview } from "@/components/audit/TransferReview"
 import { BankDuplicateDialog } from "./BankDuplicateDialog"
 import { DetectedSubscriptionDialog } from "./DetectedSubscriptionDialog"
 import { ExpectedRecurringDialog } from "./ExpectedRecurringDialog"
-import { MerchantCreatorModal, RuleCreatorModal } from "./CreatorModals"
+import { RuleDialog } from "@/components/classement/RulesTab/RuleDialog"
 import { useAudit } from "./useAudit"
 import { ActionDetail } from "./ActionDetail"
 import { ActionList } from "./ActionList"
@@ -15,7 +15,7 @@ import { ActionList } from "./ActionList"
 export default function ActionCenter() {
   const { t } = useTranslation("audit")
   const ctx = useAudit()
-  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loadActions, loading, navigate, normMerchant, ruleMerchant, setNormMerchant, setRuleMerchant, view } = ctx
+  const { activeAction, activeActionId, bankDuplicate, resolveBankDuplicate, setBankDuplicate, categories, data, error, expectedRecurring, setExpectedRecurring, detectedSubscription, setDetectedSubscription, loadActions, loading, navigate, ruleDraft, setRuleDraft, view } = ctx
   // Analyse relancée à la demande : on contourne le cache de lecture
   const reanalyze = () => {
     resetApiCache()
@@ -128,15 +128,8 @@ export default function ActionCenter() {
         <ActionList ctx={ctx} />
       )}
 
-      {ruleMerchant && (
-        <RuleCreatorModal 
-          merchant={ruleMerchant.merchant}
-          suggestedCategoryId={ruleMerchant.catId}
-          suggestedDirection={ruleMerchant.direction}
-          categories={categories}
-          onCreated={loadActions}
-          onClose={() => setRuleMerchant(null)}
-        />
+      {ruleDraft && (
+        <RuleDialog initial={ruleDraft.initial} applyOnSave={ruleDraft.applyOnSave} categories={categories} onSaved={loadActions} onClose={() => setRuleDraft(null)} />
       )}
 
       {bankDuplicate && (
@@ -149,16 +142,6 @@ export default function ActionCenter() {
 
       {detectedSubscription && (
         <DetectedSubscriptionDialog action={detectedSubscription} onAnswered={loadActions} onClose={() => setDetectedSubscription(null)} />
-      )}
-
-      {normMerchant && (
-        <MerchantCreatorModal 
-          merchant={normMerchant.merchant}
-          variants={normMerchant.variants}
-          categories={categories}
-          onCreated={loadActions}
-          onClose={() => setNormMerchant(null)}
-        />
       )}
 
       <div className="flex items-center gap-2 text-xs text-slate-400">

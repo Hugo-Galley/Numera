@@ -996,21 +996,6 @@
     "title": "AdminProfileUpdate",
     "type": "object"
    },
-   "AgentAliasCreate": {
-    "additionalProperties": false,
-    "properties": {
-     "label": {
-      "maxLength": 200,
-      "title": "Label",
-      "type": "string"
-     }
-    },
-    "required": [
-     "label"
-    ],
-    "title": "AgentAliasCreate",
-    "type": "object"
-   },
    "AgentCategoryCreate": {
     "additionalProperties": false,
     "properties": {
@@ -1481,121 +1466,6 @@
     "title": "AgentEditUndoResult",
     "type": "object"
    },
-   "AgentMerchantCreate": {
-    "additionalProperties": false,
-    "properties": {
-     "aliases": {
-      "anyOf": [
-       {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": [],
-      "title": "Aliases"
-     },
-     "category_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category Id"
-     },
-     "color": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Color"
-     },
-     "icon": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Icon"
-     },
-     "name": {
-      "maxLength": 120,
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "title": "AgentMerchantCreate",
-    "type": "object"
-   },
-   "AgentMerchantUpdate": {
-    "additionalProperties": false,
-    "properties": {
-     "category_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category Id"
-     },
-     "color": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Color"
-     },
-     "icon": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Icon"
-     },
-     "name": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Name"
-     }
-    },
-    "title": "AgentMerchantUpdate",
-    "type": "object"
-   },
    "AgentRuleCreate": {
     "additionalProperties": false,
     "properties": {
@@ -1625,9 +1495,15 @@
       ],
       "title": "Direction"
      },
+     "is_reimbursement": {
+      "default": false,
+      "title": "Is Reimbursement",
+      "type": "boolean"
+     },
      "merchant_name": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -1636,10 +1512,15 @@
       ],
       "title": "Merchant Name"
      },
-     "pattern": {
-      "maxLength": 200,
-      "title": "Pattern",
-      "type": "string"
+     "patterns": {
+      "items": {
+       "maxLength": 200,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Patterns",
+      "type": "array"
      },
      "priority": {
       "default": 0,
@@ -1659,7 +1540,7 @@
      }
     },
     "required": [
-     "pattern"
+     "patterns"
     ],
     "title": "AgentRuleCreate",
     "type": "object"
@@ -1693,9 +1574,21 @@
       ],
       "title": "Direction"
      },
+     "is_reimbursement": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Reimbursement"
+     },
      "merchant_name": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -1704,17 +1597,22 @@
       ],
       "title": "Merchant Name"
      },
-     "pattern": {
+     "patterns": {
       "anyOf": [
        {
-        "maxLength": 200,
-        "type": "string"
+        "items": {
+         "maxLength": 200,
+         "type": "string"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Pattern"
+      "title": "Patterns"
      },
      "priority": {
       "anyOf": [
@@ -5330,9 +5228,15 @@
       ],
       "title": "Direction"
      },
+     "is_reimbursement": {
+      "default": false,
+      "title": "Is Reimbursement",
+      "type": "boolean"
+     },
      "merchant_name": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -5341,10 +5245,15 @@
       ],
       "title": "Merchant Name"
      },
-     "pattern": {
-      "maxLength": 200,
-      "title": "Pattern",
-      "type": "string"
+     "patterns": {
+      "items": {
+       "maxLength": 200,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Patterns",
+      "type": "array"
      },
      "priority": {
       "default": 0,
@@ -5364,7 +5273,7 @@
      }
     },
     "required": [
-     "pattern"
+     "patterns"
     ],
     "title": "CategorizationRuleCreate",
     "type": "object"
@@ -5401,9 +5310,15 @@
       "title": "Id",
       "type": "integer"
      },
+     "is_reimbursement": {
+      "default": false,
+      "title": "Is Reimbursement",
+      "type": "boolean"
+     },
      "merchant_name": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -5412,10 +5327,15 @@
       ],
       "title": "Merchant Name"
      },
-     "pattern": {
-      "maxLength": 200,
-      "title": "Pattern",
-      "type": "string"
+     "patterns": {
+      "items": {
+       "maxLength": 200,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Patterns",
+      "type": "array"
      },
      "priority": {
       "default": 0,
@@ -5435,7 +5355,7 @@
      }
     },
     "required": [
-     "pattern",
+     "patterns",
      "id"
     ],
     "title": "CategorizationRuleRead",
@@ -5469,9 +5389,21 @@
       ],
       "title": "Direction"
      },
+     "is_reimbursement": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Reimbursement"
+     },
      "merchant_name": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -5480,17 +5412,22 @@
       ],
       "title": "Merchant Name"
      },
-     "pattern": {
+     "patterns": {
       "anyOf": [
        {
-        "maxLength": 200,
-        "type": "string"
+        "items": {
+         "maxLength": 200,
+         "type": "string"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Pattern"
+      "title": "Patterns"
      },
      "priority": {
       "anyOf": [
@@ -12719,116 +12656,8 @@
     "title": "McpTokenRead",
     "type": "object"
    },
-   "MerchantAlias": {
-    "properties": {
-     "id": {
-      "title": "Id",
-      "type": "integer"
-     },
-     "label": {
-      "maxLength": 200,
-      "title": "Label",
-      "type": "string"
-     },
-     "merchant_id": {
-      "title": "Merchant Id",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "label",
-     "id",
-     "merchant_id"
-    ],
-    "title": "MerchantAlias",
-    "type": "object"
-   },
-   "MerchantAliasCreate": {
-    "properties": {
-     "label": {
-      "maxLength": 200,
-      "title": "Label",
-      "type": "string"
-     }
-    },
-    "required": [
-     "label"
-    ],
-    "title": "MerchantAliasCreate",
-    "type": "object"
-   },
-   "MerchantCreate": {
-    "properties": {
-     "aliases": {
-      "anyOf": [
-       {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": [],
-      "title": "Aliases"
-     },
-     "category_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category Id"
-     },
-     "color": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Color"
-     },
-     "icon": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Icon"
-     },
-     "name": {
-      "maxLength": 120,
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "title": "MerchantCreate",
-    "type": "object"
-   },
    "MerchantRead": {
     "properties": {
-     "aliases": {
-      "default": [],
-      "items": {
-       "$ref": "#/components/schemas/MerchantAlias"
-      },
-      "title": "Aliases",
-      "type": "array"
-     },
      "category_id": {
       "anyOf": [
        {
@@ -12867,14 +12696,13 @@
       "type": "integer"
      },
      "name": {
-      "maxLength": 120,
       "title": "Name",
       "type": "string"
      }
     },
     "required": [
-     "name",
-     "id"
+     "id",
+     "name"
     ],
     "title": "MerchantRead",
     "type": "object"
@@ -13081,57 +12909,6 @@
      "total"
     ],
     "title": "MerchantTotal",
-    "type": "object"
-   },
-   "MerchantUpdate": {
-    "properties": {
-     "category_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category Id"
-     },
-     "color": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Color"
-     },
-     "icon": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Icon"
-     },
-     "name": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Name"
-     }
-    },
-    "title": "MerchantUpdate",
     "type": "object"
    },
    "MetricDetail": {
@@ -13713,19 +13490,6 @@
      "invest"
     ],
     "title": "NetWorthPointRead",
-    "type": "object"
-   },
-   "NormalizedCount": {
-    "properties": {
-     "normalized_count": {
-      "title": "Normalized Count",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "normalized_count"
-    ],
-    "title": "NormalizedCount",
     "type": "object"
    },
    "NotificationSettingsRead": {
@@ -24340,204 +24104,6 @@
     ]
    }
   },
-  "/agent-edits/merchants": {
-   "post": {
-    "operationId": "create_merchant_agent_edits_merchants_post",
-    "parameters": [
-     {
-      "description": "Simule : rend l'effet complet sans rien écrire",
-      "in": "query",
-      "name": "dry_run",
-      "required": false,
-      "schema": {
-       "default": false,
-       "description": "Simule : rend l'effet complet sans rien écrire",
-       "title": "Dry Run",
-       "type": "boolean"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/AgentMerchantCreate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AgentEditResult"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Create Merchant",
-    "tags": [
-     "agent-edits"
-    ]
-   }
-  },
-  "/agent-edits/merchants/{merchant_id}": {
-   "patch": {
-    "operationId": "edit_merchant_agent_edits_merchants__merchant_id__patch",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "merchant_id",
-      "required": true,
-      "schema": {
-       "title": "Merchant Id",
-       "type": "integer"
-      }
-     },
-     {
-      "description": "Simule : rend l'effet complet sans rien écrire",
-      "in": "query",
-      "name": "dry_run",
-      "required": false,
-      "schema": {
-       "default": false,
-       "description": "Simule : rend l'effet complet sans rien écrire",
-       "title": "Dry Run",
-       "type": "boolean"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/AgentMerchantUpdate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AgentEditResult"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Edit Merchant",
-    "tags": [
-     "agent-edits"
-    ]
-   }
-  },
-  "/agent-edits/merchants/{merchant_id}/aliases": {
-   "post": {
-    "operationId": "add_alias_agent_edits_merchants__merchant_id__aliases_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "merchant_id",
-      "required": true,
-      "schema": {
-       "title": "Merchant Id",
-       "type": "integer"
-      }
-     },
-     {
-      "description": "Simule : rend l'effet complet sans rien écrire",
-      "in": "query",
-      "name": "dry_run",
-      "required": false,
-      "schema": {
-       "default": false,
-       "description": "Simule : rend l'effet complet sans rien écrire",
-       "title": "Dry Run",
-       "type": "boolean"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/AgentAliasCreate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AgentEditResult"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Add Alias",
-    "tags": [
-     "agent-edits"
-    ]
-   }
-  },
   "/agent-edits/tags": {
    "post": {
     "operationId": "create_tag_agent_edits_tags_post",
@@ -30012,6 +29578,53 @@
     ]
    }
   },
+  "/categorization-rules/{rule_id}/apply": {
+   "post": {
+    "operationId": "apply_rule_categorization_rules__rule_id__apply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rule_id",
+      "required": true,
+      "schema": {
+       "title": "Rule Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModifiedCount"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "summary": "Apply Rule",
+    "tags": [
+     "categorization-rules"
+    ]
+   }
+  },
   "/category-groups": {
    "get": {
     "operationId": "list_category_groups_category_groups_get",
@@ -33457,122 +33070,11 @@
     "tags": [
      "merchants"
     ]
-   },
-   "post": {
-    "operationId": "create_merchant_merchants_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/MerchantCreate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/MerchantRead"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Create Merchant",
-    "tags": [
-     "merchants"
-    ]
-   }
-  },
-  "/merchants/aliases/{alias_id}": {
-   "delete": {
-    "operationId": "remove_alias_merchants_aliases__alias_id__delete",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "alias_id",
-      "required": true,
-      "schema": {
-       "title": "Alias Id",
-       "type": "integer"
-      }
-     }
-    ],
-    "responses": {
-     "204": {
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Remove Alias",
-    "tags": [
-     "merchants"
-    ]
-   }
-  },
-  "/merchants/auto-normalize": {
-   "post": {
-    "description": "Match transactions with merchants based on aliases.",
-    "operationId": "auto_normalize_transactions_merchants_auto_normalize_post",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NormalizedCount"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Auto Normalize Transactions",
-    "tags": [
-     "merchants"
-    ]
    }
   },
   "/merchants/suggestions/unnormalized": {
    "get": {
-    "description": "Find merchant labels in transactions that are not yet normalized.",
+    "description": "Libellés bancaires fréquents qui n'ont pas encore de nom affiché.",
     "operationId": "get_unnormalized_merchant_labels_merchants_suggestions_unnormalized_get",
     "parameters": [
      {
@@ -33624,44 +33126,6 @@
    }
   },
   "/merchants/{merchant_id}": {
-   "delete": {
-    "operationId": "delete_merchant_merchants__merchant_id__delete",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "merchant_id",
-      "required": true,
-      "schema": {
-       "title": "Merchant Id",
-       "type": "integer"
-      }
-     }
-    ],
-    "responses": {
-     "204": {
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Delete Merchant",
-    "tags": [
-     "merchants"
-    ]
-   },
    "get": {
     "operationId": "get_merchant_merchants__merchant_id__get",
     "parameters": [
@@ -33703,118 +33167,6 @@
      }
     ],
     "summary": "Get Merchant",
-    "tags": [
-     "merchants"
-    ]
-   },
-   "put": {
-    "operationId": "update_merchant_merchants__merchant_id__put",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "merchant_id",
-      "required": true,
-      "schema": {
-       "title": "Merchant Id",
-       "type": "integer"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/MerchantUpdate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/MerchantRead"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Update Merchant",
-    "tags": [
-     "merchants"
-    ]
-   }
-  },
-  "/merchants/{merchant_id}/aliases": {
-   "post": {
-    "operationId": "add_alias_merchants__merchant_id__aliases_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "merchant_id",
-      "required": true,
-      "schema": {
-       "title": "Merchant Id",
-       "type": "integer"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/MerchantAliasCreate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/MerchantAlias"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ],
-    "summary": "Add Alias",
     "tags": [
      "merchants"
     ]

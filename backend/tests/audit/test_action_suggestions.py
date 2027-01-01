@@ -60,7 +60,7 @@ def test_rule_suggested_for_uncategorized_transactions_with_the_usual_category(c
 
 def test_rule_limited_to_one_direction_leaves_the_other_one_suggested(client, db_session):
     acc, food, leisure = _setup(db_session)
-    db_session.add(CategorizationRule(pattern="remboursement", category_id=food.id, direction="Entree"))
+    db_session.add(CategorizationRule(patterns=["remboursement"], category_id=food.id, direction="Entree"))
     for i in range(5):
         _tx(db_session, acc, "Remboursement", food, days_ago=i + 1, type="Entree")
         _tx(db_session, acc, "Remboursement", leisure if i else None, days_ago=i + 1)
@@ -70,14 +70,14 @@ def test_rule_limited_to_one_direction_leaves_the_other_one_suggested(client, db
     assert action["metadata"] == {"merchant": "Remboursement", "suggested_category_id": leisure.id,
                                   "suggested_direction": "Sortie"}
 
-    db_session.add(CategorizationRule(pattern="remboursement", category_id=leisure.id, direction="Sortie"))
+    db_session.add(CategorizationRule(patterns=["remboursement"], category_id=leisure.id, direction="Sortie"))
     db_session.commit()
     assert _actions(client, "suggest-rule-") == []
 
 
 def test_rule_without_direction_still_silences_the_suggestion(client, db_session):
     acc, food, _ = _setup(db_session)
-    db_session.add(CategorizationRule(pattern="remboursement", category_id=food.id))
+    db_session.add(CategorizationRule(patterns=["remboursement"], category_id=food.id))
     for i in range(6):
         _tx(db_session, acc, "Remboursement", None, days_ago=i + 1)
     db_session.commit()

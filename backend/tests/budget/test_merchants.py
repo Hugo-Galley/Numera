@@ -1,7 +1,4 @@
-"""Routes des marchands : création, normalisation automatique, suggestions. Effet relu dans une session neuve.
-
-Les cas sans HTTP (alias en double, marchand introuvable, règles de catégorisation) sont dans
-`test_merchants_service.py`."""
+"""Noms affichés des marchands : lecture seule, ils se donnent dans les règles de classement."""
 from datetime import datetime
 
 import pytest
@@ -10,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
-from app.models.merchant import Merchant
 from app.models.transaction import Transaction
 
 DATE = datetime(2026, 6, 10)
@@ -33,37 +29,6 @@ def _tx(db_session: Session, account: Account, merchant: str, amount: float = 10
     return tx
 
 
-def test_create_merchant_stores_aliases_and_links_existing_transactions(client: TestClient, db_session, fresh_db,
-                                                                         account):
-    first, second = _tx(db_session, account, "CB CARREFOUR 12"), _tx(db_session, account, "CB CARREFOUR 12")
-
-    response = client.post("/merchants/", json={"name": "Carrefour", "aliases": ["CB CARREFOUR 12", "CARREFOUR MKT"]})
-
-    assert response.status_code == 201
-    assert response.json()["name"] == "Carrefour"
-    with fresh_db() as s:
-        merchant = s.get(Merchant, response.json()["id"])
-        assert sorted(a.label for a in merchant.aliases) == ["CARREFOUR MKT", "CB CARREFOUR 12"]
-        for tx_id in (first.id, second.id):
-            tx = s.get(Transaction, tx_id)
-            assert tx.merchant_id == merchant.id
-            assert tx.merchant == "CB CARREFOUR 12"  # règle 7 : libellé bancaire intact
-
-
-def test_auto_normalize_links_only_matching_transactions(client: TestClient, db_session, fresh_db, account):
-    merchant_id = client.post("/merchants/", json={"name": "Amazon", "aliases": ["AMZN Digital"]}).json()["id"]
-    matching = _tx(db_session, account, "AMZN Digital")
-    other = _tx(db_session, account, "Other Shop", amount=20.0)
-
-    response = client.post("/merchants/auto-normalize")
-
-    assert response.status_code == 200
-    assert response.json()["normalized_count"] == 1
-    with fresh_db() as s:
-        assert s.get(Transaction, matching.id).merchant_id == merchant_id
-        assert s.get(Transaction, other.id).merchant_id is None
-
-
 def test_suggestions_list_frequent_unnormalized_labels(client: TestClient, db_session, account):
     for _ in range(6):
         _tx(db_session, account, "POPULAR SHOP")
@@ -73,3 +38,9 @@ def test_suggestions_list_frequent_unnormalized_labels(client: TestClient, db_se
 
     assert response.status_code == 200
     assert [(s["label"], s["count"]) for s in response.json()] == [("POPULAR SHOP", 6)]
+
+
+@pytest.mark.parametrize(("method", "path"), [("post", "/merchants"), ("put", "/merchants/1"), ("delete", "/merchants/1"),
+                                              ("post", "/merchants/1/aliases"), ("post", "/merchants/auto-normalize")])
+def test_merchants_can_no_longer_be_written(client: TestClient, method, path):
+    assert client.request(method, path, json={"name": "x", "label": "x"}).status_code in (404, 405)

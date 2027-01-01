@@ -142,12 +142,12 @@ def merchant_category_counts(db: Session, since: datetime) -> Rows:
 
 
 def rule_directions(db: Session) -> dict[str, set[str]]:
-    """Types couverts par les règles de catégorisation, par marchand ou motif en minuscules (une requête : la table
+    """Types couverts par les règles de catégorisation, par nom affiché ou texte en minuscules (une requête : la table
     est petite). Une règle sans sens couvre les entrées et les sorties."""
     covered: dict[str, set[str]] = {}
-    rows = db.query(CategorizationRule.merchant_name, CategorizationRule.pattern, CategorizationRule.direction)
-    for merchant_name, pattern, direction in rows:
-        for value in filter(None, (merchant_name, pattern)):
+    rows = db.query(CategorizationRule.merchant_name, CategorizationRule.patterns, CategorizationRule.direction)
+    for merchant_name, patterns, direction in rows:
+        for value in filter(None, (merchant_name, *patterns)):
             covered.setdefault(value.lower(), set()).update([direction] if direction else ["Entree", "Sortie"])
     return covered
 

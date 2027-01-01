@@ -43,7 +43,7 @@ Version 19 : `ref` est une prop ordinaire (pas de `forwardRef` dans le code nouv
 
 - `Tools.tsx` : gestion du salaire (`SalaryManager`) et calendrier de télétravail (`TelecommutingCalendar`).
 - `Settings.tsx` : vrais réglages seulement, 4 onglets (Général, Notifications, Sécurité, Données), cartes dans `components/settings/`. Ce qui se manipule souvent n'y va pas.
-- `Classement.tsx` (`/classement`, groupe Gestion) : catégories, tags, marchands, règles (`components/classement/`).
+- `Classement.tsx` (`/classement`, groupe Gestion) : catégories, tags, règles (`components/classement/` ; formulaire `RulesTab/RuleDialog`, partagé avec le Centre d'Actions).
 - Import CSV : `components/import/ImportFlow` dans `ImportDialog`, ouvert depuis la page d'un compte (ou `/accounts?import=1`).
 - `Audit.tsx` : Centre d'Actions (voir `docs/ACTION_CENTER.md`) ; `?vue=virements` = revue des virements internes (`components/audit/TransferReview`).
 - `pages/Accounts/` : liste des comptes avec `AccountVerificationBanner` (met à jour `last_verified_at`) et onglets par type (`AccountTypeTabs` : Tous, Courants, Épargne, Investissement avec l'assurance vie, Crédits ; filtre côté client, onglet masqué sans compte).

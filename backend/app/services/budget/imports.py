@@ -195,6 +195,7 @@ class ImportRun:
     earliest_date: datetime | None  # plus ancienne transaction du compte ou déjà importée
     running_balance: float
     rules: list[Any] = field(default_factory=list)
+    reimbursement_ids: dict[str, int] = field(default_factory=dict)
     converted: Converted = field(default_factory=dict)
     imported: int = 0
     skipped: int = 0
@@ -255,19 +256,17 @@ def _resolve_category(db: Session, run: ImportRun, csv_name: str) -> int | None:
 
 def _resolve_merchant_id(db: Session, run: ImportRun, name: str | None) -> int | None:
     """Marchand canonique d'une règle (créé au besoin, une seule fois par import)."""
-    if not name:
-        return None
-    if name not in run.merchant_ids:
+    if name and name not in run.merchant_ids:
         run.merchant_ids[name] = merchant_service.get_or_create_by_name(db, name).id
-    return run.merchant_ids[name]
+    return run.merchant_ids[name] if name else None
 
 
 def import_row(db: Session, run: ImportRun, parsed: ParsedRow, raw_date: str | None,
                default_note: str = "Imported CSV") -> Transaction | None:
     """Ajoute la ligne au compte (règles de catégorisation, marchand canonique, doublon, ordre du Solde Initial) ;
     None si c'est un doublon. Partagé par l'import CSV et la synchro bancaire (`services/comptes/banking/`)."""
-    category_id, tx_type, merchant_name = apply_import_rules(rules=run.rules, merchant=parsed.merchant,
-                                                             note=parsed.note, tx_type=parsed.type)
+    category_id, tx_type, merchant_name = apply_import_rules(
+        run.rules, parsed.merchant, parsed.note, parsed.type, run.reimbursement_ids)
     # Doublon : clé sur les valeurs brutes du fichier (avant règles), détecté avant toute création de catégorie
     # (un fichier 100 % doublons ne crée rien)
     key = duplicate_key(parsed.date, parsed.amount, parsed.merchant, parsed.type)
@@ -349,6 +348,7 @@ def start_run(db: Session, account: Account, mapping: dict[str, Any] | None = No
         earliest_date=repo.earliest_date(db, account.id),
         running_balance=last.running_balance if last else 0.0,
         rules=rule_repo.list_for_application(db),
+        reimbursement_ids=rule_repo.reimbursement_category_ids(db),
     )
 
 

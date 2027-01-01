@@ -1,7 +1,5 @@
-"""Normalisation de marchands suggérée.
-
-Un marchand canonique sert à regrouper plusieurs écritures d'un même commerçant : on ne le propose
-que si le même nom apparaît sous au moins deux libellés (casse, accents, chiffres, ponctuation).
+"""Écritures à réunir sous un même nom affiché, par une règle de classement : proposé seulement
+si le même nom apparaît sous au moins deux libellés (casse, accents, chiffres, ponctuation).
 """
 from app.core.i18n import tr
 from app.domain.audit import merchant_variants
@@ -25,7 +23,7 @@ def detect(ctx: AuditContext) -> list[ActionItem]:
                 labels=", ".join(repr(label) for label, _ in labels[:4]),
             ),
             action_label=tr("audit.merchant_suggestions.action"),
-            action_url="/classement?tab=merchants",
+            action_url="/classement?tab=rules",
             action_type="modal_merchant",
             metadata={"merchant": main_label, "count": total, "variants": [label for label, _ in labels]}
         ))

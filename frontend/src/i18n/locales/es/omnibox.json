@@ -19,7 +19,6 @@
     "simulator": "Simulador",
     "categories": "Clasificación: categorías",
     "tags": "Clasificación: etiquetas",
-    "merchants": "Clasificación: comercios",
     "rules": "Clasificación: reglas (categorización, transferencias)",
     "transfers": "Transferencias internas (sugerencias, vinculadas)",
     "notifications": "Notificaciones (ntfy, Telegram)",

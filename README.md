@@ -278,7 +278,7 @@ claude mcp add --transport http --scope user numera https://votre-domaine/mcp \
 
 Pour Claude Desktop, la même page fournit le bloc à coller dans `claude_desktop_config.json`.
 
-🔒 L'accès est **en lecture seule par défaut**, et c'est l'API elle-même qui l'impose. En option, un token peut autoriser Claude à **corriger et ranger** (transactions, catégories, tags, marchands, règles), sans jamais créer ni supprimer de transaction : chaque modification est inscrite dans un journal avant/après et s'annule depuis Numera. Les réglages du compte restent toujours hors de portée. Chaque token se révoque depuis l'interface, et un interrupteur coupe tout d'un coup. La liste des outils est dans [mcp-server/README.md](mcp-server/README.md).
+🔒 L'accès est **en lecture seule par défaut**, et c'est l'API elle-même qui l'impose. En option, un token peut autoriser Claude à **corriger et ranger** (transactions, catégories, tags, règles), sans jamais créer ni supprimer de transaction : chaque modification est inscrite dans un journal avant/après et s'annule depuis Numera. Les réglages du compte restent toujours hors de portée. Chaque token se révoque depuis l'interface, et un interrupteur coupe tout d'un coup. La liste des outils est dans [mcp-server/README.md](mcp-server/README.md).
 
 <br>
 

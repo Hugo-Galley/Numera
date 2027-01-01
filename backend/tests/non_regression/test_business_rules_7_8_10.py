@@ -35,17 +35,15 @@ def _ok(response):
     return response.json() if response.content else None
 
 
-def test_renaming_or_deleting_a_merchant_keeps_the_bank_label(client, account, fresh_db):
+def test_renaming_or_deleting_a_rule_keeps_the_bank_label(client, account, fresh_db):
     tx_id = _add(client, account, 2, "Sortie", 10, "CB CARREFOUR 12")
-    merchant = _ok(client.post("/merchants/", json={"name": "Carrefour", "aliases": ["CB CARREFOUR 12"]}))["id"]
-    _ok(client.put(f"/merchants/{merchant}", json={"name": "Carrefour Market"}))
+    rule = _ok(client.post("/categorization-rules/", json={"patterns": ["CARREFOUR"], "merchant_name": "Carrefour"}))["id"]
+    _ok(client.post(f"/categorization-rules/{rule}/apply"))
+    _ok(client.patch(f"/categorization-rules/{rule}", json={"merchant_name": "Carrefour Market"}))
+    _ok(client.delete(f"/categorization-rules/{rule}"))
     with fresh_db() as s:
         row = s.get(Transaction, tx_id)
-        assert (row.merchant, row.merchant_id) == ("CB CARREFOUR 12", merchant)
-    _ok(client.delete(f"/merchants/{merchant}"))
-    with fresh_db() as s:
-        row = s.get(Transaction, tx_id)
-        assert (row.merchant, row.merchant_id) == ("CB CARREFOUR 12", None)
+        assert (row.merchant, row.merchant_obj.name) == ("CB CARREFOUR 12", "Carrefour Market")
 
 
 def test_ordinary_writes_never_mark_an_account_as_verified(client, account, fresh_db):

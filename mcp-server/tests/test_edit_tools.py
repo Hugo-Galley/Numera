@@ -42,10 +42,7 @@ def test_each_tool_calls_its_own_route(backend):
         (lambda: edits.update_category(3, name="Chats"), "PATCH", "/categories/3", {"name": "Chats"}),
         (lambda: edits.create_tag("Perso", color="#112233"), "POST", "/tags", {"name": "Perso", "color": "#112233"}),
         (lambda: edits.update_tag(4, archived=True), "PATCH", "/tags/4", {"archived": True}),
-        (lambda: edits.create_merchant("Zara", labels=["ZARA PARIS"]), "POST", "/merchants", {"name": "Zara", "aliases": ["ZARA PARIS"]}),
-        (lambda: edits.update_merchant(5, category_id=3), "PATCH", "/merchants/5", {"category_id": 3}),
-        (lambda: edits.add_merchant_label(5, "ZARA LYON"), "POST", "/merchants/5/aliases", {"label": "ZARA LYON"}),
-        (lambda: edits.create_categorization_rule("zara", category_id=3), "POST", "/categorization-rules", {"pattern": "zara", "category_id": 3}),
+        (lambda: edits.create_categorization_rule(["zara"], category_id=3), "POST", "/categorization-rules", {"patterns": ["zara"], "category_id": 3}),
         (lambda: edits.update_categorization_rule(6, priority=2), "PATCH", "/categorization-rules/6", {"priority": 2}),
         (lambda: edits.apply_categorization_rules(), "POST", "/categorization-rules/apply", {}),
     ]
@@ -76,7 +73,7 @@ def test_dry_run_says_nothing_was_written(backend, monkeypatch):
 
     monkeypatch.setitem(RESULT, "id", None)
     monkeypatch.setitem(RESULT, "dry_run", True)
-    text = edits.add_merchant_label(5, "ZARA", dry_run=True)
+    text = edits.update_categorization_rule(6, patterns=["ZARA"], dry_run=True)
     assert backend.pop()[2] == {"dry_run": "true"}
     assert "Simulation" in text
     assert "rien n'a été modifié" in text

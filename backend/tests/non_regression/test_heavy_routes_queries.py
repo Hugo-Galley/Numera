@@ -58,14 +58,12 @@ def _add_accounts(db, start: int, count: int) -> None:
 
 # N+1 connus, signalés et non corrigés ici (session architecture). `strict=True` : le jour où la route ne croît
 # plus, le test passe et la suite échoue tant que le marqueur n'est pas retiré.
-N_PLUS_ONE_ALIASES = pytest.mark.xfail(strict=True, reason=(
-    "N+1 : merchant_aliases relu une fois par marchand de la page (Merchant.aliases en chargement paresseux)"))
 N_PLUS_ONE_VALUATION = pytest.mark.xfail(strict=True, reason=(
     "N+1 : holding_baseline_items et investment_transactions relus une fois par compte d'investissement "
     "(valorisation des comptes, services/comptes/wealth.py)"))
 
 ROUTES = [
-    pytest.param("/transactions", {"limit": 200}, marks=N_PLUS_ONE_ALIASES, id="transactions"),
+    pytest.param("/transactions", {"limit": 200}, id="transactions"),
     pytest.param("/accounts", {}, marks=N_PLUS_ONE_VALUATION, id="accounts"),
     pytest.param("/analytics/budget", {"month": 11, "year": 2026}, marks=N_PLUS_ONE_VALUATION, id="budget"),
     pytest.param("/analytics/kpi-history", {"months_count": 6}, id="kpi-history"),

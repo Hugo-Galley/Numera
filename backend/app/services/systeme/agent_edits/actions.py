@@ -10,13 +10,10 @@ from app.models.transaction import Transaction
 from app.repositories.comptes import accounts as account_repo
 from app.repositories.systeme import agent_edits as repo
 from app.schemas.agent_edits import (
-    AgentAliasCreate,
     AgentCategoryCreate,
     AgentCategoryUpdate,
     AgentEditResult,
     AgentIdentity,
-    AgentMerchantCreate,
-    AgentMerchantUpdate,
     AgentRuleCreate,
     AgentRuleUpdate,
     AgentTagCreate,
@@ -25,7 +22,7 @@ from app.schemas.agent_edits import (
     AgentTransactionUpdate,
 )
 from app.schemas.transaction import TransactionBulkUpdate, TransactionUpdate
-from app.services.budget import categories, categorization_rules, merchants, tags, transaction_writes
+from app.services.budget import categories, categorization_rules, tags, transaction_writes
 from app.services.budget.transactions import require as require_transaction
 from app.services.comptes import exchange_rates
 from app.services.systeme.agent_edits.recorder import record
@@ -109,25 +106,9 @@ def edit_tag(db: Session, agent: AgentIdentity, tag_id: int, payload: AgentTagUp
     return record(db, agent, "tag_updated", _name(db, "tags", tag_id), lambda s: tags.update_tag(s, tag_id, payload), dry_run=dry_run)
 
 
-def create_merchant(db: Session, agent: AgentIdentity, payload: AgentMerchantCreate, dry_run: bool) -> AgentEditResult:
-    _ensure_references(db, payload.category_id)
-    return record(db, agent, "merchant_created", payload.name, lambda s: merchants.create_merchant(s, payload), dry_run=dry_run)
-
-
-def edit_merchant(db: Session, agent: AgentIdentity, merchant_id: int, payload: AgentMerchantUpdate, dry_run: bool) -> AgentEditResult:
-    _ensure_references(db, payload.category_id)
-    return record(db, agent, "merchant_updated", _name(db, "merchants", merchant_id),
-                  lambda s: merchants.update_merchant(s, merchant_id, payload), dry_run=dry_run)
-
-
-def add_alias(db: Session, agent: AgentIdentity, merchant_id: int, payload: AgentAliasCreate, dry_run: bool) -> AgentEditResult:
-    return record(db, agent, "alias_added", _name(db, "merchants", merchant_id),
-                  lambda s: merchants.add_alias(s, merchant_id, payload), dry_run=dry_run)
-
-
 def create_rule(db: Session, agent: AgentIdentity, payload: AgentRuleCreate, dry_run: bool) -> AgentEditResult:
     _ensure_references(db, payload.category_id)
-    return record(db, agent, "rule_created", payload.pattern, lambda s: categorization_rules.create_rule(s, payload), dry_run=dry_run)
+    return record(db, agent, "rule_created", payload.patterns[0], lambda s: categorization_rules.create_rule(s, payload), dry_run=dry_run)
 
 
 def edit_rule(db: Session, agent: AgentIdentity, rule_id: int, payload: AgentRuleUpdate, dry_run: bool) -> AgentEditResult:

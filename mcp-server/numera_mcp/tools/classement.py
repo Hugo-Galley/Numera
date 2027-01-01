@@ -1,9 +1,17 @@
-"""Outils MCP de lecture du rangement : marchands canoniques, libellés à regrouper, règles de classement."""
+"""Outils MCP de lecture du rangement : noms affichés, libellés sans nom, règles de classement."""
 
 from typing import Any
 
 from numera_mcp.api_client import api, handle_response
 from numera_mcp.formatting import as_data_tool, format_table
+
+
+def _cell(value: Any) -> Any:
+    if isinstance(value, list):
+        return " · ".join(map(str, value))
+    if isinstance(value, bool):
+        return "oui" if value else "—"
+    return "—" if value is None else value
 
 
 def _table(path: str, title: str, columns: dict[str, str], params: dict[str, Any] | None = None) -> str:
@@ -13,34 +21,35 @@ def _table(path: str, title: str, columns: dict[str, str], params: dict[str, Any
         error = handle_response(resp)
         if error:
             return error
-        rows = [{label: row.get(field) if row.get(field) is not None else "—" for field, label in columns.items()} for row in resp.json()]
+        rows = [{label: _cell(row.get(field)) for field, label in columns.items()} for row in resp.json()]
         return f"{title} ({len(rows)}) :\n\n" + format_table(rows, max_col_width=120)
     except Exception as e:
         return f"❌ Erreur : {e}"
 
 
 def list_canonical_merchants(search: str | None = None) -> str:
-    """Marchands créés dans Numera, avec leur ID et leur catégorie habituelle (`list_merchants` donne les libellés bruts).
+    """Noms affichés donnés par les règles de classement, avec leur ID (`list_merchants` donne les libellés bruts).
 
     Args:
         search: Recherche partielle dans le nom
     """
-    return _table("/merchants", "🏪 Marchands", {"id": "id", "name": "nom", "category_id": "category_id"}, {"search": search} if search else None)
+    return _table("/merchants", "🏪 Marchands", {"id": "id", "name": "nom"}, {"search": search} if search else None)
 
 
 def list_unnormalized_labels(min_count: int = 2) -> str:
-    """Libellés bancaires qui ne sont rattachés à aucun marchand, du plus fréquent au plus rare.
+    """Libellés bancaires qui n'ont pas de nom affiché, du plus fréquent au plus rare.
 
     Args:
         min_count: Nombre minimum de transactions portant le libellé (défaut 2)
     """
-    return _table("/merchants/suggestions/unnormalized", "🏷️ Libellés sans marchand", {"label": "libelle", "count": "transactions"},
+    return _table("/merchants/suggestions/unnormalized", "🏷️ Libellés sans nom affiché", {"label": "libelle", "count": "transactions"},
                   {"min_count": min_count})
 
 
 def list_categorization_rules() -> str:
-    """Règles de classement automatique, avec leur ID : texte cherché et ce qu'elles donnent à la transaction."""
-    columns = {"id": "id", "pattern": "motif", "category_id": "category_id", "merchant_name": "marchand", "direction": "sens",
+    """Règles de classement automatique, avec leur ID : textes cherchés et ce qu'elles donnent à la transaction."""
+    columns = {"id": "id", "patterns": "textes", "is_reimbursement": "remboursement", "category_id": "category_id",
+               "merchant_name": "nom_affiche", "direction": "sens",
                "transaction_type": "type_donne", "priority": "priorite"}
     return _table("/categorization-rules/", "⚙️ Règles", columns)
 

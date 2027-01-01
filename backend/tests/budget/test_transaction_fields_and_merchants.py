@@ -91,25 +91,6 @@ def test_create_goal_unknown_reference_is_4xx(client, db_session, account, extra
 
 # --- B8 -----------------------------------------------------------------------------------
 
-def test_merchant_name_must_not_be_empty(client):
-    assert client.post("/merchants", json={"name": "   "}).status_code == 422
-
-
-def test_duplicate_aliases_are_rejected_not_500(client, db_session):
-    assert client.post("/merchants", json={"name": "A", "aliases": ["x", "x"]}).status_code == 422
-    assert client.post("/merchants", json={"name": "B", "aliases": ["same"]}).status_code == 201
-    assert client.post("/merchants", json={"name": "C", "aliases": ["same"]}).status_code == 409
-    db_session.rollback()
-    assert db_session.query(Merchant).filter_by(name="C").count() == 0
-
-
-def test_rename_merchant_to_existing_name_is_conflict(client):
-    client.post("/merchants", json={"name": "Alpha"})
-    beta = client.post("/merchants", json={"name": "Beta"}).json()
-    r = client.put(f"/merchants/{beta['id']}", json={"name": "Alpha"})
-    assert r.status_code == 409
-
-
 def test_merchant_list_is_not_silently_truncated(client, db_session):
     db_session.add_all([Merchant(name=f"M{i:03d}") for i in range(120)])
     db_session.commit()
@@ -129,26 +110,6 @@ def test_recurring_list_is_not_silently_truncated(client, db_session, account):
 
 
 # --- U6 -----------------------------------------------------------------------------------
-
-def test_creating_a_merchant_links_matching_transactions_immediately(client, db_session, account):
-    t_match = _db_tx(db_session, account, merchant="CB KFC PARIS")
-    t_other = _db_tx(db_session, account, merchant="Autre")
-    db_session.commit()
-    r = client.post("/merchants", json={"name": "KFC", "aliases": ["CB KFC PARIS"]})
-    assert r.status_code == 201
-    db_session.expire_all()
-    assert db_session.get(Transaction, t_match.id).merchant_id == r.json()["id"]
-    assert db_session.get(Transaction, t_other.id).merchant_id is None
-
-
-def test_adding_an_alias_links_matching_transactions(client, db_session, account):
-    merchant_id = client.post("/merchants", json={"name": "KFC"}).json()["id"]
-    tx = _db_tx(db_session, account, merchant="KFC 0042")
-    db_session.commit()
-    assert client.post(f"/merchants/{merchant_id}/aliases", json={"label": "KFC 0042"}).status_code == 200
-    db_session.expire_all()
-    assert db_session.get(Transaction, tx.id).merchant_id == merchant_id
-
 
 def test_merchant_suggestions_ignore_internal_flows(client, db_session, account):
     invest = Category(name="Investissement", type="depense", role="investissement")

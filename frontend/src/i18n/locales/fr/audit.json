@@ -40,18 +40,6 @@
   "actionList": {
     "masquerCetteActionDefinitivement": "Masquer cette action définitivement"
   },
-  "creatorModals": {
-    "regleCreee": "Règle créée",
-    "creationImpossible": "Création impossible",
-    "creerUneRegleDAuto": "Créer une règle d'auto-catégorisation",
-    "aucune": "Aucune",
-    "annuler": "Annuler",
-    "marchandCreeEtNormalise": "Marchand créé et normalisé",
-    "normaliserLeMarchand": "Normaliser le marchand",
-    "nomCanonique": "Nom canonique",
-    "categorieParDefaut": "Catégorie par défaut",
-    "creerEtNormaliser": "Créer et normaliser"
-  },
   "transactionEditor": {
     "transactionEnregistree": "Transaction enregistrée",
     "sauvegardeImpossible": "Sauvegarde impossible",
@@ -106,8 +94,6 @@
     "suggestions_other": "{{count}} suggestions",
     "deleteTx": "Supprimer la transaction « {{merchant}} » de {{amount}} ?",
     "allLinked": "Tous les virements rapprochés ({{count}}). Délier un lien automatique empêche la règle de le recréer.",
-    "ruleHint": "Automatise la catégorisation des futures transactions de \"{{merchant}}\".",
-    "merchantHint": "Crée un marchand canonique pour \"{{merchant}}\".",
     "lastAnalysis": "Dernière analyse : {{date}}"
   },
   "bankDuplicate": {

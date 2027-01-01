@@ -51,3 +51,14 @@ def test_data_audit_detects_actionable_issues(client, db_session):
     assert "unused-categories" in issue_ids
     assert data["summary"]["high_count"] == 2
     assert data["summary"]["total_transactions"] == 4
+
+
+def test_a_frequent_label_without_a_display_name_is_not_a_problem(client, db_session):
+    """Donner un nom est un confort, via une règle : chaque commerce fréquent n'a pas à être signalé."""
+    account = Account(name="Courant", type="courant", currency="EUR", active=True)
+    db_session.add(account)
+    db_session.flush()
+    db_session.add_all([Transaction(account_id=account.id, date=datetime(2026, 3, d), month_label="Mars", type="Sortie", merchant="BOULANGERIE",
+                                    amount=3.0, original_amount=3.0, currency="EUR", running_balance=0.0) for d in range(1, 8)])
+    db_session.commit()
+    assert "unnormalized-merchants" not in {i["id"] for i in client.get("/analytics/audit").json()["issues"]}

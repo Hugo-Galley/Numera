@@ -36,27 +36,27 @@ def account(db_session):
 
 @pytest.mark.parametrize("bad", ["foo", "Solde Initial", ""])
 def test_rule_rejects_invalid_transaction_type(client, db_session, bad):
-    r = client.post("/categorization-rules/", json={"pattern": "kfc", "transaction_type": bad})
+    r = client.post("/categorization-rules/", json={"patterns": ["kfc"], "transaction_type": bad})
     assert r.status_code == 422
     assert db_session.query(CategorizationRule).count() == 0
 
 
 @pytest.mark.parametrize("pattern", ["", "   "])
 def test_rule_rejects_empty_pattern(client, db_session, pattern):
-    assert client.post("/categorization-rules/", json={"pattern": pattern}).status_code == 422
+    assert client.post("/categorization-rules/", json={"patterns": [pattern]}).status_code == 422
     assert db_session.query(CategorizationRule).count() == 0
 
 
 def test_rule_type_is_normalized(client, db_session):
-    r = client.post("/categorization-rules/", json={"pattern": "kfc", "transaction_type": "entrée"})
+    r = client.post("/categorization-rules/", json={"patterns": ["kfc"], "transaction_type": "entrée"})
     assert r.status_code == 201
     assert r.json()["transaction_type"] == "Entree"
 
 
 def test_patch_rule_validates_type_and_pattern(client, db_session):
-    rule_id = client.post("/categorization-rules/", json={"pattern": "kfc"}).json()["id"]
+    rule_id = client.post("/categorization-rules/", json={"patterns": ["kfc"]}).json()["id"]
     assert client.patch(f"/categorization-rules/{rule_id}", json={"transaction_type": "foo"}).status_code == 422
-    assert client.patch(f"/categorization-rules/{rule_id}", json={"pattern": ""}).status_code == 422
+    assert client.patch(f"/categorization-rules/{rule_id}", json={"patterns": [""]}).status_code == 422
 
 
 def test_apply_all_never_categorizes_initial_balance_or_transfers(client, db_session, account):
@@ -65,7 +65,7 @@ def test_apply_all_never_categorizes_initial_balance_or_transfers(client, db_ses
     db_session.commit()
     initial = _tx(db_session, account, "Solde Initial", "Solde initial", 1000.0)
     transfer = _tx(db_session, account, "Sortie", "Virement initial livret", 200.0, is_transfer=True)
-    db_session.add(CategorizationRule(pattern="init", category_id=cat.id, transaction_type="Sortie"))
+    db_session.add(CategorizationRule(patterns=["init"], category_id=cat.id, transaction_type="Sortie"))
     db_session.commit()
 
     r = client.post("/categorization-rules/apply-all")
@@ -85,7 +85,7 @@ def test_apply_all_sets_only_the_merchant_on_a_transfer(client, db_session, acco
     label = "Virement automatique 0000001 Coinbase Ireland Limited"
     transfer_id = _tx_id(db_session, _tx(db_session, account, "Sortie", label, 50.0, is_transfer=True))
     db_session.add(CategorizationRule(
-        pattern="Coinbase Ireland", category_id=cat.id, transaction_type="Entree", merchant_name="Coinbase"))
+        patterns=["Coinbase Ireland"], category_id=cat.id, transaction_type="Entree", merchant_name="Coinbase"))
     db_session.commit()
 
     assert client.post("/categorization-rules/apply-all").json()["modified_count"] == 1
@@ -104,7 +104,7 @@ def test_apply_all_keeps_categories_already_set(client, db_session, account):
     db_session.commit()
     kept = _tx(db_session, account, "Sortie", "Carrefour", category_id=food.id)
     empty = _tx(db_session, account, "Sortie", "Carrefour Express")
-    db_session.add(CategorizationRule(pattern="carrefour", category_id=other.id))
+    db_session.add(CategorizationRule(patterns=["carrefour"], category_id=other.id))
     db_session.commit()
 
     assert client.post("/categorization-rules/apply-all").json()["modified_count"] == 1

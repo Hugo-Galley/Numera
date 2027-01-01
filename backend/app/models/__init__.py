@@ -18,7 +18,7 @@ from app.models.investment_transaction import InvestmentTransaction
 from app.models.loan import Loan, LoanPrepayment
 from app.models.login_event import LoginEvent
 from app.models.mcp_token import McpToken
-from app.models.merchant import Merchant, MerchantAlias
+from app.models.merchant import Merchant
 from app.models.month_closure import MonthClosure
 from app.models.notification_log import NotificationLog
 from app.models.portfolio_holding import PortfolioHolding
@@ -64,7 +64,6 @@ __all__ = [
     "LoginEvent",
     "McpToken",
     "Merchant",
-    "MerchantAlias",
     "MonthClosure",
     "NotificationLog",
     "PortfolioHolding",

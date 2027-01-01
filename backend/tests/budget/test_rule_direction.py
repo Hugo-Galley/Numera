@@ -39,7 +39,7 @@ def _tx(db, account, tx_type, merchant="REMBOURSEMENT PAUL", **kw):
 
 
 def _rule(client, **body):
-    response = client.post(URL, json={"pattern": "remboursement", **body})
+    response = client.post(URL, json={"patterns": ["remboursement"], **body})
     assert response.status_code == 201, response.json()
     return response.json()
 
@@ -55,7 +55,7 @@ def _apply(client):
 def test_two_rules_with_the_same_pattern_and_opposite_directions_coexist(client, cats):
     _rule(client, category_id=cats[0].id, direction="Entree")
     _rule(client, category_id=cats[1].id, direction="Sortie")
-    assert {(r["pattern"], r["direction"]) for r in client.get(URL).json()} == {
+    assert {(r["patterns"][0], r["direction"]) for r in client.get(URL).json()} == {
         ("remboursement", "Entree"), ("remboursement", "Sortie")}
 
 
@@ -71,7 +71,7 @@ def test_direction_defaults_to_both_and_can_be_changed_then_cleared(client, fres
 
 @pytest.mark.parametrize("bad", ["foo", "", "Interets", "Solde Initial"])
 def test_direction_rejects_anything_but_in_or_out(client, db_session, bad):
-    assert client.post(URL, json={"pattern": "kfc", "direction": bad}).status_code == 422
+    assert client.post(URL, json={"patterns": ["kfc"], "direction": bad}).status_code == 422
     assert db_session.query(CategorizationRule).count() == 0
 
 

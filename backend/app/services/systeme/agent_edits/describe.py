@@ -46,6 +46,7 @@ def _readers(names: _Names) -> dict[str, Callable[[Any], Any]]:
         "category_id": lambda v: names.of("categories", v),
         "group_id": lambda v: names.of("category_groups", v),
         "merchant_id": lambda v: names.of("merchants", v),
+        "patterns": ", ".join,
         "tags": lambda v: ", ".join(str(names.of("tags", i)) for i in v) or None,
         "splits": lambda v: ", ".join(f"{names.of('categories', p['category_id']) or '-'} : {format_number(p['amount'])}" for p in v) or None,
     }

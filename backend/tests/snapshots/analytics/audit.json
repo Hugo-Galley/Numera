@@ -59,39 +59,6 @@
    "type": "categorization"
   },
   {
-   "action_label": "Normaliser",
-   "action_url": "/classement?tab=merchants",
-   "amount": null,
-   "count": 37,
-   "description": "Certains marchands fréquents ne sont pas encore reliés à un marchand canonique.",
-   "id": "unnormalized-merchants",
-   "samples": [
-    {
-     "count": 34,
-     "merchant": "Intermarché"
-    },
-    {
-     "count": 26,
-     "merchant": "Biocoop"
-    },
-    {
-     "count": 25,
-     "merchant": "Carrefour"
-    },
-    {
-     "count": 23,
-     "merchant": "Monoprix"
-    },
-    {
-     "count": 21,
-     "merchant": "Picard"
-    }
-   ],
-   "severity": "low",
-   "title": "Marchands non normalisés",
-   "type": "merchant"
-  },
-  {
    "action_label": "Vérifier les comptes",
    "action_url": "/accounts",
    "amount": null,
@@ -242,9 +209,9 @@
   "active_accounts": 4,
   "checked_at": "2026-06-15T10:00:00",
   "high_count": 2,
-  "low_count": 3,
+  "low_count": 2,
   "medium_count": 2,
-  "total_issues": 7,
+  "total_issues": 6,
   "total_transactions": 615
  }
 }

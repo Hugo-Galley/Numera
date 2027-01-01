@@ -36,7 +36,7 @@ describe("Settings : onglets ?tab=", () => {
   it.each([
     ["categories", "/classement?tab=categories"],
     ["tags", "/classement?tab=tags"],
-    ["merchants", "/classement?tab=merchants"],
+    ["merchants", "/classement?tab=rules"],
     ["rules", "/classement?tab=rules"],
     ["transferts", "/audit?vue=virements"],
     ["transfers", "/audit?vue=virements"],
