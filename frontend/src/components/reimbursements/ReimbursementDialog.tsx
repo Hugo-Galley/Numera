@@ -173,7 +173,7 @@ export function ReimbursementDialog({ open, onOpenChange, transaction, onDone }:
             {isSortie ? t("shared.onMeDoit") : t("reimbursementDialog.affecterUnRemboursement")}
           </DialogTitle>
           <DialogDescription>
-            {transaction.merchant} · {format(new Date(transaction.date), "dd/MM/yyyy")} ·{" "}
+            {transaction.merchant_obj?.name || transaction.merchant} · {format(new Date(transaction.date), "dd/MM/yyyy")} ·{" "}
             <span className="amount-blur">{formatCurrency(transaction.amount, transaction.currency)}</span>
           </DialogDescription>
         </DialogHeader>

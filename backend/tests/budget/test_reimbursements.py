@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import InvalidOperationError
 from app.domain.finance import month_label_from_date
 from app.models.account import Account
+from app.models.merchant import Merchant
 from app.models.transaction import Transaction
 from app.services.budget import reimbursements as remb
 
@@ -324,3 +325,41 @@ def test_expense_claims_route_refuses_an_entree(client, db_session, resto):
     entree = tx(db_session, main, "Entree", 50.0, datetime(2026, 10, 1), "VIR DENIS")
     assert client.get(f"/reimbursements/expenses/{entree.id}/claims").status_code == 400
     assert client.get("/reimbursements/expenses/9999/claims").status_code == 404
+
+
+def _bank_entry(db, account, name="Camille"):
+    """Virement synchronisé : libellé brut de la banque, renommé par l'utilisateur via le marchand."""
+    entree = tx(db, account, "Entree", 30.0, datetime(2026, 10, 3), "VIRT WERO RECU WERO - M EXEMPLE")
+    entree.merchant_obj = Merchant(name=name)
+    db.commit()
+    return entree
+
+
+def test_candidates_show_the_user_label_not_the_bank_one(db_session, resto):
+    main, sortie = resto
+    _bank_entry(db_session, main)
+    tx(db_session, main, "Entree", 12.0, datetime(2026, 10, 4), "VIR SANS MARCHAND")
+    claim = remb.create_claim(db_session, sortie.id, "Denis", 30.0)
+    assert [c["label"] for c in remb.candidates(db_session, claim)] == ["Camille", "VIR SANS MARCHAND"]
+
+
+@pytest.mark.parametrize("debtor", ["camille", "Exemple"])
+def test_debtor_is_recognized_in_the_user_label_and_the_bank_one(db_session, resto, debtor):
+    main, sortie = resto
+    entree = _bank_entry(db_session, main)
+    other = tx(db_session, main, "Sortie", 20.0, datetime(2026, 9, 1), "CGR")
+    remb.create_claim(db_session, other.id, "Autre", 20.0)  # dépense plus ancienne : première sans débiteur reconnu
+    claim = remb.create_claim(db_session, sortie.id, debtor, 30.0)
+    assert remb.candidates(db_session, claim)[0]["debtor_match"] is True
+    assert remb.claims_for_entree(db_session, entree)["open_claims"][0]["debtor"] == debtor
+
+
+def test_claim_view_shows_the_user_label_of_expense_and_refund(db_session, resto):
+    main, sortie = resto
+    sortie.merchant_obj = Merchant(name="Le Petit Resto")
+    entree = _bank_entry(db_session, main)
+    claim = remb.create_claim(db_session, sortie.id, "Denis", 30.0)
+    remb.allocate(db_session, claim, entree.id)
+    view = remb.claim_view(db_session, claim)
+    assert view["expense"]["label"] == "Le Petit Resto"
+    assert [a["label"] for a in view["allocations"]] == ["Camille"]
