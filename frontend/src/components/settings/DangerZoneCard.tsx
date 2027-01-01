@@ -49,7 +49,7 @@ export function DangerZoneCard() {
                   <Database className="h-4 w-4 mr-2" /> {t("dangerZoneCard.toutEffacerDefinitivement")}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[425px]">
+              <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[26.5625rem]">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-bold text-rose-600 flex items-center gap-2">
                     <AlertTriangle className="h-6 w-6" /> {t("dangerZoneCard.attention")}

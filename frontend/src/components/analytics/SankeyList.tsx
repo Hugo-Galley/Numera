@@ -25,7 +25,7 @@ export function SankeyList({ data, currency = "EUR", onCategoryClick }: SankeyLi
   const { t } = useTranslation("settings")
   if (!data || !data.nodes?.length || !data.links?.length) {
     return (
-      <div className="flex h-[120px] items-center justify-center text-slate-400">
+      <div className="flex h-[7.5rem] items-center justify-center text-slate-400">
         {data ? t("sankeyFlow.pasAssezDeDonneesPour") : t("sankeyFlow.chargementDuDiagramme")}
       </div>
     )

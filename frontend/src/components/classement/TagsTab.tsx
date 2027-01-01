@@ -141,7 +141,7 @@ export function TagsTab() {
               <Plus className="h-4 w-4 mr-2" /> {t("tagsTab.nouveauTag")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[425px]">
+          <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[26.5625rem]">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold">{t("tagsTab.nouveauTag")}</DialogTitle>
               <DialogDescription>
@@ -205,7 +205,7 @@ export function TagsTab() {
               <CardContent className="p-0">
                 <div className="p-3 pl-4 flex items-center justify-between gap-4 md:p-4">
                   <Badge 
-                    className="px-3 py-1.5 font-bold shadow-xs border-none text-white truncate max-w-[200px] sm:max-w-[150px]"
+                    className="px-3 py-1.5 font-bold shadow-xs border-none text-white truncate max-w-[12.5rem] sm:max-w-[9.375rem]"
                     style={{ backgroundColor: tag.color || NEUTRAL_COLOR }}
                   >
                     <Tag className="h-3.5 w-3.5 mr-2" />
@@ -238,7 +238,7 @@ export function TagsTab() {
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[425px]">
+        <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[26.5625rem]">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{t("tagsTab.modifierLeTag")}</DialogTitle>
             <DialogDescription>{t("tagsTab.mettezAJourLesInformations")}</DialogDescription>

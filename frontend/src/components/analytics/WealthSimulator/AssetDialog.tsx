@@ -14,7 +14,7 @@ export function AssetDialog({ ctx }: { ctx: WealthSimulatorCtx }) {
       {/* POPUP DE MODIFICATION D'UNE CLASSE D'ACTIFS */}
       {editingAsset && (
         <Dialog open={!!editingAsset} onOpenChange={(open) => { if (!open) setEditingAsset(null) }}>
-          <DialogContent className="sm:max-w-[400px] bg-white border border-slate-200 shadow-xl rounded-lg">
+          <DialogContent className="sm:max-w-[25rem] bg-white border border-slate-200 shadow-xl rounded-lg">
             <DialogHeader>
               <DialogTitle className="text-sm font-bold text-slate-900">{t("assetDialog.modifierLActif")}</DialogTitle>
               <DialogDescription className="text-xs text-slate-500">

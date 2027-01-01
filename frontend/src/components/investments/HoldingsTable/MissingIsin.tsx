@@ -34,7 +34,7 @@ export function MissingIsin({ holding, onSaved }: { holding: PortfolioHolding; o
 
   if (draft === null) {
     return (
-      <button type="button" onClick={() => setDraft("")} className="inline-flex min-h-10 items-center gap-1 font-sans text-[11px] italic text-amber-700 md:min-h-0">
+      <button type="button" onClick={() => setDraft("")} className="inline-flex min-h-10 items-center gap-1 font-sans text-[0.6875rem] italic text-amber-700 md:min-h-0">
         {t("missingIsin.action")}
         <Pencil className="h-3 w-3" aria-hidden="true" />
       </button>

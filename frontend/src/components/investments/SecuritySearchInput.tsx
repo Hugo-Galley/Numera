@@ -168,7 +168,7 @@ export function SecuritySearchInput({
         <Label htmlFor="asset-search" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
           <span>{t("securitySearchInput.rechercheParTitreTickerOu")}</span>
           {isSearching && (
-            <span className="flex items-center gap-1 text-[11px] text-slate-400 font-normal">
+            <span className="flex items-center gap-1 text-[0.6875rem] text-slate-400 font-normal">
               <RefreshCw className="h-3 w-3 animate-spin" /> {t("securitySearchInput.recherche")}
             </span>
           )}
@@ -222,18 +222,18 @@ export function SecuritySearchInput({
                     <div className="flex flex-wrap items-center gap-x-1.5">
                       <span className="font-bold text-slate-900">{asset.symbol}</span>
                       {asset.isin && (
-                        <span className="text-[11px] text-slate-400 font-mono">({asset.isin})</span>
+                        <span className="text-[0.6875rem] text-slate-400 font-mono">({asset.isin})</span>
                       )}
                     </div>
-                    <p className="text-slate-500 text-[11px] truncate max-w-[200px] sm:max-w-[260px]">{asset.name}</p>
+                    <p className="text-slate-500 text-[0.6875rem] truncate max-w-[12.5rem] sm:max-w-[16.25rem]">{asset.name}</p>
                   </div>
                 </div>
                 <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
-                  <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-5">
+                  <Badge variant="secondary" className="text-[0.6875rem] px-1.5 py-0 h-5">
                     {asset.type === "ETF" ? "ETF" : t("shared.action")}
                   </Badge>
                   {asset.exchange && (
-                    <span className="text-[11px] text-slate-400 uppercase">{asset.exchange}</span>
+                    <span className="text-[0.6875rem] text-slate-400 uppercase">{asset.exchange}</span>
                   )}
                 </div>
               </div>
@@ -251,7 +251,7 @@ export function SecuritySearchInput({
         className={cn("flex max-w-full flex-wrap items-center gap-x-2 rounded-sm text-left text-xs text-slate-600 max-sm:min-h-10", FOCUS_RING)}
       >
         <span className="font-medium underline underline-offset-2">{t("securitySearchInput.saisieManuelle")}</span>
-        {!manualOpen && codes && <span className="font-mono text-[11px] text-slate-500">{codes}</span>}
+        {!manualOpen && codes && <span className="font-mono text-[0.6875rem] text-slate-500">{codes}</span>}
       </button>
       {manualOpen && (
         <div id={manualId} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -313,11 +313,11 @@ export function SecuritySearchInput({
                     <span className="font-bold text-emerald-900 truncate">
                       {validationInfo.name || validationInfo.symbol}
                     </span>
-                    <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[11px] px-1 py-0 h-5">
+                    <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[0.6875rem] px-1 py-0 h-5">
                       {t("securitySearchInput.reconnu")}
                     </Badge>
                   </div>
-                  <div className="text-[11px] text-emerald-700/80 flex flex-wrap items-center gap-x-2 mt-0.5">
+                  <div className="text-[0.6875rem] text-emerald-700/80 flex flex-wrap items-center gap-x-2 mt-0.5">
                     <span className="font-mono font-medium">{validationInfo.symbol}</span>
                     {validationInfo.price_eur != null && (
                       <>

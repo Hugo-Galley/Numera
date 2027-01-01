@@ -220,7 +220,7 @@ function BenefitCard({ benefit: b, actions }: { benefit: Benefit; actions: CardA
         {b.payments.length > 1 && (
           <div className="flex flex-wrap gap-1.5" title={t("benefitsSection.derniersVersements")}>
             {b.payments.slice(0, 6).reverse().map((p) => (
-              <span key={p.transaction_id} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] tabular-nums text-slate-600">
+              <span key={p.transaction_id} className="rounded-md bg-slate-100 px-2 py-0.5 text-[0.6875rem] tabular-nums text-slate-600">
                 {format(parseISO(p.date), "MMM", { locale: dateLocale() })} {formatCurrency(p.amount)}
               </span>
             ))}

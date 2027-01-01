@@ -100,15 +100,15 @@ export default function ActionCenter() {
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-4">
-        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">
+        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[8.75rem]">
           <p className="text-xs font-medium text-slate-500">{t("shared.severityHigh")}</p>
           <p className="text-xl font-semibold text-rose-600">{data.summary.high_priority}</p>
         </div>
-        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">
+        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[8.75rem]">
           <p className="text-xs font-medium text-slate-500">{t("shared.severityMedium")}</p>
           <p className="text-xl font-semibold text-amber-600">{data.summary.medium_priority}</p>
         </div>
-        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[140px]">
+        <div className="flex min-w-0 flex-col gap-1 rounded-md border border-slate-200 bg-white p-3 sm:min-w-[8.75rem]">
           <p className="text-xs font-medium text-slate-500">{t("index.suggestions")}</p>
           <p className="text-xl font-semibold text-slate-700">{data.summary.low_priority}</p>
         </div>

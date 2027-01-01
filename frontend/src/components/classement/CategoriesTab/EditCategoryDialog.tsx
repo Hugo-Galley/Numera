@@ -11,7 +11,7 @@ export function EditCategoryDialog({ ctx }: { ctx: CategoriesTabCtx }) {
   return (
     <>
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[500px]">
+        <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[31.25rem]">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{t("editCategoryDialog.modifierLaCategorie")}</DialogTitle>
             <DialogDescription>{t("editCategoryDialog.mettezAJourLesInformations")}</DialogDescription>

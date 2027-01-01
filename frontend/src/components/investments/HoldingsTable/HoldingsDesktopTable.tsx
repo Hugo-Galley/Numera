@@ -39,7 +39,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
               <TableHead className="text-right font-semibold text-slate-600">{t("shared.poids")}</TableHead>
               </>
             )}
-            <TableHead className="text-right w-[90px] font-semibold text-slate-600">{t("shared.stocks")}</TableHead>
+            <TableHead className="text-right w-[5.625rem] font-semibold text-slate-600">{t("shared.stocks")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -56,7 +56,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                       className="h-8 w-8 rounded-lg"
                     />
                     <div className="flex flex-col min-w-0">
-                      <HoldingName holding={h} className="font-bold text-slate-900 text-sm truncate max-w-[260px]" />
+                      <HoldingName holding={h} className="font-bold text-slate-900 text-sm truncate max-w-[16.25rem]" />
                       <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono mt-0.5">
                         <span className="font-medium text-slate-400">{h.ticker}</span>
                         {h.isin_missing && <MissingIsin holding={h} onSaved={onRefresh} />}
@@ -64,7 +64,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         {h.isin && (
                           <>
                             <span className="text-slate-300">•</span>
-                            <span className="text-slate-400 text-[11px]">{h.isin}</span>
+                            <span className="text-slate-400 text-[0.6875rem]">{h.isin}</span>
                           </>
                         )}
                       </div>
@@ -138,13 +138,13 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                           {formatCurrency(h.current_price_eur || h.current_price)}
                         </span>
                         {h.currency && h.currency !== "EUR" && (
-                          <span className="text-[11px] text-slate-400 font-normal">
+                          <span className="text-[0.6875rem] text-slate-400 font-normal">
                             ({formatCurrency(h.current_price, h.quote_currency || h.currency)})
                           </span>
                         )}
                         {h.price_date && (
                           <span
-                            className={cn("text-[11px] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}
+                            className={cn("text-[0.6875rem] font-normal", h.price_stale ? "text-amber-600" : "text-slate-400")}
                             title={h.price_stale ? t("holdingsDesktopTable.coursNonRafraichiDernierCours") : t("holdingsDesktopTable.coursDuMarche")}
                           >
                             {h.price_stale ? "⚠ " : ""}{new Date(h.price_date).toLocaleDateString(appLocale())}
@@ -174,7 +174,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         <span className={`amount-blur ${h.gain_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                           {h.gain_eur >= 0 ? "+" : ""}{formatCurrency(h.gain_eur)}
                         </span>
-                        <span className={`text-[11px] font-medium ${h.gain_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                        <span className={`text-[0.6875rem] font-medium ${h.gain_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                           ({formatRate(h.gain_pct, 2, true)})
                         </span>
                       </div>
@@ -187,7 +187,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                     {(h.dividends_received_eur ?? 0) > 0 ? (
                       <div className="flex flex-col items-end">
                         <span className="amount-blur font-semibold text-slate-900">{formatCurrency(h.dividends_received_eur!)}</span>
-                        <span className="text-[11px] text-slate-400 font-normal amount-blur">
+                        <span className="text-[0.6875rem] text-slate-400 font-normal amount-blur">
                           {formatCurrency(h.dividends_12m_eur ?? 0)} sur 12 mois
                         </span>
                       </div>
@@ -202,7 +202,7 @@ export function HoldingsDesktopTable({ ctx }: { ctx: HoldingsTableCtx }) {
                         <span className={`amount-blur ${h.total_return_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                           {h.total_return_eur >= 0 ? "+" : ""}{formatCurrency(h.total_return_eur)}
                         </span>
-                        <span className={`text-[11px] font-medium ${h.total_return_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                        <span className={`text-[0.6875rem] font-medium ${h.total_return_eur >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                           ({formatRate(h.total_return_pct, 2, true)})
                         </span>
                       </div>

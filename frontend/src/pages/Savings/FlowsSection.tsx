@@ -59,14 +59,14 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <div className={`w-2 h-2 rounded-full ${(analytics?.reste_tresorerie || 0) >= 0 ? 'bg-slate-400' : 'bg-rose-500'}`} />
-                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.resteEnTresorerie")}</p>
+                      <p className="text-[0.6875rem] uppercase tracking-wider text-slate-400 font-bold">{t("flowsSection.resteEnTresorerie")}</p>
                     </div>
                     <p className="font-semibold text-slate-700 text-sm mt-0.5">{formatCurrency(analytics?.reste_tresorerie || 0)}</p>
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-slate-900" />
-                      <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">{t("shared.investments")}</p>
+                      <p className="text-[0.6875rem] uppercase tracking-wider text-slate-400 font-bold">{t("shared.investments")}</p>
                     </div>
                     <p className="font-semibold text-slate-700 text-sm mt-0.5">{formatCurrency(analytics?.investissements_du_mois || 0)}</p>
                   </div>
@@ -105,14 +105,14 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               <CardTitle className="text-base">{t("flowsSection.historiqueDesFluxDEpargne")}</CardTitle>
               <CardDescription>{t("flowsSection.repartitionDeVotreEpargneMensuelle")}</CardDescription>
             </CardHeader>
-            <CardContent className="h-[260px] px-2 md:h-[300px] md:px-6">
+            <CardContent className="h-[16.25rem] px-2 md:h-[18.75rem] md:px-6">
               <ChartContainer label={t("flowsSection.historiqueDesFluxDEpargne")} width="100%" height="100%">
                 <BarChart data={history} margin={{ top: 10, right: 10, left: isMobile ? -8 : -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} dy={10} interval="preserveStartEnd" minTickGap={12} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} dy={10} interval="preserveStartEnd" minTickGap={12} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
                   <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: CHART_COLORS.hover }} formatter={numberFormatter((v: number, _n: string, item: { payload?: Record<string, unknown> }) => shareLabel(v, item?.payload, ['cash_flow', 'investissements', 'interets']))} contentStyle={TOOLTIP_STYLE} />
-                  <Legend itemSorter={null} verticalAlign="top" height={36} wrapperStyle={{ fontSize: '12px', paddingBottom: '20px' }}/>
+                  <Legend itemSorter={null} verticalAlign="top" height={36} wrapperStyle={{ fontSize: '0.75rem', paddingBottom: '20px' }}/>
                   <Bar dataKey="cash_flow" name={i18n.t("misc.cashLeft", { ns: "savings" })} stackId="a" fill={CHART_COLORS.muted} radius={[0, 0, 0, 0]} maxBarSize={40} />
                   <Bar dataKey="investissements" name={i18n.t("shared.investments", { ns: "savings" })} stackId="a" fill={CHART_COLORS.ink} radius={[0, 0, 0, 0]} maxBarSize={40} />
                   <Bar dataKey="interets" name={i18n.t("misc.interest", { ns: "savings" })} stackId="a" fill={CHART_COLORS.warning} radius={[4, 4, 0, 0]} maxBarSize={40} />
@@ -126,7 +126,7 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
               <CardTitle className="text-base">{t("flowsSection.evolutionDuTauxDEpargne")}</CardTitle>
               <CardDescription>{t("flowsSection.visualisezLaRegulariteDeVos")}</CardDescription>
             </CardHeader>
-            <CardContent className="h-[260px] px-2 md:h-[300px] md:px-6">
+            <CardContent className="h-[16.25rem] px-2 md:h-[18.75rem] md:px-6">
               <ChartContainer label={t("flowsSection.evolutionDuTauxDEpargne")} width="100%" height="100%">
                 <AreaChart 
                   data={history.map(h => ({ label: h.label, rate: h.taux_epargne }))}
@@ -139,8 +139,8 @@ export function FlowsSection({ ctx }: { ctx: SavingsCtx }) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} dy={10} interval="preserveStartEnd" minTickGap={12} />
-                  <YAxis domain={[-100, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatRate(v, 0)} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} dy={10} interval="preserveStartEnd" minTickGap={12} />
+                  <YAxis domain={[-100, 100]} axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} tickFormatter={(v) => formatRate(v, 0)} />
                   <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => [formatRate(v, 1), t("flowsSection.rateLabel")])} contentStyle={TOOLTIP_STYLE} />
                   <Area type="monotone" dataKey="rate" stroke={CHART_COLORS.primary} fillOpacity={1} fill="url(#colorRate)" strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.primary, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6 }} />
                 </AreaChart>

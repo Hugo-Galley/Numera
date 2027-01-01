@@ -25,7 +25,7 @@ export function TagTotalsCard({ ctx }: { ctx: OverviewTabCtx }) {
                 <div key={tag.id} className="flex items-center gap-3 p-3 px-4 bg-white border border-slate-200 rounded-full shadow-xs hover:border-slate-300 transition-colors group">
                   <div className="h-3 w-3 rounded-full" style={{ backgroundColor: tag.color || "#64748b" }} />
                   <div>
-                    <p className="text-[11px] font-medium text-slate-500 leading-none mb-1">{tag.name}</p>
+                    <p className="text-[0.6875rem] font-medium text-slate-500 leading-none mb-1">{tag.name}</p>
                     <p className="text-sm font-bold text-slate-900 leading-none">{formatCurrency(tag.total_eur, "EUR")}</p>
                   </div>
                 </div>

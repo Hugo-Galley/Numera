@@ -30,7 +30,7 @@ export function BreakdownLegend({ slices, active, onHover, withLogos }: Breakdow
             {withLogos && !s.isOther && <CompanyLogo ticker={s.ticker} name={s.name} className="h-4 w-4 shrink-0 rounded-xs" />}
             <span className="truncate text-slate-700" title={s.name}>{s.name}</span>
             {s.overlap && (
-              <span className="shrink-0 rounded-sm border border-slate-200 px-1 text-[11px] text-slate-500" title={t("breakdown.overlapHint")}>
+              <span className="shrink-0 rounded-sm border border-slate-200 px-1 text-[0.6875rem] text-slate-500" title={t("breakdown.overlapHint")}>
                 {t("breakdown.overlap")}
               </span>
             )}

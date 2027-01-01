@@ -25,7 +25,7 @@ export function GroupDialog({ group, onClose, onSave }: Props) {
   })
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[420px]">
+      <DialogContent className="[&_input]:text-base md:[&_input]:text-sm sm:max-w-[26.25rem]">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">{group ? t("categoryGroups.editTitle") : t("sankeyGroupSelect.nouveauGroupe")}</DialogTitle>
           <DialogDescription>{t("categoryGroups.dialogHelp")}</DialogDescription>

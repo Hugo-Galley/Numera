@@ -136,7 +136,7 @@ export function UnassignedDepositsDialog({ accountId, onDone }: { accountId: num
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[460px] max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
+      <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[28.75rem] max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-baseline justify-between gap-3 text-2xl font-bold">
             {t("unassignedDeposits.titre")}

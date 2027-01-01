@@ -13,7 +13,7 @@ export function TransactionResults({ ctx }: { ctx: OmniboxCtx }) {
     <>
       {transactions.length > 0 && (
         <div className="mb-2">
-          <h3 className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+          <h3 className="px-3 py-2 text-[0.6875rem] font-black text-slate-400 uppercase tracking-widest">
             {t("ui.recentTransactions")}
           </h3>
           {transactions.map((tx, idx) => {
@@ -42,10 +42,10 @@ export function TransactionResults({ ctx }: { ctx: OmniboxCtx }) {
                 <div className="flex min-w-0 items-center gap-3">
                   {tx.recurring_logo ? <CompanyLogo logo={tx.recurring_logo} name={tx.merchant_obj?.name || tx.merchant} decorative fallback={receipt} className="h-8 w-8 rounded-lg" /> : receipt}
                   <div className="flex min-w-0 flex-col">
-                    <span className="font-medium text-slate-900 truncate sm:max-w-[300px]">
+                    <span className="font-medium text-slate-900 truncate sm:max-w-[18.75rem]">
                       {tx.merchant_obj?.name || tx.merchant}
                     </span>
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                    <span className="text-[0.6875rem] text-slate-400 flex items-center gap-1.5 truncate">
                       {new Date(tx.date).toLocaleDateString(appLocale())}
                       {tx.merchant_obj && tx.merchant_obj.name !== tx.merchant && <span className="italic">• {tx.merchant}</span>}
                       {tx.own_note && <span className="italic">• {tx.own_note}</span>}

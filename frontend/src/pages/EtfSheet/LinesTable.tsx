@@ -50,7 +50,7 @@ function DesktopLines({ rows, showExposure, sort, onSort }: { rows: DisplayLine[
       <TableBody>
         {rows.map((line) => (
           <TableRow key={line.key}>
-            <TableCell className="max-w-[320px]">
+            <TableCell className="max-w-[20rem]">
               <span className="block truncate font-medium text-slate-900" title={line.name}>{line.name}</span>
               <span className="block truncate text-xs text-slate-500">{identifiers(line)}</span>
             </TableCell>

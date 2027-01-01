@@ -29,7 +29,7 @@ export function ActionList({ ctx }: { ctx: AuditCtx }) {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <h2 className="text-sm font-semibold text-slate-900">{action.title}</h2>
-                      <Badge variant="outline" className={cn("h-5 px-1.5 text-[11px] font-medium uppercase tracking-wider", severityClass[action.severity])}>
+                      <Badge variant="outline" className={cn("h-5 px-1.5 text-[0.6875rem] font-medium uppercase tracking-wider", severityClass[action.severity])}>
                         {severityLabel[action.severity]}
                       </Badge>
                     </div>
@@ -40,7 +40,7 @@ export function ActionList({ ctx }: { ctx: AuditCtx }) {
                   {action.samples.length > 0 && (
                     <div className="hidden gap-2 sm:flex">
                       {action.samples.slice(0, 1).map((sample, index) => (
-                        <span key={index} className="max-w-[150px] truncate text-xs text-slate-400">
+                        <span key={index} className="max-w-[9.375rem] truncate text-xs text-slate-400">
                           Ex: {sampleLabel(sample)}
                         </span>
                       ))}

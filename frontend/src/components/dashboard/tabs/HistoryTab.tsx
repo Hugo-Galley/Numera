@@ -92,7 +92,7 @@ export function HistoryTab({
   const isMobile = useIsMobile()
   const margin = isMobile ? { top: 8, right: 12, left: 0, bottom: 4 } : { top: 40, right: 30, left: 20, bottom: 20 }
   const yWidth = isMobile ? 48 : Y_AXIS_WIDTH
-  const axisFont = isMobile ? 11 : 12
+  const axisFont = isMobile ? "0.6875rem" : "0.75rem"
   return (
     <div className="grid grid-cols-1 gap-5 md:gap-8 lg:grid-cols-2">
       <Card className="shadow-xs border-slate-100 overflow-hidden">
@@ -103,7 +103,7 @@ export function HistoryTab({
           </div>
           <CardDescription>{t("history.cashFlowSubtitle")}</CardDescription>
         </CardHeader>
-        <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
+        <CardContent className="p-2 pt-4 sm:p-6 h-[17.5rem] md:h-[25rem]">
           <ChartContainer label={t("history.cashFlowTitle")} width="100%" height="100%">
             <AreaChart data={kpiHistory} margin={margin}>
               <defs>
@@ -114,7 +114,7 @@ export function HistoryTab({
               <XAxis dataKey="label" interval="preserveStartEnd" axisLine={false} tickLine={false} tick={{ fontSize: axisFont, fill: CHART_COLORS.axis }} dy={10} />
               <YAxis width={yWidth} axisLine={false} tickLine={false} tick={{ fontSize: axisFont, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v, displayCurrency)} />
               <Tooltip itemSorter={keepSeriesOrder} contentStyle={TOOLTIP_STYLE} />
-              <Legend itemSorter={null} verticalAlign={isMobile ? "bottom" : "top"} height={36} wrapperStyle={isMobile ? { fontSize: 12 } : undefined}/>
+              <Legend itemSorter={null} verticalAlign={isMobile ? "bottom" : "top"} height={36} wrapperStyle={isMobile ? { fontSize: "0.75rem" } : undefined}/>
               <Area type="monotone" dataKey="revenus" name={t("history.revenues")} stroke={CHART_COLORS.positive} fill="url(#colorRev)" strokeWidth={3} />
               <Area type="monotone" dataKey="depenses_reelles" name={t("history.realExpenses")} stroke={CHART_COLORS.negative} fill="url(#colorDep)" strokeWidth={3} />
               {markerLabels.map((label) => (
@@ -123,7 +123,7 @@ export function HistoryTab({
                   x={label}
                   stroke={CHART_COLORS.warning}
                   strokeDasharray="4 3"
-                  label={{ value: "⚑", position: "top", fill: "#d97706", fontSize: 14 }}
+                  label={{ value: "⚑", position: "top", fill: "#d97706", fontSize: "0.875rem" }}
                 />
               ))}
             </AreaChart>
@@ -150,7 +150,7 @@ export function HistoryTab({
           </div>
           <CardDescription>{t("history.burnSubtitle")}</CardDescription>
         </CardHeader>
-        <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
+        <CardContent className="p-2 pt-4 sm:p-6 h-[17.5rem] md:h-[25rem]">
           <ChartContainer label={t("history.burnTitle")} width="100%" height="100%">
             <LineChart data={burnRateSeries} margin={margin}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
@@ -177,7 +177,7 @@ export function HistoryTab({
           </div>
           <CardDescription>{t("history.salarySubtitle")}</CardDescription>
         </CardHeader>
-        <CardContent className="p-2 pt-4 sm:p-6 h-[280px] md:h-[400px]">
+        <CardContent className="p-2 pt-4 sm:p-6 h-[17.5rem] md:h-[25rem]">
           <ChartContainer label={t("history.salaryTitle")} width="100%" height="100%">
             <LineChart data={salarySeries} margin={margin}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />

@@ -27,7 +27,7 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                   <p className="font-bold text-slate-900 line-clamp-2 wrap-break-word" title={cat.name}>{cat.name}</p>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                     <Badge variant="outline" className={`
-                      text-[11px] uppercase font-black border-none px-0
+                      text-[0.6875rem] uppercase font-black border-none px-0
                       ${cat.type === 'depense' ? 'text-rose-500' : ''}
                       ${cat.type === 'revenu' ? 'text-emerald-500' : ''}
                       ${cat.type === 'neutre' ? 'text-slate-400' : ''}
@@ -35,20 +35,20 @@ export function CategoriesGrid({ ctx }: { ctx: CategoriesTabCtx }) {
                       {categoryTypeLabel(cat.type)}
                     </Badge>
                     {cat.group && (
-                      <Badge variant="secondary" className="text-[11px] h-5 px-1 bg-slate-100 text-slate-500 border-none font-bold">
+                      <Badge variant="secondary" className="text-[0.6875rem] h-5 px-1 bg-slate-100 text-slate-500 border-none font-bold">
                         {cat.group}
                       </Badge>
                     )}
                     {cat.role && (
-                      <Badge variant="secondary" title={t("categoryRole.label")} className="text-[11px] min-h-5 px-1 bg-indigo-50 text-indigo-700 border-none font-bold">
+                      <Badge variant="secondary" title={t("categoryRole.label")} className="text-[0.6875rem] min-h-5 px-1 bg-indigo-50 text-indigo-700 border-none font-bold">
                         {t(`categoryRole.names.${cat.role}`)}
                       </Badge>
                     )}
                   </div>
                   {cat.monthly_limit != null && (
-                    <p className="text-[11px] text-amber-600 font-semibold mt-0.5">{i18n.t("misc.perMonth", { ns: "classement", amount: formatCurrency(cat.monthly_limit) })}</p>
+                    <p className="text-[0.6875rem] text-amber-600 font-semibold mt-0.5">{i18n.t("misc.perMonth", { ns: "classement", amount: formatCurrency(cat.monthly_limit) })}</p>
                   )}
-                  {cat.archived && <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{t("categoriesGrid.archivee")}</p>}
+                  {cat.archived && <p className="text-[0.6875rem] text-slate-400 font-semibold mt-0.5">{t("categoriesGrid.archivee")}</p>}
                 </div>
                 <div className="flex shrink-0 gap-0 md:hidden">
                   <Button variant="ghost" size="sm" onClick={() => handleEditClick(cat)} aria-label={t("shared.modifier")} className="h-10 w-10 p-0 text-slate-500">

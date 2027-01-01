@@ -71,7 +71,7 @@ export function TelecommutingCalendar({
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "h-10 w-[150px] justify-start text-left font-normal md:h-9",
+                      "h-10 w-[9.375rem] justify-start text-left font-normal md:h-9",
                       !salaryDate && "text-muted-foreground"
                     )}
                   >

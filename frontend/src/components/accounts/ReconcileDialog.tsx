@@ -60,7 +60,7 @@ export function ReconcileDialog({ account, open, onOpenChange, onVerified }: Pro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[480px] rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[30rem] rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("reconcile.title")}</DialogTitle>
           <DialogDescription>

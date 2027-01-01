@@ -96,7 +96,7 @@ export function InvestmentTxSecurity({ ctx }: { ctx: AccountDetailView }) {
         </div>
       )}
       {invTxTicker && invTxQuantity && invTxType !== "dividende" && invTxType !== "frais" && (
-        <p className="text-[11px] text-emerald-600 font-medium">
+        <p className="text-[0.6875rem] text-emerald-600 font-medium">
           ✓ Mettra à jour automatiquement ta position {invTxTicker.toUpperCase()} ({invTxType === "retrait" || invTxType === "vente" ? "-" : "+"}{invTxQuantity} parts).
         </p>
       )}
@@ -136,7 +136,7 @@ export function InvestmentTxOptions({ ctx }: { ctx: AccountDetailView }) {
               onChange={(e) => setInvTxFees(e.target.value)}
               className="bg-slate-50 border-slate-200 text-xs font-mono"
             />
-            <p className="text-[11px] text-slate-500">{t("investmentTxDialog.inclusDansLePruLe")}</p>
+            <p className="text-[0.6875rem] text-slate-500">{t("investmentTxDialog.inclusDansLePruLe")}</p>
           </div>
         )}
         {invTxType === "achat" && (
@@ -152,7 +152,7 @@ export function InvestmentTxOptions({ ctx }: { ctx: AccountDetailView }) {
             onChange={(e) => setInvTxReferencePrice(e.target.value)}
             className="bg-slate-50 border-slate-200 text-xs font-mono"
           />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[0.6875rem] text-slate-500">
             {discountPct !== null
               ? t("investmentTxDialog.discountPct", { pct: formatRate(discountPct, 2) })
               : t("investmentTxDialog.referencePriceHint")}
@@ -171,7 +171,7 @@ export function InvestmentTxOptions({ ctx }: { ctx: AccountDetailView }) {
               onChange={(e) => setInvTxWithholding(e.target.value)}
               className="bg-white border-slate-200 text-xs font-mono"
             />
-            <p className="text-[11px] text-slate-500">{t("investmentTxDialog.leMontantSaisiPlusHaut")} <strong>{t("investmentTxDialog.netRecu")}</strong>{t("investmentTxDialog.commeDansLAppliDe")}</p>
+            <p className="text-[0.6875rem] text-slate-500">{t("investmentTxDialog.leMontantSaisiPlusHaut")} <strong>{t("investmentTxDialog.netRecu")}</strong>{t("investmentTxDialog.commeDansLAppliDe")}</p>
           </div>
         )}
         <div className="grid gap-2">

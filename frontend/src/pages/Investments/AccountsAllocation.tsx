@@ -1,5 +1,6 @@
 import { FOCUS_RING, pressableProps } from "@/lib/a11y"
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { useRemScale } from "@/hooks/useRemScale"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cell, Pie, PieChart, Tooltip } from "recharts"
@@ -11,6 +12,7 @@ import type { InvestmentsCtx } from "./useInvestments"
 /** Section 1 : répartition par comptes. */
 export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
   const { t } = useTranslation("investments")
+  const remScale = useRemScale()
   const { allocation, chartData, handleAccountClick } = ctx
   return (
     <>
@@ -27,15 +29,15 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
           <CardContent className="p-4 md:p-6">
             <div className="grid grid-cols-1 items-center gap-6 md:gap-8 lg:grid-cols-12">
               {/* Donut Chart */}
-              <div className="min-w-0 lg:col-span-5 h-[240px] md:h-[300px] flex items-center justify-center relative">
+              <div className="min-w-0 lg:col-span-5 h-[15rem] md:h-[18.75rem] flex items-center justify-center relative">
                 <ChartContainer label={t("accountsAllocation.detailsDeLAllocation")} width="100%" height="100%">
                   <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                     <Pie
                       data={chartData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={75}
-                      outerRadius={105}
+                      innerRadius={75 * remScale}
+                      outerRadius={105 * remScale}
                       paddingAngle={3}
                       dataKey="value"
                       nameKey="name"
@@ -58,14 +60,14 @@ export function AccountsAllocation({ ctx }: { ctx: InvestmentsCtx }) {
                   <span className="text-lg font-bold text-slate-800 amount-blur">
                     {formatCurrency(allocation?.total_current_value || 0)}
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-medium">
+                  <span className="text-[0.6875rem] text-muted-foreground font-medium">
                     {t("accountsAllocation.accountsCount", { count: allocation?.items?.length ?? 0 })}
                   </span>
                 </div>
               </div>
 
               {/* Détails de l'allocation */}
-              <div className="min-w-0 lg:col-span-7 space-y-2.5 md:max-h-[300px] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200">
+              <div className="min-w-0 lg:col-span-7 space-y-2.5 md:max-h-[18.75rem] md:overflow-y-auto md:pr-2 scrollbar-thin scrollbar-thumb-slate-200">
                 {allocation?.items?.map((item, i: number) => (
                   <div
                     key={item.account_id}

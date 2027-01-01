@@ -21,7 +21,7 @@ export function AdvancedTab({ ctx }: { ctx: WealthSimulatorCtx }) {
               {t("advancedTab.volatiliteAnnuelle")}
             </span>
             {useAllocation && (
-              <Badge variant="outline" className="text-[11px] text-emerald-600 bg-emerald-50/50 border-emerald-200">{t("shared.calcule")}</Badge>
+              <Badge variant="outline" className="text-[0.6875rem] text-emerald-600 bg-emerald-50/50 border-emerald-200">{t("shared.calcule")}</Badge>
             )}
           </Label>
           <Input
@@ -33,7 +33,7 @@ export function AdvancedTab({ ctx }: { ctx: WealthSimulatorCtx }) {
             onChange={(e) => setParams({ ...params, volatility_pct: Number(e.target.value) })}
             className="h-11 md:h-9 text-base md:text-sm bg-white"
           />
-          <p className="text-[11px] text-slate-400 leading-normal">
+          <p className="text-[0.6875rem] text-slate-400 leading-normal">
             {t("advancedTab.uneVolatiliteSuperieureA0")}
           </p>
         </div>

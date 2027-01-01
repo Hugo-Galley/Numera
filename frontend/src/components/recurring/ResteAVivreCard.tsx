@@ -50,7 +50,7 @@ export function ResteAVivreCard({ refreshKey }: { refreshKey?: unknown }) {
                 size="sm"
                 variant={mode === m ? "white" : "ghost"}
                 aria-pressed={mode === m}
-                className={`h-7 rounded-md px-2 text-[11px] font-bold ${mode === m ? "shadow-xs" : "text-slate-500"}`}
+                className={`h-7 rounded-md px-2 text-[0.6875rem] font-bold ${mode === m ? "shadow-xs" : "text-slate-500"}`}
                 onClick={() => changeMode(m)}
               >
                 {m === "essential" ? t("essentials.modeEssential") : t("essentials.modeAll")}

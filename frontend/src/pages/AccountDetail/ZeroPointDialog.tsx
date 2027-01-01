@@ -18,7 +18,7 @@ export function ZeroPointDialog({ ctx }: { ctx: AccountDetailView }) {
             <Target className="h-4 w-4 mr-2" /> {t("zeroPointDialog.nouveauPointZero")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[425px]">
+        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[26.5625rem]">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold text-rose-600">{t("zeroPointDialog.nouveauPointZero")}</DialogTitle>
             <DialogDescription>

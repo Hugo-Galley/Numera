@@ -65,7 +65,7 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                {t("subscriptionsTab.autresRecurrences")}
              </Button>
            </div>
-           <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+           <div className="text-[0.6875rem] font-black uppercase tracking-widest text-slate-400">
              {i18n.t("misc.confirmedPotential", { ns: "recurring", active: activeSubs.length, potential: potentialSubs.length })}
            </div>
          </div>
@@ -132,15 +132,15 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                 <p className="font-bold text-slate-900 wrap-break-word">{sub.name}</p>
                                 {sub.status === "lapsed" ? (
-                                  <Badge title={t("subscriptionsTab.aucunPrelevementDepuisPlusDe")} className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-none text-[11px] h-5 px-1.5 font-black uppercase">{t("subscriptionsTab.plusPreleve")}</Badge>
+                                  <Badge title={t("subscriptionsTab.aucunPrelevementDepuisPlusDe")} className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-none text-[0.6875rem] h-5 px-1.5 font-black uppercase">{t("subscriptionsTab.plusPreleve")}</Badge>
                                 ) : (
-                                  <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none text-[11px] h-5 px-1.5 font-black uppercase">{t("subscriptionsTab.certifie")}</Badge>
+                                  <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none text-[0.6875rem] h-5 px-1.5 font-black uppercase">{t("subscriptionsTab.certifie")}</Badge>
                                 )}
                               </div>
                               <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
-                                <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{sub.category_name}</span>
+                                <span className="text-[0.6875rem] text-slate-500 font-bold uppercase tracking-wider">{sub.category_name}</span>
                                 <span className="text-slate-300">•</span>
-                                <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
+                                <span className="text-[0.6875rem] text-slate-500 font-bold uppercase tracking-wider">{frequencyLabel(sub.frequency)}</span>
                               </div>
                               {(subTab === "subscriptions" || (subTab === "other" && sub.flow_type === "Sortie" && sub.in_kind_total)) && (
                                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -152,14 +152,14 @@ export function SubscriptionsTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                           </div>
                           <div className="text-right flex items-center gap-6 shrink-0">
                             <div className="hidden sm:block text-right">
-                              <p className="text-[11px] text-slate-400 font-black uppercase tracking-widest">{t("subscriptionsTab.prochain")}</p>
+                              <p className="text-[0.6875rem] text-slate-400 font-black uppercase tracking-widest">{t("subscriptionsTab.prochain")}</p>
                               <p className="text-sm font-bold text-slate-700">
                                 {safeFormat(sub.next_occurrence, "d MMM")}
                               </p>
                             </div>
                             <div>
                               <p className="text-base md:text-lg font-black text-slate-900 whitespace-nowrap tabular-nums">{formatCurrency(sub.amount)}</p>
-                              <p className="text-[11px] font-bold text-slate-400 text-right whitespace-nowrap">
+                              <p className="text-[0.6875rem] font-bold text-slate-400 text-right whitespace-nowrap">
                                 {subTab === "subscriptions" ? i18n.t("misc.perMonth", { ns: "recurring", amount: formatCurrency(sub.monthly_cost) }) : subTab === "other" ? i18n.t("misc.perMonth", { ns: "recurring", amount: formatCurrency(sub.monthly_cost) }) : t("subscriptionsTab.verse")}
                               </p>
                             </div>

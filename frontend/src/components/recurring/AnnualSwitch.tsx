@@ -108,7 +108,7 @@ function AnnualSwitchDialog({ id, name, onClose, onSwitched }: DialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-[480px]">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-[30rem]">
         <DialogHeader>
           <DialogTitle>{t("annualSwitch.title", { name })}</DialogTitle>
           <LearnMore short={t("annualSwitch.short")} details={t("annualSwitch.description")} />
@@ -155,29 +155,29 @@ function SimulationResult({ sim }: { sim: Simulation }) {
     <div className="grid gap-3" aria-live="polite">
       <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-3 text-sm">
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.billedMonths", { count: sim.billed_months })}</dt>
+          <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.billedMonths", { count: sim.billed_months })}</dt>
           <dd className="font-black tabular-nums text-slate-900">{money(sim.current_annual_cost)}</dd>
           <dd className="text-xs text-slate-500">{t("annualSwitch.perMonth", { amount: money(sim.monthly_amount) })}</dd>
         </div>
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.annual")}</dt>
+          <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.annual")}</dt>
           <dd className="font-black tabular-nums text-slate-900">{money(sim.annual_amount)}</dd>
           <dd className="text-xs text-slate-500">{t("annualSwitch.perMonth", { amount: money(sim.annual_monthly_equivalent) })}</dd>
         </div>
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.savingPerYear")}</dt>
+          <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.savingPerYear")}</dt>
           <dd className={cn("font-black tabular-nums", tone(sim.annual_saving))}>{money(sim.annual_saving)}</dd>
           <dd className="text-xs text-slate-500 amount-blur">{formatRate(sim.saving_pct, 1, true)}</dd>
         </div>
         {sim.remaining_amount > 0 ? (
           <div>
-            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.savingFirstYear")}</dt>
+            <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.savingFirstYear")}</dt>
             <dd className={cn("font-black tabular-nums", tone(sim.first_year_saving))}>{money(sim.first_year_saving)}</dd>
             <dd className="text-xs text-slate-500">{t("annualSwitch.firstYearCost", { amount: money(sim.first_year_cost) })}</dd>
           </div>
         ) : sim.free_months > 0 ? (
           <div>
-            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.freeMonthsLabel")}</dt>
+            <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{t("annualSwitch.freeMonthsLabel")}</dt>
             <dd className="font-black tabular-nums text-emerald-700 amount-blur">{t("annualSwitch.freeMonths", { months })}</dd>
           </div>
         ) : null}

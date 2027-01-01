@@ -60,7 +60,7 @@ export function MerchantsTab({ topMerchants, displayCurrency, drilldownScope }: 
           <BarChart data={topMerchants} layout="vertical" margin={isMobile ? { top: 4, right: 12, left: 0, bottom: 4 } : { top: 40, right: 50, left: 50, bottom: 20 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
             <XAxis type="number" hide />
-            <YAxis dataKey="merchant" type="category" width={isMobile ? 104 : 150} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? 11 : 12, fontWeight: 500, fill: CHART_COLORS.axis }} tickFormatter={(v: string) => (isMobile && v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
+            <YAxis dataKey="merchant" type="category" width={isMobile ? 104 : 150} axisLine={false} tickLine={false} tick={{ fontSize: isMobile ? "0.6875rem" : "0.75rem", fontWeight: 500, fill: CHART_COLORS.axis }} tickFormatter={(v: string) => (isMobile && v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
             <Tooltip itemSorter={keepSeriesOrder} cursor={{ fill: CHART_COLORS.hover }} formatter={numberFormatter(formatTooltip)} contentStyle={TOOLTIP_STYLE} />
             <Bar
               dataKey="total"

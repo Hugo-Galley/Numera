@@ -195,9 +195,9 @@ export function PortfolioSummary({ accountId, reloadKey }: PortfolioSummaryProps
 function Kpi({ label, value, hint, className = "text-slate-900" }: { label: string; value: string; hint?: string; className?: string }) {
   return (
     <div className="rounded-lg border bg-slate-50/60 p-3">
-      <p className="text-[11px] font-semibold uppercase leading-tight tracking-wider text-slate-500">{label}</p>
+      <p className="text-[0.6875rem] font-semibold uppercase leading-tight tracking-wider text-slate-500">{label}</p>
       <p className={`mt-1 whitespace-nowrap text-base font-bold tabular-nums amount-blur md:text-lg ${className}`}>{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-slate-400">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[0.6875rem] text-slate-400">{hint}</p>}
     </div>
   )
 }

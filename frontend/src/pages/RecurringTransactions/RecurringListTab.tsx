@@ -64,14 +64,14 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                        <Badge variant={positive ? "default" : "secondary"} className="text-[11px] h-5">{tx.type}</Badge>
+                        <Badge variant={positive ? "default" : "secondary"} className="text-[0.6875rem] h-5">{tx.type}</Badge>
                         <span className="font-medium">{i18n.t("misc.dayOf", { ns: "recurring", frequency: frequencyLabel(tx.frequency), day: tx.day_of_month })}</span>
                         <span className="text-slate-400">
                           {i18n.t("misc.lastGenerated", { ns: "recurring", date: tx.last_generated_date ? format(new Date(tx.last_generated_date), "dd MMM yyyy", { locale: dateLocale() }) : i18n.t("misc.none", { ns: "recurring" }) })}
                         </span>
                         {tracked.has(tx.id) && <TrackedBadge />}
                         {tx.excluded_months && tx.excluded_months.length > 0 && (
-                          <Badge variant="outline" className="text-[11px] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50">
+                          <Badge variant="outline" className="text-[0.6875rem] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50">
                             {i18n.t("misc.excludedMonths", { ns: "recurring", count: tx.excluded_months.length })}
                           </Badge>
                         )}
@@ -139,13 +139,13 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                             className="h-8 w-8 rounded-lg shadow-2xs shrink-0"
                           />
                           <div className="flex flex-col min-w-0">
-                            <span className="font-bold text-slate-900 text-sm truncate max-w-[260px]" title={tx.name}>
+                            <span className="font-bold text-slate-900 text-sm truncate max-w-[16.25rem]" title={tx.name}>
                               {tx.name}
                             </span>
-                            <div className="text-[11px] text-slate-500 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
+                            <div className="text-[0.6875rem] text-slate-500 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
                               {tx.ticker && (
                                 <>
-                                  <span className="font-mono text-slate-400 text-[11px] font-semibold uppercase">{tx.ticker}</span>
+                                  <span className="font-mono text-slate-400 text-[0.6875rem] font-semibold uppercase">{tx.ticker}</span>
                                   <span className="text-slate-300">•</span>
                                 </>
                               )}
@@ -168,7 +168,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                               ) : tx.ticker ? (
                                 <>
                                   <span>•</span>
-                                  <span className="text-[11px] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 inline-flex items-center gap-1">
+                                  <span className="text-[0.6875rem] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 inline-flex items-center gap-1">
                                     <Sparkles className="h-2.5 w-2.5 text-blue-500" />
                                     {t("recurringListTab.partsAuto")}
                                     {tx.unit_price ? ` (${t("misc.unitsApprox", { value: (tx.amount / tx.unit_price).toLocaleString(appLocale(), { maximumFractionDigits: 2 }) })})` : ""}
@@ -181,7 +181,7 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={(tx.type === "Entree" || tx.type === "Interets" || tx.type === "versement" || tx.type === "dividende") ? "default" : "secondary"} className="text-[11px] h-5">
+                        <Badge variant={(tx.type === "Entree" || tx.type === "Interets" || tx.type === "versement" || tx.type === "dividende") ? "default" : "secondary"} className="text-[0.6875rem] h-5">
                           {tx.type}
                         </Badge>
                       </TableCell>
@@ -191,10 +191,10 @@ export function RecurringListTab({ ctx }: { ctx: RecurringTransactionsCtx }) {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm font-medium text-slate-700">{frequencyLabel(tx.frequency)}</div>
-                        <div className="text-[11px] text-slate-400 font-bold">JOUR {tx.day_of_month}</div>
+                        <div className="text-[0.6875rem] text-slate-400 font-bold">JOUR {tx.day_of_month}</div>
                         {tx.excluded_months && tx.excluded_months.length > 0 && (
                           <div className="mt-1">
-                            <Badge variant="outline" className="text-[11px] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50 font-medium whitespace-nowrap">
+                            <Badge variant="outline" className="text-[0.6875rem] h-5 px-1.5 text-amber-700 border-amber-200 bg-amber-50 font-medium whitespace-nowrap">
                               {i18n.t("misc.excludedMonths", { ns: "recurring", count: tx.excluded_months.length })}
                             </Badge>
                           </div>
@@ -264,7 +264,7 @@ function PausedGeneration() {
 function TrackedBadge() {
   const { t } = useTranslation("recurring")
   return (
-    <Badge variant="outline" className="h-5 gap-1 whitespace-nowrap border-blue-200 bg-blue-50 px-1.5 text-[11px] font-medium text-blue-700">
+    <Badge variant="outline" className="h-5 gap-1 whitespace-nowrap border-blue-200 bg-blue-50 px-1.5 text-[0.6875rem] font-medium text-blue-700">
       <Landmark className="h-3 w-3" />
       {t("expected.tracked")}
     </Badge>

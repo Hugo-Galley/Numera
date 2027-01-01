@@ -26,7 +26,7 @@ export default function Calendar({ embedded = false, refreshKey }: { embedded?: 
         
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
-            <SelectTrigger aria-label={t("index.compteAffiche")} className="h-10 w-full bg-white sm:w-[180px]">
+            <SelectTrigger aria-label={t("index.compteAffiche")} className="h-10 w-full bg-white sm:w-[11.25rem]">
               <SelectValue placeholder={t("shared.tousLesComptes")} />
             </SelectTrigger>
             <SelectContent>
@@ -41,7 +41,7 @@ export default function Calendar({ embedded = false, refreshKey }: { embedded?: 
             <Button variant="ghost" size="icon" onClick={prevMonth} className="h-10 w-10 md:h-8 md:w-8" aria-label={t("index.moisPrecedent")}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <div className="px-4 py-1 text-sm font-medium flex-1 md:flex-none md:min-w-[140px] text-center capitalize">
+            <div className="px-4 py-1 text-sm font-medium flex-1 md:flex-none md:min-w-[8.75rem] text-center capitalize">
               {date.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' })}
             </div>
             <Button variant="ghost" size="icon" onClick={nextMonth} className="h-10 w-10 md:h-8 md:w-8" aria-label={t("index.moisSuivant")}>

@@ -87,7 +87,7 @@ export function CategoryFields(props: Props) {
       >
         <div className="grid gap-2">
           <Label className={LABEL}>{t("categoryFields.icone")}</Label>
-          <div className="grid max-h-[200px] grid-cols-6 gap-1 overflow-y-auto pr-2 custom-scrollbar sm:grid-cols-10">
+          <div className="grid max-h-[12.5rem] grid-cols-6 gap-1 overflow-y-auto pr-2 custom-scrollbar sm:grid-cols-10">
             {ICON_OPTIONS.map((iconName) => (
               <button
                 key={iconName}

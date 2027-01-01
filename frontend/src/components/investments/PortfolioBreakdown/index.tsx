@@ -1,4 +1,5 @@
 import { ChartContainer } from "@/components/analytics/ChartContainer"
+import { useRemScale } from "@/hooks/useRemScale"
 import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Cell, Pie, PieChart, Tooltip } from "recharts"
@@ -58,6 +59,7 @@ function Segmented<T extends string>({ label, options, value, onChange, render }
  */
 export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
   const { t } = useTranslation("investments")
+  const remScale = useRemScale()
   const isMobile = useIsMobile()
   const [view, setView] = useState<BreakdownView>("companies")
   const [source, setSource] = useState<BreakdownSource>("all")
@@ -116,14 +118,14 @@ export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
         </div>
       </CardHeader>
       {showMap ? (
-        <CardContent className="relative h-[300px] p-0 md:h-[450px]">
+        <CardContent className="relative h-[18.75rem] p-0 md:h-[28.125rem]">
           <Suspense fallback={<div className="h-full animate-pulse bg-slate-50" />}>
             <WorldMap data={data.countries.map((c) => ({ name: c.name, value: c.value_eur, percentage: (c.value_eur / base) * 100 }))} />
           </Suspense>
         </CardContent>
       ) : (
-      <CardContent className="grid items-center gap-6 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
-        <div className="relative h-[240px] md:h-[280px]" role="img" aria-label={t("breakdown.chartLabel")}>
+      <CardContent className="grid items-center gap-6 md:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)]">
+        <div className="relative h-[15rem] md:h-[17.5rem]" role="img" aria-label={t("breakdown.chartLabel")}>
           <ChartContainer label={t(`breakdown.title.${scope}`)} width="100%" height="100%">
             <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <Pie
@@ -132,8 +134,8 @@ export function PortfolioBreakdown({ data, scope }: PortfolioBreakdownProps) {
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius={isMobile ? 70 : 84}
-                outerRadius={isMobile ? 100 : 120}
+                innerRadius={(isMobile ? 70 : 84) * remScale}
+                outerRadius={(isMobile ? 100 : 120) * remScale}
                 paddingAngle={slices.length > 1 ? 1.5 : 0}
                 stroke="none"
                 isAnimationActive={false}

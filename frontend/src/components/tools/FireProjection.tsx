@@ -104,7 +104,7 @@ export function FireProjection() {
     }
   }, [rate, expensesInput, savingsInput, returnInput, inflationInput, reload])
 
-  if (loading && !data) return <Skeleton className="h-[420px] w-full rounded-xl" />
+  if (loading && !data) return <Skeleton className="h-[26.25rem] w-full rounded-xl" />
   if (error || !data) return <ErrorState message={t("fireProjection.impossibleDeCalculerLaProjection")} onRetry={() => setReload((n) => n + 1)} />
 
   return (
@@ -154,7 +154,7 @@ export function FireProjection() {
           </div>
         )}
 
-        <div className="h-[240px] md:h-[300px]">
+        <div className="h-[15rem] md:h-[18.75rem]">
           <ChartContainer label={t("fireProjection.chartLabel")} width="100%" height="100%">
             <ComposedChart data={data.points} margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 0 } : { top: 10, right: 20, left: 10, bottom: 0 }}>
               <defs>
@@ -164,10 +164,10 @@ export function FireProjection() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
-              <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} />
-              <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
+              <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} />
+              <YAxis width={isMobile ? 48 : 70} axisLine={false} tickLine={false} tick={{ fontSize: "0.6875rem", fill: CHART_COLORS.axis }} tickFormatter={(v) => formatCompactCurrency(v)} />
               <Tooltip itemSorter={keepSeriesOrder} formatter={numberFormatter((v: number) => formatCurrency(v))} contentStyle={TOOLTIP_STYLE} />
-              <Legend itemSorter={null} wrapperStyle={{ fontSize: 12 }} />
+              <Legend itemSorter={null} wrapperStyle={{ fontSize: "0.75rem" }} />
               <Area type="monotone" dataKey="wealth" name={t("fireProjection.patrimoineEurosDAujourdHui")} stroke={CHART_COLORS.warning} fill="url(#fireWealth)" strokeWidth={3} />
               <Line type="monotone" dataKey="target" name={t("fireProjection.objectif")} stroke={CHART_COLORS.ink} strokeDasharray="5 4" dot={false} strokeWidth={2} />
             </ComposedChart>

@@ -212,7 +212,7 @@ export function ProvisionsSection() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="rounded-2xl sm:max-w-[500px]">
+        <DialogContent className="rounded-2xl sm:max-w-[31.25rem]">
           <DialogHeader>
             <DialogTitle>{editing ? t("provisionsSection.modifierLaProvision") : t("provisionsSection.nouvelleProvision")}</DialogTitle>
             <LearnMore short={t("provisionsSection.short")} details={t("provisionsSection.rienNEstAjouteA")} />

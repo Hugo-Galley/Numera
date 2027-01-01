@@ -124,7 +124,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
                 </CardTitle>
                 <p className="text-xs text-slate-500 mt-2">{t("kpi.inMinusOut")}</p>
                 {/* Le backend calcule toujours la période (de paie) en cours : elle contient aujourd'hui, donc incomplète */}
-                <p className="text-[11px] font-medium text-amber-700">{t("kpi.currentMonthNote")}</p>
+                <p className="text-[0.6875rem] font-medium text-amber-700">{t("kpi.currentMonthNote")}</p>
               </CardContent>
             </Card>
             <Card className="shadow-xs">
@@ -143,7 +143,7 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
                     : "—"}
                 </CardTitle>
                 <p className="text-xs text-slate-500 mt-2">{t("kpi.vsPrevious")}</p>
-                <p className="text-[11px] font-medium text-amber-700">{t("kpi.currentMonthNote")}</p>
+                <p className="text-[0.6875rem] font-medium text-amber-700">{t("kpi.currentMonthNote")}</p>
               </CardContent>
             </Card>
             <Card className="shadow-xs">
@@ -172,12 +172,12 @@ export function AccountKpis({ ctx }: { ctx: AccountDetailView }) {
             <CardContent className="pt-4">
               <div className="flex flex-wrap gap-4">
                 {tagTotals.map((t) => (
-                  <div key={t.id} className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl shadow-xs min-w-[150px]">
+                  <div key={t.id} className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl shadow-xs min-w-[9.375rem]">
                     <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ backgroundColor: t.color || "#64748b" }}>
                       <Tag className="h-4 w-4 text-white" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
+                      <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">{t.name}</p>
                       <p className="text-lg font-black text-slate-900 leading-none">{formatValue(t.total_eur, "EUR")}</p>
                     </div>
                   </div>

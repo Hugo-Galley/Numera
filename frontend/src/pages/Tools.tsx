@@ -43,7 +43,7 @@ function ToolsContent() {
         !loading ? (
           <WealthSimulator initialCapitalDefault={totalValue} />
         ) : (
-          <div className="flex items-center justify-center h-[400px]">
+          <div className="flex items-center justify-center h-[25rem]">
             <div className="h-8 w-8 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin" />
           </div>
         )

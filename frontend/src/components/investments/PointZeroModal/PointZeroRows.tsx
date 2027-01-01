@@ -14,7 +14,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
   return (
     <>
       {/* Table of Rows */}
-      <div className="flex-1 min-h-[140px] overflow-y-auto mt-4 border border-slate-200 rounded-lg bg-white">
+      <div className="flex-1 min-h-[8.75rem] overflow-y-auto mt-4 border border-slate-200 rounded-lg bg-white">
         {loadingSuggestions ? (
           <div className="p-8 text-center text-sm text-slate-500 flex flex-col items-center gap-2">
             <div className="h-5 w-5 rounded-full border-2 border-slate-300 border-t-slate-900 animate-spin" />
@@ -24,7 +24,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
           <div className="p-8 text-center text-sm text-slate-500 space-y-2">
             <Layers className="h-7 w-7 text-slate-300 mx-auto" />
             <p className="font-medium text-xs text-slate-700">{t("pointZeroRows.aucunActifDansCetEtat")}</p>
-            <p className="text-[11px] text-slate-400">{t("pointZeroRows.recherchezVosActionsEtEtfs")}</p>
+            <p className="text-[0.6875rem] text-slate-400">{t("pointZeroRows.recherchezVosActionsEtEtfs")}</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -49,10 +49,10 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                     <div className="min-w-0 flex-1">
                       <div className="wrap-break-word text-sm font-semibold leading-snug text-slate-900">{row.asset_name || row.ticker}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-[11px] text-slate-500">{row.ticker}{row.isin ? ` • ${row.isin}` : ""}</span>
-                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[11px] font-normal">{row.is_etf ? "ETF" : t("shared.action")}</Badge>
+                        <span className="font-mono text-[0.6875rem] text-slate-500">{row.ticker}{row.isin ? ` • ${row.isin}` : ""}</span>
+                        <Badge variant={row.is_etf ? "secondary" : "outline"} className="px-1.5 py-0 text-[0.6875rem] font-normal">{row.is_etf ? "ETF" : t("shared.action")}</Badge>
                         {row.is_suggestion && row.quantity === 0 && (
-                          <Badge variant="outline" className="border-amber-200 bg-amber-50 px-1.5 py-0 text-[11px] font-normal text-amber-700">{t("pointZeroRows.suggere")}</Badge>
+                          <Badge variant="outline" className="border-amber-200 bg-amber-50 px-1.5 py-0 text-[0.6875rem] font-normal text-amber-700">{t("pointZeroRows.suggere")}</Badge>
                         )}
                       </div>
                     </div>
@@ -97,21 +97,21 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                           {row.asset_name || row.ticker}
                         </span>
                         {row.is_etf ? (
-                          <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[11px] px-1 py-0 font-normal">
+                          <Badge variant="secondary" className="bg-slate-100 text-slate-700 text-[0.6875rem] px-1 py-0 font-normal">
                             ETF
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[11px] px-1 py-0 font-normal text-slate-500 border-slate-200">
+                          <Badge variant="outline" className="text-[0.6875rem] px-1 py-0 font-normal text-slate-500 border-slate-200">
                             {t("shared.action")}
                           </Badge>
                         )}
                         {row.is_suggestion && row.quantity === 0 && (
-                          <Badge variant="outline" className="text-[11px] px-1 py-0 font-normal text-amber-700 bg-amber-50 border-amber-200">
+                          <Badge variant="outline" className="text-[0.6875rem] px-1 py-0 font-normal text-amber-700 bg-amber-50 border-amber-200">
                             {t("pointZeroRows.suggere")}
                           </Badge>
                         )}
                       </div>
-                      <span className="font-mono text-[11px] text-slate-400 truncate">
+                      <span className="font-mono text-[0.6875rem] text-slate-400 truncate">
                         {row.ticker}{row.isin ? ` • ${row.isin}` : ""}
                       </span>
                     </div>
@@ -124,7 +124,7 @@ export function PointZeroRows({ ctx }: { ctx: PointZeroModalCtx }) {
                           {formatCurrency(row.current_price, row.currency)}
                         </span>
                         {row.currency !== "EUR" && row.current_price_eur && (
-                          <span className="text-[11px] text-slate-400 font-mono">
+                          <span className="text-[0.6875rem] text-slate-400 font-mono">
                             (~{formatCurrency(row.current_price_eur)})
                           </span>
                         )}

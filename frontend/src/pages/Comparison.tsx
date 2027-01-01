@@ -121,11 +121,11 @@ export default function Comparison() {
         <div className="grid grid-cols-[1fr_6.5rem] items-center gap-2 md:flex md:gap-3">
           <Badge className="col-span-2 w-fit bg-slate-900">{t("comparison.periodeA")}</Badge>
           <Select value={monthA} onValueChange={setMonthA}>
-            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[8.125rem] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{months.map((m, i) => <SelectItem key={i+1} value={String(i+1)}>{m}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={yearA} onValueChange={setYearA}>
-            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeA") })} className="h-11 w-full text-base md:h-10 md:w-[6.25rem] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{yearOptions(yearA, yearB).map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -137,11 +137,11 @@ export default function Comparison() {
         <div className="grid grid-cols-[1fr_6.5rem] items-center gap-2 md:flex md:gap-3">
           <Badge variant="outline" className="col-span-2 w-fit border-slate-300 text-slate-500">{t("comparison.periodeB")}</Badge>
           <Select value={monthB} onValueChange={setMonthB}>
-            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[130px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.monthOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[8.125rem] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{months.map((m, i) => <SelectItem key={i+1} value={String(i+1)}>{m}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={yearB} onValueChange={setYearB}>
-            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[100px] md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("comparison.yearOf", { period: t("comparison.periodeB") })} className="h-11 w-full text-base md:h-10 md:w-[6.25rem] md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{yearOptions(yearA, yearB).map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -243,7 +243,7 @@ export default function Comparison() {
                     <span className="block truncate">{months[parseInt(monthA, 10) - 1] || "A"} {yearA}</span>
                     {amountButton(row, row.valA, monthA, yearA, "block min-h-10 whitespace-nowrap font-semibold text-slate-700")}
                   </span>
-                  <span className="text-[11px] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
+                  <span className="text-[0.6875rem] font-semibold uppercase text-slate-400">{t("comparison.versus")}</span>
                   <span className="min-w-0 text-right">
                     <span className="block truncate">{months[parseInt(monthB, 10) - 1] || "B"} {yearB}</span>
                     {amountButton(row, row.valB, monthB, yearB, "ml-auto block min-h-10 whitespace-nowrap font-semibold text-slate-700")}

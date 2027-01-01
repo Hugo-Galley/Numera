@@ -26,7 +26,7 @@ export function InvestmentTxDialog({ ctx }: { ctx: AccountDetailView }) {
             <Plus className="h-4 w-4 mr-2" /> {t("investmentTxDialog.versementRetrait")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[425px] max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
+        <DialogContent className="max-sm:[&_input]:text-base sm:max-w-[26.5625rem] max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top)))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{editInvTxId ? t("investmentTxDialog.modifierLeFlux") : t("investmentTxDialog.fluxDInvestissement")}</DialogTitle>
             <DialogDescription>{t("investmentTxDialog.enregistrezUnMouvementDeFonds")}</DialogDescription>
